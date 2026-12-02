@@ -1,4 +1,6 @@
 import {createCareerUI} from './career-ui.js';
+import {twoClear51} from './career-engine.js';
+import {installTools51,toolTests51} from './match-tools51.js';
 const auth={getUser:async()=>null,signInWithRedirect:async()=>{throw Error('Online accounts zijn nog niet beschikbaar op deze website.');},signOut:async()=>{}};
 const api={get:async()=>{throw Error('Cloudservice niet beschikbaar');},post:async()=>{throw Error('Cloudservice niet beschikbaar');},delete:async()=>{throw Error('Cloudservice niet beschikbaar');}};
 function openOnline40(){const d=document.getElementById('migrationOnline50');d.showModal();}
@@ -1829,7 +1831,7 @@ function uElapsed(g){return g.elapsed+(g.paused||g.done||g.legDone?0:Math.max(0,
 function uFinishLeg(g,winner){
   const p=g.players[0];g.elapsed=uElapsed(g);g.legDone=true;g.winner=winner;
   if(!g.solo)g.players[winner].legWins++;
-  g.setEnded=!g.solo&&g.players[winner].legWins>=g.firstTo;
+  g.setEnded=!g.solo&&(g.career50?.tiebreak?twoClear51(g.firstTo,g.players[winner].legWins,g.players[1-winner].legWins):g.players[winner].legWins>=g.firstTo);
   if(g.setEnded)g.players[winner].sets++;
   g.done=g.solo||g.players[winner].sets>=g.firstSets;
   if(g.kind!=='x01'&&g.players[winner].legWins>=g.firstTo)g.done=true;
@@ -3412,7 +3414,7 @@ const career50=createCareerUI({
  },
  resume:g=>resumeMatch31(g),
  review:g=>{if(coach22.match?.id===g.id){$('uKind').value=g.kind;$('uInput').value=g.input;showLabCard($('unifiedPanel'));configureU();$('unifiedPanel').classList.add('playing22');renderU();}},
- metrics:g=>{const legs=matchLegs30(g),p=legs.map(r=>r.players?.[0]).filter(Boolean),points=p.reduce((a,r)=>a+(r.points||0),0),darts=p.reduce((a,r)=>a+(r.darts||0),0);return {avg:darts?3*points/darts:null,score:g.firstSets>1?g.players.map(p=>p.sets).join('–')+' sets':g.players.map(p=>p.legWins).join('–')+' legs'};},
+ metrics:g=>{const legs=matchLegs30(g),p=legs.map(r=>r.players?.[0]).filter(Boolean),points=p.reduce((a,r)=>a+(r.points||0),0),darts=p.reduce((a,r)=>a+(r.darts||0),0);return {avg:darts?3*points/darts:null,points,darts,finish:Math.max(0,...p.map(r=>r.checkout||0)),ownLegs:g.players[0].legWins,otherLegs:g.players[1].legWins,score:g.firstSets>1?g.players.map(p=>p.sets).join('–')+' sets':g.players.map(p=>p.legWins).join('–')+' legs'};},
  lock:g=>{if(coach22.match?.id===g.id){uUndo=[];saveCoach22();renderU();}},
  extra:id=>{if(id==='botleague'){showLabCard($('careerStart').closest('section'));leaguePanel31.open=true;leaguePanel31.scrollIntoView({block:'start'});}else openLibrary(id);}
 });
@@ -3448,6 +3450,25 @@ const back50=$('matchBack26'),backBase50=back50.onclick;back50.onclick=()=>{if(c
 const undoBase50=$('uUndo').onclick;$('uUndo').onclick=()=>{if(!career50.isClaimed(coach22.match))undoBase50();};
 const rematchBase50=$('uRematch').onclick;$('uRematch').onclick=()=>{if(coach22.match?.career50){career50.open();return;}rematchBase50();};
 const newMatchBase50=$('uStartGame').onclick;$('uStartGame').onclick=()=>{if(coach22.match?.career50&&!coach22.match.done&&coach22.match.id&&$('unifiedPanel').classList.contains('playing22')){career50.open();return;}newMatchBase50();};
+
+
+/* 5.1 match tool integration */
+const tools51=installTools51({
+ match:()=>coach22.match,
+ legs:g=>matchLegs30(g),
+ save:()=>saveCoach22(),
+ announce:parts=>announce(parts),
+ stopCaller:()=>stopCaller(),
+ submit:()=>submitTotal23(),
+ canScore:()=>{const g=coach22.match;return !!g&&g.kind==='x01'&&g.input==='number'&&!g.done&&!g.legDone&&!g.paused&&!g.players[g.active].bot&&!$('lab').hidden&&!$('unifiedPanel').hidden&&!$('uGame').hidden;},
+ setTeams:teams=>{$('uKind').value='x01';$('uOpp').value='friend';['uName','uPartner','uOther','uOtherPartner'].forEach((id,i)=>{$(id).value=teams[i];});configureU();saveMatchPrefs23();}
+});
+const announce51=announce;announce=function(parts){return announce51(tools51.filter(parts));};
+const rematch51=$('uRematch').onclick;$('uRematch').onclick=()=>{tools51.rematch(coach22.match);rematch51();};
+const navigate51=navigate;navigate=function(page){if(tools51.locked()&&page!=='lab')return;return navigate51(page);};
+const showLab51=showLabCard;showLabCard=function(card){if(tools51.locked()&&card!==$('unifiedPanel'))return;return showLab51(card);};
+const render51=renderU;renderU=function(){render51();tools51.refresh();const g=coach22.match;if(g?.career50?.tiebreak&&!g.done&&!$('uGame').hidden&&g.players.some(p=>p.legWins>=g.firstTo-1))$('uMessage').textContent+=' · Matchplay: 2 legs verschil; sudden death bij '+(g.firstTo+2)+'–'+(g.firstTo+2);};
+const testBase51=selfTests30;selfTests30=function(){return [...testBase51(),...toolTests51()];};
 
 void initialize();
 
