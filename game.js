@@ -3442,7 +3442,9 @@ renderU=function(){
  if(career50.isClaimed(g)){$('uUndo').disabled=true;$('uCorrect').hidden=true;}
  if(g.careerPartnerLast50&&!g.legDone){const last=g.careerPartnerLast50;$('uMessage').textContent+=' · '+last.name+' gooide '+last.score;delete g.careerPartnerLast50;}
  if($('matchTitle26'))$('matchTitle26').title=g.career50.event+' · '+g.career50.round;
+ if($('matchBack26'))$('matchBack26').textContent='‹ Carrière';
 };
+const back50=$('matchBack26'),backBase50=back50.onclick;back50.onclick=()=>{if(coach22.match?.career50){saveCoach22();career50.open();}else backBase50();};
 const undoBase50=$('uUndo').onclick;$('uUndo').onclick=()=>{if(!career50.isClaimed(coach22.match))undoBase50();};
 const rematchBase50=$('uRematch').onclick;$('uRematch').onclick=()=>{if(coach22.match?.career50){career50.open();return;}rematchBase50();};
 const newMatchBase50=$('uStartGame').onclick;$('uStartGame').onclick=()=>{if(coach22.match?.career50&&!coach22.match.done&&coach22.match.id&&$('unifiedPanel').classList.contains('playing22')){career50.open();return;}newMatchBase50();};
