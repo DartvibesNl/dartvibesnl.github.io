@@ -1,3 +1,5 @@
+import {caller60,coreTests60} from './core60.js';
+import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
 import {createCareerUI} from './career-ui.js';
 import {twoClear51} from './career-engine.js';
@@ -226,9 +228,7 @@ function speakPart(part,generation,done){
     u.lang=voice?.lang||'en-GB';
     if(voice)u.voice=voice;
     const rate=Number(readLocal('dartvibesnl-caller-rate27',1.22));
-    u.rate=arena?rate*(maximum?1.03:finish?1.05:1.04):rate;
-    u.pitch=arena?(maximum?1.03:finish?1.04:.99):1;
-    u.volume=callerVolume/100;
+    const style60=caller60(part,rate,callerVolume,Number(readLocal('dv60-intensity',100))/100,arena);u.rate=style60.rate;u.pitch=style60.pitch;u.volume=style60.volume;
     u.onend=()=>{if(generation===callGeneration)done();};
     u.onerror=e=>{if(generation===callGeneration&&e.error!=='interrupted'&&e.error!=='canceled')done();};
     window.speechSynthesis.speak(u);
@@ -2679,8 +2679,8 @@ async function clipOp29(op,phrase,blob){
   });
 }
 function stopClip29(){if(clipAudio29){clipAudio29.onended=null;clipAudio29.onerror=null;clipAudio29.pause();clipAudio29=null;}if(clipURL29){URL.revokeObjectURL(clipURL29);clipURL29=null;}}
-function playClip29(blob,generation,done,onFail){
-  stopClip29();clipURL29=URL.createObjectURL(blob);const a=new Audio(clipURL29);clipAudio29=a;a.volume=callerVolume/100;
+function playClip29(blob,generation,done,onFail,part){
+  stopClip29();clipURL29=URL.createObjectURL(blob);const a=new Audio(clipURL29);clipAudio29=a;const style60=caller60(part,1,callerVolume,Number(readLocal('dv60-intensity',100))/100,callerStyle==='arena');a.volume=style60.volume;a.playbackRate=style60.rate;
   let ended=false;function finish(ok){if(ended)return;ended=true;if(clipAudio29===a)stopClip29();if(generation===callGeneration)(ok?done:onFail)();}
   a.onended=()=>finish(true);a.onerror=()=>finish(false);a.play().catch(()=>finish(false));
 }
@@ -2691,7 +2691,7 @@ speakPart=function(part,generation,done){
   clipOp29('get',clipKey29(part)).catch(()=>null).then(blob=>{
     if(generation!==callGeneration)return;
     const fallback=()=>fallbackSpeak29(part,generation,done);
-    if(blob instanceof Blob)playClip29(blob,generation,done,fallback);else fallback();
+    if(blob instanceof Blob)playClip29(blob,generation,done,fallback,part);else fallback();
   });
 };
 $('human29').onchange=()=>{writeLocal(storageKey()+'-human29',$('human29').checked);stopCaller();};
@@ -3490,7 +3490,18 @@ const renderLab52=renderLab;renderLab=function(){renderLab52();$('challenge52').
 const attach52=career50.attach;career50.attach=function(g){attach52(g);if(g.career50)g.career50.atmosphere52=g.career50.round==='Finale'?'FINAL':g.career50.event.includes('World Championship')?'WORLD':'TOUR';};
 const renderU52=renderU;renderU=function(){renderU52();const g=coach22.match;$('unifiedPanel').dataset.atmosphere52=g?.career50?.atmosphere52||'';if(g?.career50&&!$('uGame').hidden&&$('matchTitle26'))$('matchTitle26').textContent=g.career50.event+' · '+g.career50.round;};
 
-void initialize();
+const hub60=install60({el:$30,button:button30,history:()=>history,logs:()=>coach22.logs,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler',avatar:settings30.avatar40||''}),navigate:page=>navigate(page),show:root=>showLabCard(root),mount:root=>$('labGrid').append(root),openGame:id=>openLibrary(id),library:()=>visibleLibrary22(),possible:n=>possible[3].has(n),caller:parts=>announce(parts),locked:()=>tools51.locked(),test:()=>[...selfTests30(),...coreTests60()]});
+const oldLib60=renderLibrary;renderLibrary=function(){oldLib60();if(librarySection52==='practice'&&libraryGroup===-1&&!$('librarySearch').value.trim()&&!onlyFavorites22)hub60.trainingLinks($('gameLibrary'));};
+const oldHome60=homeStats;homeStats=function(){oldHome60();hub60.updateProfile();};
+const oldOpen60=openLibrary;openLibrary=function(id){hub60.recent(id);return oldOpen60(id);};
+const oldShow60=showLabCard;showLabCard=function(card){oldShow60(card);if(card.id==='hub60')markNav52('hubNav60');};
+const oldNav60=navigate;navigate=function(page){oldNav60(page);if(page==='home')hub60.updateProfile();document.body.classList.toggle('matchFull60',page==='training');};
+$('trainNav').onclick=()=>navigate('play52');
+$('homeLinks52').replaceChildren();hub60.homeTiles($('homeLinks52'),{play:()=>navigate('play52'),practice:()=>navigate('practice52'),career:()=>career50.open(),online:()=>hub60.open('online')});
+$('hubNav60').onclick=()=>hub60.open('hub');$('wrappedNav60').onclick=()=>hub60.open('wrapped');$('pdcNav60').onclick=()=>hub60.open('pdc');
+$('homeFullscreen60').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('homeFullscreen60').title='Fullscreen niet beschikbaar';}};
+const slider60=document.createElement('input');slider60.type='range';slider60.min='0';slider60.max='100';slider60.value=String(readLocal('dv60-intensity',100));slider60.oninput=()=>{writeLocal('dv60-intensity',Number(slider60.value));};const label60=$30('label','Mastercaller intensiteit');label60.append(slider60);$('callerGlobalTest').before(label60);$('callerGlobalTest').onclick=()=>announce(['Twenty six','Sixty','One hundred','One hundred and forty','One hundred and eighty!','Game shot!']);
+void initialize();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw60.js').catch(()=>{});
 
 
 
