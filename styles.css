@@ -918,3 +918,49 @@ body{background:radial-gradient(ellipse at 70% 0%,#22482d 0%,#101c14 44%,#0b1410
 #uCustomStartLabel:not([hidden]){display:flex;flex-direction:column;gap:4px}#uCustomStart{font-size:20px;max-width:180px}#uCustomStartError{color:#ffb6a4;font-size:12px}#uCustomStartError:empty{display:none}
 
 .cricketLine40{display:grid;grid-template-columns:52px 1fr 1fr;gap:4px;padding:5px;border-bottom:1px solid #304939;text-align:center}.cricketLine40 span{color:#a9ef39;font-size:15px;white-space:nowrap}.onlineShotPad40{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.onlineShotPad40 .cricketBands40{grid-column:1/-1}.cricketBands40 .selected{background:#a9ef39;color:#10200c}.onlineShotPad40 button{padding:7px;min-width:0}.online40 #onlineShotList40{font-weight:700}
+
+/* DartVibesNL 5.0 — Road to Glory */
+.career50{max-width:980px;width:100%;margin:0 auto;color:var(--text);min-width:0;}
+.careerHero50{background:linear-gradient(125deg,#14251c 0%,#101811 63%,#293a11);border:1px solid #536e2e;border-radius:16px;padding:24px 20px;margin-bottom:12px;overflow:hidden;}
+.careerHero50 small{color:#a9ef39;font-weight:800;letter-spacing:2px;}
+.careerHero50 h2{color:#ecffdf;letter-spacing:-.04em;font-size:clamp(28px,6vw,48px);font-weight:900;margin:8px 0;}
+.careerHero50 p{color:#c3d6c6;margin:0;}
+.careerTabs50{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;}
+.careerTabs50 button{border-radius:8px;flex:1 1 auto;padding:10px 12px;font-size:13px;}
+.careerTabs50 button.selected{background:#a9ef39;color:#102008;border-color:#a9ef39;}
+.careerNotice50{color:#d5f8a6;min-height:0;margin:6px 0;font-weight:600;}
+.careerNotice50:empty{display:none;}
+.careerBody50{display:grid;gap:12px;min-width:0;}
+.careerPanel50{background:#17231c;border:1px solid #354739;border-radius:12px;padding:15px;display:grid;gap:9px;min-width:0;}
+.careerPanel50 h3,.careerPanel50 h4,.careerEvent50 h3{margin:0;color:#e3f2e7;font-weight:800;}
+.careerPanel50 p,.careerEvent50 p{margin:0;line-height:1.45;overflow-wrap:anywhere;}
+.careerPanel50 label,.careerEventActions50 label{display:grid;gap:5px;font-size:13px;color:#c4d2c5;}
+.careerPanel50 input:not([type=color]),.careerPanel50 select,.careerEventActions50 input,.careerEventActions50 select{width:100%;min-width:0;}
+.careerPanel50 .primary,.careerEvent50 .primary,.careerResult50.primary{background:#a9ef39;color:#17220d;border-color:#a9ef39;}
+.careerMetrics50{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
+.careerMetric50{background:#18271b;border:1px solid #3d5638;padding:12px 8px;border-radius:10px;display:grid;gap:5px;min-width:0;}
+.careerMetric50 small{color:#a7bea8;font-size:10px;letter-spacing:.04em;font-weight:700;}
+.careerMetric50 strong{font-size:clamp(17px,3.8vw,27px);color:#c7fc78;overflow-wrap:anywhere;}
+.careerEvent50{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,200px);gap:10px;align-items:center;padding:12px;border:1px solid #364738;background:#141e17;border-radius:10px;}
+.careerEvent50 small{font-size:10px;font-weight:800;color:#a9ef39;letter-spacing:.06em;}
+.careerEvent50 p{font-size:13px;color:#b8c5ba;}
+.careerEventActions50{display:grid;gap:6px;min-width:0;}
+.careerVersus50{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;padding:16px 6px;background:#0d1710;border-radius:10px;}
+.careerVersus50 strong{font-size:clamp(14px,3.5vw,20px);overflow-wrap:anywhere;}
+.careerVersus50 span{color:#a9ef39;font-weight:900;font-size:12px;}
+.careerBracket50{display:grid;gap:4px;max-height:230px;overflow:auto;}
+.careerBracket50 p{padding:7px;border-radius:6px;background:#111b14;font-size:12px;}
+.careerOwn50{background:#324a1d!important;color:#d4fc9c!important;font-weight:800;border-left:3px solid #a9ef39;}
+.careerRanking50{max-height:560px;overflow:auto;border:1px solid #334535;border-radius:8px;}
+.careerRankRow50{display:grid;grid-template-columns:31px minmax(0,1fr) minmax(65px,auto) 35px;align-items:center;gap:5px;padding:8px 5px;border-bottom:1px solid #344138;font-size:12px;}
+.careerRankRow50 span{overflow-wrap:anywhere;}
+.careerTableHead50{position:sticky;top:0;background:#263b28;color:#ccedae;font-size:10px;}
+.careerShop50{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+.careerShirt50{position:relative;max-width:210px;width:100%;aspect-ratio:1.18;margin:5px auto;clip-path:polygon(25% 0,40% 0,45% 8%,55% 8%,60% 0,75% 0,100% 20%,87% 45%,76% 38%,76% 100%,24% 100%,24% 38%,13% 45%,0 20%);background:linear-gradient(115deg,var(--shirt-sleeve) 0 23%,var(--shirt-body) 23% 64%,var(--shirt-sleeve) 64%);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.careerShirt50::before{content:'';position:absolute;inset:0;background:linear-gradient(150deg,transparent 0 45%,var(--shirt-accent) 45% 49%,transparent 49% 53%,var(--shirt-accent) 53% 55%,transparent 55%);}
+.careerShirt50[data-pattern=stripe]::before{background:repeating-linear-gradient(90deg,transparent 0 14%,var(--shirt-accent) 14% 17%,transparent 17% 23%);}
+.careerShirt50[data-pattern=plain]::before{background:none;}
+.careerShirt50 span{position:relative;font-size:14px;max-width:58%;word-break:break-word;text-align:center;letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000,0 -1px 2px #000;font-weight:900;}
+.careerResult50{margin:6px 0;}
+#career50:not([hidden]){display:block!important;grid-column:1/-1;}
+@media(max-width:540px){.career50{padding:6px!important}.careerHero50{padding:16px 12px}.careerMetrics50{grid-template-columns:repeat(2,minmax(0,1fr))}.careerEvent50{grid-template-columns:1fr}.careerShop50{grid-template-columns:1fr 1fr}.careerPanel50{padding:10px}.careerTabs50 button{flex:1 1 24%;padding:8px 5px}.careerRankRow50{font-size:11px;grid-template-columns:25px minmax(0,1fr) 70px 28px}.careerRankRow50 b{font-size:10px}}
