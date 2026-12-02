@@ -964,3 +964,17 @@ body{background:radial-gradient(ellipse at 70% 0%,#22482d 0%,#101c14 44%,#0b1410
 .careerResult50{margin:6px 0;}
 #career50:not([hidden]){display:block!important;grid-column:1/-1;}
 @media(max-width:540px){.career50{padding:6px!important}.careerHero50{padding:16px 12px}.careerMetrics50{grid-template-columns:repeat(2,minmax(0,1fr))}.careerEvent50{grid-template-columns:1fr}.careerShop50{grid-template-columns:1fr 1fr}.careerPanel50{padding:10px}.careerTabs50 button{flex:1 1 24%;padding:8px 5px}.careerRankRow50{font-size:11px;grid-template-columns:25px minmax(0,1fr) 70px 28px}.careerRankRow50 b{font-size:10px}}
+
+/* 5.1 */
+.toolsDialog51{width:min(96vw,520px);max-height:88dvh;overflow:auto;display:grid;gap:10px;}
+.toolsDialog51:not([open]){display:none;}
+.toolsDialog51 label{display:grid;gap:5px;font-size:13px;}
+.toolsGrid51{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.toolsGrid51 input{width:100%;min-width:0;}
+.wheelStage51{position:relative;width:min(210px,65vw);aspect-ratio:1;margin:20px auto;}
+.wheelPointer51{position:absolute;top:-19px;left:50%;transform:translateX(-50%);z-index:2;color:#fff;text-shadow:0 2px 3px #000;font-size:28px;}
+.wheel51{border:6px solid #d5fca9;border-radius:50%;height:100%;background:conic-gradient(#93d83d 0 25%,#21784b 25% 50%,#f2cd55 50% 75%,#4588ba 75%);display:flex;align-items:center;justify-content:center;transition:transform 1.2s cubic-bezier(.15,.8,.2,1);box-shadow:0 0 25px #9bef3740;}
+.wheel51 span{display:grid;place-items:center;background:#18251b;border:3px solid #d5fca9;border-radius:50%;width:48px;height:48px;font-size:24px;}
+.clockDisplay51{font-size:clamp(24px,6vw,42px);font-variant-numeric:tabular-nums;color:#a9ef39;}
+.lock51{font-size:11px;padding:7px;white-space:nowrap;}
+@media(prefers-reduced-motion:reduce){.wheel51{transition:none}}
