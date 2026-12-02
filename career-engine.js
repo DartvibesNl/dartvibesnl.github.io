@@ -1,3 +1,4 @@
+import {round53,result53,archiveDraw53,bracketTests53} from './bracket53.js';
 import {log52,avg52,offers52} from './career52.js';
 
 /* DartVibesNL 5.0 — local career simulation. All money is fictional. */
@@ -82,6 +83,7 @@ export function beginEvent(s,id,options={},rng=Math.random){
  v.active={id,round:0,field,results:[],matchId:null,fixture:1,stage:'normal',night:1,standings:id==='pl'?Object.fromEntries(v.plSelection.map(id=>[id,0])):null,partnerMode:id==='worldcup'&&options.partnerMode==='friend'?'friend':'bot',partnerName:typeof options.partnerName==='string'?options.partnerName.trim().slice(0,24):''};
  if(id==='worldcup'&&options.partnerId){const p=rankOf(v,options.partnerId);if(p&&p.id!=='P'&&p.country===v.profile.country)v.active.partnerId=p.id;}
  if(id==='grand'){const entrants=ranking(v).filter(p=>p.id!=='P').slice(0,47).map(p=>p.id).concat('P').sort((a,b)=>rankOf(v,a).rank-rankOf(v,b).rank);const seeded=entrants.slice(0,16),middle=shuffle(entrants.slice(16,32),rng),bottom=shuffle(entrants.slice(32),rng);const groups=seeded.map((x,i)=>[x,middle[i],bottom[i]]);const own=groups.find(g=>g.includes('P'));Object.assign(v.active,{stage:'groups',field:own,groups,groupOpponents:own.filter(x=>x!=='P'),groupIndex:0,groupTable:Object.fromEntries(own.map(id=>[id,{wins:0,diff:0,legs:0}])),groupMatches:[]});}
+ if(v.active.stage!=='groups')round53(v.active);
  return v;
 }
 export function fixture(s){
@@ -111,17 +113,17 @@ function finishEvent(s,a,champion,placement){
  if((a.id!=='qschool'&&a.id!=='development')||champion==='P'||(a.id==='qschool'&&s.qAttempts>=3))s.completed.push(a.id);
  if(champion==='P')s.trophies.push({name:e.name,season:s.season});
  s.history.unshift({event:e.name,season:s.season,result:champion==='P'?'Kampioen':placement===1?'Finalist':placement===2?'Halve finale':placement===3?'Kwartfinale':'Uitgeschakeld',prize:amount,rank:playerRank(s),matches:a.results.length});
- s.history=s.history.slice(0,120);s.active=null;
+ s.history=s.history.slice(0,120);archiveDraw53(s,a,champion,e.name);s.active=null;
 }
-function simulateToEnd(s,field,rng,onLose){let f=field.slice();while(f.length>1){let next=[];for(let i=0;i<f.length;i+=2){const w=npcWin(s,f[i],f[i+1],rng),l=w===f[i]?f[i+1]:f[i];if(f.length===2&&s.active)s.active.finalist51=l;onLose?.(l,Math.log2(f.length));next.push(w);}f=next;}return f[0];}
+function simulateToEnd(s,field,rng,onLose){let f=field.slice();while(f.length>1){round53(s.active,f);let next=[];for(let i=0;i<f.length;i+=2){const w=npcWin(s,f[i],f[i+1],rng),l=w===f[i]?f[i+1]:f[i];result53(s.active,f,f[i],f[i+1],w);if(f.length===2&&s.active)s.active.finalist51=l;onLose?.(l,Math.log2(f.length));next.push(w);}f=next;}return f[0];}
 function plPoints(a,id,n){a.standings[id]=(a.standings[id]||0)+n;}
 function plAward(a,id,placement){plPoints(a,id,[5,3,2,0][placement]||0);}
 function endPLNight(s,a,champion,rng){
  plAward(a,champion,0);
- if(a.night<16){a.night++;a.round=0;a.field=shuffle(s.plSelection,rng);a.fixture++;a.matchId=null;return;}
+ if(a.night<16){a.night++;a.round=0;a.field=shuffle(s.plSelection,rng);round53(a);a.fixture++;a.matchId=null;return;}
  const top=Object.entries(a.standings).sort((x,y)=>y[1]-x[1]||rankOf(s,x[0]).rank-rankOf(s,y[0]).rank).map(x=>x[0]);
  if(!top.slice(0,4).includes('P')){finishEvent(s,a,top[0],top.indexOf('P'));return;}
- a.stage='playoffs';a.round=0;a.field=[top[0],top[3],top[1],top[2]];a.fixture++;a.matchId=null;
+ a.stage='playoffs';a.round=0;a.field=[top[0],top[3],top[1],top[2]];round53(a);a.fixture++;a.matchId=null;
 }
 export function recordResult(s,key,win,stats={},rng=Math.random){
  const f=fixture(s);if(!f||f.key!==key||typeof win!=='boolean'||s.claimed.includes(key))throw Error('Deze wedstrijd is niet actief of al verwerkt.');
@@ -130,23 +132,23 @@ export function recordResult(s,key,win,stats={},rng=Math.random){
  if(win)v.wins++;else v.losses++;log52(v,'P',f.opponentId,win?'P':f.opponentId,stats);
  a.results.push({key,win,opponent:f.opponent,opponentId:f.opponentId,round:f.round,night:f.night,avg:Number.isFinite(stats.avg)?stats.avg:null,score:String(stats.score||'').slice(0,32),finish:Number.isFinite(stats.finish)?stats.finish:0});
  const extra=ensure51(v);const rivalry=extra.rivals[f.opponentId]||(extra.rivals[f.opponentId]={wins:0,losses:0});rivalry[win?'wins':'losses']++;const major=extra.majors[a.id]||(extra.majors[a.id]={wins:0,losses:0,points:0,darts:0,highest:0});major[win?'wins':'losses']++;major.points+=Number.isFinite(stats.points)?Math.max(0,stats.points):0;major.darts+=Number.isFinite(stats.darts)?Math.max(0,stats.darts):0;major.highest=Math.max(major.highest,Number(stats.finish)||0);
- if(a.stage==='groups'){const opponent=f.opponentId,own=win?5:clamp(Math.round(Number(stats.ownLegs)||0),0,4),other=win?clamp(Math.round(Number(stats.otherLegs)||0),0,4):5;groupScore51(a,'P',opponent,own,other);a.groupIndex++;a.fixture++;a.matchId=null;if(a.groupIndex<2)return v;const [x,y]=a.groupOpponents;const w=npcWin(v,x,y,rng);groupScore51(a,x,y,w===x?5:Math.floor(rng()*5),w===y?5:Math.floor(rng()*5));const ownRanks=a.field.slice().sort((x,y)=>a.groupTable[y].wins-a.groupTable[x].wins||a.groupTable[y].diff-a.groupTable[x].diff||Number(a.groupMatches.find(m=>m.a===x&&m.b===y||m.a===y&&m.b===x)?.winner!==x)*2-1);const pairs=a.groups.filter(g=>!g.includes('P')).map(g=>shuffle(g,rng).slice(0,2)).concat([ownRanks.slice(0,2)]);const winners=pairs.map(p=>p[0]),seconds=pairs.map(p=>p[1]);seconds.push(seconds.shift());a.field=winners.flatMap((id,i)=>[id,seconds[i]]);if(!ownRanks.slice(0,2).includes('P')){const champion=simulateToEnd(v,a.field,rng,()=>{});finishEvent(v,a,champion,5);return v;}a.stage='knockout';a.round=0;return v;}
- const placement=Math.log2(a.field.length),next=[];
+ if(a.stage==='groups'){const opponent=f.opponentId,own=win?5:clamp(Math.round(Number(stats.ownLegs)||0),0,4),other=win?clamp(Math.round(Number(stats.otherLegs)||0),0,4):5;groupScore51(a,'P',opponent,own,other);a.groupIndex++;a.fixture++;a.matchId=null;if(a.groupIndex<2)return v;const [x,y]=a.groupOpponents;const w=npcWin(v,x,y,rng);groupScore51(a,x,y,w===x?5:Math.floor(rng()*5),w===y?5:Math.floor(rng()*5));const ownRanks=a.field.slice().sort((x,y)=>a.groupTable[y].wins-a.groupTable[x].wins||a.groupTable[y].diff-a.groupTable[x].diff||Number(a.groupMatches.find(m=>m.a===x&&m.b===y||m.a===y&&m.b===x)?.winner!==x)*2-1);const pairs=a.groups.filter(g=>!g.includes('P')).map(g=>shuffle(g,rng).slice(0,2)).concat([ownRanks.slice(0,2)]);const winners=pairs.map(p=>p[0]),seconds=pairs.map(p=>p[1]);seconds.push(seconds.shift());a.field=winners.flatMap((id,i)=>[id,seconds[i]]);a.stage='knockout';a.round=0;round53(a);if(!ownRanks.slice(0,2).includes('P')){const champion=simulateToEnd(v,a.field,rng,()=>{});finishEvent(v,a,champion,5);return v;}a.stage='knockout';a.round=0;return v;}
+ const placement=Math.log2(a.field.length),next=[];round53(a);
  for(let i=0;i<a.field.length;i+=2){
   const x=a.field[i],y=a.field[i+1],user=x==='P'||y==='P',w=user?(win?'P':x==='P'?y:x):npcWin(v,x,y,rng),loser=w===x?y:x;
-  if(a.field.length===2)a.finalist51=loser;
+  result53(a,a.field,x,y,w,user?stats.score:'');if(a.field.length===2)a.finalist51=loser;
   if(loser!=='P'){if(a.id==='pl'&&a.stage==='normal')plAward(a,loser,placement);else credit(v,loser,e.prizes[Math.min(placement,e.prizes.length-1)]||0,ranked);}
   next.push(w);
  }
  if(a.id==='pl'&&a.stage==='normal'){
   if(!win){plAward(a,'P',placement);const champion=simulateToEnd(v,next,rng,(id,place)=>plAward(a,id,place));endPLNight(v,a,champion,rng);}
   else if(next.length===1)endPLNight(v,a,'P',rng);
-  else{a.field=next;a.round++;a.fixture++;a.matchId=null;}
+  else{a.field=next;a.round++;round53(a);a.fixture++;a.matchId=null;}
   return v;
  }
  if(!win){const champion=simulateToEnd(v,next,rng,(id,place)=>credit(v,id,e.prizes[Math.min(place,e.prizes.length-1)]||0,ranked));credit(v,champion,e.prizes[0]||0,ranked);finishEvent(v,a,champion,placement);}
  else if(next.length===1)finishEvent(v,a,'P',0);
- else{a.field=next;a.round++;a.fixture++;a.matchId=null;}
+ else{a.field=next;a.round++;round53(a);a.fixture++;a.matchId=null;}
  return v;
 }
 export function newSeason(s,rng=Math.random){
@@ -187,7 +189,7 @@ export function selfTest(){
 
 export const SPONSORS51=[{name:'Vibe Sports',goal:1,bonus:2500},{name:'Neon Arrow',goal:2,bonus:7500},{name:'Arena Elite',goal:3,bonus:15000}];
 export function ensure51(s){return s.extra51||(s.extra51={champions:[],rankHistory:[],tourHistory:[],tour:{pro:{},euro:{}},rivals:{},majors:{},retirements:[],sponsor:null,press:null,reputation:0});}
-function groupScore51(a,x,y,xx,yy){const p=a.groupTable[x],q=a.groupTable[y];p.wins+=Number(xx>yy);q.wins+=Number(yy>xx);p.diff+=xx-yy;q.diff+=yy-xx;p.legs+=xx;q.legs+=yy;a.groupMatches.push({a:x,b:y,winner:xx>yy?x:y});}
+function groupScore51(a,x,y,xx,yy){const p=a.groupTable[x],q=a.groupTable[y];p.wins+=Number(xx>yy);q.wins+=Number(yy>xx);p.diff+=xx-yy;q.diff+=yy-xx;p.legs+=xx;q.legs+=yy;a.groupMatches.push({a:x,b:y,winner:xx>yy?x:y,score:xx+'–'+yy+' legs'});}
 export function signSponsor51(s,index){const v=copy(s),extra=ensure51(v),offer=offers52(v,SPONSORS51,playerRank(v))[index];if(!offer||(extra.sponsor&&(v.active||extra.sponsor.wins>0||extra.sponsor.paid)))throw Error('Kies één sponsor per seizoen.');extra.sponsor={...offer,wins:0,paid:false};return v;}
 export function answerPress51(s,answer){const v=copy(s),e=ensure51(v);if(!e.press||e.press.answer||!['sportief','zelfverzekerd','bescheiden'].includes(answer))throw Error('Geen open persconferentie.');e.press.answer=answer;e.reputation+=answer==='sportief'?2:1;return v;}
 export function validateSave51(s){if(!s||s.version!==50||!s.profile||!COUNTRIES.includes(s.profile.country)||typeof s.profile.name!=='string'||!s.profile.name.trim()||!finiteInt(s.profile.min,20,110)||!finiteInt(s.profile.max,s.profile.min,110)||!finiteInt(s.profile.start,2,1001)||!finiteInt(s.season,1,10000)||!Number.isFinite(s.wallet)||s.wallet<0||!Array.isArray(s.field)||s.field.length!==200||new Set(s.field.map(p=>p.id)).size!==200||!s.field.every(p=>typeof p.id==='string'&&p.id.startsWith('B')&&finiteInt(Number(p.id.slice(1)),1,200)&&typeof p.name==='string'&&COUNTRIES.includes(p.country)&&Array.isArray(p.earnings)&&p.earnings.length===2&&p.earnings.every(n=>Number.isFinite(n)&&n>=0))||!Array.isArray(s.earnings)||s.earnings.length!==2||!s.earnings.every(n=>Number.isFinite(n)&&n>=0)||!['completed','history','trophies','inventory','claimed'].every(k=>Array.isArray(s[k])))return false;if(s.active&&(!EVENTS.some(e=>e.id===s.active.id)||!Array.isArray(s.active.field)||!s.active.field.includes('P')||!Array.isArray(s.active.results)||!fixture(s)))return false;return true;}
@@ -202,4 +204,12 @@ export function selfTest51(){const out=[],t=(name,f)=>{try{out.push({name,pass:!
  t('Jeugdroute en Q-School',()=>{let s=base();s.profile.youth=true;if(qualifies(s,'qschool'))return false;s=beginEvent(s,'development',{},rng);for(let i=0;i<4;i++)s=recordResult(s,fixture(s).key,true,{},rng);return s.youthGraduated&&qualifies(s,'qschool');});
  t('Rankinghistorie en kaartverdediging',()=>{let s=base();s.cardUntil=1;s=newSeason(s,rng);return s.extra51.rankHistory.length===1&&qualifies(s,'qschool');});
  t('Back-up validatie',()=>validateSave51(base())&&!validateSave51({...base(),wallet:-1}));
+ return out;}
+
+export function integrationTests53(){const out=[...bracketTests53()],t=(name,f)=>{try{out.push({name,pass:!!f()});}catch(e){out.push({name,pass:false,error:e.message});}},base=()=>createCareer({name:'Test',country:'Nederland',min:40,max:50,start:501}),rng=()=>.42;
+ t('Q-School echte loting en finale',()=>{let s=beginEvent(base(),'qschool',{},rng);const first=s.active.brackets53[0].rounds[0].matches.map(m=>[m.a,m.b]);for(let i=0;i<4;i++)s=recordResult(s,fixture(s).key,true,{score:'5–2 legs'},rng);const a=s.bracketHistory53[0],rs=a.phases[0].rounds;return a.champion==='P'&&rs.length===4&&rs[0].matches.every(m=>m.winner===m.a||m.winner===m.b)&&JSON.stringify(first)===JSON.stringify(rs[0].matches.map(m=>[m.a,m.b]))&&rs.at(-1).matches[0].winner==='P';});
+ t('Verlies archiveert alle gesimuleerde rondes',()=>{let s=beginEvent(base(),'ukopen',{},rng);s=recordResult(s,fixture(s).key,false,{score:'1–6 legs'},rng);const r=s.bracketHistory53[0];return !s.active&&r.phases[0].rounds.length===6&&r.phases[0].rounds.every(q=>q.matches.every(m=>!!m.winner))&&r.champion!=='P';});
+ t('Elke volgende ronde komt uit echte winnaars',()=>{let s=beginEvent(base(),'ukopen',{},rng);s=recordResult(s,fixture(s).key,true,{},rng);const [a,b]=s.active.brackets53[0].rounds;return JSON.stringify(a.matches.map(m=>m.winner))===JSON.stringify(b.matches.flatMap(m=>[m.a,m.b]));});
+ t('Grand Slam groep blijft bewaard',()=>{let s=base();s.earnings=[1e7,0];s=beginEvent(s,'grand',{},rng);for(let i=0;i<2;i++)s=recordResult(s,fixture(s).key,true,{ownLegs:5,otherLegs:2},rng);return s.active.stage==='knockout'&&s.active.brackets53[0].initialSize===32&&s.active.groupMatches.length===3&&s.active.groupMatches[0].score==='5–2 legs';});
+ t('Premier League nieuwe loting per avond',()=>{let s=base();s.earnings=[1e7,0];s.plSelection=selectPremier(s,rng);s=beginEvent(s,'pl',{},rng);s=recordResult(s,fixture(s).key,false,{},rng);return s.active.night===2&&s.active.brackets53.length===2&&s.active.brackets53[0].rounds.length===3;});
  return out;}

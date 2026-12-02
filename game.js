@@ -4,7 +4,7 @@ import {twoClear51} from './career-engine.js';
 import {installTools51,toolTests51} from './match-tools51.js';
 const auth={getUser:async()=>null,signInWithRedirect:async()=>{throw Error('Online accounts zijn nog niet beschikbaar op deze website.');},signOut:async()=>{}};
 const api={get:async()=>{throw Error('Cloudservice niet beschikbaar');},post:async()=>{throw Error('Cloudservice niet beschikbaar');},delete:async()=>{throw Error('Cloudservice niet beschikbaar');}};
-function openOnline40(){const d=document.getElementById('migrationOnline50');d.showModal();}
+
 const $ = id => document.getElementById(id);
 const modes = {
   501: '501 vs Dartbot',
@@ -343,7 +343,7 @@ async function initialize(){
       status('Account verbonden.');
     }else{
       $('loginBtn').disabled=false;
-      $('loginBtn').hidden=true;$('storageDescription').textContent='Resultaten worden lokaal in deze browser opgeslagen.';status('Lokale editie · online accounts komen nog niet mee.');
+      $('loginBtn').hidden=true;$('storageDescription').textContent='Resultaten worden lokaal in deze browser opgeslagen.';status('Lokale editie · alles wordt op dit apparaat bewaard.');
     }
   }catch{
     user=null;ready=true;
@@ -2226,7 +2226,7 @@ $('callerGlobalVolume').oninput=()=>{callerVolume=Number($('callerGlobalVolume')
 $('callerGlobalTest').onclick=()=>announce(['One hundred and eighty!','You require one hundred and fifty','Game shot!']);
 $('callerToggle').addEventListener('click',()=>{$('callerGlobal').checked=callerEnabled;});
 $('callerVolume').addEventListener('input',()=>{$('callerGlobalVolume').value=callerVolume;});
-function connection23(){$('connection23').textContent=navigator.onLine?'● Online':'○ Offline';$('connection23').classList.toggle('offline23',!navigator.onLine);}
+function connection23(){$('connection23').textContent='LOKALE EDITIE';$('connection23').classList.remove('offline23');}
 window.addEventListener('online',connection23);window.addEventListener('offline',connection23);connection23();
 let confirmAction23=null;
 function openConfirm23(score,finish,available,callback,opts={}){
@@ -2854,7 +2854,7 @@ function renderTiles30(root,choose){
  const grid=$30('div',undefined,'tiles30');
  const cards=[
   ['MATCH','Speel X01 · solo, vriend of dartbot','◎','red',()=>openLibrary('x01')],
-  ['ONLINE MATCH','Online spelen · open de bestaande editie','↔','green',()=>void openOnline40()],
+
   ['CRICKET','Cricket & Tactics · sluit je nummers','⊗','orange',()=>openLibrary('cricket22')],
   ['CHECKOUTS','121, Big Fish, Random Checkout en meer','↗','green',()=>choose(1)],
   ['DUBBELS','Bob’s 27, Around the Clock en Target Practice','◉','blue',()=>choose(2)],
@@ -3356,7 +3356,7 @@ $('uAttemptsLabel').append(quickAttempts40);
 const setup40=$30('section',undefined,'studioSection setup40');
 setup40.append($30('h3','Match presets'),button30('WK-style · best of 5 legs per set',()=>{openUnified22('x01');$('uOpp').value='bot';$('uStart').value='501';$('uHandicap').checked=false;$('uIn').value='straight';$('uOut').value='double';$('uFormat').value='best';$('uLegs').value='5';$('uSets').value='3';$('uInput').value='number';configureU();saveMatchPrefs23();}),'primary');
 setup40.append(button30('Big Fish Race · 170 tegen 170',()=>{openUnified22('x01');$('uOpp').value='bot';$('uHandicap').checked=true;$('uOwnScore').value='170';$('uOtherScore').value='170';$('uIn').value='straight';$('uOut').value='double';$('uInput').value='number';configureU();saveMatchPrefs23();}));
-setup40.append(button30('Online privékamer',()=>void openOnline40()));
+
 $('matchSummary23').after(setup40);
 const custom40=$30('section',undefined,'studioSection');custom40.innerHTML='<h3>Training Creator</h3><p class="muted">Bewaar je eigen training en gebruik de bestaande game-engine.</p><label>Naam <input id="trainingName40" maxlength="28" placeholder="Mijn checkouttraining"></label><label>Type <select id="trainingType40"><option value="custom">Checkout</option><option value="target">Doelvak</option></select></label><label id="trainingRestLabel40">Finish <input id="trainingRest40" type="number" min="2" max="170" value="81"></label><label id="trainingHitLabel40" hidden>Doelvak <select id="trainingHit40"></select></label><label>Aantal pogingen / darts <input id="trainingLimit40" type="number" min="1" max="100" value="10"></label><button id="trainingSave40" class="primary">Training opslaan</button><p id="trainingStatus40"></p><div id="trainingList40"></div>';
 $('coachPanel').append(custom40);
@@ -3476,13 +3476,14 @@ const testBase51=selfTests30;selfTests30=function(){return [...testBase51(),...t
 
 /* 5.2 shell — original game nodes and storage retained. */
 const nav52=navigate;
-function markNav52(id){for(const b of document.querySelectorAll('.top nav .nav')){b.classList.toggle('active',b.id===id);if(b.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+const more53=$('moreMenu53');more53.addEventListener('click',e=>{if(e.target.closest('button'))more53.open=false;});
+function markNav52(id){more53.classList.toggle('active53',id==='labNav'||id==='profileNav');for(const b of document.querySelectorAll('.top nav .nav')){b.classList.toggle('active',b.id===id);if(b.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
 navigate=function(page){if(tools51.locked()&&page!=='lab')return;if(page==='practice52'||page==='play52'){librarySection52=page==='practice52'?'practice':'play';libraryGroup=-1;onlyFavorites22=false;$('librarySearch').value='';$('favoriteQuick').textContent=tr23('Favorieten','Favorites');nav52('home');$('homePanel').hidden=true;$('modes').hidden=false;$('libraryHeading52').textContent=page==='practice52'?tr23('Trainingen','Practice'):tr23('Wedstrijden','Matches');markNav52(page==='practice52'?'practiceNav52':'trainNav');return;}if(page==='home'){librarySection52='all';libraryGroup=-1;onlyFavorites22=false;$('librarySearch').value='';}nav52(page);if(page==='home')$('modes').hidden=true;markNav52(({home:'homeNav',training:'trainNav',stats:'statsNav',profile:'profileNav',lab:'labNav'})[page]);};
 const show52=showLabCard;showLabCard=function(card){if(tools51.locked()&&card!==$('unifiedPanel'))return;show52(card);if(card.id==='career50')markNav52('careerNav52');else if(card.id==='unifiedPanel')markNav52('trainNav');else if(librarySection52==='practice'&&card.id!=='dataPanel'&&card.id!=='coachPanel')markNav52('practiceNav52');};
 $('practiceNav52').onclick=()=>navigate('practice52');$('careerNav52').onclick=()=>{if(!tools51.locked())career50.open();};
-for(const [title,desc,icon,fn] of [['Spelen','X01, cricket en lokale wedstrijden','501',()=>navigate('play52')],['Trainen','Checkouts, dubbels en scoring','D20',()=>navigate('practice52')],['Road to Glory','Bouw jouw dartcarrière','♜',()=>{if(!tools51.locked())career50.open();}],['Statistieken','Bekijk je persoonlijke progressie','▥',()=>navigate('stats')],['Tools','Toernooien, coach en calculator','↗',()=>{if(!tools51.locked())showToolLibrary23();}],['Online spelen','Open de bestaande online editie','↔',()=>void openOnline40()]]){const b=button30('',fn,'dv52-homecard');b.append($30('span',icon),$30('strong',title),$30('small',desc));$('homeLinks52').append(b);}
+for(const [title,desc,icon,fn] of [['Spelen','X01, cricket en lokale wedstrijden','501',()=>navigate('play52')],['Trainen','Checkouts, dubbels en scoring','D20',()=>navigate('practice52')],['Road to Glory','Bouw jouw dartcarrière','♜',()=>{if(!tools51.locked())career50.open();}],['Statistieken','Bekijk je persoonlijke progressie','▥',()=>navigate('stats')],['Tools','Toernooien, coach en calculator','↗',()=>{if(!tools51.locked())showToolLibrary23();}]]){const b=button30('',fn,'dv52-homecard');b.append($30('span',icon),$30('strong',title),$30('small',desc));$('homeLinks52').append(b);}
 const panel52=$('qualityPrefs');for(const [title,ids] of [['Weergave & toegankelijkheid',['appLanguage','largeTextSetting','contrastSetting']],['Wedstrijd & invoer',['confirm180Setting','botSpeedSetting','checkoutStyle23','awake29','awakeStatus29']],['Audio & mastercaller',['requireSetting','callerGlobal','callerGlobalVolume','callerRate27','callerVoice27','voiceNotice27','crowd23','effects23','callerGlobalTest']]]){const d=$30('details',undefined,'dv52-settings');d.append($30('summary',title));for(const id of ids){const el=$(id);if(el)d.append(el.closest('label')||el);}panel52.append(d);}
-$('profile').querySelector('h1').textContent='Instellingen & profiel';$('accountPrivacy').textContent='Deze GitHub-editie bewaart resultaten en instellingen in deze browser.';const old52=$('accountPrivacy').nextElementSibling;if(old52?.tagName==='P')old52.textContent='Online spelen blijft beschikbaar via de bestaande online editie.';
+$('profile').querySelector('h1').textContent='Instellingen & profiel';$('accountPrivacy').textContent='Deze GitHub-editie bewaart resultaten en instellingen in deze browser.';const old52=$('accountPrivacy').nextElementSibling;if(old52?.tagName==='P')old52.textContent='Je speelt solo, tegen de dartbot of lokaal met vrienden.';
 $('challengeMake52').onclick=()=>{try{$('challengeCode52').value=encode52(Number($('customTarget').value),Number($('customAttempts').value));$('challengeStatus52').textContent='Deel deze code met een vriend; scores blijven lokaal.';}catch(e){$('challengeStatus52').textContent=e.message;}};
 $('challengeLoad52').onclick=()=>{try{const c=decode52($('challengeCode52').value);$('customTarget').value=String(c.target);$('customAttempts').value=String(c.attempts);$('drillStart').click();$('challengeStatus52').textContent='Uitdaging geladen.';}catch(e){$('challengeStatus52').textContent=e.message;}};
 const renderLab52=renderLab;renderLab=function(){renderLab52();$('challenge52').hidden=$('drillKind').value!=='custom';};$('drillKind').addEventListener('change',()=>{$('challenge52').hidden=$('drillKind').value!=='custom';});
