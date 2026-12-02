@@ -53,7 +53,7 @@ export function createCareerUI(bridge){
   if(currentMatch())throw Error('Hervat je bestaande wedstrijd.');
   saving=true;pending=f;try{const id=bridge.play(f,s.profile);if(!id)throw Error('Scorebord kon niet starten.');const next=JSON.parse(JSON.stringify(s));next.active.matchId=id;if(!save(next))throw Error(notice);notice='';}finally{pending=null;saving=false;}
  }
- function attach(g){if(pending){g.career50={key:pending.key,partnerAuto:pending.partnerAuto,partnerAvg:pending.partnerAvg,event:pending.event,round:pending.round};g.botProfile30=null;g.botStyle='consistent';g.avg=pending.avg;}}
+ function attach(g){if(pending){g.career50={key:pending.key,partnerAuto:pending.partnerAuto,partnerAvg:pending.partnerAvg,event:pending.event,round:pending.round,tiebreak:!!pending.format.tiebreak};g.botProfile30=null;g.botStyle='consistent';g.avg=pending.avg;}}
  function capture(g){
   if(!s?.active||!g?.done||!g.career50||g.career50.key!==fixture(s)?.key)return false;
   const metrics=bridge.metrics(g),next=recordResult(s,g.career50.key,g.winner===0,metrics);
@@ -105,7 +105,7 @@ export function createCareerUI(bridge){
  const rivals=Object.entries(e.rivals).sort((a,b)=>(b[1].wins+b[1].losses)-(a[1].wins+a[1].losses));body.append(card('Rivaliteiten',rivals.length?rivals.map(([id,v])=>node('p',name(id)+' · '+v.wins+'W / '+v.losses+'L'+(v.wins+v.losses>=3?' · RIVAAL':''))):node('p','Speel wedstrijden om rivalen te krijgen.')));
  body.append(card('Statistieken per major',Object.keys(e.majors).length?Object.entries(e.majors).map(([id,v])=>node('p',(EVENTS.find(x=>x.id===id)?.name||id)+' · '+v.wins+'W / '+v.losses+'L · '+(v.darts?(3*v.points/v.darts).toFixed(2):'—')+' AVG · hoogste finish '+v.highest)):node('p','Nog geen resultaten.')));
  const hall=new Map();for(const x of e.champions)hall.set(x.champion,(hall.get(x.champion)||0)+1);body.append(card('Hall of Fame',hall.size?[...hall.entries()].sort((a,b)=>b[1]-a[1]).map(([id,n])=>node('p','🏆 '+name(id)+' · '+n+' titels')):node('p','Nog geen kampioenen.')));
- body.append(card('Toernooihistorie',e.champions.length?e.champions.map(x=>node('p','S'+x.season+' · '+x.event+' · '+name(x.champion)+' verslaat '+name(x.finalist))):node('p','Nog geen toernooien.')));
+ body.append(card('Toernooihistorie',e.champions.length?e.champions.map(x=>node('p','S'+x.season+' · '+x.event+' · '+(x.championName||name(x.champion))+' verslaat '+(x.finalistName||name(x.finalist)))):node('p','Nog geen toernooien.')));
  body.append(card('Tour updates',e.retirements.length?e.retirements.slice().reverse().map(x=>node('p','S'+x.season+' · '+x.name+' stopt; nieuwe speler neemt plaats in.')):node('p','AI-spelers ontwikkelen hun vorm per seizoen.')));
  }
  function historyTab(){body.append(card('Carrièrearchief',s.history.length?s.history.map(r=>node('p','S'+r.season+' · '+r.event+' · '+r.result+' · '+cash(r.prize)+' virtueel · #'+r.rank)):node('p','Nog geen afgeronde toernooien.')));}
