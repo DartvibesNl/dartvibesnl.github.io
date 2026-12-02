@@ -1,3 +1,4 @@
+import {encode52,decode52,tests52} from './career52.js';
 import {createCareerUI} from './career-ui.js';
 import {twoClear51} from './career-engine.js';
 import {installTools51,toolTests51} from './match-tools51.js';
@@ -1018,7 +1019,7 @@ $('safehouseValue').addEventListener('change',configureSafehouse);
 $('randomRange').addEventListener('change',()=>{resetRandom();start();});
 $('randomDarts').addEventListener('change',()=>{resetRandom();start();});
 $('homeNav').addEventListener('click',()=>navigate('home'));
-$('trainNav').addEventListener('click',()=>{if(coach22.match&&!coach22.match.done){showLabCard($('unifiedPanel'));$('uKind').value=coach22.match.kind;configureU();$('unifiedPanel').classList.add('playing22');renderU();}else navigate('home');});
+$('trainNav').addEventListener('click',()=>{if(coach22.match&&!coach22.match.done){showLabCard($('unifiedPanel'));$('uKind').value=coach22.match.kind;configureU();$('unifiedPanel').classList.add('playing22');renderU();}else navigate('play52');});
 $('statsNav').addEventListener('click',()=>navigate('stats'));
 $('profileNav').addEventListener('click',()=>navigate('profile'));
 $('labNav').addEventListener('click',()=>navigate('lab'));
@@ -1149,12 +1150,13 @@ function koRound(names){const matches=[];for(let i=0;i<names.length;i+=2)matches
 $('tournamentStart').addEventListener('click',()=>{
   const names=$('tournamentNames').value.split(/\r?\n/).map(x=>x.trim().slice(0,24)).filter(Boolean);
   if(names.length<2||names.length>16||new Set(names.map(x=>x.toLowerCase())).size!==names.length){$('tournamentBoard').textContent='Gebruik 2–16 unieke bijnamen.';return;}
+  if($('tournamentShuffle52').checked)for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
   const type=$('tournamentType').value,matches=type==='ko'?koRound(names):names.flatMap((a,i)=>names.slice(i+1).map(b=>({a,b,winner:null})));
-  lab.tournament={type,names,round:1,matches,completed:[]};saveLab();renderTournament();
+  lab.tournament={type,names,round:1,matches,completed:[],title52:$('tournamentName52').value.trim().slice(0,40)||'Eigen toernooi',legs52:clampInt($('tournamentLegs52').value,1,25,3)};saveLab();renderTournament();
 });
 function renderTournament(){
   const box=$('tournamentBoard');box.replaceChildren();const t=lab.tournament;if(!t)return;
-  const title=document.createElement('h3');title.textContent=t.type==='ko'?'Ronde '+t.round:'Poule';box.append(title);
+  const title=document.createElement('h3');title.textContent=(t.title52||'Eigen toernooi')+' · '+(t.type==='ko'?'Ronde '+t.round:'Poule')+' · first to '+(t.legs52||3)+' legs (handmatige uitslagen)';box.append(title);
   t.matches.forEach((m,i)=>{
     const row=document.createElement('div');row.className='tournamentRow';
     const name=document.createElement('span');name.textContent=m.a+' vs '+(m.b||'bye');row.append(name);
@@ -1483,6 +1485,7 @@ const library21=[
  ['goal','Trainingsplanner',6,'Bewaar je trainingsdoel en plan.','tool']
 ];
 const entry21=id=>library21.find(g=>g[0]===id)||newLibrary22.find(g=>g[0]===id);
+let librarySection52='all';
 let prefs={first:'D20',second:'D16',accent:'#f6d54d',favorite:'solo',opponents:[],botName:'Dartbot',botStyle:'balanced'},libraryGroup=-1,restoringGame=false,activeExtra='cricket';
 let ext={results:[],double:{},game:null},extraUndo=[],replayIndex=0;
 function preferredDoubles(){return [prefs.first,prefs.second].filter(Boolean);}
@@ -1510,7 +1513,7 @@ $('opponentPicker').addEventListener('change',()=>{if(!$('opponentPicker').value
 function renderLibrary(){
   const tabs=$('libraryTabs'),root=$('gameLibrary'),q=$('librarySearch').value.trim().toLowerCase();
   tabs.replaceChildren();root.replaceChildren();
-  const all=visibleLibrary22(),categoryMode=libraryGroup===-1&&!q&&!onlyFavorites22;
+  const all=visibleLibrary22().filter(g=>librarySection52==='practice'?[1,2,3,4].includes(g[2]):librarySection52==='play'?g[2]===0:true),categoryMode=libraryGroup===-1&&!q&&!onlyFavorites22;
   $('modes').classList.toggle('categoryOverview26',categoryMode);
   $('modes').classList.toggle('categoryList26',!categoryMode);
   const namesEn=['Matches','Checkouts','Doubles','Scoring','Tactical','Your darts career','Tools'];
@@ -1518,7 +1521,7 @@ function renderLibrary(){
   const icons=['501','170','D20','180','///','🏆','⚙'];
   function choose(i){libraryGroup=i;onlyFavorites22=false;$('favoriteQuick').textContent=tr23('Favorieten','Favorites');$('librarySearch').value='';renderLibrary();window.scrollTo({top:0,behavior:'instant'});}
   if(categoryMode){
-    if(renderTiles30(root,choose))return;
+    if(librarySection52==='all'&&renderTiles30(root,choose))return;
     const grid=document.createElement('div');grid.className='categoryGrid26';
     groups21.forEach((group,i)=>{
       const entries=all.filter(g=>g[2]===i);if(!entries.length)return;
@@ -3468,7 +3471,23 @@ const rematch51=$('uRematch').onclick;$('uRematch').onclick=()=>{tools51.rematch
 const navigate51=navigate;navigate=function(page){if(tools51.locked()&&page!=='lab')return;return navigate51(page);};
 const showLab51=showLabCard;showLabCard=function(card){if(tools51.locked()&&card!==$('unifiedPanel'))return;return showLab51(card);};
 const render51=renderU;renderU=function(){render51();tools51.refresh();const g=coach22.match;if(g?.career50?.tiebreak&&!g.done&&!$('uGame').hidden&&g.players.some(p=>p.legWins>=g.firstTo-1))$('uMessage').textContent+=' · Matchplay: 2 legs verschil; sudden death bij '+(g.firstTo+2)+'–'+(g.firstTo+2);};
-const testBase51=selfTests30;selfTests30=function(){return [...testBase51(),...toolTests51()];};
+const testBase51=selfTests30;selfTests30=function(){return [...testBase51(),...toolTests51(),...tests52()];};
+
+
+/* 5.2 shell — original game nodes and storage retained. */
+const nav52=navigate;
+function markNav52(id){for(const b of document.querySelectorAll('.top nav .nav')){b.classList.toggle('active',b.id===id);if(b.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+navigate=function(page){if(tools51.locked()&&page!=='lab')return;if(page==='practice52'||page==='play52'){librarySection52=page==='practice52'?'practice':'play';libraryGroup=-1;onlyFavorites22=false;$('librarySearch').value='';$('favoriteQuick').textContent=tr23('Favorieten','Favorites');nav52('home');$('homePanel').hidden=true;$('modes').hidden=false;$('libraryHeading52').textContent=page==='practice52'?tr23('Trainingen','Practice'):tr23('Wedstrijden','Matches');markNav52(page==='practice52'?'practiceNav52':'trainNav');return;}if(page==='home'){librarySection52='all';libraryGroup=-1;onlyFavorites22=false;$('librarySearch').value='';}nav52(page);if(page==='home')$('modes').hidden=true;markNav52(({home:'homeNav',training:'trainNav',stats:'statsNav',profile:'profileNav',lab:'labNav'})[page]);};
+const show52=showLabCard;showLabCard=function(card){if(tools51.locked()&&card!==$('unifiedPanel'))return;show52(card);if(card.id==='career50')markNav52('careerNav52');else if(card.id==='unifiedPanel')markNav52('trainNav');else if(librarySection52==='practice'&&card.id!=='dataPanel'&&card.id!=='coachPanel')markNav52('practiceNav52');};
+$('practiceNav52').onclick=()=>navigate('practice52');$('careerNav52').onclick=()=>{if(!tools51.locked())career50.open();};
+for(const [title,desc,icon,fn] of [['Spelen','X01, cricket en lokale wedstrijden','501',()=>navigate('play52')],['Trainen','Checkouts, dubbels en scoring','D20',()=>navigate('practice52')],['Road to Glory','Bouw jouw dartcarrière','♜',()=>{if(!tools51.locked())career50.open();}],['Statistieken','Bekijk je persoonlijke progressie','▥',()=>navigate('stats')],['Tools','Toernooien, coach en calculator','↗',()=>{if(!tools51.locked())showToolLibrary23();}],['Online spelen','Open de bestaande online editie','↔',()=>void openOnline40()]]){const b=button30('',fn,'dv52-homecard');b.append($30('span',icon),$30('strong',title),$30('small',desc));$('homeLinks52').append(b);}
+const panel52=$('qualityPrefs');for(const [title,ids] of [['Weergave & toegankelijkheid',['appLanguage','largeTextSetting','contrastSetting']],['Wedstrijd & invoer',['confirm180Setting','botSpeedSetting','checkoutStyle23','awake29','awakeStatus29']],['Audio & mastercaller',['requireSetting','callerGlobal','callerGlobalVolume','callerRate27','callerVoice27','voiceNotice27','crowd23','effects23','callerGlobalTest']]]){const d=$30('details',undefined,'dv52-settings');d.append($30('summary',title));for(const id of ids){const el=$(id);if(el)d.append(el.closest('label')||el);}panel52.append(d);}
+$('profile').querySelector('h1').textContent='Instellingen & profiel';$('accountPrivacy').textContent='Deze GitHub-editie bewaart resultaten en instellingen in deze browser.';const old52=$('accountPrivacy').nextElementSibling;if(old52?.tagName==='P')old52.textContent='Online spelen blijft beschikbaar via de bestaande online editie.';
+$('challengeMake52').onclick=()=>{try{$('challengeCode52').value=encode52(Number($('customTarget').value),Number($('customAttempts').value));$('challengeStatus52').textContent='Deel deze code met een vriend; scores blijven lokaal.';}catch(e){$('challengeStatus52').textContent=e.message;}};
+$('challengeLoad52').onclick=()=>{try{const c=decode52($('challengeCode52').value);$('customTarget').value=String(c.target);$('customAttempts').value=String(c.attempts);$('drillStart').click();$('challengeStatus52').textContent='Uitdaging geladen.';}catch(e){$('challengeStatus52').textContent=e.message;}};
+const renderLab52=renderLab;renderLab=function(){renderLab52();$('challenge52').hidden=$('drillKind').value!=='custom';};$('drillKind').addEventListener('change',()=>{$('challenge52').hidden=$('drillKind').value!=='custom';});
+const attach52=career50.attach;career50.attach=function(g){attach52(g);if(g.career50)g.career50.atmosphere52=g.career50.round==='Finale'?'FINAL':g.career50.event.includes('World Championship')?'WORLD':'TOUR';};
+const renderU52=renderU;renderU=function(){renderU52();const g=coach22.match;$('unifiedPanel').dataset.atmosphere52=g?.career50?.atmosphere52||'';if(g?.career50&&!$('uGame').hidden&&$('matchTitle26'))$('matchTitle26').textContent=g.career50.event+' · '+g.career50.round;};
 
 void initialize();
 
