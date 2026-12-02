@@ -3,7 +3,7 @@ export function caller60(part,base=1.22,volume=65,intensity=1,arena=true){
  const s=String(part).toLowerCase().replace(/[^a-z ]/g,'').trim(),small=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
  const words=n=>n<20?small[n]:n<100?tens[Math.floor(n/10)]+(n%10?' '+small[n%10]:''):'one hundred'+(n>100?' and '+words(n-100):'');
  const n=s==='no score'?0:Array.from({length:181},(_,i)=>i).find(i=>words(i)===s);
- const clamp=(n,l,h)=>Math.max(l,Math.min(h,n)),i=arena?clamp(Number(intensity)||0,0,1):0,high=n===undefined?(/game shot/i.test(s)?.85:0):Math.max(0,Math.min(1,(n-30)/150));
+ const clamp=(n,l,h)=>Math.max(l,Math.min(h,n)),i=arena&&(n!==undefined||/game shot/i.test(s))?clamp(Number(intensity)||0,0,1):0,high=n===undefined?(/game shot/i.test(s)?.85:0):Math.max(0,Math.min(1,(n-30)/150));
  return {score:n,rate:clamp(base*(1-i*(.12+.46*high)),.45,2),volume:clamp(volume/100*(1-i*.52*(1-high)),0,1),pitch:1+i*high*.06};
 }
 export function localDate60(value){if(typeof value!=='string')return null;const m=value.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);if(m){const d=new Date(+m[3],+m[2]-1,+m[1]);return Number.isFinite(+d)?d:null;}const d=new Date(value);return Number.isFinite(+d)?d:null;}
@@ -27,7 +27,7 @@ export function coreTests60(){const out=[],t=(name,f)=>{try{out.push({name,pass:
  t('Caller 26 < 60 < 100 < 140 < 180 volume',()=>{let a=['twenty six','sixty','one hundred','one hundred and forty','one hundred and eighty!'].map(x=>caller60(x));return a.every((v,i)=>!i||v.volume>=a[i-1].volume)&&a[4].volume>a[1].volume;});
  t('Caller 180 langzamer dan 60',()=>caller60('one hundred and eighty!').rate<caller60('sixty').rate);
  t('Caller respecteert maximum en classic',()=>caller60('one hundred and eighty!',1,30).volume<=.3&&caller60('sixty',1,30,1,false).rate===1);
- t('Geen score verwarren met require',()=>caller60('You require one hundred and forty').score===undefined);
+ t('Geen score verwarren met require',()=>caller60('You require one hundred and forty').score===undefined&&caller60('You require one hundred and forty',1,65).volume===.65);
  t('Week maandag en jaargrens',()=>period60('week',new Date(2026,0,1))[0].getDate()===29);
  t('Wrapped gewogen gemiddelde',()=>wrapped60([{date:'1-12-2026',darts:3,points:60},{date:'2-12-2026',darts:6,points:180}],'month',new Date(2026,11,2)).avg===80);
  t('Perfect leg',()=>{let s=gameState60('perfect60');s=gameStep60(s,180);s=gameStep60(s,180);s=gameStep60(s,141,true);return s.done&&s.rest===0&&s.darts===9;});

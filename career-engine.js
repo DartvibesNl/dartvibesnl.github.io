@@ -132,7 +132,7 @@ function endPLNight(s,a,champion,rng){
 }
 export function recordResult(s,key,win,stats={},rng=Math.random){
  const f=fixture(s);if(!f||f.key!==key||typeof win!=='boolean'||s.claimed.includes(key))throw Error('Deze wedstrijd is niet actief of al verwerkt.');
- const v=copy(s),a=v.active,e=eventOf(a.id),ranked=!['qschool','development','exhibition','pl','worldcup','international'].includes(a.id);
+ const v=copy(s),a=v.active,e=eventOf(a.id);checkpoint60(v);const ranked=!['qschool','development','exhibition','pl','worldcup','international'].includes(a.id);
  v.claimed.push(key);if(v.claimed.length>800)v.claimed.shift();
  if(win)v.wins++;else v.losses++;log52(v,'P',f.opponentId,win?'P':f.opponentId,stats);
  a.results.push({key,win,opponent:f.opponent,opponentId:f.opponentId,round:f.round,night:f.night,avg:Number.isFinite(stats.avg)?stats.avg:null,score:String(stats.score||'').slice(0,32),finish:Number.isFinite(stats.finish)?stats.finish:0});
