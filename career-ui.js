@@ -149,9 +149,9 @@ export function createCareerUI(bridge){
    for(const [i,m] of r.matches.entries()){const cell=node('div',null,'bracketCell53'+(ci===cols.length-1?' final53':'')+(i%2===0?' first53':' second53'));const span=2**(ci+1);cell.style.gridRow=(i*span+1)+' / span '+span;
     const match=node('div',null,'bracketMatch53'+(m.a==='P'||m.b==='P'?' mine53':'')+(m.winner?' complete53':'')+(active&&r.size===active.field.length&&!m.winner&&(m.a==='P'||m.b==='P')?' current53':''));
     for(const id of [m.a,m.b]){const row=node('div',null,'bracketPlayer53'+(id==='P'?' self53':'')+(id&&m.winner===id?' winner53':'')+(id&&m.winner&&m.winner!==id?' loser53':'')+(!id?' pending53':''));row.append(node('span',id?(names[id]||id):'Nog te bepalen'),node('b',id&&m.winner===id?'✓':''));match.append(row);}
-    if(m.score)match.append(node('small',m.score,'bracketScore53'));cell.append(match);ladder.append(cell);}
+    if(m.score)match.append(node('small',(m.a==='P'||m.b==='P'?'Jij: ':'')+m.score,'bracketScore53'));cell.append(match);ladder.append(cell);}
    col.append(ladder);board.append(col);
-  }scroll.append(board);panel.append(scroll);
+  }scroll.append(board);if(active){const jump=button('Naar mijn wedstrijd ↓',()=>{const match=board.querySelector('.current53');if(!match)return;const m=match.getBoundingClientRect(),r=scroll.getBoundingClientRect();scroll.scrollLeft+=m.left-r.left-(scroll.clientWidth-m.width)/2;scroll.scrollTop+=m.top-r.top-(scroll.clientHeight-m.height)/2;},'bracketJump53');panel.append(jump);}panel.append(scroll);
   const last=cols.at(-1).matches[0];if(last?.winner)panel.append(node('div','🏆 '+(names[last.winner]||last.winner)+' · '+(draw.key.startsWith('night-')?'Winnaar speelavond':'Winnaar bracket'),'bracketChampion53'));
   return panel;
  }
