@@ -3,7 +3,7 @@ import {installMenu61} from './menu61.js';
 import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
 import {createCareerUI} from './career-ui.js';
-import {twoClear51,selfTest,selfTest51,integrationTests53,fullTests60} from './career-engine.js';
+import {twoClear51,selfTest,selfTest51,integrationTests53,fullTests60,fullTests61} from './career-engine.js';
 import {installTools51,toolTests51} from './match-tools51.js';
 const auth={getUser:async()=>null,signInWithRedirect:async()=>{throw Error('Online accounts zijn nog niet beschikbaar op deze website.');},signOut:async()=>{}};
 const api={get:async()=>{throw Error('Cloudservice niet beschikbaar');},post:async()=>{throw Error('Cloudservice niet beschikbaar');},delete:async()=>{throw Error('Cloudservice niet beschikbaar');}};
@@ -3411,8 +3411,8 @@ const career50=createCareerUI({
   const prior=coach22.match?.id;
   openUnified22('x01');$('uKind').value='x01';$('uOpp').value='bot';$('uName').value=p.name;$('uOther').value=f.opponent;$('uPartner').value=f.partner||'';$('uOtherPartner').value=f.opponentPartner||'';
   $('uStart').value=[301,501,701].includes(f.start)?String(f.start):'custom';$('uCustomStart').value=String(f.start);$('uHandicap').checked=false;
-  $('uIn').value=f.format.doubleIn?'double':'straight';$('uOut').value='double';$('uFormat').value='first';$('uLegs').value=String(f.format.legs);$('uSets').value=String(f.format.sets);
-  $('uStarter').value='0';$('uInput').value='number';$('uAutoBot').checked=false;$('uBotLevel').value='custom';$('uCustomAvg').value=String(f.avg);$('uBotStyle').value='consistent';
+  $('uIn').value=f.format.doubleIn?'double':'straight';$('uOut').value=f.out||'double';$('uFormat').value='first';$('uLegs').value=String(f.format.legs);$('uSets').value=String(f.format.sets);
+  $('uStarter').value='0';$('uInput').value='number';$('uAutoBot').checked=false;$('uBotLevel').value='custom';$('uCustomAvg').value=String(f.avg);$('uBotStyle').value=f.botStyle||'consistent';
   if($('botProfile30'))$('botProfile30').value='';configureU();uNewGame();
   return coach22.match?.id!==prior&&coach22.match?.career50?.key===f.key?coach22.match.id:null;
  },
@@ -3491,7 +3491,7 @@ const renderLab52=renderLab;renderLab=function(){renderLab52();$('challenge52').
 const attach52=career50.attach;career50.attach=function(g){attach52(g);if(g.career50)g.career50.atmosphere52=g.career50.round==='Finale'?'FINAL':g.career50.event.includes('World Championship')?'WORLD':'TOUR';};
 const renderU52=renderU;renderU=function(){renderU52();const g=coach22.match;$('unifiedPanel').dataset.atmosphere52=g?.career50?.atmosphere52||'';if(g?.career50&&!$('uGame').hidden&&$('matchTitle26'))$('matchTitle26').textContent=g.career50.event+' · '+g.career50.round;};
 
-const hub60=install60({el:$30,button:button30,history:()=>history,logs:()=>coach22.logs,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler',avatar:settings30.avatar40||'',country:readLocal(storageKey()+'-country60','Nederland')}),navigate:page=>navigate(page),show:root=>showLabCard(root),mount:root=>$('labGrid').append(root),openGame:id=>openLibrary(id),library:()=>visibleLibrary22(),possible:n=>possible[3].has(n),possibleFinish:(n,k,fin)=>possibleVisit23(n,k,'straight','double',fin),caller:parts=>announce(parts),locked:()=>tools51.locked(),test:()=>[...selfTests30(),...coreTests60(),...coreTests61(),...selfTest(),...selfTest51(),...integrationTests53(),...fullTests60()]});
+const hub60=install60({el:$30,button:button30,history:()=>history,logs:()=>coach22.logs,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler',avatar:settings30.avatar40||'',country:readLocal(storageKey()+'-country60','Nederland')}),navigate:page=>navigate(page),show:root=>showLabCard(root),mount:root=>$('labGrid').append(root),openGame:id=>openLibrary(id),library:()=>visibleLibrary22(),possible:n=>possible[3].has(n),possibleFinish:(n,k,fin)=>possibleVisit23(n,k,'straight','double',fin),caller:parts=>announce(parts),locked:()=>tools51.locked(),test:()=>[...selfTests30(),...coreTests60(),...coreTests61(),...selfTest(),...selfTest51(),...integrationTests53(),...fullTests60(),...fullTests61()]});
 const oldLib60=renderLibrary;renderLibrary=function(){oldLib60();if(librarySection52==='practice'&&libraryGroup===-1&&!$('librarySearch').value.trim()&&!onlyFavorites22)hub60.trainingLinks($('gameLibrary'));};
 const oldHome60=homeStats;homeStats=function(){oldHome60();hub60.updateProfile();};
 const oldOpen60=openLibrary;openLibrary=function(id){hub60.recent(id);return oldOpen60(id);};
