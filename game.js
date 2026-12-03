@@ -1,4 +1,4 @@
-import {caller60,coreTests60,remaining61,queue61,coreTests61} from './core60.js';
+import {caller60,coreTests60,remaining61,queue61,coreTests61,games60} from './core60.js';
 import {installMenu61} from './menu61.js';
 import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
@@ -1442,7 +1442,7 @@ $('matchCard').addEventListener('click',()=>{
   const a=document.createElement('a');a.download='dartvibes-match.png';a.href=canvas.toDataURL('image/png');a.click();
 });
 
-const groups21=['Wedstrijden','Checkouts','Dubbels','Scoring','Tactisch','Jouw dartscarrière','Tools'];
+const groups21=['Wedstrijden','Checkouts','Dubbels','Scoring','Tactisch','Jouw dartscarrière','Tools','Arcade'];
 const library21=[
  ['501','501 vs Dartbot',0,'Bouw 501 af tot nul; eindig op een dubbel of bull.','base'],
  ['301','301 vs Dartbot',0,'Bouw 301 af tot nul; dubbel uit.','base'],
@@ -1514,12 +1514,12 @@ $('opponentPicker').addEventListener('change',()=>{if(!$('opponentPicker').value
 function renderLibrary(){
   const tabs=$('libraryTabs'),root=$('gameLibrary'),q=$('librarySearch').value.trim().toLowerCase();
   tabs.replaceChildren();root.replaceChildren();
-  const all=visibleLibrary22().filter(g=>librarySection52==='practice'?[1,2,3,4].includes(g[2]):librarySection52==='play'?g[2]===0:true),categoryMode=libraryGroup===-1&&!q&&!onlyFavorites22;
+  const all=visibleLibrary22().filter(g=>librarySection52==='practice'?[1,2,3,4,7].includes(g[2]):librarySection52==='play'?g[2]===0:true),categoryMode=libraryGroup===-1&&!q&&!onlyFavorites22;
   $('modes').classList.toggle('categoryOverview26',categoryMode);
   $('modes').classList.toggle('categoryList26',!categoryMode);
-  const namesEn=['Matches','Checkouts','Doubles','Scoring','Tactical','Your darts career','Tools'];
+  const namesEn=['Matches','Checkouts','Doubles','Scoring','Tactical','Your darts career','Tools','Arcade'];
   const nameAt=i=>isEn23()?namesEn[i]:groups21[i];
-  const icons=['501','170','D20','180','///','🏆','⚙'];
+  const icons=['501','170','D20','180','///','🏆','⚙','★'];
   function choose(i){libraryGroup=i;onlyFavorites22=false;$('favoriteQuick').textContent=tr23('Favorieten','Favorites');$('librarySearch').value='';renderLibrary();window.scrollTo({top:0,behavior:'instant'});}
   if(categoryMode){
     if(librarySection52==='all'&&renderTiles30(root,choose))return;
@@ -2813,15 +2813,15 @@ function drawSpectator29(g){
   try{
     const doc=spectator29.document,root=doc.getElementById('scoreboard29');if(!root)return;
     root.replaceChildren();
-    const title=doc.createElement('h1');title.textContent='DARTVIBESNL  ·  '+(g.kind==='cricket'?g.variant.toUpperCase():g.kind.toUpperCase())+'  ·  LEG '+g.legNo;root.append(title);
+    const title=doc.createElement('h1');title.textContent='DARTVIBES TV  ·  '+(g.career50?.event|| (g.kind==='cricket'?g.variant.toUpperCase():g.kind.toUpperCase()))+'  ·  LEG '+g.legNo+(g.firstSets>1?' · SETS':'');root.append(title);
     const grid=doc.createElement('main');for(const [i,p] of g.players.entries()){
       const card=doc.createElement('article'),label=doc.createElement('h2'),score=doc.createElement('strong'),meta=doc.createElement('p');
       label.textContent=p.name+(p.partner?' & '+p.partner:'');score.textContent=g.kind==='x01'?p.rest:g.kind==='clock'?uClockTarget(g,p):g.kind==='target'?p.hitCount:p.points;meta.textContent=p.darts+' darts · '+p.legWins+' legs · '+p.sets+' sets'+(g.kind==='x01'&&p.darts?' · '+(3*p.points/p.darts).toFixed(1)+' avg':'');
-      if(i===g.active&&!g.legDone)card.className='active';card.append(label,score,meta);grid.append(card);
+      if(i===g.active&&!g.legDone)card.className='active';card.append(label,score,meta);if(g.kind==='x01'){const m=playerMetrics40(g,i),extra=doc.createElement('p');extra.textContent='FIRST 9 '+m.first9+' · DUBBELS '+m.doubles+' · HOOGSTE FINISH '+m.finish;card.append(extra);}grid.append(card);
     }root.append(grid);const m=doc.createElement('h2');m.textContent=g.message;root.append(m);
   }catch{spectator29=null;}
 }
-const spectButton29=document.createElement('button');spectButton29.type='button';spectButton29.textContent='Spectator Mode';
+const spectButton29=document.createElement('button');spectButton29.type='button';spectButton29.textContent='DartVibes TV · Spectator';
 spectButton29.onclick=()=>{
   spectator29=window.open('about:blank','DartVibesSpectator','width=1100,height=650');
   if(!spectator29){$('uMessage').textContent=tr23('Sta pop-ups toe voor Spectator Mode.','Allow pop-ups for Spectator Mode.');return;}
@@ -3492,9 +3492,10 @@ const attach52=career50.attach;career50.attach=function(g){attach52(g);if(g.care
 const renderU52=renderU;renderU=function(){renderU52();const g=coach22.match;$('unifiedPanel').dataset.atmosphere52=g?.career50?.atmosphere52||'';if(g?.career50&&!$('uGame').hidden&&$('matchTitle26'))$('matchTitle26').textContent=g.career50.event+' · '+g.career50.round;};
 
 const hub60=install60({el:$30,button:button30,history:()=>history,logs:()=>coach22.logs,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler',avatar:settings30.avatar40||'',country:readLocal(storageKey()+'-country60','Nederland')}),navigate:page=>navigate(page),show:root=>showLabCard(root),mount:root=>$('labGrid').append(root),openGame:id=>openLibrary(id),library:()=>visibleLibrary22(),possible:n=>possible[3].has(n),possibleFinish:(n,k,fin)=>possibleVisit23(n,k,'straight','double',fin),caller:parts=>announce(parts),locked:()=>tools51.locked(),test:()=>[...selfTests30(),...coreTests60(),...coreTests61(),...selfTest(),...selfTest51(),...integrationTests53(),...fullTests60(),...fullTests61()]});
+for(const [id,title,category,desc] of games60)newLibrary22.push([id,title,({Checkouts:1,Dubbels:2,Scoring:3,Arcade:7})[category],desc,'arcade61']);
 const oldLib60=renderLibrary;renderLibrary=function(){oldLib60();if(librarySection52==='practice'&&libraryGroup===-1&&!$('librarySearch').value.trim()&&!onlyFavorites22)hub60.trainingLinks($('gameLibrary'));};
 const oldHome60=homeStats;homeStats=function(){oldHome60();hub60.updateProfile();};
-const oldOpen60=openLibrary;openLibrary=function(id){hub60.recent(id);return oldOpen60(id);};
+const oldOpen60=openLibrary;openLibrary=function(id){if(tools51.locked())return;hub60.recent(id);if(games60.some(g=>g[0]===id)){hub60.game(id);return;}return oldOpen60(id);};
 const oldShow60=showLabCard;showLabCard=function(card){oldShow60(card);if(card.id==='hub60')markNav52('hubNav60');};
 const oldNav60=navigate;navigate=function(page){oldNav60(page);if(page==='home')hub60.updateProfile();document.body.classList.toggle('matchFull60',page==='training');};
 $('trainNav').onclick=()=>navigate('play52');
@@ -3506,6 +3507,9 @@ const slider60=document.createElement('input');slider60.type='range';slider60.mi
 function remainingDialog61(g,i){if(g!==coach22.match||g.active!==i||g.players[i].bot||g.done||g.legDone||g.paused||g.input!=='number'||g.players[i].turn.length)return;const p=g.players[i],d=$30('dialog',undefined,'qualityDialog remainingDialog61'),input=$30('input'),status=$30('p',''),label=$30('p','Nu '+p.rest+' · voer in hoeveel je overhoudt.');input.type='number';input.inputMode='numeric';input.min='0';input.max=String(p.rest);input.placeholder='Resterende score';const apply=()=>{try{if(g!==coach22.match||g.active!==i||g.legDone||g.paused)throw Error('Beurt is veranderd.');if(!input.value.trim())throw Error('Vul je resterende score in.');const target=Number(input.value),score=remaining61(p.rest,target,g.ruleOut,n=>possible[3].has(n));const was=p.opened||g.ruleIn==='straight',opening=was||uCheck('uDoubleOpen');if(!opening&&score>0)throw Error('Bevestig eerst de openingsdubbel via het scorebord.');if(target===0&&!Array.from({length:3},(_,k)=>k+1).some(n=>possibleVisit23(score,n,was?'straight':'double',g.ruleOut,true)))throw Error('Onmogelijke checkout.');if(target!==0&&!possibleVisit23(score,3,opening&&!was?'double':'straight',g.ruleOut,false))throw Error('Onmogelijke score.');d.close();$('uTotal').value=String(score);submitTotal23();}catch(e){status.textContent=e.message;}};d.append($30('h2','Resterende score'),label,input,status,button30('Bevestigen',apply,'primary'),button30('Annuleren',()=>d.close()));input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply();}};d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();input.focus();}
 const menu61=installMenu61({host:$('homeLinks52'),board:()=>makeBoard(),position:hitPosition,svg:svgNode,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler'}),actions:[['Spelen','Speel X01 tegen een bot of lokaal.','501',()=>navigate('play52')],['Training','Dubbels, scoring, checkouts en tactiek.','D20',()=>navigate('practice52')],['Carrière','Bouw jouw eigen dartlegende.','♜',()=>career50.open()],['Online','Matchmaking is nog niet beschikbaar.','◎',()=>hub60.open('online')],['Statistieken','Bekijk jouw prestaties.','▤',()=>navigate('stats')],['Ontdekken','Academy, Arcade, PDC Centre en meer.','◇',()=>hub60.open('hub')],['Instellingen','Pas jouw game aan.','⚙',()=>navigate('profile')]]});
 const nav61=navigate;navigate=function(page){nav61(page);menu61.refresh();};const menuMotion61=$30('label','Bewegende dartbordachtergrond');const toggle61=document.createElement('input');toggle61.type='checkbox';toggle61.checked=readLocal('dv61-motion',true);toggle61.onchange=()=>{writeLocal('dv61-motion',toggle61.checked);menu61.refresh();};menuMotion61.append(toggle61);$('dashOptions23').append(menuMotion61);
+const search61=button30('Zoeken  ⌘ K',()=>openSearch61(),'commandButton61');$('homeFullscreen60').before(search61);
+function openSearch61(){if(tools51.locked())return;const d=$30('dialog',undefined,'qualityDialog command61'),q=$30('input'),results=$30('div');q.type='search';q.placeholder='Zoek game, instelling, carrière…';const items=[...visibleLibrary22().map(g=>[g[1],g[3],()=>openLibrary(g[0])]),['Instellingen','Mastercaller, profiel en voorkeuren',()=>navigate('profile')],['DartSocial','Carrière nieuws en rivalen',()=>career50.open('insights')],['Darts Wrapped','Week, maand, jaar',()=>hub60.open('wrapped')],['Analytics Pro','Statistieken',()=>hub60.open('analytics')],['PDC Centre','WK voorspeller',()=>hub60.open('pdc')]];const fill=()=>{const key=q.value.trim().toLowerCase();results.replaceChildren();for(const [name,desc,action] of items.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(key)).slice(0,35)){const btn=button30(name,()=>{d.close();action();},'commandResult61');btn.append($30('small',desc));results.append(btn);}};q.oninput=fill;d.append($30('h2','Zoek in DartVibesNL'),q,results,button30('Sluiten',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();fill();q.focus();}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch61();}});
 void initialize();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw60.js').catch(()=>{});
 
 

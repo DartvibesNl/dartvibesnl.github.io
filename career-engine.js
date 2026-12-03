@@ -64,7 +64,7 @@ export function formatFor(id,round,stage='normal'){
 }
 function shuffle(a,rng){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function rankOf(s,id){return ranking(s).find(p=>p.id===id);}
-function npcWin(s,a,b,rng){const x=rankOf(s,a),y=rankOf(s,b);const ar=x?.rank||200,br=y?.rank||200;const w=rng()<clamp(.5+(br-ar)/350+(Number.isFinite(x?.customAvg52)||Number.isFinite(y?.customAvg52)?((x?.customAvg52??rankAverage(ar,s.profile.min,s.profile.max))-(y?.customAvg52??rankAverage(br,s.profile.min,s.profile.max)))/200:0),.15,.85)?a:b;log52(s,a,b,w);return w;}
+function npcWin(s,a,b,rng){const x=rankOf(s,a),y=rankOf(s,b);const ar=x?.rank||200,br=y?.rank||200;const ax=avg52(x,s.profile.min,s.profile.max,rankAverage(ar,s.profile.min,s.profile.max)),ay=avg52(y,s.profile.min,s.profile.max,rankAverage(br,s.profile.min,s.profile.max));const w=rng()<clamp(.5+(br-ar)/350+(ax-ay)/220,.15,.85)?a:b;log52(s,a,b,w);return w;}
 export function selectPremier(s,rng=Math.random){
  if(s.plSelection)return s.plSelection.slice();
  const ranks=ranking(s);return [...ranks.slice(0,6).map(p=>p.id),...shuffle(ranks.slice(6,10).map(p=>p.id),rng).slice(0,2)];
@@ -93,7 +93,7 @@ export function fixture(s){
  const a=s.active;if(!a||!a.field.includes('P'))return null;
  const i=a.field.indexOf('P'),opponent=a.stage==='groups'?a.groupOpponents[a.groupIndex]:a.field[i^1],p=rankOf(s,opponent),e=eventOf(a.id);
  if(!p||!e)return null;
- let f=formatFor(a.id,a.round,a.stage);
+ let f=formatFor(a.id,a.size61&&a.stage==='normal'&&a.id!=='pl'?Math.max(0,Math.log2(e.field)-Math.log2(a.field.length)):a.round,a.stage);
  if(a.stage==='groups')f={legs:5,sets:1,doubleIn:false,label:'Groepsfase · best of 9 legs'};
  if(a.id==='grand'&&a.stage==='knockout')f={legs:a.field.length>=16?10:16,sets:1,doubleIn:false,label:'First to '+(a.field.length>=16?10:16)+' legs'};
  if(a.id==='matchplay')f={...f,tiebreak:true,label:f.label+' · 2 legs verschil, sudden death na 6 extra legs'};
@@ -222,10 +222,9 @@ export function integrationTests53(){const out=[...bracketTests53()],t=(name,f)=
 /* Simulate skipped events only when Living Universe is explicitly enabled. */
 export function closeSeason60(s,rng=Math.random){
  if(s.active||s.extra60?.retired)throw Error('Rond eerst je toernooi af.');
- const v=copy(s),x=careerData60(v),all=ranking(v);const report={season:v.season,rank:playerRank(v),titles:v.history.filter(r=>r.season===v.season&&r.result==='Kampioen').length,objectives:objective60(v,playerRank(v)),simulated:0};
- if(x.living)for(const e of EVENTS.filter(e=>!v.completed.includes(e.id)&&!['qualifier','international','youth','optional','cup','pl'].includes(e.type))){
-  let f=all.filter(p=>p.id!=='P').slice(0,e.field).map(p=>p.id);f=shuffle(f,rng);const matches=[];while(f.length>1){let next=[];for(let i=0;i<f.length;i+=2){const a=f[i],b=f[i+1],w=npcWin(v,a,b,rng),l=w===a?b:a;const place=Math.log2(f.length);credit(v,l,e.prizes[place]||0,true);matches.push({a,b,w,round:f.length});next.push(w);}f=next;}credit(v,f[0],e.prizes[0]||0,true);const champion=rankOf(v,f[0]);ensure51(v).champions.unshift({season:v.season,event:e.name,champion:f[0],championName:champion.name,finalist:null,finalistName:'—',simulated:true});x.world.unshift({season:v.season,event:e.name,champion:champion.name,matches});report.simulated++;}
- x.world=x.world.slice(0,25);x.review.unshift(report);x.review=x.review.slice(0,30);return newSeason(v,rng);
+ let v=copy(s),simulated=0;const report={season:v.season,rank:playerRank(v),titles:v.history.filter(r=>r.season===v.season&&r.result==='Kampioen').length,objectives:objective60(v,playerRank(v)),simulated:0};
+ if(careerData60(v).living)for(const e of EVENTS.filter(e=>!v.completed.includes(e.id)&&!['qualifier','international','youth','optional','cup','pl'].includes(e.type)&&e.id!=='grand')){v=skipEvent61(v,e.id,rng);simulated++;}
+ const x=careerData60(v);report.simulated=simulated;report.rank=playerRank(v);report.objectives=objective60(v,report.rank);x.review.unshift(report);x.review=x.review.slice(0,30);return newSeason(v,rng);
 }
 export function fullTests60(){const out=[...careerTests60()],t=(name,f)=>{try{out.push({name,pass:!!f()});}catch(e){out.push({name,pass:false,error:e.message});}},base=()=>createCareer({name:'Test',country:'Nederland',min:40,max:50,start:501}),rng=()=>.42;
  t('International qualifier unlocks WK',()=>{let s=beginEvent(base(),'international',{},rng);for(let i=0;i<4;i++)s=recordResult(s,fixture(s).key,true,{},rng);return qualifies(s,'world')&&s.wallet===0;});
