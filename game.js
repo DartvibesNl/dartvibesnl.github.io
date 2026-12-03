@@ -1,4 +1,5 @@
-import {caller60,coreTests60} from './core60.js';
+import {caller60,coreTests60,remaining61,queue61,coreTests61} from './core60.js';
+import {installMenu61} from './menu61.js';
 import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
 import {createCareerUI} from './career-ui.js';
@@ -223,7 +224,7 @@ function speakPart(part,generation,done){
     const maximum=/one hundred and eighty/i.test(part);
     const finish=/game shot/i.test(part);
     const high=/^one hundred/i.test(part);
-    const text=maximum?'One hundred and eighty!':finish?part.replace(/game shot/i,'Game shot!'):part;
+    const text=maximum&&!/you require/i.test(part)?'One hundred and eighty!':finish?part.replace(/game shot/i,'Game shot!'):part;
     const u=new SpeechSynthesisUtterance(text);
     u.lang=voice?.lang||'en-GB';
     if(voice)u.voice=voice;
@@ -2195,7 +2196,7 @@ const originalStop23=stopCaller;
 stopCaller=function(){pendingSpeech23=[];speaking23=false;originalStop23();};
 announce=function(parts){
   if(!callerEnabled||!parts.length)return;
-  pendingSpeech23.push(...parts);
+  pendingSpeech23=queue61(pendingSpeech23,parts);
   $('callerStatus').textContent='Caller: '+parts.join('. ');
   if(speaking23)return;
   const generation=callGeneration;
@@ -2203,7 +2204,7 @@ announce=function(parts){
     if(generation!==callGeneration||!callerEnabled){speaking23=false;return;}
     const part=pendingSpeech23.shift();if(!part){speaking23=false;return;}
     speaking23=true;
-    const max=/one hundred and eighty/i.test(part),shot=/game shot/i.test(part);
+    const max=/^one hundred and eighty[!.]?$/i.test(part.trim()),shot=/game shot/i.test(part);
     if(callerStyle==='arena'&&(max||shot)){arenaSound(max);showArena(max?'180!':'GAME SHOT!',max?'MAXIMUM':'CHECKOUT');}
     speakPart(part,generation,next);
   }
@@ -2308,10 +2309,10 @@ function applyTotal23(score,n,attempts,opening,forceBust=false){
   saveCoach22();renderU();return '';
 }
 function submitTotal23(forceBust=false){
-  const g=coach22.match,p=g?.players[g.active],raw=$('uTotal').value.trim(),score=forceBust?0:Number(raw);
+  const g=coach22.match,p=g?.players[g.active],raw=$('uTotal').value.trim(),score=forceBust||raw===''?0:Number(raw);
   if(!g||!p||g.kind!=='x01'||g.legDone||g.paused||p.bot)return;
   if(!forceBust&&((raw&&!/^\d{1,3}$/.test(raw))||score>180)){$('uMessage').textContent=tr23('Voer een score tussen 0 en 180 in.','Enter a score from 0 to 180.');return;}
-  const finish=!forceBust&&score===p.rest,opening=p.opened||g.ruleIn==='straight'||uCheck('uDoubleOpen');
+  const finish=!forceBust&&score===p.rest,opening=p.opened||g.ruleIn==='straight'||(score>0&&uCheck('uDoubleOpen'));
   if(finish||(!forceBust&&score===180&&quality23.confirm180)){
     openConfirm23(score,finish,3,(n,attempts)=>applyTotal23(score,finish?n:3,finish?attempts:0,opening),{rule:g.ruleOut,used:3});
     return;
@@ -3287,7 +3288,7 @@ function statsCard40(g,i,el){
   const top=$30('div',undefined,'scoreTop40'),score=$30('strong',String(p.rest)),legs=$30('b',String(p.legWins),'leg40');
   if(i===0&&settings30.avatar40){const image=$30('img');image.className='avatar40';image.src=settings30.avatar40;image.alt='';name.prepend(image);}
   if(g.firstSets>1)legs.textContent=p.legWins+' / '+p.sets;
-  top.append(score,legs);
+  if(g.input==='number'&&!p.bot&&g.active===i&&!g.done&&!g.legDone&&!g.paused&&!p.turn.length){const edit=button30(String(p.rest),()=>remainingDialog61(g,i),'remaining61');edit.title='Voer resterende score in';edit.setAttribute('aria-label','Resterende score invoeren, nu '+p.rest);top.append(edit,legs);}else top.append(score,legs);
   const route=$30('div',undefined,'checkout40');
   const r=g.ruleOut==='double'&&(g.ruleIn!=='double'||p.opened)&&!g.legDone?checkoutRoute(p.rest,3-p.turn.length):null;
   route.textContent=r?r.map(x=>/^\d+$/.test(x)?'S'+x:x.toUpperCase()).join('   '):'—';
@@ -3490,7 +3491,7 @@ const renderLab52=renderLab;renderLab=function(){renderLab52();$('challenge52').
 const attach52=career50.attach;career50.attach=function(g){attach52(g);if(g.career50)g.career50.atmosphere52=g.career50.round==='Finale'?'FINAL':g.career50.event.includes('World Championship')?'WORLD':'TOUR';};
 const renderU52=renderU;renderU=function(){renderU52();const g=coach22.match;$('unifiedPanel').dataset.atmosphere52=g?.career50?.atmosphere52||'';if(g?.career50&&!$('uGame').hidden&&$('matchTitle26'))$('matchTitle26').textContent=g.career50.event+' · '+g.career50.round;};
 
-const hub60=install60({el:$30,button:button30,history:()=>history,logs:()=>coach22.logs,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler',avatar:settings30.avatar40||'',country:readLocal(storageKey()+'-country60','Nederland')}),navigate:page=>navigate(page),show:root=>showLabCard(root),mount:root=>$('labGrid').append(root),openGame:id=>openLibrary(id),library:()=>visibleLibrary22(),possible:n=>possible[3].has(n),possibleFinish:(n,k,fin)=>possibleVisit23(n,k,'straight','double',fin),caller:parts=>announce(parts),locked:()=>tools51.locked(),test:()=>[...selfTests30(),...coreTests60(),...selfTest(),...selfTest51(),...integrationTests53(),...fullTests60()]});
+const hub60=install60({el:$30,button:button30,history:()=>history,logs:()=>coach22.logs,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler',avatar:settings30.avatar40||'',country:readLocal(storageKey()+'-country60','Nederland')}),navigate:page=>navigate(page),show:root=>showLabCard(root),mount:root=>$('labGrid').append(root),openGame:id=>openLibrary(id),library:()=>visibleLibrary22(),possible:n=>possible[3].has(n),possibleFinish:(n,k,fin)=>possibleVisit23(n,k,'straight','double',fin),caller:parts=>announce(parts),locked:()=>tools51.locked(),test:()=>[...selfTests30(),...coreTests60(),...coreTests61(),...selfTest(),...selfTest51(),...integrationTests53(),...fullTests60()]});
 const oldLib60=renderLibrary;renderLibrary=function(){oldLib60();if(librarySection52==='practice'&&libraryGroup===-1&&!$('librarySearch').value.trim()&&!onlyFavorites22)hub60.trainingLinks($('gameLibrary'));};
 const oldHome60=homeStats;homeStats=function(){oldHome60();hub60.updateProfile();};
 const oldOpen60=openLibrary;openLibrary=function(id){hub60.recent(id);return oldOpen60(id);};
@@ -3501,7 +3502,10 @@ $('homeLinks52').before($('resumeGame'));$('homeLinks52').replaceChildren();hub6
 $('hubNav60').onclick=()=>hub60.open('hub');$('wrappedNav60').onclick=()=>hub60.open('wrapped');$('pdcNav60').onclick=()=>hub60.open('pdc');
 const country60=document.createElement('select');for(const n of ['Nederland','België','Engeland','Schotland','Wales','Duitsland','Ierland','Frankrijk','Overig'])country60.add(new Option(n,n));const countryLabel60=$30('label','Land');countryLabel60.append(country60);$('avatarUpload40').closest('label').before(countryLabel60);country60.onchange=()=>{writeLocal(storageKey()+'-country60',country60.value);hub60.updateProfile();};const homeProfile60=hub60.updateProfile;const loadCountry60=()=>{country60.value=readLocal(storageKey()+'-country60','Nederland');};$('profileNav').addEventListener('click',loadCountry60);
 $('homeFullscreen60').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('homeFullscreen60').title='Fullscreen niet beschikbaar';}};
-const slider60=document.createElement('input');slider60.type='range';slider60.min='0';slider60.max='100';slider60.value=String(readLocal('dv60-intensity',100));slider60.oninput=()=>{writeLocal('dv60-intensity',Number(slider60.value));};const label60=$30('label','Mastercaller intensiteit');label60.append(slider60);$('callerGlobalTest').before(label60);$('callerGlobalTest').onclick=()=>announce(['Twenty six','Sixty','One hundred','One hundred and forty','One hundred and eighty!','Game shot!']);
+const slider60=document.createElement('input');slider60.type='range';slider60.min='0';slider60.max='100';slider60.value=String(readLocal('dv60-intensity',100));slider60.oninput=()=>{writeLocal('dv60-intensity',Number(slider60.value));};const label60=$30('label','Mastercaller intensiteit');label60.append(slider60);$('callerGlobalTest').before(label60);$('callerGlobalTest').onclick=()=>{stopCaller();announce(['Twenty six','Sixty','One hundred','One hundred and forty','One hundred and eighty!','One hundred and eighty!','Game shot!']);};
+function remainingDialog61(g,i){if(g!==coach22.match||g.active!==i||g.players[i].bot||g.done||g.legDone||g.paused||g.input!=='number'||g.players[i].turn.length)return;const p=g.players[i],d=$30('dialog',undefined,'qualityDialog remainingDialog61'),input=$30('input'),status=$30('p',''),label=$30('p','Nu '+p.rest+' · voer in hoeveel je overhoudt.');input.type='number';input.inputMode='numeric';input.min='0';input.max=String(p.rest);input.placeholder='Resterende score';const apply=()=>{try{if(g!==coach22.match||g.active!==i||g.legDone||g.paused)throw Error('Beurt is veranderd.');if(!input.value.trim())throw Error('Vul je resterende score in.');const target=Number(input.value),score=remaining61(p.rest,target,g.ruleOut,n=>possible[3].has(n));const was=p.opened||g.ruleIn==='straight',opening=was||uCheck('uDoubleOpen');if(!opening&&score>0)throw Error('Bevestig eerst de openingsdubbel via het scorebord.');if(target===0&&!Array.from({length:3},(_,k)=>k+1).some(n=>possibleVisit23(score,n,was?'straight':'double',g.ruleOut,true)))throw Error('Onmogelijke checkout.');if(target!==0&&!possibleVisit23(score,3,opening&&!was?'double':'straight',g.ruleOut,false))throw Error('Onmogelijke score.');d.close();$('uTotal').value=String(score);submitTotal23();}catch(e){status.textContent=e.message;}};d.append($30('h2','Resterende score'),label,input,status,button30('Bevestigen',apply,'primary'),button30('Annuleren',()=>d.close()));input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply();}};d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();input.focus();}
+const menu61=installMenu61({host:$('homeLinks52'),board:()=>makeBoard(),position:hitPosition,svg:svgNode,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler'}),actions:[['Spelen','Speel X01 tegen een bot of lokaal.','501',()=>navigate('play52')],['Training','Dubbels, scoring, checkouts en tactiek.','D20',()=>navigate('practice52')],['Carrière','Bouw jouw eigen dartlegende.','♜',()=>career50.open()],['Online','Matchmaking is nog niet beschikbaar.','◎',()=>hub60.open('online')],['Statistieken','Bekijk jouw prestaties.','▤',()=>navigate('stats')],['Ontdekken','Academy, Arcade, PDC Centre en meer.','◇',()=>hub60.open('hub')],['Instellingen','Pas jouw game aan.','⚙',()=>navigate('profile')]]});
+const nav61=navigate;navigate=function(page){nav61(page);menu61.refresh();};const menuMotion61=$30('label','Bewegende dartbordachtergrond');const toggle61=document.createElement('input');toggle61.type='checkbox';toggle61.checked=readLocal('dv61-motion',true);toggle61.onchange=()=>{writeLocal('dv61-motion',toggle61.checked);menu61.refresh();};menuMotion61.append(toggle61);$('dashOptions23').append(menuMotion61);
 void initialize();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw60.js').catch(()=>{});
 
 

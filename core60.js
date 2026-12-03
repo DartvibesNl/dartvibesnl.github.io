@@ -4,7 +4,7 @@ export function caller60(part,base=1.22,volume=65,intensity=1,arena=true){
  const words=n=>n<20?small[n]:n<100?tens[Math.floor(n/10)]+(n%10?' '+small[n%10]:''):'one hundred'+(n>100?' and '+words(n-100):'');
  const n=s==='no score'?0:Array.from({length:181},(_,i)=>i).find(i=>words(i)===s);
  const clamp=(n,l,h)=>Math.max(l,Math.min(h,n)),i=arena&&(n!==undefined||/game shot/i.test(s))?clamp(Number(intensity)||0,0,1):0,high=n===undefined?(/game shot/i.test(s)?.85:0):Math.max(0,Math.min(1,(n-30)/150));
- return {score:n,rate:clamp(base*(1-i*(.12+.46*high)),.45,2),volume:clamp(volume/100*(1-i*.52*(1-high)),0,1),pitch:1+i*high*.06};
+ return {score:n,rate:clamp(base*(1-i*.17*high),.85,2),volume:clamp(volume/100*(1-i*.52*(1-high)),0,1),pitch:1+i*high*.06};
 }
 export function localDate60(value){if(typeof value!=='string')return null;const m=value.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);if(m){const d=new Date(+m[3],+m[2]-1,+m[1]);return Number.isFinite(+d)?d:null;}const d=new Date(value);return Number.isFinite(+d)?d:null;}
 export function period60(kind,now=new Date(),offset=0){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(kind==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7)+offset*7);const end=new Date(d);end.setDate(end.getDate()+7);return [d,end];}const y=d.getFullYear(),m=d.getMonth();return kind==='month'?[new Date(y,m+offset,1),new Date(y,m+offset+1,1)]:[new Date(y+offset,0,1),new Date(y+offset+1,0,1)];}
@@ -25,7 +25,7 @@ export function gameStep60(old,n,finish=false,used=3){if(old.done)throw Error('G
 export function lab60(a,b,n,legs,rng=Math.random){a=Math.max(20,Math.min(110,a));b=Math.max(20,Math.min(110,b));n=Math.max(1,Math.min(1000,Math.round(n)));legs=Math.max(1,Math.min(15,Math.round(legs)));let wins=0,total=0;const p=a/(a+b);for(let i=0;i<n;i++){let x=0,y=0;while(x<legs&&y<legs){if(rng()<p)x++;else y++;}wins+=Number(x>y);total+=x+y;}return {wins,losses:n-wins,matches:n,mean:total/n};}
 export function coreTests60(){const out=[],t=(name,f)=>{try{out.push({name,pass:!!f()});}catch(e){out.push({name,pass:false,error:e.message});}};
  t('Caller 26 < 60 < 100 < 140 < 180 volume',()=>{let a=['twenty six','sixty','one hundred','one hundred and forty','one hundred and eighty!'].map(x=>caller60(x));return a.every((v,i)=>!i||v.volume>=a[i-1].volume)&&a[4].volume>a[1].volume;});
- t('Caller 180 langzamer dan 60',()=>caller60('one hundred and eighty!').rate<caller60('sixty').rate);
+ t('Caller 180 langzamer dan 60 maar niet extreem',()=>caller60('one hundred and eighty!').rate<caller60('sixty').rate&&caller60('one hundred and eighty!').rate>=1);
  t('Caller respecteert maximum en classic',()=>caller60('one hundred and eighty!',1,30).volume<=.3&&caller60('sixty',1,30,1,false).rate===1);
  t('Geen score verwarren met require',()=>caller60('You require one hundred and forty').score===undefined&&caller60('You require one hundred and forty',1,65).volume===.65);
  t('Week maandag en jaargrens',()=>period60('week',new Date(2026,0,1))[0].getDate()===29);
@@ -36,3 +36,7 @@ export function coreTests60(){const out=[],t=(name,f)=>{try{out.push({name,pass:
  t('Bingo unieke scores',()=>[60,60,45,81,100,140].reduce((s,n)=>gameStep60(s,n),gameState60('bingo60')).done);
  t('Lab deterministisch',()=>lab60(60,40,100,3,()=>.1).wins===100);
  return out;}
+
+export function remaining61(rest,target,rule='double',valid=()=>true){if(!Number.isInteger(rest)||!Number.isInteger(target)||target<0||target>rest)throw Error('Kies een geldige resterende score.');const n=rest-target;if(n>180||!valid(n))throw Error('Onmogelijke score met drie darts.');if(target===1&&rule!=='straight')throw Error('Je kunt niet op 1 overblijven.');return n;}
+export function queue61(pending,parts){const a=[...pending];for(const raw of parts){const s=String(raw);if(/you require/i.test(s)){for(let i=a.length-1;i>=0;i--)if(/you require/i.test(a[i]))a.splice(i,1);}else if(!/match point/i.test(s)){for(let i=a.length-1;i>=0;i--)if(/you require/i.test(a[i]))a.splice(i,1);}a.push(s);}return a;}
+export function coreTests61(){const out=[],t=(name,f)=>{try{out.push({name,pass:!!f()});}catch(e){out.push({name,pass:false,error:e.message});}};t('501 naar 361 = 140',()=>remaining61(501,361)===140);t('Zelfde restant = no score',()=>remaining61(60,60)===0);t('Onmogelijke 179 geweigerd',()=>{try{remaining61(501,322,'double',n=>n!==179);return false;}catch{return true;}});t('Bust naar 1 geweigerd',()=>{try{remaining61(40,1);return false;}catch{return true;}});t('Twee maximums blijven in wachtrij',()=>queue61(['One hundred and eighty!','You require 141'],['One hundred and eighty!','You require 60']).join('|')==='One hundred and eighty!|One hundred and eighty!|You require 60');t('180 circa normale snelheid',()=>caller60('one hundred and eighty!',1.22).rate>=1&&caller60('one hundred and eighty!',1.22).rate<1.22);return out;}
