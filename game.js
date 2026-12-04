@@ -1,5 +1,6 @@
 import {caller60,coreTests60,remaining61,queue61,coreTests61,games60} from './core60.js';
 import {installMenu61} from './menu61.js';
+import {gameFamilies63,scenarios63,format63,highlights63,tests63} from './experience63.js';
 import {plannedLeg62,targetAvg62,botHitChance62,checkoutSummary62,matchRows62,botTests62,playable62,drillReport62} from './bot62.js';
 import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
@@ -113,7 +114,8 @@ function computeRoute(rest,count=3){
   return best;
 }
 let user=null, ready=false, busy=false, queue=[];
-function storageKey(){return user?'dartvibesnl-account-'+user.userId:'dartvibesnl-history';}
+const profileId63=String(readLocal('dv63-active-profile','default'));const profileSuffix63=profileId63==='default'?'':('-p-'+profileId63.replace(/[^a-zA-Z0-9_-]/g,''));
+function storageKey(){return (user?'dartvibesnl-account-'+user.userId:'dartvibesnl-history')+profileSuffix63;}
 function nickname(){return String(readLocal(storageKey()+'-nickname','')||'').slice(0,24);}
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
 function readLocal(key,fallback){
@@ -349,7 +351,7 @@ async function initialize(){
     }
   }catch{
     user=null;ready=true;
-    history=readLocal('dartvibesnl-history',[]);
+    history=readLocal(storageKey(),[]);
     if(!Array.isArray(history))history=[];
     $('loginBtn').disabled=false;
     status('Aanmelding tijdelijk niet beschikbaar. Je kunt als gast trainen of opnieuw proberen.');
@@ -749,11 +751,11 @@ function submit(e) {
     if(state.bot===0)calls.push('Game shot and the match!');
   }
   if(mode==='score'&&state.done)calls.push('Training complete.');
-  if(isCheckout()&&state.done&&!state.win)calls.push('Checkout missed.');
-  if(!state.done&&mode!=='score')appendRequire23(calls,state.rest);
+  if(isCheckout()&&mode!=='121'&&state.done&&!state.win)calls.push('Checkout missed.');
+  if(!state.done&&mode!=='score'&&mode!=='121')appendRequire23(calls,state.rest);
   announce(calls);
   if(mode==='121'&&state.done){
-    advanceChallenge();require23(state.rest);
+    advanceChallenge();
     return;
   }
   if(mode==='random'&&state.done){
@@ -773,10 +775,7 @@ function advanceChallenge(){
     challengeFloor=Math.max(challengeFloor,challengeTarget);
   }
   challengeTarget=validChallengeTarget28(challengeTarget+(won?1:-1),won?1:-1);
-  const result=won?'Checkout binnen '+state.darts+' darts!':'Niet gefinisht binnen '+dartLimit()+' darts.';
-  challengeOutcome=result+' '+previous.target+' → '+challengeTarget+
-    (challengeTarget===previous.target?(won?' · maximum bereikt':' · safehouse/ondergrens bereikt'):'')+
-    (challengeFloor>previous.floor?' · Nieuw safehouse: '+challengeFloor:'');
+  challengeOutcome='';
   start();state.challenge62=session;
   roundUndo=previous;
   $('message').textContent='Nieuwe ronde: '+challengeTarget+'.';
@@ -1556,7 +1555,7 @@ function renderLibrary(){
   });
   if(!shown){const p=document.createElement('p');p.textContent=tr23('Geen games gevonden.','No games found.');root.append(p);}
 }
-$('librarySearch').addEventListener('input',renderLibrary);
+$('librarySearch').addEventListener('input',()=>renderLibrary());
 function showLabCard(card){navigate('lab');$('toolLibrary').hidden=true;$('labGrid').hidden=false;for(const child of $('labGrid').children)child.hidden=child!==card;$('labPageTitle').textContent=card=== $('unifiedPanel')?'Wedstrijd':card.querySelector('h2')?.textContent||'Training';$('lab').classList.add('singlePanel');window.scrollTo({top:0,behavior:'instant'});}
 function openLibrary(id){
   if(id==='career'||id==='world'||id==='league'){career50.open(id==='career'?'dashboard':'calendar');return;}
@@ -1742,7 +1741,7 @@ const newLibrary22=[
  ['coach','Trainingscoach & playlist',6,'Warming-up, toernooiplan, playlists en willekeurige training; hergebruikt de bestaande games.','tool'],
  ['data','Back-up & feedback',6,'Lokale back-up downloaden, herstellen of een foutmelding kopiëren.','tool']
 ];
-function visibleLibrary22(){return [...library21.filter(g=>!hidden22.has(g[0])),...newLibrary22];}
+function visibleLibrary22(){return [...library21.filter(g=>!hidden22.has(g[0])),...newLibrary22].filter(g=>g[0]!=='perfect60');}
 let coach22={favorites:[],playlist:[],prep:{},logs:[],match:null},uUndo=[],onlyFavorites22=false,uLayout=0,uFocused=false,uAverageGoal=0;
 function saveCoach22(){writeLocal(storageKey()+'-coach22',coach22);saveRecovery31();backup30();}
 const clampInt=(v,lo,hi,fallback)=>Math.min(hi,Math.max(lo,Math.round(Number(v)||fallback)));
@@ -1798,16 +1797,16 @@ function configureU(){
   for(const id of ['uOwnScoreLabel','uOtherScoreLabel'])setHidden(id,!x||!uCheck('uHandicap')||(id==='uOtherScoreLabel'&&soloNow));
   for(const id of ['uPartnerLabel','uOtherPartnerLabel'])setHidden(id,!x||soloNow);
   for(const id of ['uCricketLabel'])setHidden(id,!cricket);
-  for(const id of ['uClockLabel','uBullLabel'])setHidden(id,!clock);
+  for(const id of ['uClockLabel','uBullLabel','uClockStartLabel63','uClockEndLabel63'])setHidden(id,!clock);for(const id of ['uCricketStartLabel63','uCricketEndLabel63'])setHidden(id,!cricket||uVal('uCricket')!=='custom');
   for(const id of ['uTargetLabel','uCountLabel'])setHidden(id,!target);
   setHidden('uOppLabel',target);setHidden('uOtherLabel',target||soloNow);setHidden('uBotLabel',target||!botNow);setHidden('uAutoLabel',!x||!botNow);setHidden('uBotStyleLabel',!botNow);setHidden('uCustomAvgLabel',!x||!botNow||uVal('uBotLevel')!=='custom');
   if(!x&&uVal('uBotLevel')==='custom')$('uBotLevel').value='5';$('uBotLevel').querySelector('option[value="custom"]').disabled=!x;
   for(const opt of $('uBotLevel').options){const level=Number(opt.value);if(Number.isFinite(level))opt.textContent='Level '+level+' · '+(x?'~'+(25+level*7)+' avg':(5+5*level)+'%');}
   for(const id of ['uFormatLabel','uLegLabel','uSetLabel','uStarterLabel'])setHidden(id,target||soloNow);
-  setHidden('uSetLabel',!x||soloNow);setHidden('uBullWinnerLabel',soloNow||target||uVal('uStarter')!=='bull');
-  const legs=clampInt(uVal('uLegs'),1,21,3);
+  setHidden('uSetLabel',!x||soloNow);setHidden('uSetFormatLabel63',!x||soloNow);setHidden('uBullWinnerLabel',soloNow||target||uVal('uStarter')!=='bull');
+  $('uLegs').max=uVal('uFormat')==='best'?'41':'21';$('uSets').max=uVal('uSetFormat63')==='best'?'17':'9';const legs=Number(uVal('uLegs'))||1;
   $('matchSummary23').textContent=(x?(startScore40()??'—')+' · '+uVal('uOut')+' out':clock?'1–20':cricket?uVal('uCricket'):uVal('uTarget'))+' · '+(soloNow||target?'Solo':botNow?'Dartbot':'Local')+(soloNow||target?'':' · '+(uVal('uFormat')==='best'?'Best of ':'First to ')+legs);
-  $('uFormatHint').textContent=target||soloNow?'':uVal('uFormat')==='best'?(legs%2===0?'Kies een oneven Best of (1, 3, 5…).':'Best of '+legs+' = First to '+Math.ceil(legs/2)):'First to '+legs+' = '+legs+' legs winnen.';
+  try{const lf=format63(uVal('uFormat'),legs),sf=format63(uVal('uSetFormat63'),uVal('uSets'),9);$('uFormatHint').textContent=target||soloNow?'':lf.label+' · '+lf.win+' legs winnen'+(x&&sf.win>1?' · '+sf.label+' sets':'');}catch(e){$('uFormatHint').textContent=e.message;}
 }
 for(const id of ['uKind','uOpp','uHandicap','uFormat','uLegs','uStarter'])$(id).addEventListener('change',configureU);
 function currentRecentAvg(){
@@ -1816,15 +1815,16 @@ function currentRecentAvg(){
 }
 function xFinish(hit,rule){return rule==='straight'?hit!=='Mis':isDoubleHit(hit)||(rule==='master'&&hit.startsWith('T'));}
 function uPlayer(name,start,partner,bot=false){return {name,partner,bot,start,rest:start,opened:false,marks:{},index:0,turn:[],turnStart:start,openedStart:false,darts:0,points:0,maxes:0,tons:0,visits:[],hits:[],aims:[],bounces:0,opportunities:0,finishDarts:0,setupDarts:0,scoringDarts:0,checkoutScore:0,legWins:0,sets:0,turnNo:0,hitCount:0,firstPoints:0,firstDarts:0};}
-function uClockTarget(g,p){return p.index>=(g.bull?21:20)?'✓':p.index===20?'Bull':(g.clock==='all'?'':g.clock)+(p.index+1);}
+function validRange63(a,b){return Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b<=20&&a<=b;}
+function clockCount63(g){return (g.clockEnd63||20)-(g.clockStart63||1)+1;}
+function uClockTarget(g,p){const n=clockCount63(g);return p.index>=n+Number(g.bull)?'✓':p.index===n?'Bull':(g.clock==='all'?'':g.clock)+(p.index+(g.clockStart63||1));}
 function uTargetMatches(g,p,hit){
   if(g.kind==='target')return hit===g.target;
-  if(p.index===20)return hit==='Bull'||(g.clock==='all'&&hit==='25');
-  return face(hit)===p.index+1&&(g.clock==='all'||hit.startsWith(g.clock));
+  if(p.index===clockCount63(g))return hit==='Bull'||(g.clock==='all'&&hit==='25');
+  return face(hit)===p.index+(g.clockStart63||1)&&(g.clock==='all'||hit.startsWith(g.clock));
 }
 function uNewGame(){
-  const kind=uVal('uKind'),target=kind==='target',solo=target||uVal('uOpp')==='solo',bot=!solo&&uVal('uOpp')==='bot',legs=clampInt(uVal('uLegs'),1,21,3);
-  if(!solo&&uVal('uFormat')==='best'&&legs%2===0){$('uFormatHint').textContent='Best of moet oneven zijn.';return;}
+  const kind=uVal('uKind'),target=kind==='target',solo=target||uVal('uOpp')==='solo',bot=!solo&&uVal('uOpp')==='bot';let lf={win:1,mode:'first',count:1},sf={win:1,mode:'first',count:1};const clockStart=Number(uVal('uClockStart63')),clockEnd=Number(uVal('uClockEnd63')),cricketStart=Number(uVal('uCricketStart63')),cricketEnd=Number(uVal('uCricketEnd63'));try{if(!solo){lf=format63(uVal('uFormat'),uVal('uLegs'));if(kind==='x01')sf=format63(uVal('uSetFormat63'),uVal('uSets'),9);}if(kind==='clock'&&!validRange63(clockStart,clockEnd)||kind==='cricket'&&uVal('uCricket')==='custom'&&!validRange63(cricketStart,cricketEnd))throw Error('Kies een geldig bereik van 1 t/m 20.');}catch(e){$('uFormatHint').textContent=e.message;return;}
   const start=startScore40();if(kind==='x01'&&start===null){$('uCustomStartError').textContent='Kies een geldige startscore (2–1001).';$('uCustomStart').focus();return;}
   const own=uCheck('uHandicap')?clampInt(uVal('uOwnScore'),2,1001,start):start,other=uCheck('uHandicap')?clampInt(uVal('uOtherScore'),2,1001,start):start;
   if(kind==='x01'&&(!playable62(own,uVal('uIn'),uVal('uOut'))||!solo&&!playable62(other,uVal('uIn'),uVal('uOut')))){$('uFormatHint').textContent='Startscore is niet haalbaar met deze begin- en finishregels.';return;}
@@ -1834,9 +1834,9 @@ function uNewGame(){
   const custom=uVal('uBotLevel')==='custom',level=custom?5:Number(uVal('uBotLevel')),avg=kind==='x01'&&uCheck('uAutoBot')?Math.max(20,Math.min(110,currentRecentAvg())):custom?clampInt(uVal('uCustomAvg'),20,110,60):25+level*7;
   if(coach22.match?.done&&coach22.match.career50&&!career50.isClaimed(coach22.match)){try{career50.capture(coach22.match);}catch(e){$('uFormatHint').textContent=e.message;return;}}
   stashMatch31(coach22.match);
-  coach22.match={id:newId(),kind,players,bot,solo,level,avg,botStyle:uVal('uBotStyle'),active:starter,starter,legNo:1,firstTo:solo?1:uVal('uFormat')==='best'?Math.ceil(legs/2):legs,firstSets:kind==='x01'&&!solo?clampInt(uVal('uSets'),1,9,1):1,ruleIn:uVal('uIn'),ruleOut:uVal('uOut'),variant:uVal('uCricket'),clock:uVal('uClock'),bull:uCheck('uBull'),target:uVal('uTarget'),limit:clampInt(uVal('uCount'),3,100,30),input:uVal('uInput'),gear:uVal('uGear').trim(),started:Date.now(),elapsed:0,paused:false,done:false,legDone:false,setEnded:false,botTurn:[],last:[],message:'Game on!',averageGoal:uAverageGoal,results:[],phase:'play'};
-  coach22.match.botProfile30=coach22.match.bot&&!(kind==='x01'&&uCheck('uAutoBot'))?selectedBot30():null;coach22.match.timeline30=[];career50.attach(coach22.match);
-  uUndo=[];uAverageGoal=0;saveMatchPrefs23();saveCoach22();announce(['Game on!']);runUBot();saveCoach22();$('unifiedPanel').classList.add('playing22');renderU();if(!coach22.match.legDone)requireU23(coach22.match);
+  coach22.match={id:newId(),kind,players,bot,solo,level,avg,botStyle:uVal('uBotStyle'),active:starter,starter,legNo:1,firstTo:lf.win,firstSets:sf.win,format63:lf,setFormat63:sf,arena63:uVal('uArena63'),clockStart63:clockStart,clockEnd63:clockEnd,cricketStart63:cricketStart,cricketEnd63:cricketEnd,ruleIn:uVal('uIn'),ruleOut:uVal('uOut'),variant:uVal('uCricket'),clock:uVal('uClock'),bull:uCheck('uBull'),target:uVal('uTarget'),limit:clampInt(uVal('uCount'),3,100,30),input:uVal('uInput'),gear:uVal('uGear').trim(),started:Date.now(),elapsed:0,paused:false,done:false,legDone:false,setEnded:false,botTurn:[],last:[],message:'Game on!',averageGoal:uAverageGoal,results:[],phase:'play'};
+  coach22.match.botProfile30=coach22.match.bot&&!(kind==='x01'&&uCheck('uAutoBot'))?selectedBot30():null;coach22.match.timeline30=[];career50.attach(coach22.match);if(pendingScenario63&&!coach22.match.career50){const s=pendingScenario63;coach22.match.scenario63=s.id;coach22.match.scenarioResults63=[];coach22.match.players[0].legWins=s.own;coach22.match.players[1].legWins=s.other;pendingScenario63=null;}
+  uUndo=[];uAverageGoal=0;saveMatchPrefs23();saveCoach22();$('unifiedPanel').classList.add('playing22');if(settings30.intro63!==false){renderU();showIntro63(coach22.match);}else{announce(['Game on!']);runUBot();saveCoach22();renderU();if(!coach22.match.legDone)requireU23(coach22.match);}
 }
 $('uStartGame').onclick=uNewGame;
 function uElapsed(g){return g.elapsed+(g.paused||g.done||g.legDone?0:Math.max(0,Date.now()-g.started));}
@@ -1849,8 +1849,8 @@ function uFinishLeg(g,winner){
   if(g.kind!=='x01'&&g.players[winner].legWins>=g.firstTo)g.done=true;
   const result={id:newId(),matchId:g.id,players:g.players.map(v=>({name:v.name,partner:v.partner,points:v.points,darts:v.darts,maxes:v.maxes,checkout:v.checkoutScore,visits:v.visits.map(t=>({score:t.score,n:t.n,rest:t.rest,bust:t.bust}))})),winnerIndex:winner,date:new Date().toLocaleDateString('nl-NL'),kind:g.kind,variant:g.variant,gear:g.gear,duration:Math.round(g.elapsed/1000),win:winner===0,opponent:g.players[1]?.name||'Solo',score:p.points,darts:p.darts,visits:p.visits,aims:p.aims,hits:p.hits,bounces:p.bounces,opportunities:p.opportunities,finishDarts:p.finishDarts,setupDarts:p.setupDarts,scoringDarts:p.scoringDarts,checkout:p.checkoutScore,hitCount:p.hitCount,legNo:g.legNo,start:p.start,ruleOut:g.ruleOut,ruleIn:g.ruleIn,doubleAttempts:p.doubleAttempts||0,doubleHits:p.doubleHits||0,botAvg:g.bot&&g.players[1]?.darts?3*g.players[1].points/g.players[1].darts:null,botTarget:g.bot?g.avg:null};
   result.matchEnd31=g.done;result.sets31=g.players.map(p=>p.sets);result.legWins31=g.players.map(p=>p.legWins);result.timeline30=(g.timeline30||[]).filter(v=>v.leg===g.legNo);result.pressure30=g.players.length===2&&g.players.every((v,i)=>v.legWins-(i===winner?1:0)===g.firstTo-1&&v.sets-(g.setEnded&&i===winner?1:0)===g.firstSets-1);result.players.forEach((v,i)=>{v.doubleAttempts=g.players[i].doubleAttempts||0;v.doubleHits=g.players[i].doubleHits||0;v.firstNine=g.players[i].firstDarts?3*g.players[i].firstPoints/g.players[i].firstDarts:null;v.start=g.players[i].start;v.openDarts=g.players[i].openDarts31??null;v.openVisits=g.players[i].openVisits31??null;});
-  coach22.logs.unshift(result);coach22.logs=coach22.logs.slice(0,250);g.results.push(result.id);
-  if(g.kind==='x01'&&p.darts){
+  if(g.scenario63){(g.scenarioResults63||(g.scenarioResults63=[])).push(result);}else{coach22.logs.unshift(result);coach22.logs=coach22.logs.slice(0,250);g.results.push(result.id);}
+  if(g.kind==='x01'&&p.darts&&!g.scenario63){
     const row={id:result.id,mode:'x01',win:winner===0,points:p.points,darts:p.darts,maxes:p.maxes,finish:Math.min(g.ruleOut==='double'?170:180,p.checkoutScore),firstNine:p.firstDarts?3*p.firstPoints/p.firstDarts:null,tons:p.tons,date:result.date,doubleAttempts:Math.min(p.darts,p.doubleAttempts||0),doubleHits:Math.min(p.doubleAttempts||0,p.doubleHits||0)};
     history.unshift(row);if(user)queue.push({kind:'add',record:row});
     v2.records.unshift({id:row.id,before:JSON.parse(JSON.stringify(v2.career)),visits:p.visits.map(v=>({score:v.score,n:v.n,double:v.double,hits:v.hits}))});v2.records=v2.records.slice(0,250);
@@ -1862,7 +1862,7 @@ function uFinishLeg(g,winner){
   }
   g.message=g.kind==='target'?'Training afgerond! '+p.hitCount+'/'+p.darts:g.players[winner].name+(g.done?' wint de wedstrijd!':' wint de leg!');
   if(g.averageGoal&&p.darts)g.message+=' · Avg '+(3*p.points/p.darts).toFixed(1)+' / doel '+g.averageGoal;
-  if(g.kind==='x01')recordAlert31(g,result);
+  if(g.kind==='x01'&&!g.scenario63)recordAlert31(g,result);
   const winnerPlayer=g.players[winner],calls=g.kind==='x01'?[scoreWords(winnerPlayer.checkoutScore)]:[];calls.push(g.kind==='target'?'Training complete.':g.done?'Game shot and the match!':g.setEnded?'Game shot and the set!':'Game shot!');announce(calls);
 }
 function uVisit(g,p,score,bust=false){
@@ -1901,7 +1901,7 @@ function uApply(g,hit,aim='',bounce=false){
     if(p.turn.length===3){const score=p.turnStart-p.rest;uVisit(g,p,score);uAdvance(g);if(!p.bot)announce([scoreWords(score)]);}
   }else if(k==='clock'){
     if(uTargetMatches(g,p,hit)){p.index++;p.hitCount++;}
-    if(p.index>=(g.bull?21:20)){uFinishLeg(g,g.active);return;}
+    if(p.index>=clockCount63(g)+Number(g.bull)){uFinishLeg(g,g.active);return;}
     if(p.turn.length===3)uAdvance(g);
   }else if(k==='target'){
     if(uTargetMatches(g,p,hit))p.hitCount++;
@@ -1914,9 +1914,9 @@ function uApply(g,hit,aim='',bounce=false){
     if(p.turn.length===3)uAdvance(g);
   }
 }
-function uCricketTargets(g){return [...Array.from({length:g.variant==='tactics'?11:6},(_,i)=>20-i),'Bull'];}
+function uCricketTargets(g){const a=g.variant==='custom'&&validRange63(g.cricketStart63,g.cricketEnd63)?g.cricketStart63:g.variant==='tactics'?10:15,b=g.variant==='custom'&&validRange63(g.cricketStart63,g.cricketEnd63)?g.cricketEnd63:20;return [...Array.from({length:b-a+1},(_,i)=>b-i),'Bull'];}
 function uBotTarget(g,p){
-  if(g.kind==='clock'){if(p.index===20)return 'Bull';return (g.clock==='all'?'S':g.clock)+(p.index+1);}
+  if(g.kind==='clock'){if(p.index===clockCount63(g))return 'Bull';return (g.clock==='all'?'S':g.clock)+(p.index+(g.clockStart63||1));}
   if(g.kind==='cricket')return cricketAim23(uCricketTargets(g),p,g.players[0]);
   if(!p.opened&&g.ruleIn==='double')return 'D20';
   if(g.ruleOut==='straight'&&p.rest<=60){const h=uNames().find(h=>h!=='Mis'&&hitValue(h)===p.rest);if(h)return h;}
@@ -2048,10 +2048,10 @@ $('rivalStart').onclick=()=>{openUnified22('x01');$('uOpp').value='bot';$('uAuto
 
 $('studioBack').onclick=()=>navigate('home');
 const studioSections=[
- ['Spel', ['uKind','uStart','uCustomStart','uCricket','uClock','uBull','uTarget','uCount']],
+ ['Spel', ['uKind','uStart','uCustomStart','uCricket','uCricketStart63','uCricketEnd63','uClock','uClockStart63','uClockEnd63','uBull','uTarget','uCount']],
  ['Spelers',['uOpp','uName','uOther','uBotLevel','uCustomAvg','uAutoBot','uBotStyle']],
- ['Wedstrijd',['uFormat','uLegs','uSets','uStarter','uBullWinner','uIn','uOut']],
- ['Extra instellingen',['uHandicap','uOwnScore','uOtherScore','uPartner','uOtherPartner','uInput','uGear']]
+ ['Wedstrijd',['uFormat','uLegs','uSetFormat63','uSets','uStarter','uBullWinner','uIn','uOut']],
+ ['Extra instellingen',['uHandicap','uOwnScore','uOtherScore','uPartner','uOtherPartner','uInput','uGear','uArena63']]
 ];
 for(const [title,ids] of studioSections){
  const sec=document.createElement(title==='Extra instellingen'?'details':'section');sec.className='studioSection';
@@ -2059,7 +2059,7 @@ for(const [title,ids] of studioSections){
  for(const id of ids){const el=$(id);if(el)sec.append(el.closest('label'));}
  $('unifiedSettings').append(sec);
 }
-const buttonOptions={uStart:['custom','301','501','701'],uOpp:['solo','bot','friend'],uFormat:['first','best'],uIn:['straight','double'],uOut:['double','master','straight'],uCricket:['cricket','tactics'],uClock:['all','S','D','T'],uInput:['number','board','buttons']};
+const buttonOptions={uStart:['custom','301','501','701'],uOpp:['solo','bot','friend'],uFormat:['first','best'],uIn:['straight','double'],uOut:['double','master','straight'],uCricket:['cricket','tactics','custom'],uClock:['all','S','D','T'],uInput:['number','board','buttons']};
 function refreshChips(){
  for(const [id,values] of Object.entries(buttonOptions)){
   const input=$(id);let group=input.parentElement.querySelector('.studioChips');
@@ -2179,7 +2179,7 @@ $('uKind').addEventListener('change',applyMatchLayout23);
 const quality23={language:readLocal('dartvibesnl-language',null),confirm180:readLocal('dartvibesnl-confirm180',true),require:readLocal('dartvibesnl-require',true),speed:readLocal('dartvibesnl-botspeed',500),large:readLocal('dartvibesnl-large',false),contrast:readLocal('dartvibesnl-contrast',false)};
 const isEn23=()=>quality23.language==='en';
 const tr23=(nl,en)=>isEn23()?en:nl;
-const matchPrefIds23=['uStart','uCustomStart','uOpp','uFormat','uLegs','uSets','uIn','uOut','uStarter','uInput','uBotLevel','uBotStyle','uClock','uCricket','uBull','uHandicap','uOwnScore','uOtherScore','uName','uOther','uPartner','uOtherPartner','uGear','uAutoBot','uCustomAvg'];
+const matchPrefIds23=['uStart','uCustomStart','uOpp','uFormat','uLegs','uSets','uIn','uOut','uStarter','uInput','uBotLevel','uBotStyle','uClock','uCricket','uBull','uHandicap','uOwnScore','uOtherScore','uName','uOther','uPartner','uOtherPartner','uGear','uAutoBot','uCustomAvg','uSetFormat63','uArena63','uKind','uClockStart63','uClockEnd63','uCricketStart63','uCricketEnd63'];
 function saveMatchPrefs23(){
   const prefs={};for(const id of matchPrefIds23){const e=$(id);prefs[id]=e.type==='checkbox'?e.checked:e.value;}
   writeLocal(storageKey()+'-matchPrefs23',prefs);
@@ -2953,7 +2953,7 @@ function renderBattle30(){
  $('battleHistory30').replaceChildren(...g.rounds.slice().reverse().map((r,i)=>$30('p','Ronde '+(g.rounds.length-i)+' · '+r.target+' · '+r.points+' – '+r.botPoints,'muted')));
 }
 function avg30(p){return p&&p.darts?3*p.points/p.darts:null;}
-function matchLegs30(g){const rows=coach22.logs.filter(r=>r.matchId===g.id&&r.kind==='x01').sort((a,b)=>a.legNo-b.legNo);if(!g.legDone&&!g.done)rows.push({legNo:g.legNo,live:true,players:g.players.map(p=>({...p,points:p.points+(p.turn.length?p.turnStart-p.rest:0)})),duration:Math.round(uElapsed(g)/1000),timeline30:(g.timeline30||[]).filter(v=>v.leg===g.legNo)});return rows;}
+function matchLegs30(g){const rows=(g.scenario63?(g.scenarioResults63||[]):coach22.logs.filter(r=>r.matchId===g.id&&r.kind==='x01')).slice().sort((a,b)=>a.legNo-b.legNo);if(!g.legDone&&!g.done)rows.push({legNo:g.legNo,live:true,players:g.players.map(p=>({...p,points:p.points+(p.turn.length?p.turnStart-p.rest:0)})),duration:Math.round(uElapsed(g)/1000),timeline30:(g.timeline30||[]).filter(v=>v.leg===g.legNo)});return rows;}
 const matchDialog30=$30('dialog',undefined,'qualityDialog matchDialog30');matchDialog30.id='matchDialog30';
 matchDialog30.innerHTML='<h2 id="matchHead30">Match Stats</h2><div class="actions" id="matchTabs30"></div><div id="matchContent30"></div><button id="matchClose30" class="primary">Sluiten</button>';
 document.body.append(matchDialog30);
@@ -3408,6 +3408,7 @@ const testsExtra40=selfTests30;selfTests30=function(){const r=testsExtra40();r.p
 
 /* 5.0 Road to Glory: existing match engine, local-only career persistence. */
 const career50=createCareerUI({
+ profileSuffix:()=>profileSuffix63,
  mount:root=>$('labGrid').append(root),
  show:root=>showLabCard(root),
  nickname:()=>nickname(),
@@ -3416,7 +3417,7 @@ const career50=createCareerUI({
   const prior=coach22.match?.id;
   openUnified22('x01');$('uKind').value='x01';$('uOpp').value='bot';$('uName').value=p.name;$('uOther').value=f.opponent;$('uPartner').value=f.partner||'';$('uOtherPartner').value=f.opponentPartner||'';
   $('uStart').value=[301,501,701].includes(f.start)?String(f.start):'custom';$('uCustomStart').value=String(f.start);$('uHandicap').checked=false;
-  $('uIn').value=f.format.doubleIn?'double':'straight';$('uOut').value=f.out||'double';$('uFormat').value='first';$('uLegs').value=String(f.format.legs);$('uSets').value=String(f.format.sets);
+  $('uIn').value=f.format.doubleIn?'double':'straight';$('uOut').value=f.out||'double';$('uFormat').value=f.format.format||'first';$('uLegs').value=String(f.format.count||f.format.legs);$('uSetFormat63').value=f.format.setFormat||'first';$('uSets').value=String(f.format.setCount||f.format.sets);$('uArena63').value=f.event==='World Championship'?'world':f.event==='World Matchplay'?'matchplay':'arena';
   $('uStarter').value='0';$('uInput').value='number';$('uAutoBot').checked=false;$('uBotLevel').value='custom';$('uCustomAvg').value=String(f.avg);$('uBotStyle').value=f.botStyle||'consistent';
   if($('botProfile30'))$('botProfile30').value='';configureU();uNewGame();
   return coach22.match?.id!==prior&&coach22.match?.career50?.key===f.key?coach22.match.id:null;
@@ -3496,7 +3497,7 @@ const renderLab52=renderLab;renderLab=function(){renderLab52();$('challenge52').
 const attach52=career50.attach;career50.attach=function(g){attach52(g);if(g.career50)g.career50.atmosphere52=g.career50.round==='Finale'?'FINAL':g.career50.event.includes('World Championship')?'WORLD':'TOUR';};
 const renderU52=renderU;renderU=function(){renderU52();const g=coach22.match;$('unifiedPanel').dataset.atmosphere52=g?.career50?.atmosphere52||'';$('unifiedPanel').dataset.event61=(g?.career50?.event||'').toLowerCase().replace(/[^a-z]+/g,'-');if(g?.career50&&!$('uGame').hidden&&$('matchTitle26'))$('matchTitle26').textContent=g.career50.event+' · '+g.career50.round;};
 
-const hub60=install60({el:$30,button:button30,history:()=>matchRows62(history),logs:()=>coach22.logs,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler',avatar:settings30.avatar40||'',country:readLocal(storageKey()+'-country60','Nederland')}),navigate:page=>navigate(page),show:root=>showLabCard(root),mount:root=>$('labGrid').append(root),openGame:id=>openLibrary(id),library:()=>visibleLibrary22(),possible:n=>possible[3].has(n),possibleFinish:(n,k,fin)=>possibleVisit23(n,k,'straight','double',fin),caller:parts=>announce(parts),locked:()=>tools51.locked(),test:()=>[...selfTests30(),...coreTests60(),...coreTests61(),...botTests62().tests,...selfTest(),...selfTest51(),...integrationTests53(),...fullTests60(),...fullTests61()]});
+const hub60=install60({el:$30,button:button30,history:()=>matchRows62(history),logs:()=>coach22.logs,read:(k,v)=>readLocal(k+profileSuffix63,v),write:(k,v)=>writeLocal(k+profileSuffix63,v),profile:()=>({name:nickname()||'Gastspeler',avatar:settings30.avatar40||'',country:readLocal(storageKey()+'-country60','Nederland')}),navigate:page=>navigate(page),show:root=>showLabCard(root),mount:root=>$('labGrid').append(root),openGame:id=>openLibrary(id),library:()=>visibleLibrary22(),possible:n=>possible[3].has(n),possibleFinish:(n,k,fin)=>possibleVisit23(n,k,'straight','double',fin),caller:parts=>announce(parts),locked:()=>tools51.locked(),test:()=>[...selfTests30(),...coreTests60(),...coreTests61(),...botTests62().tests,...tests63(),...selfTest(),...selfTest51(),...integrationTests53(),...fullTests60(),...fullTests61()]});
 for(const [id,title,category,desc] of games60)newLibrary22.push([id,title,({Checkouts:1,Dubbels:2,Scoring:3,Arcade:7})[category],desc,'arcade61']);
 const oldLib60=renderLibrary;renderLibrary=function(){oldLib60();if(librarySection52==='practice'&&libraryGroup===-1&&!$('librarySearch').value.trim()&&!onlyFavorites22)hub60.trainingLinks($('gameLibrary'));};
 const oldHome60=homeStats;homeStats=function(){oldHome60();hub60.updateProfile();};
@@ -3510,14 +3511,14 @@ const country60=document.createElement('select');for(const n of ['Nederland','Be
 $('homeFullscreen60').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('homeFullscreen60').title='Fullscreen niet beschikbaar';}};
 const slider60=document.createElement('input');slider60.type='range';slider60.min='0';slider60.max='100';slider60.value=String(readLocal('dv60-intensity',100));slider60.oninput=()=>{writeLocal('dv60-intensity',Number(slider60.value));};const label60=$30('label','Mastercaller intensiteit');label60.append(slider60);$('callerGlobalTest').before(label60);$('callerGlobalTest').onclick=()=>{stopCaller();announce(['Twenty six','Sixty','One hundred','One hundred and forty','One hundred and eighty!','One hundred and eighty!','Game shot!']);};
 function remainingDialog61(g,i){if(g!==coach22.match||g.active!==i||g.players[i].bot||g.done||g.legDone||g.paused||g.input!=='number'||g.players[i].turn.length)return;const p=g.players[i],d=$30('dialog',undefined,'qualityDialog remainingDialog61'),input=$30('input'),status=$30('p',''),label=$30('p','Nu '+p.rest+' · voer in hoeveel je overhoudt.');input.type='number';input.inputMode='numeric';input.min='0';input.max=String(p.rest);input.placeholder='Resterende score';const apply=()=>{try{if(g!==coach22.match||g.active!==i||g.legDone||g.paused)throw Error('Beurt is veranderd.');if(!input.value.trim())throw Error('Vul je resterende score in.');const target=Number(input.value),score=remaining61(p.rest,target,g.ruleOut,n=>possible[3].has(n));const was=p.opened||g.ruleIn==='straight',opening=was||uCheck('uDoubleOpen');if(!opening&&score>0)throw Error('Bevestig eerst de openingsdubbel via het scorebord.');if(target===0&&!Array.from({length:3},(_,k)=>k+1).some(n=>possibleVisit23(score,n,was?'straight':'double',g.ruleOut,true)))throw Error('Onmogelijke checkout.');if(target!==0&&!possibleVisit23(score,3,opening&&!was?'double':'straight',g.ruleOut,false))throw Error('Onmogelijke score.');d.close();$('uTotal').value=String(score);submitTotal23();}catch(e){status.textContent=e.message;}};d.append($30('h2','Resterende score'),label,input,status,button30('Bevestigen',apply,'primary'),button30('Annuleren',()=>d.close()));input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply();}};d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();input.focus();}
-const menu61=installMenu61({host:$('homeLinks52'),board:()=>makeBoard(),position:hitPosition,svg:svgNode,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler'}),actions:[['Spelen','Speel X01 tegen een bot of lokaal.','501',()=>navigate('play52')],['Training','Dubbels, scoring, checkouts en tactiek.','D20',()=>navigate('practice52')],['Carrière','Bouw jouw eigen dartlegende.','♜',()=>career50.open()],['Online','Matchmaking is nog niet beschikbaar.','◎',()=>hub60.open('online')],['Statistieken','Bekijk jouw prestaties.','▤',()=>navigate('stats')],['Ontdekken','Academy, Arcade, PDC Centre en meer.','◇',()=>hub60.open('hub')],['Instellingen','Pas jouw game aan.','⚙',()=>navigate('profile')]]});
+const menu61=installMenu61({host:$('homeLinks52'),board:()=>makeBoard(),position:hitPosition,svg:svgNode,read:readLocal,write:writeLocal,profile:()=>({name:nickname()||'Gastspeler'}),actions:[['Spelen','Speel X01 tegen een bot of lokaal.','501',()=>navigate('play52')],['Training','Dubbels, scoring, checkouts en tactiek.','D20',()=>navigate('practice52')],['Carrière','Bouw jouw eigen dartlegende.','♜',()=>career50.open()],['Statistieken','Bekijk jouw prestaties.','▤',()=>navigate('stats')],['Instellingen','Pas jouw game aan.','⚙',()=>navigate('profile')]]});
 const nav61=navigate;navigate=function(page){nav61(page);menu61.refresh();};const menuMotion61=$30('label','Bewegende dartbordachtergrond');const toggle61=document.createElement('input');toggle61.type='checkbox';toggle61.checked=readLocal('dv61-motion',true);toggle61.onchange=()=>{writeLocal('dv61-motion',toggle61.checked);menu61.refresh();};menuMotion61.append(toggle61);$('qualityPrefs').append(menuMotion61);const soundLabel61=$30('label','Geluid op het hoofdmenu'),sound61=document.createElement('input');sound61.type='checkbox';sound61.checked=readLocal('dv61-menu-sound',false);sound61.onchange=()=>writeLocal('dv61-menu-sound',sound61.checked);soundLabel61.append(sound61);$('qualityPrefs').append(soundLabel61);
 const search61=button30('Zoeken · Ctrl+K',()=>openSearch61(),'commandButton61');$('homeFullscreen60').before(search61);
 function openSearch61(){if(tools51.locked())return;const d=$30('dialog',undefined,'qualityDialog command61'),q=$30('input'),results=$30('div');q.type='search';q.placeholder='Zoek game, instelling, carrière…';const items=[...visibleLibrary22().map(g=>[g[1],g[3],()=>openLibrary(g[0])]),['Instellingen','Mastercaller, profiel en voorkeuren',()=>navigate('profile')],['DartSocial','Carrière nieuws en rivalen',()=>career50.open('insights')],['Darts Wrapped','Week, maand, jaar',()=>hub60.open('wrapped')],['Analytics Pro','Statistieken',()=>hub60.open('analytics')],['PDC Centre','WK voorspeller',()=>hub60.open('pdc')]];const fill=()=>{const key=q.value.trim().toLowerCase();results.replaceChildren();for(const [name,desc,action] of items.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(key)).slice(0,35)){const btn=button30(name,()=>{d.close();action();},'commandResult61');btn.append($30('small',desc));results.append(btn);}};q.oninput=fill;d.append($30('h2','Zoek in DartVibesNL'),q,results,button30('Sluiten',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();fill();q.focus();}
 const statsLinks61=$30('div',undefined,'actions statsLinks61');statsLinks61.append(button30('Analytics Pro',()=>hub60.open('analytics')),button30('Darts Wrapped',()=>hub60.open('wrapped')),button30('DartVibes Studio',()=>hub60.open('studio')));$('statsTabs').after(statsLinks61);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch61();}});
 const summary62=$30('section',undefined,'trainingSummary62'),last62=$30('div',undefined,'trainingLast62'),finish62Btn=button30('Training beëindigen',()=>endTraining62(),'primary trainingEnd62');summary62.id='trainingSummary62';$('checkoutHelp').before(last62,summary62);$('restart').after(finish62Btn);
-function renderTraining62(){const checkout=isCheckout(),is121=mode==='121';$('gamePanel').dataset.training62=checkout?'checkout':mode==='score'?'scoring':'match';$('score').required=!checkout;last62.hidden=!checkout;summary62.hidden=!is121;finish62Btn.hidden=!is121;if(is121&&!state.challenge62)state.challenge62={started:Date.now(),rounds:[],last:null,ended:false};const s=state.challenge62||{rounds:[],last:null};if(is121&&s.rounds.length&&!s.ended)for(const id of ['challengeStart23','challengeDarts23','safehouseMode','safehouseValue'])$(id).disabled=true;if(checkout){const v=is121?s.last:state.visits?.at(-1);last62.replaceChildren($30('small','LAATSTE BEURT'),$30('strong',v?String(v.entered??v.score):'—'));if(v?.bust)last62.append($30('small','Bust · 0 telt'));}if(!is121)return;const x=checkoutSummary62(s.rounds||[]);summary62.replaceChildren($30('small',s.ended?'SESSIE AFGEROND':'121 CHALLENGE'),$30('div',x.wins+'/'+x.attempts+' · '+(x.attempts?x.percentage.toFixed(2):'0.00')+'%','trainingLive62'),$30('p','Huidige reeks '+x.streak+' · Beste reeks '+x.best));finish62Btn.disabled=!!s.ended;}
+function renderTraining62(){const checkout=isCheckout(),is121=mode==='121';$('gamePanel').dataset.training62=checkout?'checkout':mode==='score'?'scoring':'match';$('score').required=!checkout;last62.hidden=!checkout;summary62.hidden=true;finish62Btn.hidden=!is121;if(is121&&!state.challenge62)state.challenge62={started:Date.now(),rounds:[],last:null,ended:false};const s=state.challenge62||{rounds:[],last:null};if(is121&&s.rounds.length&&!s.ended)for(const id of ['challengeStart23','challengeDarts23','safehouseMode','safehouseValue'])$(id).disabled=true;if(checkout){const v=is121?s.last:state.visits?.at(-1);last62.replaceChildren($30('small','LAATSTE BEURT'),$30('strong',v?String(v.entered??v.score):'—'));if(v?.bust)last62.append($30('small','Bust · 0 telt'));}if(!is121)return;finish62Btn.disabled=!!s.ended;update121Press63();}
 function endTraining62(){if(mode!=='121'||!state.challenge62||state.challenge62.ended)return;const s=state.challenge62,x=checkoutSummary62(s.rounds),d=$30('dialog',undefined,'qualityDialog sessionReport62'),secs=Math.max(0,Math.floor((Date.now()-s.started)/1000)),duration=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');s.ended=true;state.done=true;roundUndo=null;snapshots=[];const rows=readLocal(storageKey()+'-training62',[]);if(x.attempts)writeLocal(storageKey()+'-training62',[{id:newId(),date:new Date().toISOString(),kind:'121',...x,seconds:secs,rounds:s.rounds},...rows].slice(0,250));const grid=$30('div',undefined,'sessionMetrics62');for(const [k,v] of [['Hoogste finish',x.highest||'—'],['Hoogste streak',x.best],['Finishpercentage',x.attempts?x.percentage.toFixed(2)+'%':'—'],['Geslaagde finishes',x.wins+'/'+x.attempts],['Gemist',x.misses],['Trainingsduur',duration]]){const el=$30('div');el.append($30('small',k),$30('strong',String(v)));grid.append(el);}d.append($30('small','121 / SESSION COMPLETE'),$30('h2','Training afgerond'),grid,$30('p','Alleen afgeronde pogingen tellen mee. Geen invloed op je wedstrijd-AVG.','muted'),button30('Nieuwe 121-sessie',()=>{d.close();resetChallenge();start();},'primary'),button30('Naar trainingen',()=>{d.close();navigate('practice52');}),button30('Sluiten',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);render();d.showModal();}
 const trainingStats62=$30('section',undefined,'progressPanel trainingStats62');$('statsTabs').after(trainingStats62);function renderTrainingStats62(){const rows=readLocal(storageKey()+'-training62',[]),legacy=history.filter(r=>['121','170','random','score'].includes(r.mode));trainingStats62.replaceChildren($30('h2','Trainingsstatistieken'),$30('p','Apart van wedstrijd-AVG · 121-sessies, historische checkout- en scoringtrainingen.','muted'));if(rows.length){const latest=rows[0];trainingStats62.append($30('p','Laatste 121: '+latest.wins+'/'+latest.attempts+' · '+latest.percentage.toFixed(2)+'% · hoogste finish '+latest.highest+' · streak '+latest.best));const details=$30('details');details.append($30('summary','121 sessiearchief · '+rows.length));for(const r of rows.slice(0,30))details.append($30('p',new Date(r.date).toLocaleDateString('nl-NL')+' · '+r.wins+'/'+r.attempts+' · '+r.percentage.toFixed(2)+'% · hoogste '+r.highest+' · streak '+r.best));trainingStats62.append(details);}else trainingStats62.append($30('p','Nog geen afgesloten 121-sessies.'));const groups=$30('div',undefined,'sessionMetrics62');for(const mode of ['121','170','random','score']){const r=legacy.filter(x=>x.mode===mode),v=$30('div');v.append($30('small',modes[mode]||mode),$30('strong',String(r.length)),$30('small',mode==='score'?'Oude scoringssessies':'Oude pogingen · '+r.filter(x=>x.win).length+' geslaagd'));groups.append(v);}trainingStats62.append(groups);}
 const stats62=stats;stats=function(){stats62();renderTrainingStats62();};
