@@ -62,6 +62,7 @@ export function createCareerUI(bridge){
   if(!save(next))throw Error(notice);
   bridge.lock(g);notice=(g.winner===0?'Gewonnen!':'Verloren.')+' Uitslag verwerkt.';tab='bracket';if(!next.active&&next.history[0]?.result==='Kampioen'){notice='🏆 KAMPIOEN · '+next.history[0].event;tab='victory60';}return true;
  }
+ function finish64(g){if(!g?.done||!g.career50)throw Error('Deze wedstrijd is nog niet afgelopen.');if(!isClaimed(g)){if(!capture(g))throw Error('Deze uitslag hoort niet bij de actieve carrièrewedstrijd.');}else{tab=!s.active&&s.history[0]?.result==='Kampioen'?'victory60':'bracket';notice='Uitslag al opgeslagen.';}bridge.show(root);render();return true;}
  function isClaimed(g){return !!g?.career50&&!!s?.claimed?.includes(g.career50.key);}
  function calendar(){
   const filter=select([['all','Alle toernooien'],['ready','Beschikbaar'],['major','Majors'],['done','Afgerond']],calendarFilter60);filter.onchange=()=>{calendarFilter60=filter.value;render();};const next=card('Seizoen '+s.season,[node('p','Kies jouw volgende toernooi. Je speelt zelf; alleen AI-duels worden gesimuleerd.'),filter]);body.append(next);
@@ -222,5 +223,5 @@ export function createCareerUI(bridge){
   ({dashboard,calendar,bracket:bracketTab53,rankings,shop,profile,history:historyTab,tour:tour51,editor:editor52,dv60:dvInfo60,player60,universe60,review60,victory60,rankingForm63:rankingForm63,milestones63:milestones63,seasonRules63:seasonRules63}[tab]||dashboard)();
 
  }
- return {open,attach,capture,isClaimed,refresh:()=>{if(!root.hidden)render();},pending:()=>pending};
+ return {open,attach,capture,finish64,isClaimed,refresh:()=>{if(!root.hidden)render();},pending:()=>pending};
 }
