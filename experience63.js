@@ -1,11 +1,11 @@
 /* 6.3 Experience: common menu model, shared match rules and measured simulations. */
 export const careerGroups63=[
  ['dashboard','Overzicht','⌂',[['dashboard','Dashboard'],['dv60','Mijn prestaties'],['victory60','Titelresultaat']]],
- ['calendar','Toernooien','▦',[['calendar','Kalender'],['bracket','Bracket']]],
- ['rankings','Wereldranking','▤',[['rankings','Order of Merit'],['player60','Spelersprofiel'],['rankingForm63','Vormranglijst']]],
- ['insights','Smartphone','▣',[['insights','DartSocial'],['inbox60','Inbox'],['phoneResults63','Uitslagen'],['phoneCalendar63','Planning'],['phonePress63','Pers']]],
- ['history','Mijn carrière','☆',[['history','Archief & prijzen'],['review60','Seizoensreview'],['tour','Sponsors & tour'],['profile','Speler & shirt'],['shop','Uitrusting'],['milestones63','Mijlpalen']]],
- ['universe60','Instellingen','⚙',[['universe60','Saves & universum'],['editor','Spelers bewerken'],['seasonRules63','Toernooiregels']]]
+ ['calendar','Tour','▦',[['calendar','Kalender'],['bracket','Bracket'],['qualification64','Kwalificaties']]],
+ ['rankings','Ranking','▤',[['rankings','Order of Merit'],['player60','Spelersprofiel'],['rankingForm63','Vormranglijst']]],
+ ['insights','Nieuws','▣',[['insights','DartSocial'],['inbox60','Inbox'],['phoneResults63','Uitslagen'],['phoneCalendar63','Planning'],['phonePress63','Pers']]],
+ ['history','Speler','☆',[['history','Archief & prijzen'],['review60','Seizoensreview'],['tour','Sponsors & tour'],['profile','Speler & shirt'],['shop','Uitrusting'],['milestones63','Mijlpalen']]],
+ ['universe60','Meer','⚙',[['universe60','Saves & universum'],['editor','Spelers bewerken'],['seasonRules63','Toernooiregels']]]
 ];
 export function careerGroup63(tab){return careerGroups63.find(g=>g[3].some(p=>p[0]===tab))||careerGroups63[0];}
 export const gameFamilies63=[
