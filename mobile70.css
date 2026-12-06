@@ -1,0 +1,29 @@
+
+.mobileHome70{display:none}.profileLogo70{width:64px;height:64px;border-radius:50%;object-fit:cover}.voiceStatus70,.error70{font-weight:700}.error70{color:#ff6969!important}.visitHold64,.held64,#uSubmitTotal,#turnForm button,.enter25,.trainingLast62{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}.left70 #uNumeric,.left70 #turnForm{direction:rtl}.left70 #uNumeric>* ,.left70 #turnForm>*{direction:ltr}
+@media(max-width:800px){
+ #homePanel{display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;padding:0!important;overflow:hidden!important}#homePanel[hidden]{display:none!important}
+ #homePanel .homeHeader60{display:grid!important;grid-template-columns:52px minmax(0,1fr) 40px!important;align-items:center!important;gap:10px!important;padding:12px!important;margin:0 0 12px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;height:auto!important;min-height:0!important}
+ #homePanel .homeAvatar60{display:block!important;width:52px!important;height:52px!important;min-width:0!important;min-height:0!important;max-width:52px!important;max-height:52px!important;border-radius:50%!important;overflow:hidden!important}
+ #homePanel .homeAvatar60 img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+ #homePanel .homeIdentity60{min-width:0!important;width:auto!important;max-width:100%!important;display:block!important;writing-mode:horizontal-tb!important;text-align:left!important}
+ #homePanel .homeIdentity60 h1{font-size:clamp(18px,5vw,25px)!important;line-height:1.15!important;letter-spacing:-.4px!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;margin:2px 0!important;writing-mode:horizontal-tb!important}
+ #homePanel .homeIdentity60 small,#homePanel .homeIdentity60 p{font-size:10px!important;line-height:1.3!important;margin:0!important;white-space:normal!important}
+ #homePanel #homeFullscreen60{width:40px!important;min-width:0!important;padding:0!important;height:40px!important}
+ #homePanel .proHero,#homeLinks52,#homePanel .arenaHome61{display:none!important}
+ #homePanel .mobileHome70{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+ .homeTile70{display:grid!important;grid-template-columns:1fr!important;text-align:left!important;align-content:center!important;gap:6px!important;padding:14px!important;min-width:0!important;min-height:112px!important;border:1px solid var(--edge63)!important;background:var(--surface63)!important;border-radius:14px!important;color:var(--ink63)!important;white-space:normal!important}
+ .homeTile70 span{font-size:24px;color:var(--lime63);font-weight:900}.homeTile70 strong{font-size:17px!important}.homeTile70 small{font-size:11px!important;color:var(--muted63)}
+ #resumeGame:not([hidden]){display:block!important;width:100%!important;min-height:48px!important;margin:6px 0!important}
+ #app main{display:block!important;width:100%!important;min-width:0!important;padding:9px 10px 72px!important;box-sizing:border-box!important}
+ #training,#lab,#stats,#profile,#gamePanel,#unifiedPanel{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ #app .top nav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;width:100%!important;max-width:100%!important}
+ #app .top nav>*{min-width:0!important;max-width:100%!important}
+ #app .top nav .nav{padding:5px 1px!important;font-size:10px!important}
+ #gamePanel #turnForm,#uNumeric{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+ #gamePanel #turnForm[hidden],#uNumeric[hidden]{display:none!important}
+ #keypad,#uKeys{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+ #keypad button,#uKeys button{min-height:44px!important}
+ #gamePanel .mobileRest64,#uNumeric .mobileRest64{min-height:44px;position:relative!important;top:auto!important}
+ #gamePanel .sectionhead{flex-wrap:wrap!important;gap:5px!important}
+ #profile .profileCard{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important}
+}
