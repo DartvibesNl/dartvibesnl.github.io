@@ -3417,9 +3417,18 @@ const career50=createCareerUI({
  find:(id,key)=>[coach22.match,...(settings30.suspended||[])].find(g=>g&&g.career50?.key===key&&(g.id===id||!id))||[coach22.match,...(settings30.suspended||[])].find(g=>g?.career50?.key===key)||null,
  play:(f,p)=>{
   const prior=coach22.match?.id;
+  let customFormat=null;
+  if(!window.confirm('Origineel toernooiformaat gebruiken? OK = origineel, Annuleren = eigen formaat.')){
+    const raw=window.prompt('Eigen formaat: voer Best of legs in (oneven, 1–41).','5');
+    if(raw===null)return null;
+    const sets=window.prompt('Best of sets (oneven, 1–17; 1 = alleen legs).','1');
+    if(sets===null)return null;
+    try{const l=format63('best',Number(raw),21),t=format63('best',Number(sets),9);customFormat={...f.format,format:'best',count:l.count,legs:l.win,setFormat:'best',setCount:t.count,sets:t.win};}catch(e){window.alert(e.message);return null;}
+  }
+  const matchFormat=customFormat||f.format;
   openUnified22('x01');$('uKind').value='x01';$('uOpp').value='bot';$('uName').value=p.name;$('uOther').value=f.opponent;$('uPartner').value=f.partner||'';$('uOtherPartner').value=f.opponentPartner||'';
   $('uStart').value=[301,501,701].includes(f.start)?String(f.start):'custom';$('uCustomStart').value=String(f.start);$('uHandicap').checked=false;
-  $('uIn').value=f.format.doubleIn?'double':'straight';$('uOut').value=f.out||'double';$('uFormat').value=f.format.format||'first';$('uLegs').value=String(f.format.count||f.format.legs);$('uSetFormat63').value=f.format.setFormat||'first';$('uSets').value=String(f.format.setCount||f.format.sets);$('uArena63').value=f.event==='World Championship'?'world':f.event==='World Matchplay'?'matchplay':'arena';
+  $('uIn').value=f.format.doubleIn?'double':'straight';$('uOut').value=f.out||'double';$('uFormat').value=matchFormat.format||'first';$('uLegs').value=String(matchFormat.count||matchFormat.legs);$('uSetFormat63').value=matchFormat.setFormat||'first';$('uSets').value=String(matchFormat.setCount||matchFormat.sets);$('uArena63').value=f.event==='World Championship'?'world':f.event==='World Matchplay'?'matchplay':'arena';
   $('uStarter').value='0';$('uInput').value='number';$('uAutoBot').checked=false;$('uBotLevel').value='custom';$('uCustomAvg').value=String(f.avg);$('uBotStyle').value=f.botStyle||'consistent';
   if($('botProfile30'))$('botProfile30').value='';configureU();uNewGame();
   return coach22.match?.id!==prior&&coach22.match?.career50?.key===f.key?coach22.match.id:null;
