@@ -4,7 +4,7 @@ export const careerGroups63=[
  ['calendar','Tour','▦',[['calendar','Kalender'],['bracket','Bracket'],['qualification64','Kwalificaties']]],
  ['rankings','Ranking','▤',[['rankings','Order of Merit'],['player60','Spelersprofiel'],['rankingForm63','Vormranglijst']]],
  ['insights','Nieuws','▣',[['insights','DartSocial'],['inbox60','Inbox'],['phoneResults63','Uitslagen'],['phoneCalendar63','Planning'],['phonePress63','Pers']]],
- ['history','Speler','☆',[['history','Archief & prijzen'],['review60','Seizoensreview'],['tour','Sponsors & tour'],['profile','Speler & shirt'],['shop','Uitrusting'],['milestones63','Mijlpalen']]],
+ ['profile','Speler','☆',[['profile','Speler & shirt'],['tour','Sponsors'],['shop','Uitrusting'],['milestones63','Records'],['history','Archief & prijzen'],['review60','Seizoensreview']]],
  ['universe60','Meer','⚙',[['universe60','Saves & universum'],['editor','Spelers bewerken'],['seasonRules63','Toernooiregels']]]
 ];
 export function careerGroup63(tab){return careerGroups63.find(g=>g[3].some(p=>p[0]===tab))||careerGroups63[0];}

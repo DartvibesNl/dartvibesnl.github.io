@@ -165,7 +165,7 @@ function endPLNight(s,a,champion,rng){
  if(!top.slice(0,4).includes('P')){finishEvent(s,a,top[0],top.indexOf('P'));return;}
  a.stage='playoffs';a.round=0;a.field=[top[0],top[3],top[1],top[2]];round53(a);a.fixture++;a.matchId=null;
 }
-export function recordResult(s,key,win,stats={},rng=Math.random){
+function recordResultBase64(s,key,win,stats={},rng=Math.random){
  const f=fixture(s);if(!f||f.key!==key||typeof win!=='boolean'||s.claimed.includes(key))throw Error('Deze wedstrijd is niet actief of al verwerkt.');
  const v=copy(s),a=v.active,e=eventOf(a.id);checkpoint60(v);const ranked=!['qschool','development','exhibition','pl','worldcup','international'].includes(a.id);
  v.claimed.push(key);if(v.claimed.length>800)v.claimed.shift();
@@ -304,3 +304,5 @@ export function tests64(){const out=[],t=(name,f)=>{try{out.push({name,pass:!!f(
  t('European Tour naar European Championship',()=>{let s=base();s.cardUntil=2;s=beginEvent(s,'euro',{},rng);while(s.active)s=recordResult(s,fixture(s).key,true,{},rng);return qualifies(s,'eurofinal')&&qualification64(s,'eurofinal').money===30000;});
  t('Top 64 behoudt Tour Card bij seizoenswissel',()=>{let s=base();s.earnings=[0,1e7];s=newSeason(s,rng);return hasCard64(s)&&s.cardUntil>=s.season;});
  return out;}
+
+export function recordResult(s,key,win,stats={},rng=Math.random){const before=playerRank(s),v=recordResultBase64(s,key,win,stats,rng);v.rankDelta64={before,after:playerRank(v),season:v.season,event:s.active.id};return v;}

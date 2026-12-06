@@ -3638,6 +3638,40 @@ const installShortcut64=button30('↓ App installeren',()=>{profileShow63(3);app
 const vibration64=el63('input');vibration64.type='checkbox';vibration64.checked=!!settings30.vibration64;vibration64.onchange=()=>{settings30.vibration64=vibration64.checked;save30();};lookPage63.append(label30('Trilling bij score invoeren (optioneel)',vibration64));for(const b of [...submitButtons63,$('uSubmitTotal'),$('drillSubmit')])b?.addEventListener('click',()=>{if(settings30.vibration64&&navigator.vibrate)navigator.vibrate(12);});
 const load64=load30;load30=function(){load64();vibration64.checked=!!settings30.vibration64;};
 
+
+function drillPreview64(n=Number($('drillInput').value)){
+ if(!drill||!Number.isInteger(n)||n<0||n>Number($('drillInput').max))return {label:'HUIDIG DOEL',value:drill?.target??'—'};
+ const d=drill;
+ if(d.kind==='bob'){const v=d.target===21?50:2*d.target;return {label:'SCORE NA DEZE BEURT',value:d.score+(n?n*v:-v)};}
+ if(d.kind==='99')return {label:'TOTAAL NA DEZE BEURT',value:d.score+n};
+ if(d.kind==='clock')return {label:'VOLGEND DOEL',value:d.target+n>20?'Klaar':d.target+n};
+ if(d.kind==='fish')return {label:'FINISHES TE GAAN',value:Math.max(0,5-d.score-n)};
+ if(d.kind==='custom')return {label:'POGINGEN NA DEZE BEURT',value:Math.max(0,d.limit-d.turns-1)};
+ if(d.kind==='daily'||d.kind==='pressure')return {label:'POGINGEN NA DEZE BEURT',value:Math.max(0,(d.kind==='daily'?5:10)-d.turns-1)};
+ if(d.kind==='ladder'){let target=d.target;if(n){do{target++;}while(target<=170&&!checkoutRoute(target,3));}return {label:'VOLGEND DOEL',value:target>170?'Klaar':target};}
+ return {label:'SCORE NA DEZE BEURT',value:d.score+n};
+}
+const drillRest64=el63('div',undefined,'mobileRest64');$('drillSubmit').before(drillRest64);
+function refreshDrill64(press=false,n){drillRest64.hidden=!drill;if(!drill)return;const q=press?drillPreview64(n):{label:'HUIDIG DOEL',value:drill.kind==='bob'?(drill.target===21?'Bull':'D'+drill.target):drill.kind==='99'?'20':drill.target};restTile64(drillRest64,q.label,q.value);}
+hold64($('drillSubmit'),refreshDrill64);
+const drillPad64=renderDrillPad25;renderDrillPad25=function(){drillPad64();refreshDrill64();};
+let dynamicHold64=null;
+$('drillPad25').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b||!drill||drill.kind==='99')return;const n=drill.kind==='bob'?Number(b.textContent):/^(Geraakt|Hit)$/.test(b.textContent)?1:0;dynamicHold64=()=>refreshDrill64();refreshDrill64(true,n);});
+document.addEventListener('pointerup',()=>{dynamicHold64?.();dynamicHold64=null;},true);document.addEventListener('pointercancel',()=>{dynamicHold64?.();dynamicHold64=null;},true);
+hold64($('boardSubmit'),press=>{if(!press){legacyPreview64();return;}const player=mode==='pvp'?state.pvp?.players[state.pvp.active]:null,rest=player?.rest??state.rest,total=pendingBoardHits.reduce((sum,h)=>sum+hitValue(h),0);let q=mode==='score'?{rest:rest+total,label:'TOTAAL NA BEURT'}:previewRest64(rest,total);if(mode!=='score'&&q.rest===0&&!isDoubleHit(pendingBoardHits.at(-1)))q={rest,label:'BUST · REST BLIJFT'};restTile64(legacyRest64,q.label,q.rest);});
+const battleRest64=el63('div',undefined,'mobileRest64');$('battleSubmit30').before(battleRest64);
+function refreshBattle64(press=false,finish=true){battleRest64.hidden=!battle30||battle30.done;if(battleRest64.hidden)return;const n=Number($('battleInput30').value)||0,q=press?previewRest64(battle30.target,n):{label:'CHECKOUTDOEL',rest:battle30.target};restTile64(battleRest64,press&&!finish?'REST NA POGING':q.label,q.rest);}
+hold64($('battleSubmit30'),press=>refreshBattle64(press,true));hold64($('battleMiss30'),press=>refreshBattle64(press,false));const rb64=renderBattle30;renderBattle30=function(){rb64();refreshBattle64();};
+function lastVisit64(root,visits){if(!root)return;root.replaceChildren();for(const v of (visits||[]).slice(-3).reverse()){if(!Number.isFinite(v.rest))continue;const b=button30(String(v.entered??v.score),()=>{},'visitHold64');b.title='Houd vast: rest '+v.rest;b.setAttribute('aria-label','Beurt '+(v.entered??v.score)+'; houd vast voor resterende score');const show=()=>{b.textContent='→ '+v.rest;},reset=()=>{b.textContent=String(v.entered??v.score);};b.addEventListener('pointerdown',show);b.addEventListener('pointerup',reset);b.addEventListener('pointerleave',reset);b.addEventListener('pointercancel',reset);b.onkeydown=ev=>{if(ev.key===' ')show();};b.onkeyup=reset;root.append(b);}root.hidden=!root.children.length;}
+const legacyVisits64=el63('div',undefined,'visits64'),matchVisits64=el63('div',undefined,'visits64');legacyRest64.after(legacyVisits64);matchRest64.after(matchVisits64);
+const trainRender64=renderTraining62;renderTraining62=function(){trainRender64();legacyVisits64.hidden=true;if(!state||mode==='121'||mode==='score'||mode==='pvp')return;lastVisit64(legacyVisits64,state.visits);};
+const finalRender64=renderU;renderU=function(){finalRender64();const g=coach22.match;matchVisits64.hidden=true;if(!g||$('uGame').hidden||g.kind!=='x01'||g.legDone)return;lastVisit64(matchVisits64,g.players[g.active].visits);};
+const focusLegacy64=button30('Focus',()=>{$('gamePanel').classList.toggle('focusLegacy64');focusLegacy64.textContent=$('gamePanel').classList.contains('focusLegacy64')?'Normaal':'Focus';},'subtleButton');$('fullscreenBtn').after(focusLegacy64);
+const swipe64=el63('input');swipe64.type='checkbox';swipe64.checked=!!settings30.swipeUndo64;swipe64.onchange=()=>{settings30.swipeUndo64=swipe64.checked;save30();};playPage63.prepend(label30('Swipe naar links op het invoerveld om laatste beurt ongedaan te maken',swipe64));
+function swipeUndo64(node,undo){let start=null,cancelClick=false;node.addEventListener('pointerdown',ev=>{if(!settings30.swipeUndo64||ev.pointerType!=='touch')return;start={x:ev.clientX,y:ev.clientY};});node.addEventListener('pointerup',ev=>{if(!start)return;const dx=ev.clientX-start.x,dy=ev.clientY-start.y;start=null;if(dx< -85&&Math.abs(dy)<35&&!undo.disabled){cancelClick=true;undo.click();}});node.addEventListener('pointercancel',()=>start=null);node.addEventListener('click',ev=>{if(cancelClick){cancelClick=false;ev.preventDefault();ev.stopImmediatePropagation();}},true);}
+swipeUndo64(legacyRest64,$('undo'));swipeUndo64(matchRest64,$('uUndo'));
+const accent64=el63('select');for(const [id,title] of [['default','DartVibes lime'],['blue','Arena blauw'],['purple','Paars'],['gold','Goud']])accent64.add(new Option(title,id));function applyAccent64(){const id=['blue','purple','gold'].includes(settings30.accent64)?settings30.accent64:'default';accent64.value=id;document.documentElement.dataset.accent64=id;}accent64.onchange=()=>{settings30.accent64=accent64.value;applyAccent64();save30();};lookPage63.prepend(label30('Accentkleur',accent64));const oldLoadAccent64=load30;load30=function(){oldLoadAccent64();swipe64.checked=!!settings30.swipeUndo64;applyAccent64();};applyAccent64();
+
 void initialize();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw60.js').catch(()=>{});
 
 
