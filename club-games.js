@@ -1,0 +1,75 @@
+export const clubGames = [
+  ['golf', 'Dartgolf', 'Speel negen holes. De laagste score wint.'],
+  ['claim', 'Pak ’m af', 'Claim vakken met twee treffers en verover ze met drie.'],
+  ['draft', 'Checkout Draft', 'Kies drie dubbels en gebruik ze in vijf finishes.']
+];
+
+export function playClubGame(id, { dialog, button, element }) {
+  const [, title, description] = clubGames.find(row => row[0] === id);
+  const panel = dialog(title, description);
+  const area = element('section');
+  panel.append(area, button('Sluiten', () => panel.close()));
+  const players = [element('input'), element('input')];
+  players.forEach((field, i) => {
+    field.value = 'Speler ' + (i + 1);
+    field.maxLength = 24;
+    field.setAttribute('aria-label', field.value);
+    area.append(field);
+  });
+  const picks = [16, 20, 10].map(n => {
+    const field = element('select');
+    for (let d = 1; d <= 20; d++) field.add(new Option('D' + d, d));
+    field.value = n;
+    field.setAttribute('aria-label', 'Gekozen dubbel');
+    if (id === 'draft') area.append(field);
+    return field;
+  });
+  const status = element('p');
+  let turn = 0;
+  let points = [0, 0];
+  const owners = new Map(), used = [new Set(), new Set()];
+  const holes = ['S20','D8','S19','T16','25','S18','D10','T19','Bull'];
+  const names = () => players.map((f,i) => f.value.trim() || 'Speler ' + (i + 1));
+  function draw() {
+    area.replaceChildren();
+    const round = Math.floor(turn / 2), active = turn % 2, limit = id === 'golf' ? 9 : 5;
+    area.append(element('p', names().map((n,i) => n + ' · ' + points[i]).join('   /   ')));
+    if (round === limit) {
+      const winner = id === 'golf' ? Math.min(...points) : Math.max(...points);
+      area.append(element('h3', points[0] === points[1] ? 'Gelijkspel' : names()[points.indexOf(winner)] + ' wint!'));
+      return;
+    }
+    area.append(element('h3', names()[active] + ' · ronde ' + (round + 1) + '/' + limit));
+    function next() { turn++; draw(); }
+    if (id === 'golf') {
+      area.append(element('p','Hole ' + (round + 1) + ' · raak ' + holes[round]));
+      for (let n = 1; n <= 4; n++) area.append(button(n === 4 ? 'Drie keer mis' : 'Raak met pijl ' + n, () => {points[active] += n; next();}));
+    } else if (id === 'claim') {
+      area.append(element('p', Array.from(owners, ([n,p]) => n + ' · ' + names()[p]).join(' / ') || 'Alle vakken zijn vrij.'));
+      const sector = element('select');
+      for (let n = 1; n <= 20; n++) sector.add(new Option('Vak ' + n,n));
+      area.append(sector);
+      for (const n of [0,1,2,3]) area.append(button(n + ' raak', () => {
+        const key = sector.value;
+        if (n === 3 || (n === 2 && !owners.has(key))) owners.set(key, active);
+        points = [0,1].map(i => [...owners.values()].filter(p => p === i).length);
+        next();
+      }));
+    } else {
+      const rest = [48,52,60,64,80][round];
+      area.append(element('p', rest + ' over · één beurt. Finish op een ongebruikte gekozen dubbel.'));
+      for (const field of picks) {
+        const d = Number(field.value);
+        const b = button('Uit op D' + d, () => {used[active].add(d); points[active]++; next();});
+        b.disabled = used[active].has(d) || rest < d * 2;
+        area.append(b);
+      }
+      area.append(button('Geen punt', next));
+    }
+  }
+  area.append(status,button('Start spel', () => {
+    if (id === 'draft' && new Set(picks.map(f => f.value)).size !== 3) {status.textContent='Kies drie verschillende dubbels.';return;}
+    draw();
+  },'primary'));
+  panel.showModal();
+}

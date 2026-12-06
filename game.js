@@ -1,3 +1,5 @@
+import { installCamera } from './autoscore.js';
+import { clubGames, playClubGame } from './club-games.js';
 import {parse70,valid70,minFinish70,test70} from './next70.js';
 import {caller60,coreTests60,remaining61,queue61,coreTests61,games60} from './core60.js';
 import {installMenu61} from './menu61.js';
@@ -93,7 +95,7 @@ function computeRoute(rest,count=3){
   const direct=finishing.find(d=>d.value===rest);if(direct)return [direct.name];
   const clean={41:['9','D16'],42:['10','D16'],43:['3','D20'],44:['12','D16'],45:['13','D16'],46:['6','D20'],47:['7','D20'],48:['16','D16'],49:['9','D20'],51:['11','D20'],52:['12','D20'],53:['13','D20'],54:['14','D20'],55:['15','D20'],56:['16','D20'],57:['17','D20'],58:['18','D20'],59:['19','D20'],60:['20','D20'],61:['T15','D8'],62:['T10','D16'],63:['T13','D12'],64:['T16','D8'],65:['T19','D4'],66:['T10','D18'],67:['T17','D8'],68:['T20','D4'],69:['T19','D6'],70:['T18','D8'],71:['T13','D16'],72:['T16','D12'],73:['T19','D8'],74:['T14','D16'],75:['T17','D12'],76:['T20','D8'],77:['T19','D10'],78:['T18','D12'],79:['T19','D11'],80:['T20','D10'],81:['T19','D12'],82:['T14','D20'],83:['T17','D16'],84:['T20','D12'],85:['T15','D20'],86:['T18','D16'],87:['T17','D18'],88:['T16','D20'],89:['T19','D16'],90:['T18','D18'],91:['T17','D20'],92:['T20','D16'],93:['T19','D18'],94:['T18','D20'],95:['T19','D19'],96:['T20','D18'],97:['T19','D20'],98:['T20','D19'],99:['T19','10','D16'],100:['T20','D20'],101:['T20','9','D16'],102:['T20','10','D16'],103:['T19','6','D20'],104:['T18','18','D16'],105:['T20','13','D16'],106:['T20','10','D18'],107:['T19','10','D20'],108:['T20','16','D16'],109:['T20','9','D20'],110:['T20','10','D20'],111:['T20','11','D20'],112:['T20','12','D20'],113:['T20','13','D20'],114:['T20','14','D20'],115:['T20','15','D20'],116:['T20','16','D20'],117:['T20','17','D20'],118:['T20','18','D20'],119:['T19','T10','D16'],120:['T20','20','D20'],121:['T20','T11','D14'],122:['T18','T18','D7'],123:['T19','T16','D9'],124:['T20','T16','D8'],125:['25','T20','D20'],126:['T19','T19','D6'],127:['T20','T17','D8'],128:['T18','T14','D16'],129:['T19','T16','D12'],130:['T20','T18','D8'],131:['T20','T13','D16'],132:['T20','T16','D12'],133:['T20','T19','D8'],134:['T20','T14','D16'],135:['25','T20','Bull'],136:['T20','T20','D8'],137:['T19','T16','D16'],138:['T20','T18','D12'],139:['T19','T14','D20'],140:['T20','T20','D10'],141:['T20','T19','D12'],142:['T20','T14','D20'],143:['T20','T17','D16'],144:['T20','T20','D12'],145:['T20','T15','D20'],146:['T20','T18','D16'],147:['T20','T17','D18'],148:['T20','T20','D14'],149:['T20','T19','D16'],150:['T20','T18','D18'],151:['T20','T17','D20'],152:['T20','T20','D16'],153:['T20','T19','D18'],154:['T20','T18','D20'],155:['T20','T19','D19'],156:['T20','T20','D18'],157:['T20','T19','D20'],158:['T20','T20','D19'],160:['T20','T20','D20'],161:['T20','T17','Bull'],164:['T20','T18','Bull'],167:['T20','T19','Bull'],170:['T20','T20','Bull']};
   const fixed=clean[rest];
-  if(count>=2&&rest>=41&&rest<=60){const preferred=preferredDoubles()[0];if(preferred&&preferred!=='D20'&&preferred!=='Bull'){const d=finishing.find(x=>x.name===preferred),single=d&&rest-d.value;if(single>=1&&single<=20)return [String(single),d.name];}}
+  if(count>=2&&rest>=41&&rest<=60){const preferred=preferredDoubles()[0];if(preferred&&preferred!=='Bull'){const d=finishing.find(x=>x.name===preferred),single=d&&rest-d.value;if(single>=1&&single<=20)return [String(single),d.name];}}
   if(fixed&&fixed.length<=count&&routeValid30(rest,fixed))return fixed.slice();
   let best=null,quality=-Infinity;
   function consider(list,d){
@@ -1560,6 +1562,7 @@ function renderLibrary(){
 $('librarySearch').addEventListener('input',()=>renderLibrary());
 function showLabCard(card){navigate('lab');$('toolLibrary').hidden=true;$('labGrid').hidden=false;for(const child of $('labGrid').children)child.hidden=child!==card;$('labPageTitle').textContent=card=== $('unifiedPanel')?'Wedstrijd':card.querySelector('h2')?.textContent||'Training';$('lab').classList.add('singlePanel');window.scrollTo({top:0,behavior:'instant'});}
 function openLibrary(id){
+  if(clubGames.some(row=>row[0]===id)){playClubGame(id,{dialog:dialog63,button:button30,element:el63});return;}
   if(id==='career'||id==='world'||id==='league'){career50.open(id==='career'?'dashboard':'calendar');return;}
   if(id==='random'&&!soloRedirect31){openRandomChoice31();return;}
   if(openUnified22(id))return;
@@ -1838,7 +1841,7 @@ function uNewGame(){
   stashMatch31(coach22.match);
   coach22.match={id:newId(),kind,players,bot,solo,level,avg,botStyle:uVal('uBotStyle'),active:starter,starter,legNo:1,firstTo:lf.win,firstSets:sf.win,format63:lf,setFormat63:sf,arena63:uVal('uArena63'),clockStart63:clockStart,clockEnd63:clockEnd,cricketStart63:cricketStart,cricketEnd63:cricketEnd,ruleIn:uVal('uIn'),ruleOut:uVal('uOut'),variant:uVal('uCricket'),clock:uVal('uClock'),bull:uCheck('uBull'),target:uVal('uTarget'),limit:clampInt(uVal('uCount'),3,100,30),input:uVal('uInput'),gear:uVal('uGear').trim(),started:Date.now(),elapsed:0,paused:false,done:false,legDone:false,setEnded:false,botTurn:[],last:[],message:'Game on!',averageGoal:uAverageGoal,results:[],phase:'play'};
   coach22.match.botProfile30=coach22.match.bot&&!(kind==='x01'&&uCheck('uAutoBot'))?selectedBot30():null;coach22.match.timeline30=[];career50.attach(coach22.match);if(pendingScenario63&&!coach22.match.career50){const s=pendingScenario63;coach22.match.scenario63=s.id;coach22.match.scenarioResults63=[];coach22.match.players[0].legWins=s.own;coach22.match.players[1].legWins=s.other;pendingScenario63=null;}
-  uUndo=[];uAverageGoal=0;saveMatchPrefs23();saveCoach22();$('unifiedPanel').classList.add('playing22');if(settings30.intro63!==false){renderU();showIntro63(coach22.match);}else{announce(['Game on!']);runUBot();saveCoach22();renderU();if(!coach22.match.legDone)requireU23(coach22.match);}
+  uUndo=[];uAverageGoal=0;saveMatchPrefs23();saveCoach22();$('unifiedPanel').classList.add('playing22');if(settings30.intro63!==false&&!quickStarting){renderU();showIntro63(coach22.match);}else{announce(['Game on!']);runUBot();saveCoach22();renderU();if(!coach22.match.legDone)requireU23(coach22.match);}
 }
 $('uStartGame').onclick=uNewGame;
 function uElapsed(g){return g.elapsed+(g.paused||g.done||g.legDone?0:Math.max(0,Date.now()-g.started));}
@@ -3334,9 +3337,9 @@ refresh30=function(g){
  const s=prefs40();
  const entry=$('uAttempts40');if(entry){for(const b of entry.children){b.disabled=g.legDone||g.paused||g.players[g.active].bot;b.classList.toggle('selected',b.dataset.value===($('uAttempts').value||'0'));}}$('uGame').classList.toggle('focus40',s.focus);
  $('matchTitle26').textContent=(g.firstSets>1?'FIRST TO '+g.firstSets+' SETS':'FIRST TO '+g.firstTo+' LEGS');
- $('uTurn').textContent=g.legDone?(g.done?'MATCH FINISHED':'LEG FINISHED'):g.paused?'GEPAUZEERD':g.players[g.active].name.toUpperCase()+' IS AAN DE BEURT!';
+ $('uTurn').textContent=g.legDone?(g.done?'MATCH FINISHED':'LEG FINISHED'):g.paused?'GEPAUZEERD':tr23(uThrower(g.players[g.active])==='Jij'?'Jij bent aan de beurt':uThrower(g.players[g.active])+' is aan de beurt',uThrower(g.players[g.active])+' to throw');
  for(const [i,el] of [...$('uScores').children].entries())statsCard40(g,i,el);
- $('uSubmitTotal').textContent='Submit';$('uTotal').placeholder='Enter a score';
+ $('uSubmitTotal').textContent=tr23('Score invoeren','Submit');$('uTotal').placeholder=tr23('Vul je score in','Enter a score');
  matchStatsButton30.hidden=g.input==='number';
  if(g.players.some(p=>p.start===501&&p.darts===6&&p.rest<=170&&checkoutRoute(p.rest,3))&&!g.legDone)flash31.textContent='9-DARTER POSSIBLE',flash31.hidden=false;
 };
@@ -3541,13 +3544,14 @@ const matchBanner62=$30('section',undefined,'matchBanner62');$('uGame').querySel
 /* 6.3 Experience: one front door for the existing tools, no duplicate game engines. */
 let pendingScenario63=null,menuCategory63='all',pressScore63=null;
 const el63=(tag,text,cls)=>$30(tag,text,cls);
-function dialog63(title,subtitle){const d=el63('dialog',undefined,'qualityDialog dialog63');d.append(el63('small','DARTVIBESNL / 6.3','kicker'),el63('h2',title));if(subtitle)d.append(el63('p',subtitle,'muted'));d.addEventListener('close',()=>d.remove());document.body.append(d);return d;}
+function dialog63(title,subtitle){const d=el63('dialog',undefined,'qualityDialog dialog63');d.append(el63('small','DARTVIBESNL','kicker'),el63('h2',title));if(subtitle)d.append(el63('p',subtitle,'muted'));d.addEventListener('close',()=>d.remove());document.body.append(d);return d;}
 function gameTile63(title,desc,icon,action,group='play'){const b=button30('',action,'gameTile63');b.dataset.group63=group;b.append(el63('span',icon,'gameIcon63'),el63('strong',title),el63('small',desc),el63('span','›','gameArrow63'));return b;}
 function grid63(items){const root=el63('div',undefined,'gameGrid63');root.append(...items);return root;}
 const variantLabels63={scenario63:'Scenario Mode',botleague63:'Bot League',academy63:'Darts Academy',creator63:'Mijn trainingen'};
-function variantName63(id){return variantLabels63[id]||entry21(id)?.[1]||id;}
+function variantName63(id){return clubGames.find(row=>row[0]===id)?.[1]||variantLabels63[id]||entry21(id)?.[1]||id;}
 function familyOpen63(f){const ids=f[5];if(ids.length===1){openLibrary(ids[0]);return;}const d=dialog63(f[3],f[4]);d.append(grid63(ids.map(id=>gameTile63(variantName63(id),entry21(id)?.[3]||'Kies jouw variant',f[2],()=>{d.close();openLibrary(id);},f[1]))),button30('Terug',()=>d.close()));d.showModal();}
-function quickPlay63(){if(tools51.locked())return;const selected=$('quickPreset63')?.value||'',prior=coach22.match;if(prior?.career50&&!prior.done&&!confirm('Je carrièrewedstrijd wordt bewaard. Een losse wedstrijd starten?'))return;openUnified22('x01');if(selected){$('presetList30').value=selected;$('presetLoad30').click();}else{const saved=readLocal(storageKey()+'-matchPrefs23',{});if(Object.keys(saved).length)loadMatchPrefs23();else{$('uKind').value='x01';$('uStart').value='501';$('uOpp').value='bot';$('uLegs').value='3';$('uSets').value='1';$('uSetFormat63').value='first';$('uInput').value='number';}}configureU();uNewGame();}
+let quickStarting=false;
+function quickPlay63(){if(tools51.locked())return;const selected=$('quickPreset63')?.value||'',prior=coach22.match;if(prior?.career50&&!prior.done&&!confirm('Je carrièrewedstrijd wordt bewaard. Een losse wedstrijd starten?'))return;openUnified22('x01');if(selected){$('presetList30').value=selected;$('presetLoad30').click();}else{const saved=readLocal(storageKey()+'-matchPrefs23',{});if(Object.keys(saved).length)loadMatchPrefs23();else{$('uKind').value='x01';$('uStart').value='501';$('uOpp').value='bot';$('uLegs').value='3';$('uSets').value='1';$('uSetFormat63').value='first';$('uInput').value='number';}}configureU();quickStarting=true;try{uNewGame();}finally{quickStarting=false;}}
 function renderCleanLibrary63(){const root=$('gameLibrary'),tabs=$('libraryTabs'),play=librarySection52==='play',q=$('librarySearch').value.trim().toLowerCase();root.replaceChildren();tabs.replaceChildren();$('modes').classList.remove('categoryOverview26','categoryList26');$('modes').classList.add('cleanLibrary63');const all=gameFamilies63.filter(f=>play?f[1]==='play':f[1]!=='play');const cats=[['checkout','Checkouts','121','Bouw finishes op'],['double','Dubbels & precisie','D20','Raak jouw gekozen vak'],['score','Scoring','180','Verhoog je scoreconsistentie'],['learn','Academy & planner','◇','Leer, plan en maak eigen trainingen']];
  if(!q&&!onlyFavorites22&&play){const featured=el63('section',undefined,'quickPlay63'),text=el63('div');text.append(el63('small','READY AT THE OCHE','kicker'),el63('h2','Quick Play'),el63('p','Speel met je laatste instellingen of kies een preset.'));const pick=el63('select');pick.id='quickPreset63';pick.setAttribute('aria-label','Wedstrijdpreset');pick.add(new Option('Laatste wedstrijdinstellingen',''));for(const x of settings30.presets||[])pick.add(new Option(x.name,x.id));const action=el63('div',undefined,'quickPlayAction63');action.append(pick,button30('Speel nu →',quickPlay63,'primary'));featured.append(text,action);root.append(featured);renderResume31(root);}
  if(!play&&!q&&!onlyFavorites22&&menuCategory63==='all'){root.append(grid63(cats.map(([key,title,icon,desc])=>gameTile63(title,desc,icon,()=>{menuCategory63=key;renderLibrary();},key))));const recent=readLocal('dv60-recent'+profileSuffix63,[]).filter(id=>id!=='perfect60'&&all.some(f=>f[5].includes(id))).slice(0,4);if(recent.length){const r=el63('section',undefined,'recent63');r.append(el63('small','LAATST GESPEELD','kicker'),...recent.map(id=>button30(variantName63(id),()=>openLibrary(id))));root.append(r);}return;}
@@ -3645,7 +3649,7 @@ const rm64=renderU;renderU=function(){rm64();const game=coach22.match;if(!game||
 const installHelp64=()=>{const d=dialog63('DartVibesNL installeren','Kies de stappen voor jouw apparaat.');d.append(el63('p','Android (Chrome): open ⋮ → App installeren of Toevoegen aan startscherm.'),el63('p','iPhone (Safari): Deel → Zet op beginscherm.'),el63('p','Computer (Chrome/Edge): gebruik het installatie-icoon in de adresbalk of het browsermenu.'),el63('p','Zie je geen optie? Open de website rechtstreeks in Chrome, Edge of Safari, niet in een ingebouwde browser.'),button30('Sluiten',()=>d.close(),'primary'));d.showModal();};
 $('install30').onclick=async()=>{if(!installPrompt30){installHelp64();return;}try{await installPrompt30.prompt();await installPrompt30.userChoice;}catch{}installPrompt30=null;updateInstall30();};
 const installShortcut64=button30('↓ App installeren',()=>{profileShow63(3);appInstall63.scrollIntoView({block:'start'});},'installShortcut64');profileNav63.after(installShortcut64);
-const vibration64=el63('input');vibration64.type='checkbox';vibration64.checked=!!settings30.vibration64;vibration64.onchange=()=>{settings30.vibration64=vibration64.checked;save30();};lookPage63.append(label30('Trilling bij score invoeren (optioneel)',vibration64));for(const b of [...submitButtons63,$('uSubmitTotal'),$('drillSubmit')])b?.addEventListener('click',()=>{if(settings30.vibration64&&navigator.vibrate)navigator.vibrate(12);});
+const vibration64=el63('input');vibration64.type='checkbox';vibration64.checked=!!settings30.vibration64;vibration64.onchange=()=>{settings30.vibration64=vibration64.checked;save30();};lookPage63.append(label30('Trilling bij score invoeren (optioneel)',vibration64));for(const b of [...submitButtons63,$('uSubmitTotal'),$('drillSubmit')])b?.addEventListener('click',()=>{if(settings30.vibration64&&navigator.vibrate){const value=b===$('uSubmitTotal')?$('uTotal').value:$('score').value;navigator.vibrate(value&&!valid70.has(Number(value))?[25,50,25]:12);}});
 const load64=load30;load30=function(){load64();vibration64.checked=!!settings30.vibration64;};
 
 
@@ -3700,6 +3704,63 @@ const autoTheme70=el63('input');autoTheme70.type='checkbox';autoTheme70.checked=
 const left70=el63('input');left70.type='checkbox';left70.checked=!!settings30.left70;left70.onchange=()=>{settings30.left70=left70.checked;document.documentElement.classList.toggle('left70',left70.checked);save30();};playPage63.prepend(label30('Linkshandige indeling',left70));
 const old70=load30;load30=function(){old70();lang70.value=settings30.voiceLang70||'nl-NL';autoTheme70.checked=!!settings30.autoTheme70;left70.checked=!!settings30.left70;document.documentElement.classList.toggle('left70',left70.checked);theme70();};
 const updates70=el63('section',undefined,'studioSection');updates70.append(el63('h3','7.0 · Mobile First'),el63('p','Compact startscherm, handsfree invoer, snellere 121 en nieuwe instellingen.'),button30('Probleem melden',()=>{const d=dialog63('Probleem melden','Beschrijf de fout. Kopieer het verslag en deel het zelf.');const a=el63('textarea');a.placeholder='Wat ging er mis?';d.append(a,button30('Kopieer verslag',async()=>{try{await navigator.clipboard.writeText('DartVibesNL 7.0 | '+navigator.userAgent+' | '+a.value); }catch{a.value='DartVibesNL 7.0 | '+a.value;}},'primary'),button30('Sluiten',()=>d.close()));d.showModal();}));appPage63.prepend(updates70);
+
+const homeQuick=button30('⚡ Quick Play',()=>quickPlay63(),'primary homeQuick');
+$('homePanel').querySelector('.homeHeader60').after(homeQuick);
+const singleAdvice=button30('',()=>{
+ const g=coach22.match,p=g.players[g.active],route=checkoutRoute(p.rest,3);
+ const single=Number(route[0].slice(1)),remaining=p.rest-single;
+ singleAdvice.textContent='Na S'+single+' · '+remaining+' over · '+checkoutRoute(remaining,2)?.join(' → ');
+});
+matchRest64.after(singleAdvice);
+const retryCheckout=button30('',()=>{
+ const target=Number(retryCheckout.dataset.target);
+ openLibrary('custom');$('customTarget').value=String(target);
+ $('customAttempts').value='3';$('drillStart').click();
+});
+$('uGame').append(retryCheckout);
+function updateScorePreview(){
+ const g=coach22.match;
+ if(!g||g.kind!=='x01'||g.input!=='number'||$('uGame').hidden)return;
+ const raw=$('uTotal').value.trim(),n=Number(raw),p=g.players[g.active],b=$('uSubmitTotal');
+ b.textContent=tr23('Score invoeren','Submit');
+ if(!raw||g.legDone||g.paused||p.bot)return;
+ const preview=previewRest64(p.rest,n,g.ruleOut);
+ if(!valid70.has(n))b.textContent=tr23('Ongeldige score','Invalid score');
+ else if(g.ruleIn==='double'&&!p.opened&&!uCheck('uDoubleOpen')&&n>0)b.textContent=tr23('Openingsdubbel nodig','Opening double needed');
+ else if(preview.rest===0)b.textContent=tr23('Finish bevestigen','Confirm checkout');
+ else if(preview.label.startsWith('BUST'))b.textContent='Bust · '+p.rest;
+ else b.textContent=tr23('Boek '+n+' · '+preview.rest+' over','Enter '+n+' · '+preview.rest+' left');
+}
+$('uNumeric').addEventListener('input',updateScorePreview);
+$('uNumeric').addEventListener('click',updateScorePreview);
+const beforeClubRender=renderU;
+renderU=function(){
+ beforeClubRender();
+ const g=coach22.match;
+ singleAdvice.hidden=retryCheckout.hidden=true;
+ if(!g||$('uGame').hidden)return;
+ const p=g.players[g.active];
+ if(g.kind==='x01'&&g.ruleOut==='double'&&!g.legDone&&!g.paused&&!p.bot&&g.input==='number'&&settings30.checkout63!==false){
+  const first=checkoutRoute(p.rest,3)?.[0];
+  if(first?.startsWith('T')&&checkoutRoute(p.rest-Number(first.slice(1)),2)){
+    singleAdvice.textContent='Ik raakte S'+first.slice(1);singleAdvice.hidden=false;
+  }
+ }
+ if(g.done&&g.kind==='x01'&&g.ruleOut==='double'){
+  const visits=matchLegs30(g).flatMap(l=>l.visits||l.players?.[0]?.visits||[]).concat(g.players[0].visits||[]);
+  const missed=visits.filter(v=>v.rest>0&&checkoutRoute(v.restBefore,3)).at(-1);
+  if(missed){retryCheckout.textContent='Train gemiste finish · '+missed.restBefore;retryCheckout.dataset.target=missed.restBefore;retryCheckout.hidden=false;}
+ }
+ updateScorePreview();
+};
+installCamera({
+ input:$('uTotal'),
+ activeKey:()=>{const g=coach22.match;if(active70()!=='match')return null;return [g.id,g.legNo,g.active,g.players[g.active].turnNo].join('/');},
+ submit:()=>$('uSubmitTotal').click(),
+ canBook:(n,count)=>count===3||n===coach22.match.players[coach22.match.active].rest,
+ speak:n=>{if(callerEnabled)announce([scoreWords(n)]);}
+});
 
 void initialize();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw60.js').catch(()=>{});
 

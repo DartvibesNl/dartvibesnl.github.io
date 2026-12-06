@@ -42,6 +42,8 @@ export function createCareerUI(bridge){
  function renderFixture(){
   const a=s.active,f=fixture(s);if(!f)return;
   const match=currentMatch(),panel=card(f.event,[node('p','SEIZOEN '+s.season+' · '+(f.night?'Speelavond '+f.night+(a.stage==='playoffs'?' · Play-offs':'')+' · ':'')+f.round),node('p',f.format.label+' · '+f.start+' · '+(f.format.doubleIn?'Double In / ':'')+(f.out==='master'?'Master Out':f.out==='straight'?'Straight Out':'Double Out'))]);
+  const rival=headToHead61(s,f.opponentId);
+  if(rival.played){const last=playerInfo60(s,f.opponentId).rival[0];panel.append(node('p','Onderling '+rival.wins+'–'+rival.losses+(last?' · vorig duel '+(last.w==='P'?'gewonnen':'verloren')+(last.score?' · '+last.score:'')+' · seizoen '+last.season:'')));}
   const vs=node('div',null,'careerVersus50');vs.append(node('strong',s.profile.name+(f.partner?' & '+f.partner:'')),node('span','VS'),node('strong',f.opponent+(f.opponentPartner?' & '+f.opponentPartner:'')));panel.append(vs,node('p','Wereldranking #'+playerRank(s)+' vs #'+f.rank+' · Doelgemiddelde '+f.avg+(f.opponentCountry?' · '+f.opponentCountry:'')),preview52(f));
   if(match?.done){panel.append(node('p',match.winner===0?'Wedstrijd gewonnen!':'Wedstrijd verloren.'),button('Bevestig uitslag en ga verder',()=>action(()=>capture(match)),'primary'),button('Bekijk uitslag / corrigeer',()=>bridge.review(match)));}
   else if(match)panel.append(button('Hervat wedstrijd',()=>bridge.resume(match),'primary'));
@@ -69,6 +71,7 @@ export function createCareerUI(bridge){
   if(s.active){renderFixture();body.append(card('Lopend toernooi',[button('Bekijk bracket →',()=>setTab('bracket'),'primary')]));return;}
   for(const e of EVENTS.filter(e=>(!careerData60(s).calendar||careerData60(s).calendar.includes(e.id))&&(calendarFilter60==='all'||calendarFilter60==='ready'&&qualifies(s,e.id)||calendarFilter60==='done'&&s.completed.includes(e.id)||calendarFilter60==='pro'&&!!FEED64[e.id]||calendarFilter60==='major'&&['masters','ukopen','matchplay','grandprix','grand','world','pl','pcfinal','eurofinal'].includes(e.id)))){
    const ready=qualifies(s,e.id),row=node('div',null,'careerEvent50'),description=node('div');description.append(node('small',e.month.toUpperCase()),node('h3',e.name),node('p',e.type==='qualifier'?'Win vier wedstrijden voor een Tour Card · '+s.qAttempts+'/3 pogingen':e.type==='pl'?'16 speelavonden · top 4 naar play-offs':(e.id==='grand'?48:eventSize61(s,e))+' deelnemers · '+(e.prizes[0]?cash(e.prizes[0])+' virtueel voor winnaar':'Geen prijzengeld')));
+   if(s.profile.weekends&&['grand','international'].includes(e.id))description.append(node('p','Gedeeld speelweekend · kies Grand Slam of WK-kwalificatie.'));
    if(e.id==='pl'&&!ready&&!s.completed.includes(e.id))description.append(node('p','Deelnemers gekozen aan het begin van het seizoen: top 6 + twee uit plek 7–10.','muted'));
    if(FEED64[e.id]){const future=FEED64[e.id].map(id=>EVENTS.find(q=>q.id===id)).filter(Boolean);const links=node('div',null,'qualificationHint64');links.append(node('small','TELT MEE VOOR'));for(const target of future){const q=qualification64(s,target.id);links.append(node('span',target.name+' · '+target.month+(q?' · #'+q.rank+' / top '+q.count:'')));}description.append(links);}if(FINAL64[e.id]){const q=qualification64(s,e.id);description.append(node('p','Kwalificatieranking #'+q.rank+' / top '+q.count+' · '+cash(q.money),'qualificationLine64'));}const controls=node('div',null,'careerEventActions50'),more=node('details',null,'eventMore63');more.append(node('summary','Meer opties'));
    if(e.id==='worldcup'&&ready){const partner=countryPartner(s),kind=select([['bot','AI-teamgenoot'],['friend','Lokale vriend']],'bot'),name=input('text','',{maxlength:24,placeholder:'Naam teamgenoot'}),pool=ranking(s).filter(p=>p.id!=='P'&&p.country===s.profile.country),pick=select(pool.map(p=>[p.id,p.name+' · #'+p.rank]),partner.id);name.hidden=true;kind.onchange=()=>{name.hidden=kind.value!=='friend';pick.hidden=kind.value==='friend';};controls.append(field('Teamgenoot',kind),pick,name,button('Deelnemen',()=>action(()=>{if(save(beginEvent(s,e.id,{partnerMode:kind.value,partnerName:name.value,partnerId:pick.value})))tab='dashboard';}),'primary'));}
@@ -91,6 +94,16 @@ export function createCareerUI(bridge){
   const q=s.profile.shirt,preview=node('div',null,'careerShirt50');preview.style.setProperty('--shirt-body',q.body);preview.style.setProperty('--shirt-sleeve',q.sleeve);preview.style.setProperty('--shirt-accent',q.accent);preview.dataset.pattern=q.pattern;preview.append(node('span',q.label||s.profile.name));return preview;
  }
  function profile(){
+  const duo=s.profile.duo||{};
+  const mode=select([['solo','Solo'],['friend','Lokale vriend'],['bot','Botpartner']],duo.mode||'solo');
+  const partnerName=input('text',duo.name||'',{maxlength:24,placeholder:'Naam teamgenoot'});
+  const conflict=input('checkbox');conflict.checked=!!s.profile.weekends;
+  body.append(card('Koppelcarrière & kalender',[field('Teamgenoot',mode),field('Naam',partnerName),field('Zelfde speelweekend voor Grand Slam en WK-kwalificatie',conflict),button('Voorkeuren opslaan',()=>action(()=>{
+   if(s.active)throw Error('Rond eerst het actieve toernooi af.');
+   const v=JSON.parse(JSON.stringify(s));v.profile.duo={mode:mode.value,name:partnerName.value.trim()||'Teamgenoot'};v.profile.weekends=conflict.checked;
+   if(save(v))notice='Voorkeuren opgeslagen.';
+  }))]));
+
   const q=s.profile.shirt;const name=input('text',s.profile.name,{maxlength:24}),country=select(COUNTRIES,s.profile.country),min=input('number',s.profile.min,{min:20,max:110}),max=input('number',s.profile.max,{min:20,max:110}),start=input('number',s.profile.start,{min:2,max:1001}),bodyColor=input('color',q.body),sleeve=input('color',q.sleeve),accent=input('color',q.accent),pattern=select([['diagonal','Diagonaal'],['stripe','Strepen'],['plain','Effen']],q.pattern),label=input('text',q.label,{maxlength:16}),preview=shirtPreview();
   const update=()=>{preview.style.setProperty('--shirt-body',bodyColor.value);preview.style.setProperty('--shirt-sleeve',sleeve.value);preview.style.setProperty('--shirt-accent',accent.value);preview.dataset.pattern=pattern.value;preview.firstChild.textContent=label.value||name.value;};
   for(const e of [name,bodyColor,sleeve,accent,pattern,label])e.oninput=update;

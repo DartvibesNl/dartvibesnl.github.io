@@ -27,3 +27,11 @@
  #gamePanel .sectionhead{flex-wrap:wrap!important;gap:5px!important}
  #profile .profileCard{display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;gap:10px!important}
 }
+
+.homeQuick{margin:0 0 12px;min-height:44px}
+.autoScore{margin:12px 0;padding:12px;border:1px solid currentColor;border-radius:12px}
+.autoScore summary{cursor:pointer;font-weight:700}
+.autoScore canvas{width:100%;max-width:540px;height:auto;touch-action:manipulation;border-radius:8px}
+.cameraControls,.hitList{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+#lab:has(#uGame:not([hidden])) #labBack,#uGame:has(#uPause:not([disabled])) #matchBack26{display:none!important}
+.dialog63 section input,.dialog63 section select{max-width:100%}

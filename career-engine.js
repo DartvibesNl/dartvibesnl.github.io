@@ -77,6 +77,7 @@ export function entrants64(s,e,includePlayer=true){
 export function qualifies(s,id){
  const e=eventOf(id);if(!e)return false;
  if(s.extra60?.retired||s.completed.includes(id)||s.active)return false;
+ if(s.profile.weekends&&s.extra60?.weekendSeason===s.season&&['international','grand'].includes(id)&&s.extra60.weekendEvent!==id)return false;
  const rank=playerRank(s),card=hasCard64(s);if(FINAL64[id]){const q=qualification64(s,id);return q.eligible&&!q.left.length;}if(['matchplay','grandprix'].includes(id))return majorPool64(s).some(p=>p.id==='P');
  if(e.type==='youth')return !!s.profile.youth&&!card;
  if(e.type==='qualifier')return !card&&s.qAttempts<3&&(!s.profile.youth||s.youthGraduated);
@@ -114,7 +115,9 @@ function fieldFor(s,e,rng){if(e.type==='cup')return cupField(s,rng);const pool=e
 export function beginEvent(s,id,options={},rng=Math.random){
  if(!qualifies(s,id))throw Error('Je bent niet gekwalificeerd of hebt al een actief toernooi.');
  const original=eventOf(id),e={...original,field:eventSize61(s,original)},v=copy(s);
- checkpoint60(v);if(id==='development')v.developmentAttempt51=(v.developmentAttempt51||0)+1;
+ checkpoint60(v);
+ if(v.profile.weekends&&['international','grand'].includes(id)){const data=careerData60(v);data.weekendSeason=v.season;data.weekendEvent=id;}
+ if(id==='development')v.developmentAttempt51=(v.developmentAttempt51||0)+1;
  if(id==='qschool')v.qAttempts++;
  const field=id==='pl'?shuffle(v.plSelection,rng):fieldFor(v,e,rng);
  if(field.length!==e.field||new Set(field).size!==field.length||!field.includes('P'))throw Error('Ongeldige deelnemers.');
@@ -134,7 +137,7 @@ export function fixture(s){
  if(a.id==='matchplay')f={...f,tiebreak:true,label:f.label+' · 2 legs verschil, sudden death na 6 extra legs'};
  if(a.id==='pl'&&a.stage==='playoffs')f={legs:a.field.length===4?10:11,sets:1,doubleIn:false,label:'First to '+(a.field.length===4?10:11)+' legs'};
  f=rulesFor61(s,a,f);const team=a.id==='worldcup'?cupTeam(s,opponent):null,partner=a.id==='worldcup'?(ranking(s).find(x=>x.id===a.partnerId&&x.country===s.profile.country)||countryPartner(s)):null;
- return {key:(s.saveId51?s.saveId51+':':'')+s.season+':'+a.id+':'+s.qAttempts+':'+(a.id==='development'?(s.developmentAttempt51||0)+':':'')+a.fixture,event:e.name,opponent:p.name,opponentId:p.id,rank:p.rank,avg:avg52(p,s.profile.min,s.profile.max,rankAverage(p.rank,s.profile.min,s.profile.max)),round:a.stage==='groups'?'Groepswedstrijd '+(a.groupIndex+1)+'/2':a.field.length===2?'Finale':a.field.length===4?'Halve finale':a.field.length===8?'Kwartfinale':'Laatste '+a.field.length,format:f,start:f.start,out:f.out,botStyle:traits61(p),partner:a.id==='worldcup'?(a.partnerMode==='friend'?a.partnerName||'Teamgenoot':partner.name):'',partnerAuto:a.id==='worldcup'&&a.partnerMode==='bot',partnerAvg:partner?rankAverage(partner.rank,s.profile.min,s.profile.max):0,opponentPartner:team?.partner?.name||'',opponentCountry:team?.name||'',night:a.id==='pl'?a.night:null};
+ return {key:(s.saveId51?s.saveId51+':':'')+s.season+':'+a.id+':'+s.qAttempts+':'+(a.id==='development'?(s.developmentAttempt51||0)+':':'')+a.fixture,event:e.name,opponent:p.name,opponentId:p.id,rank:p.rank,avg:avg52(p,s.profile.min,s.profile.max,rankAverage(p.rank,s.profile.min,s.profile.max)),round:a.stage==='groups'?'Groepswedstrijd '+(a.groupIndex+1)+'/2':a.field.length===2?'Finale':a.field.length===4?'Halve finale':a.field.length===8?'Kwartfinale':'Laatste '+a.field.length,format:f,start:f.start,out:f.out,botStyle:traits61(p),partner:a.id==='worldcup'?(a.partnerMode==='friend'?a.partnerName||'Teamgenoot':partner.name):(s.profile.duo?.mode&&s.profile.duo.mode!=='solo'?s.profile.duo.name:''),partnerAuto:a.id==='worldcup'?a.partnerMode==='bot':s.profile.duo?.mode==='bot',partnerAvg:partner?rankAverage(partner.rank,s.profile.min,s.profile.max):Math.round((s.profile.min+s.profile.max)/2),opponentPartner:team?.partner?.name||(s.profile.duo?.mode&&s.profile.duo.mode!=='solo'?'Teamgenoot '+p.name:''),opponentCountry:team?.name||'',night:a.id==='pl'?a.night:null};
 }
 function credit(s,id,amount,ranked){if(id!=='P'&&ranked&&s.active&&['pc1','pc2','euro'].includes(s.active.id)){const t=ensure51(s).tour[s.active.id==='euro'?'euro':'pro'];t[id]=(t[id]||0)+amount;}if(id==='P'){s.wallet+=amount;if(ranked)s.earnings[1]+=amount;}else if(ranked){const p=s.field.find(p=>p.id===id);if(p)p.earnings[1]+=amount;}}
 function finishEvent(s,a,champion,placement){
