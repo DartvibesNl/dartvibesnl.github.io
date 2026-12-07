@@ -114,3 +114,15 @@ dialog .cameraControls label,.autoScore label{white-space:normal}
  #app #lab:has(#career50:not([hidden])) #labGrid{width:100%!important;max-width:none!important}
  #app #career50 .careerContent53{min-width:0}
 }
+
+.formatMenu section,.pauseMenu63[open]{display:grid;gap:12px}
+.formatMenu section label{display:grid;grid-template-columns:1fr 72px;align-items:center;gap:10px}
+.formatMenu section input{width:100%}.formatMenu>button{margin-top:16px}
+#app #modes.cleanLibrary63{display:flex;flex-direction:column;gap:10px}
+#app #modes.cleanLibrary63[hidden]{display:none}
+#modes.cleanLibrary63>.sectionhead{order:-4}
+#modes.cleanLibrary63>.libraryHeader{order:-3}
+#modes.cleanLibrary63>.actions{order:-2;margin:0}
+#modes.cleanLibrary63 .gameGrid63{margin-block:4px}
+.homeMore{grid-column:1/-1}.homeMore summary{padding:12px;cursor:pointer;color:var(--muted63)}
+.homeMore[open] .homeTile70{display:inline-grid!important;width:48%;vertical-align:top}
