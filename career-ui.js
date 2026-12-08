@@ -4,7 +4,7 @@ import {careerData60,branch60,objective60,projection60,playerInfo60,defending60,
 import {currentDraw53,columns53,phase53,phaseLabel53} from './bracket53.js';
 import {data52,form52,season52,offers52,predict52,avg52,tests52} from './career52.js';
 
-import {COUNTRIES,EVENTS,SHOP,createCareer,ranking,playerRank,rankAverage,qualifies,selectPremier,beginEvent,fixture,recordResult,newSeason,buy,countryPartner,selfTest,ensure51,SPONSORS51,signSponsor51,answerPress51,validateSave51,selfTest51,integrationTests53,fullTests60,closeSeason60,fullTests61,skipEvent61,hasCard64,entrants64,qualification64,tourOrder64,FEED64,FINAL64,tests64} from './career-engine.js';
+import {tourDates,careerDay,COUNTRIES,EVENTS,SHOP,createCareer,ranking,playerRank,rankAverage,qualifies,selectPremier,beginEvent,fixture,recordResult,newSeason,buy,countryPartner,selfTest,ensure51,SPONSORS51,signSponsor51,answerPress51,validateSave51,selfTest51,integrationTests53,fullTests60,closeSeason60,fullTests61,skipEvent61,hasCard64,entrants64,qualification64,tourOrder64,FEED64,FINAL64,tests64} from './career-engine.js';
 const KEY='dartvibesnl-career50-v1',SLOTKEY='dartvibesnl-career51-slot',cash=n=>'£'+Math.round(n).toLocaleString('en-GB');
 const node=(tag,text,cls)=>{let e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=String(text);if(cls)e.className=cls;return e;};
 const button=(text,action,cls='')=>{let b=node('button',text,cls);b.type='button';b.onclick=action;return b;};
@@ -93,18 +93,47 @@ export function createCareerUI(bridge){
   }),button('Stel zelf in',()=>content.replaceChildren(node('h3','Hetzelfde format voor alle rondes?'),button('Ja, alle rondes',()=>edit(true)),button('Nee, per ronde',()=>edit(false)))));
   document.body.append(d);d.onclose=()=>d.remove();d.showModal();
  }
+ let calendarView={};
+ function monthGrid(events){
+  const today=careerDay(s), year=Number(s.extra60?.era||2026)+s.season-1;
+  const key=[slot,s.season,today].join('-');
+  if(calendarView.key!==key)calendarView={key,month:Math.floor(today/100),day:today%100};
+  const {month,day}=calendarView;
+  const label=new Intl.DateTimeFormat('nl-NL',{month:'long',year:'numeric'}).format(new Date(year,month-1,1));
+  const panel=card(label,[]),actions=node('div',null,'actions'),grid=node('div',null,'tourMonth');
+  const move=n=>{calendarView.month=n;calendarView.day=1;render();};
+  const prev=button('‹ Vorige maand',()=>move(month-1)),next=button('Volgende maand ›',()=>move(month+1));
+  prev.disabled=month===1;next.disabled=month===12;
+  actions.append(prev,button('Mijn carrièredatum',()=>{calendarView={};render();}),next);
+  for(const name of ['Ma','Di','Wo','Do','Vr','Za','Zo'])grid.append(node('b',name));
+  const offset=(new Date(year,month-1,1).getDay()+6)%7;
+  for(let n=1;n<=new Date(year,month,0).getDate();n++){
+   const date=month*100+n,items=events.filter(e=>tourDates[e.id]===date);
+   const b=button(String(n),()=>{calendarView.day=n;render();});
+   if(n===1)b.style.gridColumnStart=String(offset+1);
+   b.setAttribute('aria-pressed',String(day===n));
+   b.setAttribute('aria-label',[n,label,...items.map(e=>e.name)].join(' '));
+   for(const e of items)b.append(node('small',e.name));
+   grid.append(b);
+  }
+  panel.append(actions,grid);body.append(panel);
+  const selected=events.filter(e=>tourDates[e.id]===month*100+day);
+  body.append(node('h3',day+' '+label),node('p',selected.length?selected.map(e=>e.name+(e.id==='exhibition'?' · optioneel, geen rankingpunten':'')).join(' · '):'Geen evenement gepland.'));
+  return selected;
+ }
  function calendar(){
   const filter=select([['all','Alle toernooien'],['ready','Beschikbaar'],['major','Majors'],['pro','ProTour'],['done','Afgerond']],calendarFilter60);filter.onchange=()=>{calendarFilter60=filter.value;render();};const next=card('Seizoen '+s.season,[filter]);body.append(next);
+  const selected=monthGrid(EVENTS.filter(e=>(!careerData60(s).calendar||careerData60(s).calendar.includes(e.id))&&(calendarFilter60==='all'||calendarFilter60==='ready'&&qualifies(s,e.id)||calendarFilter60==='done'&&s.completed.includes(e.id)||calendarFilter60==='pro'&&!!FEED64[e.id]||calendarFilter60==='major'&&['masters','ukopen','matchplay','grandprix','grand','world','pl','pcfinal','eurofinal'].includes(e.id))));
   if(s.active){renderFixture();body.append(card('Lopend toernooi',[button('Bekijk bracket →',()=>setTab('bracket'),'primary')]));return;}
-  for(const e of EVENTS.filter(e=>(!careerData60(s).calendar||careerData60(s).calendar.includes(e.id))&&(calendarFilter60==='all'||calendarFilter60==='ready'&&qualifies(s,e.id)||calendarFilter60==='done'&&s.completed.includes(e.id)||calendarFilter60==='pro'&&!!FEED64[e.id]||calendarFilter60==='major'&&['masters','ukopen','matchplay','grandprix','grand','world','pl','pcfinal','eurofinal'].includes(e.id)))){
+  for(const e of selected){
    const ready=qualifies(s,e.id),row=node('div',null,'careerEvent50'),description=node('div');description.append(node('small',e.month.toUpperCase()),node('h3',e.name),node('p',e.type==='qualifier'?'Win vier wedstrijden voor een Tour Card · '+s.qAttempts+'/3 pogingen':e.type==='pl'?'16 speelavonden · top 4 naar play-offs':(e.id==='grand'?48:eventSize61(s,e))+' deelnemers · '+(e.prizes[0]?cash(e.prizes[0])+' virtueel voor winnaar':'Geen prijzengeld')));
    if(s.profile.weekends&&['grand','international'].includes(e.id))description.append(node('p','Gedeeld speelweekend · kies Grand Slam of WK-kwalificatie.'));
    if(e.id==='pl'&&!ready&&!s.completed.includes(e.id))description.append(node('p','Deelnemers gekozen aan het begin van het seizoen: top 6 + twee uit plek 7–10.','muted'));
    if(FEED64[e.id]){const future=FEED64[e.id].map(id=>EVENTS.find(q=>q.id===id)).filter(Boolean);const links=node('div',null,'qualificationHint64');links.append(node('small','TELT MEE VOOR'));for(const target of future){const q=qualification64(s,target.id);links.append(node('span',target.name+' · '+target.month+(q?' · #'+q.rank+' / top '+q.count:'')));}description.append(links);}if(FINAL64[e.id]){const q=qualification64(s,e.id);description.append(node('p','Kwalificatieranking #'+q.rank+' / top '+q.count+' · '+cash(q.money),'qualificationLine64'));}const controls=node('div',null,'careerEventActions50'),more=node('details',null,'eventMore63');more.append(node('summary','Meer opties'));
    if(e.id==='worldcup'&&ready){const partner=countryPartner(s),kind=select([['bot','AI-teamgenoot'],['friend','Lokale vriend']],'bot'),name=input('text','',{maxlength:24,placeholder:'Naam teamgenoot'}),pool=ranking(s).filter(p=>p.id!=='P'&&p.country===s.profile.country),pick=select(pool.map(p=>[p.id,p.name+' · #'+p.rank]),partner.id);name.hidden=true;kind.onchange=()=>{name.hidden=kind.value!=='friend';pick.hidden=kind.value==='friend';};controls.append(field('Teamgenoot',kind),pick,name,button('Deelnemen',()=>enroll(e,{partnerMode:kind.value,partnerName:name.value,partnerId:pick.value}),'primary'));}
    else if(ready)controls.append(button('Deelnemen',()=>enroll(e),'primary'));
-   else controls.append(node('span',qualification52(e),'muted'));
-   const custom=custom61(s)[e.id];if(custom?.all)description.append(node('p',custom.all.start+' · '+(custom.all.format==='best'?'Best of ':'First to ')+(custom.all.count||custom.all.legs)+' legs · Aangepaste regels','ruleTag61'));const defending=defending60(s,e.name);if(defending)description.append(node('p','Titelverdediger: '+defending.championName,defending.champion==='P'?'careerOwn50':'muted'));more.append(button('Informatie',()=>{eventInfo60(e);},'subtleButton'));if(!s.completed.includes(e.id)&&!careerData60(s).retired){more.append(button('Spelregels',()=>rulesDialog61(e)));if(!['qschool','development','international'].includes(e.id)&&(!FINAL64[e.id]||!qualification64(s,e.id).left.length))more.append(button('Fast-forward',()=>{if(confirm(e.name+' overslaan? Alleen de AI speelt.'))action(()=>{if(save(skipEvent61(s,e.id)))notice=e.name+' gesimuleerd.';});}));}controls.append(more);row.dataset.event62=e.id;const badge=node('div',e.id==='world'?'WC':e.id==='ukopen'?'UK':e.id==='pl'?'PL':e.id==='grandprix'?'GP':e.id==='matchplay'?'MP':e.id==='grand'?'GS':e.name.split(' ').map(x=>x[0]).join('').slice(0,3),'eventBadge62');row.prepend(badge);row.append(description,controls);body.append(row);
+   else controls.append(node('span',tourDates[e.id]<careerDay(s)?'Speeldatum voorbij':qualification52(e),'muted'));
+   const custom=custom61(s)[e.id];if(custom?.all)description.append(node('p',custom.all.start+' · '+(custom.all.format==='best'?'Best of ':'First to ')+(custom.all.count||custom.all.legs)+' legs · Aangepaste regels','ruleTag61'));const defending=defending60(s,e.name);if(defending)description.append(node('p','Titelverdediger: '+defending.championName,defending.champion==='P'?'careerOwn50':'muted'));more.append(button('Informatie',()=>{eventInfo60(e);},'subtleButton'));if(tourDates[e.id]>=careerDay(s)&&!s.completed.includes(e.id)&&!careerData60(s).retired){more.append(button('Spelregels',()=>rulesDialog61(e)));if(!['qschool','development','international'].includes(e.id)&&(!FINAL64[e.id]||!qualification64(s,e.id).left.length))more.append(button('Fast-forward',()=>{if(confirm(e.name+' overslaan? Alleen de AI speelt.'))action(()=>{if(save(skipEvent61(s,e.id)))notice=e.name+' gesimuleerd.';});}));}controls.append(more);row.dataset.event62=e.id;const badge=node('div',e.id==='world'?'WC':e.id==='ukopen'?'UK':e.id==='pl'?'PL':e.id==='grandprix'?'GP':e.id==='matchplay'?'MP':e.id==='grand'?'GS':e.name.split(' ').map(x=>x[0]).join('').slice(0,3),'eventBadge62');row.prepend(badge);row.append(description,controls);body.append(row);
   }
   body.append(card('Volgend seizoen',[node('p','Niet-gespeelde evenementen worden afgesloten. Je ranking gebruikt het prijzengeld van de laatste twee seizoenen.'),button('Begin volgend seizoen',()=>{if(confirm('Seizoen '+s.season+' afsluiten en verder naar het volgende?'))action(()=>{if(save(closeSeason60(s)))tab='review60';});})]));
  }

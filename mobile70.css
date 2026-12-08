@@ -126,3 +126,15 @@ dialog .cameraControls label,.autoScore label{white-space:normal}
 #modes.cleanLibrary63 .gameGrid63{margin-block:4px}
 .homeMore{grid-column:1/-1}.homeMore summary{padding:12px;cursor:pointer;color:var(--muted63)}
 .homeMore[open] .homeTile70{display:inline-grid!important;width:48%;vertical-align:top}
+
+#career50 .tourMonth{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-block:12px}
+#career50 .tourMonth>b{text-align:center}
+#career50 .tourMonth button{display:block;min-width:0;width:100%;min-height:44px;padding:3px;white-space:normal;overflow-wrap:anywhere}
+#career50 .tourMonth small{display:block;font-size:.7rem}
+#career50 .tourMonth [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
+.cricketStudio tr.closedNumber>:is(th,td){position:relative}
+.cricketStudio tr.closedNumber>:is(th,td)::after{content:"";position:absolute;inset:50% 0 auto;height:3px;background:black;pointer-events:none}
+#app :is(button,input,select,summary):focus-visible{outline:3px solid #61beff;outline-offset:2px}
+.leftHand #uNumeric .actions{flex-direction:row-reverse}
+.leftHand #uKeys,.leftHand #keypad{direction:rtl}
+.leftHand :is(#uKeys,#keypad)>button{direction:ltr}
