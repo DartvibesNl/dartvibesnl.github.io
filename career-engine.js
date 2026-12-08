@@ -184,7 +184,7 @@ function recordResultBase64(s,key,win,stats={},rng=Math.random){
  if(win)v.wins++;else v.losses++;log52(v,'P',f.opponentId,win?'P':f.opponentId,stats);
  a.results.push({key,win,opponent:f.opponent,opponentId:f.opponentId,round:f.round,night:f.night,avg:Number.isFinite(stats.avg)?stats.avg:null,score:String(stats.score||'').slice(0,32),finish:Number.isFinite(stats.finish)?stats.finish:0});
  const extra=ensure51(v);const rivalry=extra.rivals[f.opponentId]||(extra.rivals[f.opponentId]={wins:0,losses:0});rivalry[win?'wins':'losses']++;const major=extra.majors[a.id]||(extra.majors[a.id]={wins:0,losses:0,points:0,darts:0,highest:0});major[win?'wins':'losses']++;major.points+=Number.isFinite(stats.points)?Math.max(0,stats.points):0;major.darts+=Number.isFinite(stats.darts)?Math.max(0,stats.darts):0;major.highest=Math.max(major.highest,Number(stats.finish)||0);
- if(a.stage==='groups'){const opponent=f.opponentId,limit=f.format.legs,own=win?limit:clamp(Math.round(Number(stats.ownLegs)||0),0,limit-1),other=win?clamp(Math.round(Number(stats.otherLegs)||0),0,limit-1):limit;groupScore51(a,'P',opponent,own,other);a.groupIndex++;a.fixture++;a.matchId=null;if(a.groupIndex<2)return v;const [x,y]=a.groupOpponents;const w=npcWin(v,x,y,rng);groupScore51(a,x,y,w===x?limit:Math.floor(rng()*limit),w===y?limit:Math.floor(rng()*limit));const ownRanks=a.field.slice().sort((x,y)=>a.groupTable[y].wins-a.groupTable[x].wins||a.groupTable[y].diff-a.groupTable[x].diff||Number(a.groupMatches.find(m=>m.a===x&&m.b===y||m.a===y&&m.b===x)?.winner!==x)*2-1);const pairs=a.groups.filter(g=>!g.includes('P')).map(g=>{const points=Object.fromEntries(g.map(id=>[id,0]));for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)points[npcWin(v,g[i],g[j],rng)]++;return g.slice().sort((x,y)=>points[y]-points[x]||rankOf(v,x).rank-rankOf(v,y).rank).slice(0,2);}).concat([ownRanks.slice(0,2)]);const winners=pairs.map(p=>p[0]),seconds=pairs.map(p=>p[1]);seconds.push(seconds.shift());a.field=winners.flatMap((id,i)=>[id,seconds[i]]);a.stage='knockout';a.round=0;round53(a);if(!ownRanks.slice(0,2).includes('P')){const champion=simulateToEnd(v,a.field,rng,(id,place)=>credit(v,id,e.prizes[Math.min(place,e.prizes.length-1)]||0,ranked));credit(v,champion,e.prizes[0]||0,ranked);finishEvent(v,a,champion,5);return v;}a.stage='knockout';a.round=0;return v;}
+ if(a.stage==='groups'){const opponent=f.opponentId,limit=f.format.legs,own=win?limit:clamp(Math.round(Number(stats.ownLegs)||0),0,limit-1),other=win?clamp(Math.round(Number(stats.otherLegs)||0),0,limit-1):limit;groupScore51(a,'P',opponent,own,other);a.groupIndex++;a.fixture++;a.matchId=null;if(a.groupIndex<2)return v;const [x,y]=a.groupOpponents;const w=npcWin(v,x,y,rng);groupScore51(a,x,y,w===x?limit:Math.floor(rng()*limit),w===y?limit:Math.floor(rng()*limit));const ownRanks=orderGroup(a);const pairs=a.groups.filter(g=>!g.includes('P')).map(g=>{const points=Object.fromEntries(g.map(id=>[id,0]));for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)points[npcWin(v,g[i],g[j],rng)]++;return g.slice().sort((x,y)=>points[y]-points[x]||rankOf(v,x).rank-rankOf(v,y).rank).slice(0,2);}).concat([ownRanks.slice(0,2)]);const winners=pairs.map(p=>p[0]),seconds=pairs.map(p=>p[1]);seconds.push(seconds.shift());a.field=winners.flatMap((id,i)=>[id,seconds[i]]);a.stage='knockout';a.round=0;round53(a);if(!ownRanks.slice(0,2).includes('P')){const champion=simulateToEnd(v,a.field,rng,(id,place)=>credit(v,id,e.prizes[Math.min(place,e.prizes.length-1)]||0,ranked));credit(v,champion,e.prizes[0]||0,ranked);finishEvent(v,a,champion,5);return v;}a.stage='knockout';a.round=0;return v;}
  const placement=Math.log2(a.field.length),next=[];round53(a);
  for(let i=0;i<a.field.length;i+=2){
   const x=a.field[i],y=a.field[i+1],user=x==='P'||y==='P',w=user?(win?'P':x==='P'?y:x):npcWin(v,x,y,rng),loser=w===x?y:x;
@@ -241,6 +241,38 @@ export function selfTest(){
 
 export const SPONSORS51=[{name:'Vibe Sports',goal:1,bonus:2500},{name:'Neon Arrow',goal:2,bonus:7500},{name:'Arena Elite',goal:3,bonus:15000}];
 export function ensure51(s){return s.extra51||(s.extra51={champions:[],rankHistory:[],tourHistory:[],tour:{pro:{},euro:{}},rivals:{},majors:{},retirements:[],sponsor:null,press:null,reputation:0});}
+function orderGroup(group){
+ const table=group.groupTable;
+ const ordered=group.field.slice().sort((x,y)=>table[y].wins-table[x].wins||table[y].diff-table[x].diff);
+ for(let start=0;start<ordered.length;){
+  const first=table[ordered[start]];
+  let end=start+1;
+  while(end<ordered.length&&table[ordered[end]].wins===first.wins&&table[ordered[end]].diff===first.diff)end++;
+  if(end-start===2){
+   const [x,y]=ordered.slice(start,end);
+   const duel=group.groupMatches.find(m=>(m.a===x&&m.b===y)||(m.a===y&&m.b===x));
+   if(duel?.winner===y){ordered[start]=y;ordered[start+1]=x;}
+  }
+  start=end;
+ }
+ return ordered;
+}
+export function qualificationScores(a,limit){
+ if(a.stage!=='groups'||a.groupIndex!==1)return [];
+ const [first,opponent]=a.groupOpponents,results=[];
+ for(let lost=0;lost<limit;lost++)for(const win of [true,false]){
+  const own=win?limit:lost,other=win?lost:limit;
+  let qualified=0;
+  for(let n=0;n<limit;n++)for(const firstWins of [true,false]){
+   const group={field:a.field,groupTable:Object.fromEntries(Object.entries(a.groupTable).map(([id,row])=>[id,{...row}])),groupMatches:[...a.groupMatches]};
+   groupScore51(group,'P',opponent,own,other);
+   groupScore51(group,first,opponent,firstWins?limit:n,firstWins?n:limit);
+   if(orderGroup(group).slice(0,2).includes('P'))qualified++;
+  }
+  results.push({own,other,status:qualified===2*limit?'zeker door':qualified?'afhankelijk van het andere duel':'uitgeschakeld'});
+ }
+ return results;
+}
 function groupScore51(a,x,y,xx,yy){const p=a.groupTable[x],q=a.groupTable[y];p.wins+=Number(xx>yy);q.wins+=Number(yy>xx);p.diff+=xx-yy;q.diff+=yy-xx;p.legs+=xx;q.legs+=yy;a.groupMatches.push({a:x,b:y,winner:xx>yy?x:y,score:xx+'–'+yy+' legs'});}
 export function signSponsor51(s,index){const v=copy(s),extra=ensure51(v),offer=offers52(v,SPONSORS51,playerRank(v))[index];if(!offer||(extra.sponsor&&(v.active||extra.sponsor.wins>0||extra.sponsor.paid)))throw Error('Kies één sponsor per seizoen.');extra.sponsor={...offer,wins:0,paid:false};return v;}
 export function answerPress51(s,answer){const v=copy(s),e=ensure51(v);if(!e.press||e.press.answer||!['sportief','zelfverzekerd','bescheiden'].includes(answer))throw Error('Geen open persconferentie.');e.press.answer=answer;e.reputation+=answer==='sportief'?2:1;return v;}

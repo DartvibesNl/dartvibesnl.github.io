@@ -4,7 +4,7 @@ import {careerData60,branch60,objective60,projection60,playerInfo60,defending60,
 import {currentDraw53,columns53,phase53,phaseLabel53} from './bracket53.js';
 import {data52,form52,season52,offers52,predict52,avg52,tests52} from './career52.js';
 
-import {tourDates,careerDay,COUNTRIES,EVENTS,SHOP,createCareer,ranking,playerRank,rankAverage,qualifies,selectPremier,beginEvent,fixture,recordResult,newSeason,buy,countryPartner,selfTest,ensure51,SPONSORS51,signSponsor51,answerPress51,validateSave51,selfTest51,integrationTests53,fullTests60,closeSeason60,fullTests61,skipEvent61,hasCard64,entrants64,qualification64,tourOrder64,FEED64,FINAL64,tests64} from './career-engine.js';
+import {qualificationScores,tourDates,careerDay,COUNTRIES,EVENTS,SHOP,createCareer,ranking,playerRank,rankAverage,qualifies,selectPremier,beginEvent,fixture,recordResult,newSeason,buy,countryPartner,selfTest,ensure51,SPONSORS51,signSponsor51,answerPress51,validateSave51,selfTest51,integrationTests53,fullTests60,closeSeason60,fullTests61,skipEvent61,hasCard64,entrants64,qualification64,tourOrder64,FEED64,FINAL64,tests64} from './career-engine.js';
 const KEY='dartvibesnl-career50-v1',SLOTKEY='dartvibesnl-career51-slot',cash=n=>'£'+Math.round(n).toLocaleString('en-GB');
 const node=(tag,text,cls)=>{let e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=String(text);if(cls)e.className=cls;return e;};
 const button=(text,action,cls='')=>{let b=node('button',text,cls);b.type='button';b.onclick=action;return b;};
@@ -42,6 +42,13 @@ export function createCareerUI(bridge){
  function renderFixture(){
   const a=s.active,f=fixture(s);if(!f)return;
   const match=currentMatch(),panel=card(f.event,[node('p','SEIZOEN '+s.season+' · '+(f.night?'Speelavond '+f.night+(a.stage==='playoffs'?' · Play-offs':'')+' · ':'')+f.round),node('p',f.format.label+' · '+f.start+' · '+(f.format.doubleIn?'Double In / ':'')+(f.out==='master'?'Master Out':f.out==='straight'?'Straight Out':'Double Out'))]);
+  if(a.stage==='groups'&&a.groupIndex===1){
+   const outcomes=qualificationScores(a,f.format.legs),sure=outcomes.filter(row=>row.status==='zeker door').map(row=>row.own+'–'+row.other);
+   panel.append(node('p',sure.length?'Zeker door bij '+sure.join(', '):'Plaatsing hangt ook af van het andere duel.'));
+   const details=node('details');details.append(node('summary','Alle plaatsingsscenario’s'),node('p','De beste twee gaan door. Eerst tellen gewonnen duels, dan legsaldo. Bij twee gelijke spelers beslist hun onderlinge duel. Bij drie volledig gelijke spelers geldt de oorspronkelijke poulevolgorde.'));
+   for(const row of outcomes)details.append(node('p',row.own+'–'+row.other+' · '+row.status));
+   panel.append(details);
+  }
   const rival=headToHead61(s,f.opponentId);
   if(rival.played){const last=playerInfo60(s,f.opponentId).rival[0];panel.append(node('p','Onderling '+rival.wins+'–'+rival.losses+(last?' · vorig duel '+(last.w==='P'?'gewonnen':'verloren')+(last.score?' · '+last.score:'')+' · seizoen '+last.season:'')));}
   const vs=node('div',null,'careerVersus50');vs.append(node('strong',s.profile.name+(f.partner?' & '+f.partner:'')),node('span','VS'),node('strong',f.opponent+(f.opponentPartner?' & '+f.opponentPartner:'')));panel.append(vs,node('p','Wereldranking #'+playerRank(s)+' vs #'+f.rank+' · Doelgemiddelde '+f.avg+(f.opponentCountry?' · '+f.opponentCountry:'')),preview52(f));
