@@ -1,4 +1,5 @@
 export const clubGames = [
+  ['doubleduel','Dubbelduel','Kies ieder een dubbel. De meeste treffers in drie pijlen wint. Bij gelijkspel krijgt ieder één extra pijl.'],
   ['one','Eén pijl voor de winst','Beide spelers gooien één pijl. Win drie rondes.'],
   ['pressure40','Dubbels onder druk','Finish 40 in steeds minder pijlen.'],
   ['golf', 'Dartgolf', 'Speel negen holes. De laagste score wint.'],
@@ -24,6 +25,9 @@ export function playClubGame(id, { dialog, button, element }) {
     field.value = n;
     field.setAttribute('aria-label', 'Gekozen dubbel');
     if (id === 'draft') area.append(field);
+    if(id==='doubleduel'&&n!==10){
+      const label=element('label','Dubbel speler '+(n===16?1:2));label.append(field);area.append(label);
+    }
     return field;
   });
   const status = element('p');
@@ -36,6 +40,15 @@ export function playClubGame(id, { dialog, button, element }) {
   function draw() {
     area.replaceChildren();
     const round = Math.floor(turn / 2), active = turn % 2, limit = id === 'golf' ? 9 : 5;
+    if(id==='doubleduel'){
+      if(turn>=2&&active===0&&points[0]!==points[1]){
+        area.append(element('h3',names()[points[0]>points[1]?0:1]+' wint met '+Math.max(...points)+'–'+Math.min(...points)));return;
+      }
+      const darts=round===0?3:1;
+      area.append(element('h3',names()[active]+' · D'+picks[active].value),element('p',darts+' '+(darts===1?'pijl bij gelijkspel':'pijlen')+' · '+points.join(' – ')));
+      for(let hits=0;hits<=darts;hits++)area.append(button(hits+' raak',()=>{points[active]+=hits;turn++;draw();}));
+      return;
+    }
     if(id==='pressure40'){
       if(turn===6){area.append(element('h3','Challenge voltooid!'));return;}
       area.append(element('h3','40 uit in '+(6-turn)+' '+(turn===5?'pijl':'pijlen')),button('Uit',()=>{turn++;draw();}),button('Gemist',()=>area.replaceChildren(element('h3',turn+' rondes gehaald'))));return;

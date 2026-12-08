@@ -67,7 +67,9 @@ export function createCareerUI(bridge){
  function finish64(g){if(!g?.done||!g.career50)throw Error('Deze wedstrijd is nog niet afgelopen.');if(!isClaimed(g)){if(!capture(g))throw Error('Deze uitslag hoort niet bij de actieve carrièrewedstrijd.');}else{tab=!s.active&&s.history[0]?.result==='Kampioen'?'victory60':'bracket';notice='Uitslag al opgeslagen.';}bridge.show(root);render();return true;}
  function isClaimed(g){return !!g?.career50&&!!s?.claimed?.includes(g.career50.key);}
  function enroll(e,options={}){
+  const missed=EVENTS.filter(item=>tourDates[item.id]>=careerDay(s)&&tourDates[item.id]<tourDates[e.id]&&qualifies(s,item.id)&&(!s.extra60?.calendar||s.extra60.calendar.includes(item.id)));
   const d=node('dialog',null,'qualityDialog formatMenu'),content=node('section');
+  if(missed.length)d.append(node('p','Bij deelname passeer je '+missed.length+' speelbare toernooien: '+missed.map(x=>x.name).join(', ')+'.'));
   const rounds=[];if(e.id==='grand')rounds.push(['groups','Groepsfase']);
   if(e.id==='pl')rounds.push(['night','Speelavonden']);
   for(let size=e.id==='pl'?4:eventSize61(s,e);size>=2;size/=2)rounds.push(['round'+size,size===2?'Finale':size===4?'Halve finale':size===8?'Kwartfinale':'Laatste '+size]);

@@ -12,7 +12,7 @@ export const gameFamilies63=[
  ['x01','play','501','X01','501 · 301 · 170 · eigen regels',['x01']],
  ['clock22','play','20','Around the Clock','Solo, lokaal of dartbot',['clock22']],
  ['cricket22','play','///','Cricket / Tactics','Sluit nummers en scoor punten',['cricket22']],
- ['party63','play','✦','Party Games','Shanghai, Killer, Dartgolf, Pak ’m af en Checkout Draft',['shanghai','killer','golf','claim','draft','one','pressure40']],
+ ['party63','play','✦','Party Games','Shanghai, Killer, Dartgolf, Pak ’m af en Checkout Draft',['shanghai','killer','golf','claim','draft','one','pressure40','doubleduel']],
  ['tournament63','play','♜','Toernooien','Eigen toernooi of Bot League',['tournament','botleague63']],
  ['scenario63','play','↗','Scenario & uitdagingen','Comebacks · Ghost · Survival',['scenario63','ghost','survival','boss60']],
  ['121','checkout','121','121 Challenge','Klassieke checkouttraining',['121']],
