@@ -3798,6 +3798,29 @@ for(const tile of [...mobileHome70.children].slice(3))homeExtras.append(tile);
 mobileHome70.append(homeExtras);
 const homeQuick=button30('⚡ Quick Play',()=>quickPlay63(),'primary homeQuick');
 $('homePanel').querySelector('.homeHeader60').after(homeQuick);
+const visitFinish=el63('details'),visitPicker=el63('select'),visitRoute=el63('output');
+visitFinish.append(el63('summary','Dubbel voor deze beurt'),label30('Voorkeur',visitPicker),visitRoute);
+visitPicker.add(new Option('Maakt me niet uit',''));
+for(const target of finishing)visitPicker.add(new Option(target.name,target.name));
+let finishVisitKey='';
+function refreshVisitFinish(){
+ const g=coach22.match,p=g?.players[g.active];
+ visitFinish.hidden=!g||g.kind!=='x01'||g.input!=='number'||g.ruleOut!=='double'||g.done||g.legDone||g.paused||p.bot||!checkoutRoute(p.rest,3);
+ if(visitFinish.hidden)return;
+ const key=[g.id,g.legNo,g.active,p.turnNo].join('/');
+ if(key!==finishVisitKey){finishVisitKey=key;visitPicker.value='';visitFinish.open=false;}
+ const end=finishing.find(t=>t.name===visitPicker.value);
+ let route;
+ if(end){
+   const need=p.rest-end.value,single=targets.find(t=>t.value===need&&!t.name.startsWith('T'))||targets.find(t=>t.value===need);
+   if(!need)route=[end.name];
+   else if(single)route=[single.name,end.name];
+   else for(const first of targets){const second=targets.find(t=>t.value===need-first.value);if(second){route=[first.name,second.name,end.name];break;}}
+ }else route=checkoutRoute(p.rest,3);
+ visitRoute.textContent=route?route.join(' → '):'Deze dubbel is buiten bereik in drie pijlen.';
+}
+visitPicker.onchange=refreshVisitFinish;
+matchRest64.after(visitFinish);
 const singleAdvice=button30('',()=>{
  const g=coach22.match,p=g.players[g.active],route=checkoutRoute(p.rest,3);
  const single=Number(route[0].slice(1)),remaining=p.rest-single;
@@ -3820,14 +3843,14 @@ function updateScorePreview(){
  if(!valid70.has(n))b.textContent=tr23('Ongeldige score','Invalid score');
  else if(g.ruleIn==='double'&&!p.opened&&!uCheck('uDoubleOpen')&&n>0)b.textContent=tr23('Openingsdubbel nodig','Opening double needed');
  else if(preview.rest===0)b.textContent=tr23('Finish bevestigen','Confirm checkout');
- else if(preview.label.startsWith('BUST'))b.textContent='Bust · '+p.rest;
+ else if(preview.label.startsWith('BUST'))b.textContent=(n>p.rest?'Bust · te hoog':'Bust · 1 over')+' · blijft '+p.rest;
  else b.textContent=tr23('Boek '+n+' · '+preview.rest+' over','Enter '+n+' · '+preview.rest+' left');
 }
 $('uNumeric').addEventListener('input',updateScorePreview);
 $('uNumeric').addEventListener('click',updateScorePreview);
 const beforeClubRender=renderU;
 renderU=function(){
- beforeClubRender();
+ beforeClubRender();refreshVisitFinish();
  const g=coach22.match;
  singleAdvice.hidden=retryCheckout.hidden=true;
  if(!g||$('uGame').hidden)return;
