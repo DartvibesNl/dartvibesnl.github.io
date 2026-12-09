@@ -1,4 +1,6 @@
+import {party,playParty} from './party8.js';
 export const clubGames = [
+  ...party,
   ['doubleduel','Dubbelduel','Kies ieder een dubbel. De meeste treffers in drie pijlen wint. Bij gelijkspel krijgt ieder één extra pijl.'],
   ['one','Eén pijl voor de winst','Beide spelers gooien één pijl. Win drie rondes.'],
   ['pressure40','Dubbels onder druk','Finish 40 in steeds minder pijlen.'],
@@ -8,6 +10,7 @@ export const clubGames = [
 ];
 
 export function playClubGame(id, { dialog, button, element }) {
+  if(party.some(row=>row[0]===id))return playParty(id,{dialog,button,element});
   const [, title, description] = clubGames.find(row => row[0] === id);
   const panel = dialog(title, description);
   const area = element('section');

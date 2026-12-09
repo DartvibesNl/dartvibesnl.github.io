@@ -1,7 +1,7 @@
 /* 6.3 Experience: common menu model, shared match rules and measured simulations. */
 export const careerGroups63=[
- ['dashboard','Overzicht','⌂',[['dashboard','Dashboard'],['dv60','Mijn prestaties'],['victory60','Titelresultaat']]],
- ['calendar','Tour','▦',[['calendar','Kalender'],['bracket','Bracket'],['qualification64','Kwalificaties']]],
+ ['dashboard','Overzicht','⌂',[['dashboard','Dashboard'],['tourHub','Tourcentrum'],['dv60','Mijn prestaties'],['victory60','Titelresultaat']]],
+ ['calendar','Tour','▦',[['calendar','Kalender'],['worldMap','Wereldkaart'],['bracket','Bracket'],['qualification64','Kwalificaties']]],
  ['rankings','Ranking','▤',[['rankings','Order of Merit'],['player60','Spelersprofiel'],['rankingForm63','Vormranglijst']]],
  ['insights','Nieuws','▣',[['insights','DartSocial'],['inbox60','Inbox'],['phoneResults63','Uitslagen'],['phoneCalendar63','Planning'],['phonePress63','Pers']]],
  ['profile','Speler','☆',[['profile','Speler & shirt'],['tour','Sponsors'],['shop','Uitrusting'],['milestones63','Records'],['history','Archief & prijzen'],['review60','Seizoensreview']]],
@@ -12,6 +12,7 @@ export const gameFamilies63=[
  ['x01','play','501','X01','501 · 301 · 170 · eigen regels',['x01']],
  ['clock22','play','20','Around the Clock','Solo, lokaal of dartbot',['clock22']],
  ['cricket22','play','///','Cricket / Tactics','Sluit nummers en scoor punten',['cricket22']],
+ ['party8','play','8','Nieuwe spellen','Bingo, King of the Board, Elimination en meer',['king8','elimination8','random8','mystery8','bingo8','shoot8','lives8']],
  ['party63','play','✦','Party Games','Shanghai, Killer, Dartgolf, Pak ’m af en Checkout Draft',['shanghai','killer','golf','claim','draft','one','pressure40','doubleduel']],
  ['tournament63','play','♜','Toernooien','Eigen toernooi of Bot League',['tournament','botleague63']],
  ['scenario63','play','↗','Scenario & uitdagingen','Comebacks · Ghost · Survival',['scenario63','ghost','survival','boss60']],
