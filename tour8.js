@@ -85,7 +85,11 @@ export async function tourMap(s,events,box,node,button,go){
    choices.append(button(result+' '+city,()=>{selected=city;draw();},city===selected?'selected':''));
    if(city===selected){
     out.append(node('h3',city),...stops.map(e=>button(e.name,()=>go(e))));
-    for(const r of played)out.append(node('p','S'+r.season+' · '+r.event+' · '+r.result+' · £'+r.prize));
+    for(const r of played){
+     const result=node('details');result.append(node('summary','S'+r.season+' · '+r.event+' · '+r.result+' · £'+r.prize));
+     if(r.opponents)result.append(node('p','Beste gemiddelde '+r.bestAvg.toFixed(2)+' · hoogste finish '+r.highest),node('p',r.opponents.join(' · ')));
+     out.append(result);
+    }
    }
   }
   canvas.onclick=ev=>{

@@ -138,3 +138,15 @@ dialog .cameraControls label,.autoScore label{white-space:normal}
 .leftHand #uNumeric .actions{flex-direction:row-reverse}
 .leftHand #uKeys,.leftHand #keypad{direction:rtl}
 .leftHand :is(#uKeys,#keypad)>button{direction:ltr}
+.activity8{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin-top:8px}
+#calendar22 .activity8 button{padding:2px;min-height:40px;min-width:0;width:100%;font-size:14px}
+#calendar22 .played8{background:#96ef8a!important;color:#122112!important}
+#calendar22>strong{display:inline-block;min-width:130px;text-align:center}
+body.largeScore8 #app #uGame #uScores .player40 strong{font-size:clamp(46px,15vw,108px)!important;line-height:1.04}
+body.eco8 #app *,body.eco8 dialog *{animation:none!important;transition:none!important;box-shadow:none!important}
+body.eco8 #app #unifiedPanel:has(#uPause[aria-pressed=true]) #uScores{opacity:.55}
+#career50 .careerPanel50 canvas{border-radius:14px;cursor:pointer}
+#career50 .careerPanel50 button{overflow-wrap:anywhere}
+#career50 .careerPanel50 p{line-height:1.5}
+#career50 .careerPanel50 details summary{cursor:pointer;padding:9px 0}
+#invite8{max-width:min(420px,92vw);border-top:4px solid #bcf65d}

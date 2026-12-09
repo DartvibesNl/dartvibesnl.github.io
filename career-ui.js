@@ -5,7 +5,7 @@ import {careerData60,branch60,objective60,projection60,playerInfo60,defending60,
 import {currentDraw53,columns53,phase53,phaseLabel53} from './bracket53.js';
 import {data52,form52,season52,offers52,predict52,avg52,tests52} from './career52.js';
 
-import {scheduled,qualificationScores,tourDates,careerDay,COUNTRIES,EVENTS,SHOP,createCareer,ranking,playerRank,rankAverage,qualifies,selectPremier,beginEvent,fixture,recordResult,newSeason,buy,countryPartner,selfTest,ensure51,SPONSORS51,signSponsor51,answerPress51,validateSave51,selfTest51,integrationTests53,fullTests60,closeSeason60,fullTests61,skipEvent61,hasCard64,entrants64,qualification64,tourOrder64,FEED64,FINAL64,tests64} from './career-engine.js';
+import {parallelDraw,scheduled,qualificationScores,tourDates,careerDay,COUNTRIES,EVENTS,SHOP,createCareer,ranking,playerRank,rankAverage,qualifies,selectPremier,beginEvent,fixture,recordResult,newSeason,buy,countryPartner,selfTest,ensure51,SPONSORS51,signSponsor51,answerPress51,validateSave51,selfTest51,integrationTests53,fullTests60,closeSeason60,fullTests61,skipEvent61,hasCard64,entrants64,qualification64,tourOrder64,FEED64,FINAL64,tests64} from './career-engine.js';
 const KEY='dartvibesnl-career50-v1',SLOTKEY='dartvibesnl-career51-slot',cash=n=>'£'+Math.round(n).toLocaleString('en-GB');
 const node=(tag,text,cls)=>{let e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=String(text);if(cls)e.className=cls;return e;};
 const button=(text,action,cls='')=>{let b=node('button',text,cls);b.type='button';b.onclick=action;return b;};
@@ -77,13 +77,14 @@ export function createCareerUI(bridge){
  }
  function tourHub(){
   const all=ranking(s),me=all.find(p=>p.id==='P'),rank=me.rank;
+  const nickname=input('text',s.profile.nickname||'',{maxlength:24});
   const manager=select([['none','Zelf regelen'],['travel','Reismanager · halve reiskosten'],['bonus','Prestatiemanager · £100 per titel']],s.profile.manager||'none');
   const expenses=input('checkbox','');expenses.checked=!!s.profile.expenses;
   const extended=input('checkbox','');extended.checked=!!s.profile.extended;
   const apply=()=>action(()=>{
-   const v=structuredClone(s);Object.assign(v.profile,{manager:manager.value,expenses:expenses.checked,extended:extended.checked});save(v);
+   const v=structuredClone(s);Object.assign(v.profile,{nickname:nickname.value.trim(),manager:manager.value,expenses:expenses.checked,extended:extended.checked});save(v);
   });
-  const panel=card('Management',[node('p','Saldo '+cash(s.wallet)+' · '+(s.fans||0)+' fans · reizen '+cash(s.travelPaid||0)),field('Manager',manager),field('Reis en hotel · maximaal £150 per toernooi',expenses),field('Uitgebreid seizoen · zes extra toernooien',extended),button('Opslaan',apply,'primary'),button('Sponsors',()=>setTab('tour'))]);
+  const panel=card('Management',[node('p','Saldo '+cash(s.wallet)+' · '+(s.fans||0)+' fans · reizen '+cash(s.travelPaid||0)),field('Podiumnaam',nickname),field('Manager',manager),field('Reis en hotel · maximaal £150 per toernooi',expenses),field('Uitgebreid seizoen · zes extra toernooien',extended),button('Opslaan',apply,'primary'),button('Sponsors',()=>setTab('tour'))]);
   for(const control of [manager,expenses,extended])control.disabled=!!s.active;
   body.append(panel);
   const race=card('Race naar de majors',[node('p','Wereldranking #'+rank+' · '+cash(me.money)+' · te verdedigen '+cash(s.earnings[0]))]);
@@ -102,6 +103,10 @@ export function createCareerUI(bridge){
   for(const [i,[name,points]] of [...scores].sort((a,b)=>b[1]-a[1]).slice(0,10).entries())hall.append(node('p',(i+1)+'. '+name+' · '+points+' punten'));
   if(!scores.size)hall.append(node('p','De eerste winnaar verschijnt na een toernooi.'));
   body.append(hall);
+  const rec=s.records8;
+  if(rec)body.append(card('Mijn records sinds 8.0',[node('p','Beste gemiddelde '+rec.avg.toFixed(2)+' · hoogste finish '+rec.finish),node('p','Langste winstreeks '+rec.longest+' · negendarters '+rec.nines)]));
+  if(s.transfers?.length)body.append(card('Sponsortransfers',s.transfers.map(line=>node('p',line))));
+
   for(const y of s.yearbook||[]){
    const shirt=node('span','👕 '+y.shirt.label);shirt.style.backgroundColor=y.shirt.body;shirt.style.border='4px solid '+y.shirt.sleeve;shirt.style.padding='6px';
    body.append(card('Seizoen '+y.season,[node('p','#'+y.rank+' · '+y.titles+' titels · '+cash(y.prize)),node('p','Meeste titels · '+(y.best||'—')),shirt]));
@@ -109,6 +114,7 @@ export function createCareerUI(bridge){
  }
  function dashboard(){
   const recent=s.upsets?.[0];
+  if(s.transfers?.length)body.append(node('p',s.transfers[0]));
   if(!s.active&&!s.extra60.retired)body.append(button('Naar de volgende speeldag',()=>action(advance),'primary'));
   if(!s.active&&s.profile.path==='amateur'&&!s.amateurResult){
    const local=card('Lokale Open · drie rondes',[node('p','Train op je eigen bord. Gooi per ronde 40 uit in zes pijlen.')]);
@@ -142,6 +148,13 @@ export function createCareerUI(bridge){
    for(const row of outcomes)details.append(node('p',row.own+'–'+row.other+' · '+row.status));
    panel.append(details);
   }
+  const readyLabel=s.profile.nickname||s.profile.name;
+  panel.append(button('Spelersaankondiging',()=>{
+   const d=node('dialog',null,'qualityDialog');
+   d.append(node('small',f.event+' · '+f.round),node('h2',readyLabel),node('p',s.profile.name+' · '+s.profile.country+' · #'+playerRank(s)),node('h3','tegen '+f.opponent),button('Sluiten',()=>d.close()));
+   document.body.append(d);d.onclose=()=>d.remove();d.showModal();
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'translateY(0)'}],{duration:420});
+  }));
   const stage=a.field.length<=8||f.rank<=8||playerRank(s)<=8;
   const session=stage?'Avondsessie · 20:00 · Hoofdpodium':'Middagsessie · 13:30 · Bord '+(1+Math.floor(a.field.indexOf('P')/2)%8);
   panel.append(node('p',session),node('p',f.form.icon+' Vorm '+(f.form.delta>0?'+':'')+f.form.delta+' · laatste doelgemiddelden '+(f.recent.join(' / ')||'—')));
@@ -171,9 +184,10 @@ export function createCareerUI(bridge){
   if(saving||!s?.active)return;
   const f=fixture(s);if(!f)throw Error('Geen wedstrijd beschikbaar.');
   if(currentMatch())throw Error('Hervat je bestaande wedstrijd.');
-  saving=true;pending=f;try{const id=bridge.play(f,s.profile);if(!id)throw Error('Scorebord kon niet starten.');const next=JSON.parse(JSON.stringify(s));next.active.matchId=id;if(!save(next))throw Error(notice);notice='';}finally{pending=null;saving=false;}
+  f.parallel=parallelDraw(s,f);
+  saving=true;pending=f;try{const id=bridge.play(f,s.profile);if(!id)throw Error('Scorebord kon niet starten.');const next=JSON.parse(JSON.stringify(s));next.active.parallel=f.parallel;next.active.matchId=id;if(!save(next))throw Error(notice);notice='';}finally{pending=null;saving=false;}
  }
- function attach(g){if(pending){g.career50={key:pending.key,partnerAuto:pending.partnerAuto,partnerAvg:pending.partnerAvg,event:pending.event,round:pending.round,tiebreak:!!pending.format.tiebreak};g.botProfile30=null;g.botStyle=pending.botStyle||'consistent';g.avg=pending.avg;}}
+ function attach(g){if(pending){g.career50={parallel:pending.parallel,key:pending.key,partnerAuto:pending.partnerAuto,partnerAvg:pending.partnerAvg,event:pending.event,round:pending.round,tiebreak:!!pending.format.tiebreak};g.botProfile30=null;g.botStyle=pending.botStyle||'consistent';g.avg=pending.avg;}}
  function capture(g){
   if(!s?.active||!g?.done||!g.career50||g.career50.key!==fixture(s)?.key)return false;
   const metrics=bridge.metrics(g),event=s.active.id,next=recordResult(s,g.career50.key,g.winner===0,metrics);
@@ -249,6 +263,17 @@ export function createCareerUI(bridge){
    if(s.profile.weekends&&['grand','international'].includes(e.id))description.append(node('p','Gedeeld speelweekend · kies Grand Slam of WK-kwalificatie.'));
    if(e.id==='pl'&&!ready&&!s.completed.includes(e.id))description.append(node('p','Deelnemers gekozen aan het begin van het seizoen: top 6 + twee uit plek 7–10.','muted'));
    if(FEED64[e.id]){const future=FEED64[e.id].map(id=>EVENTS.find(q=>q.id===id)).filter(Boolean);const links=node('div',null,'qualificationHint64');links.append(node('small','TELT MEE VOOR'));for(const target of future){const q=qualification64(s,target.id);links.append(node('span',target.name+' · '+target.month+(q?' · #'+q.rank+' / top '+q.count:'')));}description.append(links);}if(FINAL64[e.id]){const q=qualification64(s,e.id);description.append(node('p','Kwalificatieranking #'+q.rank+' / top '+q.count+' · '+cash(q.money),'qualificationLine64'));}const controls=node('div',null,'careerEventActions50'),more=node('details',null,'eventMore63');more.append(node('summary','Meer opties'));
+   if(e.format==='euro'&&!ready&&!s.completed.includes(e.id)&&tourDates[e.id]>=careerDay(s)&&!s.extra60.retired){
+    const attempt=s.euroTrial?.[e.id];
+    const current=attempt?.season===s.season?attempt:{season:s.season,wins:0};
+    description.append(node('p',current.failed?'Kwalificatie verloren':'Open kwalificatie · win twee legs 501 · '+current.wins+'/2'));
+    if(!current.failed)for(const won of [true,false])controls.append(button(won?'Leg gewonnen':'Leg verloren',()=>action(()=>{
+     const v=structuredClone(s);v.euroTrial??={};
+     const result={season:s.season,wins:current.wins+Number(won),failed:!won};v.euroTrial[e.id]=result;
+     if(result.wins===2){v.qualified8??={};v.qualified8[e.id]=v.season;notice='Gekwalificeerd voor '+e.name+'!';}
+     save(v);
+    })));
+   }
    const waiting=reserve(s,e.id,playerRank(s));
    if(!ready&&waiting&&!s.completed.includes(e.id)&&careerDay(s)<=tourDates[e.id]){
     description.append(node('p','Reserve #'+waiting.place+' · '+waiting.chance+'% kans'));

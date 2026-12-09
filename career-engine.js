@@ -105,7 +105,7 @@ export function qualifies(s,id){
  const rank=playerRank(s),card=hasCard64(s);if(FINAL64[id]){const q=qualification64(s,id);return q.eligible&&!q.left.length;}if(['matchplay','grandprix'].includes(id))return majorPool64(s).some(p=>p.id==='P');
  if(e.type==='youth')return !!s.profile.youth&&!card;
  if(e.type==='qualifier')return !card&&s.qAttempts<3&&(!s.profile.youth||s.youthGraduated);
- if(e.type==='card')return card;
+ if(e.type==='card')return card||s.qualified8?.[id]===s.season;
  if(e.type==='top16')return rank<=16;
  if(e.type==='top32')return rank<=32;
  if(e.type==='world')return card||rank<=64||s.extra60?.qualifiedWorld===s.season;
@@ -129,10 +129,24 @@ function matchAverage(s,p){
  const base=avg52(p,s.profile.min,s.profile.max,rankAverage(p.rank,s.profile.min,s.profile.max));
  return clamp(base+form(s,p).delta,20,110);
 }
-function npcWin(s,a,b,rng){
+export function parallelDraw(s,f){
+ const a=s.active,rows=[];
+ if(a.stage==='groups'||a.field.length<4)return rows;
+ const table=new Map(ranking(s).map(p=>[p.id,p]));
+ const target=f.format.sets>1?f.format.sets:f.format.legs;
+ for(let i=0;i<a.field.length;i+=2){
+  const x=table.get(a.field[i]),y=table.get(a.field[i+1]);
+  if(!x||!y||x.id==='P'||y.id==='P')continue;
+  const chance=clamp(.5+(y.rank-x.rank)/650+(matchAverage(s,x)-matchAverage(s,y))/45,.05,.95);
+  const win=Math.random()<chance,loser=Math.floor(Math.random()*target);
+  rows.push({a:x.id,b:y.id,first:x.name,second:y.name,winner:win?x.id:y.id,score:[win?target:loser,win?loser:target]});
+ }
+ return rows;
+}
+function npcWin(s,a,b,rng,planned){
  const all=ranking(s),x=all.find(p=>p.id===a),y=all.find(p=>p.id===b);
  const ax=matchAverage(s,x),ay=matchAverage(s,y);
- const winner=rng()<clamp(.5+(y.rank-x.rank)/650+(ax-ay)/45,.05,.95)?a:b;
+ const winner=planned?.winner??(rng()<clamp(.5+(y.rank-x.rank)/650+(ax-ay)/45,.05,.95)?a:b);
  remember(s,x,ax);remember(s,y,ay);
  if(Math.abs(x.rank-y.rank)>=30&&winner===(x.rank>y.rank?a:b)){
   const [under,fav]=winner===a?[x,y]:[y,x];
@@ -205,7 +219,7 @@ function finishEvent(s,a,champion,placement){
  notify60(s,e.name,champion==='P'?'Kampioen! '+amount+' prijzengeld.':'Toernooi afgerond · '+amount+' prijzengeld.');
  if((a.id!=='qschool'&&a.id!=='development')||champion==='P'||(a.id==='qschool'&&s.qAttempts>=3))s.completed.push(a.id);
  if(champion==='P')s.trophies.push({name:e.name,season:s.season});
- s.history.unshift({event:e.name,season:s.season,result:champion==='P'?'Kampioen':placement===1?'Finalist':placement===2?'Halve finale':placement===3?'Kwartfinale':'Uitgeschakeld',prize:amount,rank:playerRank(s),matches:a.results.length});
+ s.history.unshift({event:e.name,season:s.season,bestAvg:Math.max(0,...a.results.map(r=>r.avg||0)),highest:Math.max(0,...a.results.map(r=>r.finish||0)),opponents:a.results.map(r=>r.opponent),result:champion==='P'?'Kampioen':placement===1?'Finalist':placement===2?'Halve finale':placement===3?'Kwartfinale':'Uitgeschakeld',prize:amount,rank:playerRank(s),matches:a.results.length});
  s.history=s.history.slice(0,120);archiveDraw53(s,a,champion,e.name);s.active=null;
 }
 function simulateToEnd(s,field,rng,onLose){let f=field.slice();while(f.length>1){round53(s.active,f);let next=[];for(let i=0;i<f.length;i+=2){const w=npcWin(s,f[i],f[i+1],rng),l=w===f[i]?f[i+1]:f[i];result53(s.active,f,f[i],f[i+1],w);if(f.length===2&&s.active)s.active.finalist51=l;onLose?.(l,Math.log2(f.length));next.push(w);}f=next;}return f[0];}
@@ -220,7 +234,12 @@ function endPLNight(s,a,champion,rng){
 }
 function recordResultBase64(s,key,win,stats={},rng=Math.random){
  const f=fixture(s);if(!f||f.key!==key||typeof win!=='boolean'||s.claimed.includes(key))throw Error('Deze wedstrijd is niet actief of al verwerkt.');
- const v=copy(s),a=v.active,e=eventOf(a.id);checkpoint60(v);const ranked=!['qschool','development','exhibition','pl','worldcup','international'].includes(a.id);
+ const v=copy(s),a=v.active,e=eventOf(a.id);checkpoint60(v);
+ v.records8??={streak:0,longest:0,nines:0,avg:0,finish:0};
+ const records=v.records8;
+ records.streak=win?records.streak+1:0;records.longest=Math.max(records.longest,records.streak);
+ records.nines+=stats.nines||0;records.avg=Math.max(records.avg,stats.avg||0);records.finish=Math.max(records.finish,stats.finish||0);
+ const ranked=!['qschool','development','exhibition','pl','worldcup','international'].includes(a.id);
  remember(v,{id:f.opponentId},f.avg);
  v.claimed.push(key);if(v.claimed.length>800)v.claimed.shift();
  if(win)v.wins++;else v.losses++;log52(v,'P',f.opponentId,win?'P':f.opponentId,stats);
@@ -229,11 +248,12 @@ function recordResultBase64(s,key,win,stats={},rng=Math.random){
  if(a.stage==='groups'){const opponent=f.opponentId,limit=f.format.legs,own=win?limit:clamp(Math.round(Number(stats.ownLegs)||0),0,limit-1),other=win?clamp(Math.round(Number(stats.otherLegs)||0),0,limit-1):limit;groupScore51(a,'P',opponent,own,other);a.groupIndex++;a.fixture++;a.matchId=null;if(a.groupIndex<2)return v;const [x,y]=a.groupOpponents;const w=npcWin(v,x,y,rng);groupScore51(a,x,y,w===x?limit:Math.floor(rng()*limit),w===y?limit:Math.floor(rng()*limit));const ownRanks=orderGroup(a);const pairs=a.groups.filter(g=>!g.includes('P')).map(g=>{const points=Object.fromEntries(g.map(id=>[id,0]));for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)points[npcWin(v,g[i],g[j],rng)]++;return g.slice().sort((x,y)=>points[y]-points[x]||rankOf(v,x).rank-rankOf(v,y).rank).slice(0,2);}).concat([ownRanks.slice(0,2)]);const winners=pairs.map(p=>p[0]),seconds=pairs.map(p=>p[1]);seconds.push(seconds.shift());a.field=winners.flatMap((id,i)=>[id,seconds[i]]);a.stage='knockout';a.round=0;round53(a);if(!ownRanks.slice(0,2).includes('P')){const champion=simulateToEnd(v,a.field,rng,(id,place)=>credit(v,id,e.prizes[Math.min(place,e.prizes.length-1)]||0,ranked));credit(v,champion,e.prizes[0]||0,ranked);finishEvent(v,a,champion,5);return v;}a.stage='knockout';a.round=0;return v;}
  const placement=Math.log2(a.field.length),next=[];round53(a);
  for(let i=0;i<a.field.length;i+=2){
-  const x=a.field[i],y=a.field[i+1],user=x==='P'||y==='P',w=user?(win?'P':x==='P'?y:x):npcWin(v,x,y,rng),loser=w===x?y:x;
-  result53(a,a.field,x,y,w,user?stats.score:'');if(a.field.length===2)a.finalist51=loser;
+  const x=a.field[i],y=a.field[i+1],plan=a.parallel?.find(row=>row.a===x&&row.b===y),user=x==='P'||y==='P',w=user?(win?'P':x==='P'?y:x):npcWin(v,x,y,rng,plan),loser=w===x?y:x;
+  result53(a,a.field,x,y,w,user?stats.score:plan?.score.join('–')||'');if(a.field.length===2)a.finalist51=loser;
   if(loser!=='P'){if(a.id==='pl'&&a.stage==='normal')plAward(a,loser,placement);else credit(v,loser,e.prizes[Math.min(placement,e.prizes.length-1)]||0,ranked);}
   next.push(w);
  }
+ delete a.parallel;
  if(a.id==='pl'&&a.stage==='normal'){
   if(!win){plAward(a,'P',placement);const champion=simulateToEnd(v,next,rng,(id,place)=>plAward(a,id,place));endPLNight(v,a,champion,rng);}
   else if(next.length===1)endPLNight(v,a,'P',rng);
@@ -248,7 +268,17 @@ function recordResultBase64(s,key,win,stats={},rng=Math.random){
 export function newSeason(s,rng=Math.random){
  if(s.active)throw Error('Rond eerst je actieve toernooi af.');if(s.extra60?.retired)throw Error('Deze carrière is afgesloten.');
  const v=copy(s);const extra=ensure51(v);extra.rankHistory.push({season:v.season,rank:playerRank(v),money:v.earnings[0]+v.earnings[1]});extra.tourHistory.push({season:v.season,tour:copy(extra.tour)});extra.tour={pro:{},euro:{}};extra.sponsor=null;const oldRanks=ranking(v);for(const p of v.field){const r=oldRanks.find(q=>q.id===p.id);if(!Number.isFinite(p.cardUntil64))p.cardUntil64=Number(p.id.slice(1))<=128?v.season:0;if(r.rank<=64)p.cardUntil64=Math.max(p.cardUntil64,v.season+1);}if(playerRank(v)<=64)v.cardUntil=Math.max(v.cardUntil,v.season+1);v.season++;v.earnings=[v.earnings[1],0];v.field.forEach((p,i)=>{p.earnings=[p.earnings[1],0];p.age51=age64(p)+1;p.form51=clamp(Math.round((p.form51||0)+(rng()-.5)*4+(p.age51<27?.4:p.age51>50?-.4:0)),-5,5);if(p.age51>60){delete p.recentAvg;delete p.tourForm;p.retired51=(p.retired51||0)+1;extra.retirements.push({season:v.season,name:p.name});p.name=FIRST[(i+v.season)%FIRST.length]+' '+LAST[(Math.floor(i/20)+v.season)%LAST.length]+' Jr '+p.retired51;p.age51=21;p.form51=0;p.earnings=[0,0];p.cardUntil64=0;delete p.customAvg52;delete p.trait61;delete extra.rivals[p.id];}});const seasonRanks=ranking(v);let activeCards=seasonRanks.filter(p=>hasCard64(v,p)).length;for(const p of seasonRanks){if(activeCards>=128)break;if(p.id==='P'||hasCard64(v,p))continue;const q=v.field.find(q=>q.id===p.id);q.cardUntil64=v.season+1;activeCards++;}extra.retirements=extra.retirements.slice(-200);for(const r of extra.retirements.filter(r=>r.season===v.season))notify60(v,'Pensioen',r.name+' stopt met de tour. Een nieuw talent neemt zijn plek in.');
- v.yearbook=seasonSummary(s,playerRank(s));v.invites={};v.calendarDay=101;v.completed=[];v.qAttempts=0;v.plSelection=selectPremier({...v,plSelection:null},rng);notify60(v,'Nieuw seizoen','Seizoen '+v.season+' is begonnen.');return v;
+ v.yearbook=seasonSummary(s,playerRank(s));
+ v.transfers=[];
+ for(const player of v.field){
+  if(v.transfers.length===5)break;
+  if(rng()<.08){
+   const offers=SPONSORS51.filter(o=>o.name!==player.brand8);
+   player.brand8=offers[Math.floor(rng()*offers.length)]?.name||SPONSORS51[0].name;
+   v.transfers.push(player.name+' tekent bij '+player.brand8);
+  }
+ }
+ v.invites={};v.calendarDay=101;v.completed=[];v.qAttempts=0;v.plSelection=selectPremier({...v,plSelection:null},rng);notify60(v,'Nieuw seizoen','Seizoen '+v.season+' is begonnen.');return v;
 }
 export function buy(s,id){const item=SHOP.find(x=>x.id===id);if(!item||s.inventory.includes(id)||s.wallet<item.price)throw Error('Niet beschikbaar of onvoldoende prijzengeld.');const v=copy(s);v.wallet-=item.price;v.inventory.push(id);return v;}
 export function selfTest(){
