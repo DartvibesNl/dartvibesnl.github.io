@@ -21,14 +21,26 @@ export function plannedLeg62(start,avg,style='balanced',ruleIn='straight',ruleOu
   });
   if(!candidates.length)return null;
   const desired=rest/k,weights=candidates.map(({h,v})=>{let w=Math.exp(-Math.abs(v-desired)/(style==='consistent'?8:12));if(h==='Mis')w*=rest<=50?1.5:.65;else if(h.startsWith('D')||h==='Bull')w*=!open?1.3:rest<=50?(style==='finisher'?1.5:1.05):.32;else if(h.startsWith('T'))w*=style==='scorer'?1.5:1.05;else if(h==='25')w*=.7;else if(['S20','S19','S18','S5','S1','S3','S7'].includes(h))w*=1.6;if(rest<=50&&k>1&&v>0&&dbl62(h)&&v!==rest)w*=.65;// Bias legal scoring choices without changing the planned number of darts.
+  if(open&&ruleOut==='double'&&k>1&&rest<=40&&rest%2===0){
+    if(h==='Mis'||h==='S'+rest/2)w*=18;
+  }
   if(open&&rest>170){
     const skill=Math.max(0,Math.min(1,(avg-40)/40));
     if(h==='T20')w*=3+30*skill;
+    // Unusual scoring misses stay inside the legal, pace-constrained plan.
+    if(h==='D1'||h==='D20'||h==='Mis')w*=.06;
+    else if(h.startsWith('D'))w*=.02;
     if(h==='S20')w*=5;
     if(h==='S5'||h==='S1')w*=1+5*(1-skill);
   }
   return Math.max(.0000001,w);});
-  let r=rng()*weights.reduce((a,b)=>a+b,0),i=0;while(i<weights.length-1&&(r-=weights[i])>0)i++;const x=candidates[i];shots.push(x.h);if(!open&&dbl62(x.h))open=true;if(open)rest-=x.v;
+  let r=rng()*weights.reduce((a,b)=>a+b,0),i=0;while(i<weights.length-1&&(r-=weights[i])>0)i++;let x=candidates[i];
+  if(open&&rest>230){
+    const s=clamp62((avg-40)/40,0,1),roll=rng();
+    const rare=roll<.013-.009*s?'Mis':roll<.028-.020*s?'D20':roll<.033-.024*s?'D1':null;
+    if(rare)x=candidates.find(c=>c.h===rare)||x;
+  }
+  shots.push(x.h);if(!open&&dbl62(x.h))open=true;if(open)rest-=x.v;
  }
  return rest===0?shots:null;
 }

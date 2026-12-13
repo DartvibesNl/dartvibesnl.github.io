@@ -273,3 +273,44 @@ dialog.dvFlight.inline84 svg.dartSvg{position:absolute;inset:0;width:100%!import
  #last85 strong{display:block;color:#86ffbd;font-size:clamp(15px,1.35vw,22px);margin-top:8px}
  #last85 .boardMarks circle{animation:none}
 }
+/* Only the current page and game controls should participate in layout. */
+html body #app [hidden]:not([hidden="until-found"]),html body #app :is(#homePanel,#lab,#training,#stats,#profile,#gamePanel,#uGame,#modes,#unifiedPanel)[hidden]{display:none!important}
+#app #uGame #matchBar26 :is(#matchMore26,.statsIcon40),#app #uGame #cricketToggle27,
+#app #uGame:not(.extra86) .advice86,#app #uGame #uNumeric .autoScore:not([open]){display:none!important}
+#app #uGame #matchBar26 #uPause{font:22px/1 system-ui!important;width:44px!important;height:38px;min-width:40px!important;padding:4px!important}
+#app #uGame #matchBar26 #matchTitle26{flex:1;text-align:center}
+#app #uGame #matchBar26 .statsIcon40{display:none!important}
+#app .aim86{outline:2px solid #bcfa55!important;outline-offset:-3px}
+#extraMarks progress{width:100%;height:12px;accent-color:#b4fa50}
+#extraMarks p,.race86,.drillView86 p{font-variant-numeric:tabular-nums;font-weight:650}
+.race86,.miniBar86{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.race86 select{width:auto}
+.mini86[open]{max-height:92dvh;overflow:auto}
+.mini86 section{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.mini86 section :is(h3,p,table,details,input,small){flex:1 0 100%;max-width:100%;margin:4px 0}
+.mini86 section button{min-height:44px;flex:1 1 88px}
+.mini86 table{font-variant-numeric:tabular-nums;width:100%;text-align:left}
+.mini86 td,.mini86 th{padding:5px;border-bottom:1px solid #74869355}
+.mini86 .danger86{color:#ff9797;padding:8px;background:#501828;border-radius:8px}
+.mini86 .bingo86{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.mini86 .bingo86 button:disabled{background:#386040;color:white;opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .reveal86{animation:reveal86 .45s ease-out}
+ dialog.dvFlight.inline84[open] .flightBoard{animation:reveal86 .32s ease-out}
+ @keyframes reveal86{from{transform:translateY(12px);opacity:0}}
+}
+#app #uGame #matchBar26 .lock51{display:none!important}
+#app:has(#unifiedPanel.playing22:not([hidden]) #uGame:not([hidden])):has(#lab:not([hidden])) :is(header.top,.labPageHeader,#lab>p.muted){display:none!important}
+.dvFlight .boardMarks .dart86 circle{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .dvFlight .dart86{animation:land86 .18s ease-out}
+ .dvFlight .bounce86{animation:bounce86 .34s ease-out forwards}
+ @keyframes land86{from{transform:translateX(42px);opacity:0}to{transform:none;opacity:1}}
+ @keyframes bounce86{0%{transform:translateX(35px)}30%{transform:none}100%{transform:translate(-5px,40px) rotate(65deg);opacity:0}}
+}
+#app #unifiedPanel.playing22 #uGame:not([hidden])>#matchBar26{display:flex!important;align-items:center;justify-content:space-between;grid-column:1/-1;gap:6px;min-width:0}
+#app #uGame>#unifiedExtras25{display:none!important}
+dialog.pauseMenu63 #unifiedExtras25 .closeInfo26{display:none!important}
+#app #unifiedPanel.playing22>.unifiedSetup25{display:none!important}
+#app #uGame #edit86{display:none!important}
+#app #uGame[data-mode=clock] #uButtons,#app #uGame[data-mode=cricket] #uButtons{display:none!important}
