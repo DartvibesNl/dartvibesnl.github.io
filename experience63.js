@@ -21,6 +21,8 @@ export const gameFamilies63=[
  ['random','checkout','?','Random Checkout','Solo of Battle',['random']],
  ['ladder63','checkout','↗','Checkout Ladder','Ladder · Pressure · 5 niveaus',['ladder','pressure','ladder60']],
  ['checkout63','checkout','✓','Checkout School','Daily · eigen finish · IQ · setup',['daily','custom','iq','setup','calc']],
+ ['cold83','double','3','Koude start','Drie pijlen per ronde met pauzes',['cold83']],
+ ['map83','double','◎','Dubbelkaart','Train je drie lastigste dubbels',['map83']],
  ['doubles63','double','D20','Dubbels','Bob’s 27 · Double Trouble · Streak',['bob','trouble','double60']],
  ['target22','double','◎','Target Practice','Kies jouw doel en aantal pijlen',['target22']],
  ['clocktrain63','double','20','Around the Clock','Singles, dubbels, triples en bull',['clock22']],
