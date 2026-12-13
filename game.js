@@ -565,10 +565,10 @@ function render() {
 function canFinish(score, n) {
   return doubles.some(d => possible[n - 1].has(score - d));
 }
-function showFlight(frames,name,avg,current,done=()=>{}){
+function showFlight(frames,name,avg,current,done=()=>{},panel=$('gamePanel')){
   const speed=Number(quality23.speed);
   if(speed&&!settings30.performance&&frames.length)queueMicrotask(()=>{
-    if(current())replayFlight(frames,name,speed,makeBoard(),boardOrder,avg,current,done);
+    if(current())replayFlight(frames,name,speed,makeBoard(),boardOrder,avg,current,done,panel);
   });
   else done();
 }
@@ -1950,6 +1950,7 @@ function uNewGame(bullWinner=null){
 }
 $('uStartGame').onclick=uNewGame;
 function uElapsed(g){return g.elapsed+(g.paused||g.done||g.legDone?0:Math.max(0,Date.now()-g.started));}
+const botFinish84=new WeakMap();
 function uFinishLeg(g,winner){
   const p=g.players[0];g.elapsed=uElapsed(g);g.legDone=true;g.winner=winner;
   if(!g.solo)g.players[winner].legWins++;
@@ -1973,7 +1974,7 @@ function uFinishLeg(g,winner){
   g.message=g.kind==='target'?'Training afgerond! '+p.hitCount+'/'+p.darts:g.players[winner].name+(g.done?' wint de wedstrijd!':' wint de leg!');
   if(g.averageGoal&&p.darts)g.message+=' · Avg '+(3*p.points/p.darts).toFixed(1)+' / doel '+g.averageGoal;
   if(g.kind==='x01'&&!g.scenario63)recordAlert31(g,result);
-  const winnerPlayer=g.players[winner],calls=g.kind==='x01'?[scoreWords(winnerPlayer.checkoutScore)]:[];calls.push(g.kind==='target'?'Training complete.':g.done?'Game shot and the match!':g.setEnded?'Game shot and the set!':'Game shot!');announce(calls);
+  const winnerPlayer=g.players[winner],calls=g.kind==='x01'?[scoreWords(winnerPlayer.checkoutScore)]:[];calls.push(g.kind==='target'?'Training complete.':g.done?'Game shot and the match!':g.setEnded?'Game shot and the set!':'Game shot!');if(winnerPlayer.bot&&g.kind==='x01')botFinish84.set(g,calls);else announce(calls);
 }
 function uVisit(g,p,score,bust=false){
   const n=bust?3:p.turn.length;
@@ -2048,9 +2049,9 @@ function runUBot(){
     frames.push({hit,route,aim:target,before,after:g.message?.startsWith('Bust')?'Bust · '+p.rest:display()});
   }
   g.botTurn=shots;g.botAims=aims;g.botGain=p.points-beforePoints;g.botNewMarks=Object.keys(p.marks).reduce((sum,k)=>sum+(p.marks[k]||0)-(beforeMarks[k]||0),0);rememberBot(shots);
-  const speak=()=>{if(g.kind==='x01'&&!g.legDone&&p.visits.length)announce([scoreWords(p.visits.at(-1).score)]);};
+  const speak=()=>{const calls=botFinish84.get(g);botFinish84.delete(g);if(calls)announce(calls);else if(g.kind==='x01'&&!g.legDone&&p.visits.length)announce([scoreWords(p.visits.at(-1).score)]);};
   const current=()=>coach22.match===g&&g.botTurn===shots;
-  showFlight(frames,p.name,g.avg,current,speak);
+  showFlight(frames,p.name,g.avg,current,speak,$('uGame'));
 }
 function uManual(hit,bounce=false){
   const g=coach22.match;if(!g||g.done||g.legDone||g.paused||g.players[g.active].bot)return;
@@ -2091,7 +2092,7 @@ function renderU(){
   for(const id of ['uMiss','uBounce','uEnterHit'])$(id).disabled=g.paused||g.legDone;
   $('uTime').textContent=Math.floor(uElapsed(g)/60000)+' min actief';renderMomentum22(g);renderQualityU23(g);
 }
-document.addEventListener('keydown',e=>{if($('unifiedPanel').hidden||$('lab').hidden||$('uGame').hidden||e.target.matches('input,select,textarea,button'))return;if(e.key==='m'||e.key==='M'){e.preventDefault();uManual('Mis');}if(e.key==='Enter'&&coach22.match?.input==='buttons'){e.preventDefault();uManual(uVal('uHit'));}});
+document.addEventListener('keydown',e=>{if(document.querySelector('.dvFlight[open]')||$('unifiedPanel').hidden||$('lab').hidden||$('uGame').hidden||e.target.matches('input,select,textarea,button'))return;if(e.key==='m'||e.key==='M'){e.preventDefault();uManual('Mis');}if(e.key==='Enter'&&coach22.match?.input==='buttons'){e.preventDefault();uManual(uVal('uHit'));}});
 function renderCoach22(){
   const prep=coach22.prep||{};$('prepPlan').textContent=prep.date?'Richting '+prep.date+' · '+prep.minutes+' min: 5 min rustige warming-up, daarna scoring en checkouts afwisselen. Neem pauze als je moe wordt.':'Kies een datum en maak een trainingsplan.';
   $('playlistList').textContent=coach22.playlist.length?coach22.playlist.map(id=>entry21(id)?.[1]||id).join(' → '):'Nog geen playlist.';
@@ -2305,7 +2306,7 @@ $('uResume').addEventListener('click',applyMatchLayout23);
 $('uKind').addEventListener('change',applyMatchLayout23);
 
 /* Quality update: scores are visit totals, not fabricated dart locations. */
-const quality23={language:readLocal('dartvibesnl-language',null),confirm180:readLocal('dartvibesnl-confirm180',true),require:readLocal('dartvibesnl-require',true),speed:readLocal('dartvibesnl-botspeed',500),large:readLocal('dartvibesnl-large',false),contrast:readLocal('dartvibesnl-contrast',false)};
+const quality23={language:readLocal('dartvibesnl-language',null),confirm180:readLocal('dartvibesnl-confirm180',true),require:readLocal('dartvibesnl-require',true),speed:readLocal('dartvibesnl-botspeed',1667),large:readLocal('dartvibesnl-large',false),contrast:readLocal('dartvibesnl-contrast',false)};
 const isEn23=()=>quality23.language==='en';
 const tr23=(nl,en)=>isEn23()?en:nl;
 const matchPrefIds23=['uStart','uCustomStart','uOpp','uFormat','uLegs','uSets','uIn','uOut','uStarter','uInput','uBotLevel','uBotStyle','uClock','uCricket','uBull','uHandicap','uOwnScore','uOtherScore','uName','uOther','uPartner','uOtherPartner','uGear','uAutoBot','uCustomAvg','uSetFormat63','uArena63','uKind','uClockStart63','uClockEnd63','uCricketStart63','uCricketEnd63'];

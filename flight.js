@@ -24,7 +24,7 @@ export function landing(hit, aim, avg, order, rng=Math.random) {
   return {x:100+radius*Math.sin(a),y:100-radius*Math.cos(a),outer};
 }
 
-export function replay(frames,name,speed,board,order,avg,current,done){
+export function replay(frames,name,speed,board,order,avg,current,done,panel){
   const box=document.createElement('dialog');
   box.className='dvFlight';
   box.setAttribute('aria-label','Beurt van de dartbot');
@@ -35,19 +35,55 @@ export function replay(frames,name,speed,board,order,avg,current,done){
   const hint=frame=>box.querySelector('small').textContent=frame?.route?.map(h=>h.replace(/^S/,'')).join(' → ')||'';
   hint(frames[0]);
   score.textContent=frames[0].before;
-  document.body.append(box);
+  const unified=panel.id==='uGame';
+  const scores=panel.querySelector(unified?'#uScores':'.scoreboard');
+  const bot=unified?scores?.children[1]:panel.querySelector('#botPanel');
+  const rest=bot?.querySelector(unified?'.scoreTop40 strong':'#otherScore');
+  const original=rest?.textContent;
+  const place=()=>{
+    const rect=scores?.getBoundingClientRect();
+    if(!rect?.height||rect.bottom>innerHeight-172||rect.top<0){
+      box.classList.remove('inline84');return;
+    }
+    box.classList.add('inline84');
+    box.style.setProperty('--top84',Math.ceil(rect.bottom+5)+'px');
+    box.style.setProperty('--center84',(rect.left+rect.width/2)+'px');
+    box.style.setProperty('--width84',rect.width+'px');
+  };
+  panel.classList.add('throwing84');
+  if(rest)rest.textContent=frames[0].before;
+  (document.fullscreenElement||document.body).append(box);
+  place();
+  const observer=new ResizeObserver(place);
+  if(scores)observer.observe(scores);
+  window.addEventListener('resize',place);
+  const oldScroll=panel.scrollTop;
+  panel.scrollTop=0;
   let timer,highlight,i=0;
   function finish(){
     clearTimeout(timer);
+    observer.disconnect();
+    window.removeEventListener('resize',place);
+    panel.classList.remove('throwing84');
+    if(rest&&rest.isConnected)rest.textContent=original;
     box.remove();
+    panel.scrollTop=oldScroll;
     if(current())done();
   }
   box.onclose=finish;
   box.querySelector('button').onclick=()=>box.close();
   box.showModal();
+  place();
+  // Reserve the end of the last dart's interval for viewing its impact.
+  const start=performance.now(),hold=Math.min(560,speed*.45);
+  function schedule(){
+    const end=i===frames.length;
+    const at=end?frames.length*speed:(i+1)*speed-hold;
+    timer=setTimeout(step,Math.max(0,start+at-performance.now()));
+  }
   function step(){
     if(!box.open)return;
-    if(!current()||i===frames.length){box.close();return;}
+    if(!current()||!panel.getClientRects().length||i===frames.length){box.close();return;}
     highlight?.classList.remove('lit');
     const {hit,aim,after}=frames[i];
     const {x,y,outer}=landing(hit,aim,avg,order);
@@ -58,8 +94,9 @@ export function replay(frames,name,speed,board,order,avg,current,done){
     board.querySelector('.boardMarks').append(dot);
     slots[i++].textContent=hit;
     score.textContent=after;
+    if(rest)rest.textContent=String(after).replace(/^Bust · /,'');
     hint(frames[i]);
-    timer=setTimeout(step,i===frames.length?Math.max(550,speed):speed);
+    schedule();
   }
-  timer=setTimeout(step,speed);
+  schedule();
 }
