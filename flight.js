@@ -40,13 +40,17 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel){
   const bot=unified?scores?.children[1]:panel.querySelector('#botPanel');
   const rest=bot?.querySelector(unified?'.scoreTop40 strong':'#otherScore');
   const original=rest?.textContent;
+  const turn=unified?panel.querySelector('#uTurn'):null;
+  const previous=turn?.textContent;
+  if(turn)turn.textContent=name+' is aan de beurt';
   const place=()=>{
     const rect=scores?.getBoundingClientRect();
-    if(!rect?.height||rect.bottom>innerHeight-172||rect.top<0){
+    const bottom=Math.max(rect?.bottom||0,turn?.getBoundingClientRect().bottom||0);
+    if(!rect?.height||bottom>innerHeight-155||rect.top<0){
       box.classList.remove('inline84');return;
     }
     box.classList.add('inline84');
-    box.style.setProperty('--top84',Math.ceil(rect.bottom+5)+'px');
+    box.style.setProperty('--top84',Math.ceil(bottom+6)+'px');
     box.style.setProperty('--center84',(rect.left+rect.width/2)+'px');
     box.style.setProperty('--width84',rect.width+'px');
   };
@@ -56,6 +60,7 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel){
   place();
   const observer=new ResizeObserver(place);
   if(scores)observer.observe(scores);
+  if(turn)observer.observe(turn);
   window.addEventListener('resize',place);
   const oldScroll=panel.scrollTop;
   panel.scrollTop=0;
@@ -65,6 +70,26 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel){
     observer.disconnect();
     window.removeEventListener('resize',place);
     panel.classList.remove('throwing84');
+    if(turn&&turn.isConnected)turn.textContent=previous;
+    panel.querySelector('#last85')?.remove();
+    if(turn&&current()&&panel.dataset.mode==='x01'&&panel.dataset.input==='number'&&previous?.includes('beurt')){
+      const last=document.createElement('section');
+      last.id='last85';
+      const svg=board.cloneNode(true);
+      svg.querySelector('.lit')?.classList.remove('lit');
+      for(const frame of frames.slice(i)){
+        const {x,y}=landing(frame.hit,frame.aim,avg,order);
+        const dot=document.createElementNS(svg.namespaceURI,'circle');
+        dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r',2.1);
+        dot.setAttribute('fill','white');dot.setAttribute('stroke','#101825');
+        svg.querySelector('.boardMarks').append(dot);
+      }
+      const label=document.createElement('div');
+      label.textContent=name+' · Laatste beurt';
+      const hits=document.createElement('strong');
+      hits.textContent=frames.map(f=>f.hit).join('   ·   ');
+      label.append(hits);last.append(svg,label);turn.after(last);
+    }
     if(rest&&rest.isConnected)rest.textContent=original;
     box.remove();
     panel.scrollTop=oldScroll;

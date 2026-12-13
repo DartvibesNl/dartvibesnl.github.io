@@ -4158,6 +4158,7 @@ function invite83(){
 const old83=renderU;
 renderU=function(){
   old83();
+  document.getElementById("last85")?.remove();
   const g=coach22.match,bar=$('quick29'),cards=$('uScores');
   if(!g||$('uGame').hidden)return;
   const p=g.players[g.active],chalk=g.kind==='x01'&&!!settings30.chalk83;
