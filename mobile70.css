@@ -150,3 +150,24 @@ body.eco8 #app #unifiedPanel:has(#uPause[aria-pressed=true]) #uScores{opacity:.5
 #career50 .careerPanel50 p{line-height:1.5}
 #career50 .careerPanel50 details summary{cursor:pointer;padding:9px 0}
 #invite8{max-width:min(420px,92vw);border-top:4px solid #bcf65d}
+
+/* Dartbot visit */
+dialog.dvFlight[open]{display:grid!important;grid-template-rows:auto 1fr auto;gap:10px;position:fixed;inset:0;margin:auto;padding:14px;width:min(94vw,480px,calc(100dvh - 100px));max-height:98dvh;box-sizing:border-box;border:1px solid #354754;border-radius:22px;background:#101921;color:white;font:600 16px system-ui;font-variant-numeric:tabular-nums;box-shadow:0 12px 70px #0008}
+.dvFlight::backdrop{background:#050a11}
+.dvFlight header,.dvFlight footer{display:flex;align-items:center;justify-content:space-between;gap:6px;position:static;padding:0;background:none}
+.dvFlight strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvFlight output{font-size:28px;color:#75ffbe;white-space:nowrap}
+.dvFlight .flightBoard{display:grid;margin:0;padding:0;min-height:0}
+.dvFlight svg.dartSvg{width:100%!important;height:min(100%,calc(100dvh - 150px))!important;max-height:calc(100dvh - 150px);margin:auto}
+.dvFlight .lit{fill:#51ffae!important}
+.dvFlight footer span{flex:1;background:#21313d;text-align:center;border-radius:10px;padding:10px 0}
+.dvFlight footer button{font:inherit;font-size:13px;width:auto;padding:10px;background:#174839;color:white;border:0;border-radius:10px;min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+.dvFlight .boardMarks circle{transform-box:fill-box;transform-origin:center;animation:dvLand .2s ease-out}
+@keyframes dvLand{from{transform:scale(2.2);opacity:.2}}
+}
+@media(max-height:420px) and (orientation:landscape){
+dialog.dvFlight[open]{width:min(96vw,640px);grid-template-columns:45% 1fr;grid-template-rows:1fr 1fr}
+.dvFlight .flightBoard{grid-area:1/1/3/2}
+.dvFlight svg.dartSvg{height:calc(100dvh - 48px)!important;max-height:calc(100dvh - 48px)}
+}

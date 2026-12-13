@@ -20,7 +20,14 @@ export function plannedLeg62(start,avg,style='balanced',ruleIn='straight',ruleOu
    return v<rest&&min[rest-v]<=k-1;
   });
   if(!candidates.length)return null;
-  const desired=rest/k,weights=candidates.map(({h,v})=>{let w=Math.exp(-Math.abs(v-desired)/(style==='consistent'?8:12));if(h==='Mis')w*=rest<=50?1.5:.65;else if(h.startsWith('D')||h==='Bull')w*=!open?1.3:rest<=50?(style==='finisher'?1.5:1.05):.32;else if(h.startsWith('T'))w*=style==='scorer'?1.5:1.05;else if(h==='25')w*=.7;else if(['S20','S19','S18','S5','S1','S3','S7'].includes(h))w*=1.6;if(rest<=50&&k>1&&v>0&&dbl62(h)&&v!==rest)w*=.65;return Math.max(.0000001,w);});
+  const desired=rest/k,weights=candidates.map(({h,v})=>{let w=Math.exp(-Math.abs(v-desired)/(style==='consistent'?8:12));if(h==='Mis')w*=rest<=50?1.5:.65;else if(h.startsWith('D')||h==='Bull')w*=!open?1.3:rest<=50?(style==='finisher'?1.5:1.05):.32;else if(h.startsWith('T'))w*=style==='scorer'?1.5:1.05;else if(h==='25')w*=.7;else if(['S20','S19','S18','S5','S1','S3','S7'].includes(h))w*=1.6;if(rest<=50&&k>1&&v>0&&dbl62(h)&&v!==rest)w*=.65;// Bias legal scoring choices without changing the planned number of darts.
+  if(open&&rest>170){
+    const skill=Math.max(0,Math.min(1,(avg-40)/40));
+    if(h==='T20')w*=3+30*skill;
+    if(h==='S20')w*=5;
+    if(h==='S5'||h==='S1')w*=1+5*(1-skill);
+  }
+  return Math.max(.0000001,w);});
   let r=rng()*weights.reduce((a,b)=>a+b,0),i=0;while(i<weights.length-1&&(r-=weights[i])>0)i++;const x=candidates[i];shots.push(x.h);if(!open&&dbl62(x.h))open=true;if(open)rest-=x.v;
  }
  return rest===0?shots:null;
@@ -35,3 +42,19 @@ export function botTests62(){const out=[],t=(name,f)=>{try{out.push({name,pass:!
 
 export function playable62(start,ruleIn,ruleOut){if(!Number.isInteger(start)||start<2||start>1001)return false;const a=minDarts62(ruleOut);return ruleIn!=='double'?Number.isFinite(a[start]):hits62.some(x=>dbl62(x.h)&&x.v<=start&&(x.v===start?finish62(x.h,ruleOut):Number.isFinite(a[start-x.v])));}
 export function drillReport62(d){const checkout=['ladder','daily','fish','pressure','custom'].includes(d.kind);return checkout?[['Geslaagde finishes',d.score+'/'+d.turns],['Finishpercentage',d.turns?(100*d.score/d.turns).toFixed(2)+'%':'—'],['Hoogste finish',d.highest62||'—'],['Hoogste streak',d.best62||0]]:d.kind==='bob'?[['Eindscore',d.score],['Dubbelhits',d.hits62||0],['Darts',3*d.turns],['Raakpercentage',d.turns?(100*(d.hits62||0)/(3*d.turns)).toFixed(1)+'%':'—']]:d.kind==='99'?[['Totale score',d.score],['Darts',3*d.turns],['Hoogste beurt',d.highest62||0],['100+ scores',d.tons62||0]]:[['Score',d.score],['Darts',d.turns],['Raakpercentage',d.turns?(100*d.score/d.turns).toFixed(1)+'%':'—']];}
+
+// Retain the sampled leg length while taking the available double-out route.
+export function followRoute(plan,route){
+  if(!route?.length||!plan?.length)return;
+  if(plan.length===route.length)plan.splice(0,plan.length,...route);
+  if(route.length===2&&route[0]==='S19'&&route[1]==='Bull'&&plan.length>2){
+    plan[0]='S19';
+    if(plan.length===3)plan.splice(1,2,'Mis','Bull');
+    else {
+      plan[1]='25';
+      plan[2]='S9';
+      plan.fill('Mis',3,-1);
+      plan[plan.length-1]='D8';
+    }
+  }
+}

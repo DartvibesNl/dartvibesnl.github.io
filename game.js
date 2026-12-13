@@ -1,3 +1,5 @@
+import {followRoute} from './bot62.js';
+import {replay as replayFlight} from './flight.js';
 import {activityCalendar} from './score8.js';
 import { installCamera } from './autoscore.js';
 import { clubGames, playClubGame } from './club-games.js';
@@ -562,24 +564,38 @@ function render() {
 function canFinish(score, n) {
   return doubles.some(d => possible[n - 1].has(score - d));
 }
+function showFlight(frames,name,avg,current,done=()=>{}){
+  const speed=Number(quality23.speed);
+  if(speed&&!settings30.performance&&frames.length)queueMicrotask(()=>{
+    if(current())replayFlight(frames,name,speed,makeBoard(),boardOrder,avg,current,done);
+  });
+  else done();
+}
+function botRoute(rest,count){
+  if(rest===69&&count===2)return ['S19','Bull'];
+  return checkoutRoute(rest,count)?.map(normalizeHit);
+}
 function botVisit() {
   const opening=state.bot;
   const level=$('level').value==='custom'?Math.max(20,Math.min(110,Number($('customBot').value)||55)):Number($('level').value);
   let left=opening,used=0;
-  const darts=[];
+  const darts=[],frames=[];
   const recorded=ghostRun?.visits[state.turns-1];
   const replay=recorded?(recorded.hits?.length===recorded.n?recorded.hits:decomposeScore(recorded.score,recorded.n,recorded.double)):[];
   for(let i=0;i<3;i++){
-    const route=checkoutRoute(left,3-i);
+    const route=botRoute(left,3-i);
     const target=route?normalizeHit(route[0]):aim30(left,3-i,'double');
     if(!recorded&&!state.botPlan62?.length)state.botPlan62=plannedLeg62(left,level,prefs.botStyle,'straight','double',Math.random,true)||[];
+    if(!recorded)followRoute(state.botPlan62,route);
     const hit=recorded?(replay[i]||'Mis'):state.botPlan62.length?state.botPlan62.shift():calibratedHit24(target,level,prefs.botStyle);
     const next=left-hitValue(hit);
     darts.push(hit);used++;
-    if(next<0||next===1||(next===0&&!isDoubleHit(hit))){left=opening;used=3;break;}
+    frames.push({hit,route:recorded?null:route,aim:target,before:left,after:next});
+    if(next<0||next===1||(next===0&&!isDoubleHit(hit))){left=opening;frames.at(-1).after='Bust · '+opening;used=3;break;}
     left=next;
     if(left===0)break;
   }
+  showFlight(frames,recorded?'Ghost':'Dartbot',level,()=>state?.botHits===darts);
   state.botHits=darts;state.botVisitScore=opening-left;
   state.bot=left;state.botDarts+=used;state.botPoints+=opening-left;
   rememberBot(darts);
@@ -2007,16 +2023,22 @@ function uBotTarget(g,p){
 }
 function runUBot(){
   const g=coach22.match;if(!g||g.paused||g.legDone||!g.players[g.active]?.bot)return;
-  const shots=[],aims=[],p=g.players[g.active],beforePoints=p.points,beforeMarks={...p.marks};
+  const frames=[],shots=[],aims=[],p=g.players[g.active],beforePoints=p.points,beforeMarks={...p.marks};
   for(let i=0;i<3&&!g.legDone&&g.players[g.active]?.bot;i++){
-    const target=uBotTarget(g,p),probability=botHitChance62(g.level,g.kind,target,g.botStyle);let hit;if(g.kind==='x01'){if(!p.plan62?.length){p.plan62=plannedLeg62(p.rest,targetAvg62(g.avg,g.botProfile30),g.botStyle,g.ruleIn,g.ruleOut,Math.random,p.opened)||[];}hit=p.plan62.length?p.plan62.shift():botHit30(target,g.avg,g.botStyle,g.botProfile30);}else hit=simulateHit(target,probability);
+    const route=g.kind==='x01'&&g.ruleOut==='double'&&(p.opened||g.ruleIn!=='double')?botRoute(p.rest,3-i):null;
+    const target=route?.[0]||uBotTarget(g,p),probability=botHitChance62(g.level,g.kind,target,g.botStyle);let hit;if(g.kind==='x01'){if(!p.plan62?.length){p.plan62=plannedLeg62(p.rest,targetAvg62(g.avg,g.botProfile30),g.botStyle,g.ruleIn,g.ruleOut,Math.random,p.opened)||[];}followRoute(p.plan62,route);hit=p.plan62.length?p.plan62.shift():botHit30(target,g.avg,g.botStyle,g.botProfile30);}else hit=simulateHit(target,probability);
     // For Clock, exactly the configured per-dart target chance, including when singles/doubles/triples all count.
     if(g.kind==='clock'&&!uTargetMatches(g,p,target))hit='Mis';
     if(g.kind==='clock'&&hit!==target&&uTargetMatches(g,p,hit))hit='Mis';
+    const display=()=>g.kind==='x01'?p.rest:g.kind==='clock'?uClockTarget(g,p):p.points;
+    const before=display();
     shots.push(hit);aims.push(target);uApply(g,hit,target);
+    frames.push({hit,route,aim:target,before,after:g.message?.startsWith('Bust')?'Bust · '+p.rest:display()});
   }
   g.botTurn=shots;g.botAims=aims;g.botGain=p.points-beforePoints;g.botNewMarks=Object.keys(p.marks).reduce((sum,k)=>sum+(p.marks[k]||0)-(beforeMarks[k]||0),0);rememberBot(shots);
-  if(g.kind==='x01'&&!g.legDone&&p.visits.length)announce([scoreWords(p.visits.at(-1).score)]);
+  const speak=()=>{if(g.kind==='x01'&&!g.legDone&&p.visits.length)announce([scoreWords(p.visits.at(-1).score)]);};
+  const current=()=>coach22.match===g&&g.botTurn===shots;
+  showFlight(frames,p.name,g.avg,current,speak);
 }
 function uManual(hit,bounce=false){
   const g=coach22.match;if(!g||g.done||g.legDone||g.paused||g.players[g.active].bot)return;
@@ -2448,15 +2470,6 @@ for(const hit of ['Mis','25','Bull',...['S','D','T'].flatMap(x=>Array.from({leng
   const b=document.createElement('button');b.type='button';b.textContent=hit;b.dataset.hit=hit;b.onclick=()=>uManual(hit);quickHit23.append(b);
 }
 $('uHitGrid').append(quickHit23);
-let lastAnimated23='',animToken23=0;
-function animateBot23(g){
-  const shots=g.botTurn||[],key=g.id+':'+g.legNo+':'+(g.players[1]?.darts||0)+':'+shots.join(',');
-  if(!g.bot||!shots.length||key===lastAnimated23)return;
-  lastAnimated23=key;const token=++animToken23;
-  if(!quality23.speed||settings30?.performance)return;
-  renderMinis('uBotBoards',[]);
-  shots.forEach((hit,i)=>setTimeout(()=>{if(token===animToken23&&coach22.match?.id===g.id)renderMinis('uBotBoards',shots.slice(0,i+1));},quality23.speed*(i+1)));
-}
 function renderQualityU23(g){
   const p=g.players[g.active],numeric=!$('uNumeric').hidden;
   $('uDoubleOpenLabel').hidden=!numeric||g.ruleIn!=='double'||p.opened;
@@ -2471,7 +2484,7 @@ function renderQualityU23(g){
     const hit=b.dataset.hit,n=face(hit),valid=g.kind==='cricket'?uCricketTargets(g).includes(n):g.kind==='clock'?uTargetMatches(g,p,hit):g.kind==='target'?hit===g.target:true;
     b.hidden=!valid&&hit!=='Mis';b.disabled=g.legDone||g.paused||p.bot;
   }
-  animateBot23(g);renderLiveDetail23(g);renderAlternatives23(g);renderCricketInput24(g);applyUnified25(g);refreshMatch29(g);
+  renderLiveDetail23(g);renderAlternatives23(g);renderCricketInput24(g);applyUnified25(g);refreshMatch29(g);
 }
 $('historySearch23').oninput=()=>{
   const q=uVal('historySearch23').trim().toLowerCase(),start=uVal('historyStart23'),rule=uVal('historyRule23');for(const el of $('history').children){const detail=coach22.logs.find(r=>r.id===el.dataset.recordId);el.hidden=Boolean(q&&!el.textContent.toLowerCase().includes(q)||start&&String(detail?.start)!==start||rule&&detail?.ruleOut!==rule);}
