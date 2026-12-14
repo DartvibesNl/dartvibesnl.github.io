@@ -46,7 +46,7 @@ function impact86(svg,x,y,index,name,bounce=false){
   if(bounce)setTimeout(()=>group.remove(),340);
 }
 
-export function replay(frames,name,speed,board,order,avg,current,done,panel,sound=()=>{}){
+export function replay(frames,name,speed,board,order,avg,current,done,panel,sound=()=>{},zoom=false){
   const box=document.createElement('dialog');
   box.className='dvFlight';
   box.setAttribute('aria-label','Beurt van de dartbot');
@@ -139,6 +139,7 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel,soun
     }
     frames[i].spot=spot;
     const {x,y,outer}=spot;
+    if(zoom&&!matchMedia("(prefers-reduced-motion: reduce)").matches)board.animate([{transform:"scale(1)"},{transform:"scale(1.3)",transformOrigin:x/2+"% "+y/2+"%",offset:.45},{transform:"scale(1)"}],{duration:Math.min(800,speed*.85)});
     highlight=[...board.querySelectorAll('[data-hit]')].filter(n=>n.dataset.hit===hit)[Number(outer)];
     highlight?.classList.add('lit');
     const bounce=frames[i].bounce;sound(bounce);

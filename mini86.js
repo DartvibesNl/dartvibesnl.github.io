@@ -92,7 +92,7 @@ export function decathlon(ctx){
      a.append(B('Niet uit',()=>add(0)));
    }else if(n===0){
      const input=E('input');input.inputMode='numeric';input.placeholder='0–180';input.setAttribute('aria-label','Score');
-     a.append(input,B('Boek score',()=>{if(!/^\d{1,3}$/.test(input.value)||!valid.has(+input.value)){input.setCustomValidity('Ongeldige score');input.reportValidity();return;}add(+input.value/max*100);},'primary'));
+     a.append(input,B('Score invullen',()=>{if(!/^\d{1,3}$/.test(input.value)||!valid.has(+input.value)){input.setCustomValidity('Ongeldige score');input.reportValidity();return;}add(+input.value/max*100);},'primary'));
    }else{
      const step=n===1?7:n===4?25:1;
      for(let i=0;i<=max;i+=step)a.append(B(String(i),()=>add(i/max*100)));
