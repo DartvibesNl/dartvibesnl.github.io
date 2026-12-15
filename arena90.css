@@ -1,0 +1,64 @@
+#splash90{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;background:#0c141c;color:#fff;z-index:9999;font:900 clamp(24px,6vw,52px) system-ui;letter-spacing:-.05em;animation:start90 .72s both}
+#splash90 span{color:#bcf649}
+@keyframes start90{0%{opacity:1}55%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes rise90{from{opacity:0;translate:0 6px}to{opacity:1;translate:0}}
+@media(prefers-reduced-motion:no-preference){
+ #splash90 b{animation:rise90 .38s both}
+ #app :is(#homePanel,#modes,#profile,#stats,#career50):not([hidden]){animation:rise90 .2s ease-out}
+ #app #homePanel button{transition:background .18s,translate .18s}
+ #app #homePanel button:hover{translate:0 -3px}
+}
+@media(prefers-reduced-motion:reduce){#splash90{display:none}}
+html body #app #homePanel:not([hidden]){display:flex!important;flex-direction:column;gap:16px;max-width:1220px;margin:0 auto!important;padding:0!important}
+html body #app #homePanel>:is(.homeHeader60,.mobileHome70,#homeLinks52,#homeNumbers,.proHero),body:has(#homePanel:not([hidden])) #app>footer{display:none!important}
+#app>.top nav .nav span{line-height:0!important}
+#app>.top nav svg{width:19px;height:19px}
+#app #homePanel .hero90{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(328px,53dvh,520px);border-radius:26px;background:radial-gradient(circle at 78% 50%,#446139 0,#223c31 21%,transparent 47%),linear-gradient(120deg,#1d3242,#0e191f 68%);color:#fff}
+#homePanel .copy90{padding:42px 5%;width:57%;z-index:1}
+#homePanel .copy90 small{font:800 12px system-ui;letter-spacing:.14em;color:#c0fa58}
+#app #homePanel .copy90 h1{font:850 clamp(38px,5.6vw,80px)/1 system-ui!important;letter-spacing:-.055em!important;margin:16px 0!important;color:#fff!important;text-transform:none!important;overflow-wrap:anywhere}
+#homePanel .copy90 p{color:#d1dce2;margin:16px 0 24px;font:550 17px system-ui}
+#app #homePanel .go90{display:flex;align-items:center;gap:12px;background:#bcf649!important;color:#112018!important;font:800 17px system-ui;padding:15px 25px;min-height:52px;border:0;border-radius:14px}
+#app #homePanel svg.board90{position:absolute!important;right:5%;top:50%;transform:translateY(-50%) rotate(0deg);width:min(35%,46dvh)!important;height:auto!important;max-height:none!important;filter:drop-shadow(0 18px 22px #0007);pointer-events:none}
+#homePanel .util90{position:absolute;z-index:2;right:12px;top:12px;display:flex;gap:6px}
+#app #homePanel .util90 button{display:grid!important;place-items:center!important;padding:0!important;width:40px!important;height:40px!important;min-width:0!important;border:none!important;background:#0d1924cc!important;color:white!important}
+#app #homePanel .tiles90{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#app #homePanel .tile90{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:start;gap:6px;min-width:0;padding:22px;border:none!important;background:linear-gradient(135deg,#20353b,#14202c)!important;border-radius:18px;text-align:left;color:white;white-space:normal}
+#app #homePanel .tile90:nth-child(even){background:linear-gradient(135deg,#282e45,#171e2b)!important}
+#app #homePanel .tile90 svg{color:#bef457;width:30px;height:30px;margin-bottom:14px}
+#app #homePanel .tile90 strong{font:750 clamp(16px,1.4vw,20px)/1.15 system-ui;overflow-wrap:anywhere}
+#app #homePanel .tile90 small{color:#c0ccd8;font:500 14px/1.35 system-ui}
+#app #homePanel .resume87{margin:0;width:100%}
+#app #homePanel .resume87:not(:empty){order:-1}
+@media(max-width:850px){
+ #app #homePanel .tiles90{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #app #homePanel .hero90{min-height:clamp(255px,36dvh,360px);border-radius:19px}
+ #app #homePanel .copy90{padding:24px 16px;width:78%}
+ #app #homePanel .copy90 h1{font-size:clamp(30px,8vw,48px)!important;margin:14px 0!important}
+ #app #homePanel .copy90 small{font-size:10px}
+ #app #homePanel .copy90 p{font-size:14px;margin:14px 0}
+ #app #homePanel svg.board90{right:-19%;width:65%!important;opacity:.5;mask-image:linear-gradient(90deg,transparent,#000 58%)}
+ #app #homePanel .tile90{padding:16px 13px;min-height:136px}
+ #app #homePanel .tile90 small{font-size:13px}
+ #app #homePanel .tile90 strong{font-size:15px;hyphens:auto}
+ #app #homePanel .tile90 svg{margin-bottom:5px;width:25px;height:25px}
+ #app #homePanel .util90{top:7px;right:7px;gap:3px}
+}
+#app #homePanel .commandButton61::before,#app #homePanel .commandButton61::after{display:none!important}
+#app #homePanel .util90 svg{display:block}
+#app #homePanel .tile90:hover{box-shadow:inset 0 0 0 1px #baf54266}
+dialog.tv90{width:min(95vw,1200px)!important;max-width:100vw!important;text-align:center}
+.tv90 .scores87 strong{font-size:clamp(60px,15vw,200px)}
+.tv90 img{display:block;margin:auto;max-width:100%}
+.tv90 input{width:100%}
+.tv90:fullscreen{width:100vw!important;max-height:none!important;height:100dvh!important}
+.draw90{padding:14px;background:#1a3030;border-radius:14px;color:#fff;overflow-wrap:anywhere}
+.draw90 strong{display:block;margin:12px 0;font-size:20px}
+@media(max-width:360px){#app #homePanel .copy90 small{font-size:8px}#app #homePanel .tile90{padding:12px 10px}}
+body:has(.tv90[open]) #splash90{display:none}
+#app #homePanel .copy90 h1{max-width:13ch}
+#app #homePanel .tile90:focus-visible,#app #homePanel .go90:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#app #homePanel .tile90:nth-child(2) svg{color:#ffd47d}
+#app #homePanel .tile90:nth-child(3) svg{color:#84d7ff}
+#app #homePanel .tile90:nth-child(4) svg{color:#c6abff}
+.careerGoals63 progress{width:100%;accent-color:#bcf649}
