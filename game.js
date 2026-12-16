@@ -248,7 +248,7 @@ function speakPart(part,generation,done){
     const rate=Number(readLocal('dartvibesnl-caller-rate27',1.22));
     const style60=caller60(part,rate,callerVolume,Number(readLocal('dv60-intensity',100))/100,arena);u.rate=style60.rate;u.pitch=style60.pitch;u.volume=style60.volume;
     u.onend=()=>{if(generation===callGeneration)done();};
-    u.onerror=e=>{if(generation===callGeneration&&e.error!=='interrupted'&&e.error!=='canceled')done();};
+    u.onerror=e=>{if(generation===callGeneration)done();};
     window.speechSynthesis.speak(u);
   }catch{done();}
 }
@@ -1994,6 +1994,14 @@ function uNewGame(bullWinner=null){
 $('uStartGame').onclick=uNewGame;
 function uElapsed(g){return g.elapsed+(g.paused||g.done||g.legDone?0:Math.max(0,Date.now()-g.started));}
 const botFinish84=new WeakMap();
+// The simulation finishes before its animation. Announce the next player's
+// checkout only once the visible visit and the bot's score have finished.
+const flight91=new WeakMap();
+function pendingFlight91(g){
+ const visit=flight91.get(g);
+ return visit&&visit.shots===g.botTurn?visit:null;
+}
+
 function uFinishLeg(g,winner){
   const p=g.players[0];g.elapsed=uElapsed(g);g.legDone=true;g.winner=winner;
   if(!g.solo)g.players[winner].legWins++;
@@ -2113,7 +2121,14 @@ function runUBot(){
   g.botTurn=shots;g.botAims=aims;g.botGain=p.points-beforePoints;g.botNewMarks=Object.keys(p.marks).reduce((sum,k)=>sum+(p.marks[k]||0)-(beforeMarks[k]||0),0);rememberBot(shots);
   const speak=()=>{const calls=botFinish84.get(g);botFinish84.delete(g);if(calls)announce(calls);else if(g.kind==='x01'&&!g.legDone&&p.visits.length)announce([scoreWords(p.visits.at(-1).score)]);};
   const current=()=>coach22.match===g&&g.botTurn===shots;
-  showFlight(frames,p.name,g.avg,current,speak,$('uGame'));
+  const visit={shots,require:false};
+  flight91.set(g,visit);
+  showFlight(frames,p.name,g.avg,current,()=>{
+    if(!current()||flight91.get(g)!==visit)return;
+    flight91.delete(g);
+    speak();
+    if(visit.require&&!g.paused)requireU23(g);
+  },$('uGame'));
 }
 function uManual(hit,bounce=false){
   const g=coach22.match;if(!g||g.done||g.legDone||g.paused||g.players[g.active].bot)return;
@@ -2387,7 +2402,10 @@ function appendRequire23(calls,rest){
   if(quality23.require&&checkoutRoute(rest,3))calls.push('You require '+scoreWords(rest).replace(/[.!]$/,''));
 }
 function require23(rest){if(prefs40().silent)return;const calls=[];appendRequire23(calls,rest);if(calls.length)announce(calls);}
-function requireU23(g){if(g.kind==='x01'&&!g.legDone&&!g.players[g.active].bot&&!prefs40().silent){if(matchPoint30(g,g.active)&&g.pointAnnounced31!==g.legNo+':'+g.active){g.pointAnnounced31=g.legNo+':'+g.active;announce(['Match point!']);}if(g.ruleIn!=='double'||g.players[g.active].opened)require23(g.players[g.active].rest);}}
+function requireU23(g){
+ const visit=pendingFlight91(g);
+ if(visit){visit.require=true;return;}
+ if(g.kind==='x01'&&!g.legDone&&!g.players[g.active].bot&&!prefs40().silent){if(matchPoint30(g,g.active)&&g.pointAnnounced31!==g.legNo+':'+g.active){g.pointAnnounced31=g.legNo+':'+g.active;announce(['Match point!']);}if(g.ruleIn!=='double'||g.players[g.active].opened)require23(g.players[g.active].rest);}}
 // A single speech queue avoids cancelling the player call when the bot responds.
 let pendingSpeech23=[],speaking23=false;
 const originalStop23=stopCaller;
@@ -4875,3 +4893,37 @@ function share90(menu){
 }
 const tvInvite90=location.hash.match(/^#tv=([a-f0-9-]{36})$/);
 if(tvInvite90)display90({...displayTools90,host:false,code:tvInvite90[1]});
+
+// Keep manual Next available while the leg result is visible.
+let transition91;
+const renderBefore91=renderU;
+renderU=function(){
+ renderBefore91();
+ const g=coach22.match;
+ if(!g?.legDone||g.done||g.solo||g.paused||g.kind!=='x01'){
+  clearTimeout(transition91?.timer);transition91=null;return;
+ }
+ if(transition91?.game===g&&transition91.leg===g.legNo)return;
+ clearTimeout(transition91?.timer);
+ const job=transition91={game:g,leg:g.legNo};
+ function advance(){
+  if(transition91!==job||coach22.match!==g||g.legNo!==job.leg||!g.legDone||g.done||g.paused){
+   if(transition91===job)transition91=null;
+   return;
+  }
+  if(!$('unifiedPanel').classList.contains('playing22')||$('unifiedPanel').hidden||$('lab').hidden){
+   transition91=null;return;
+  }
+  if(document.hidden||pendingFlight91(g)||document.querySelector('dialog[open]')){
+   job.since=null;job.timer=setTimeout(advance,200);return;
+  }
+  job.since??=Date.now();
+  const elapsed=Date.now()-job.since;
+  if(elapsed<2000||((speaking23||pendingSpeech23.length)&&elapsed<10000)){
+   job.timer=setTimeout(advance,100);return;
+  }
+  transition91=null;
+  $('uNext').click();
+ }
+ job.timer=setTimeout(advance,100);
+};
