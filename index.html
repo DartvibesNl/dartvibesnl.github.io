@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DartVibesNL | Arena</title>
-    <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./redesign52.css"><link rel="stylesheet" href="./career53.css"><link rel="stylesheet" href="./theme60.css"><link rel="stylesheet" href="./theme63.css"><link rel="stylesheet" href="./mobile64.css"><link rel="stylesheet" href="./mobile70.css"><link rel="stylesheet" href="./arena90.css"><link rel="manifest" href="./manifest60.webmanifest">
+    <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./redesign52.css"><link rel="stylesheet" href="./career53.css"><link rel="stylesheet" href="./theme60.css"><link rel="stylesheet" href="./theme63.css"><link rel="stylesheet" href="./mobile64.css"><link rel="stylesheet" href="./mobile70.css"><link rel="stylesheet" href="./arena90.css"><link rel="stylesheet" href="./score95.css"><link rel="manifest" href="./manifest60.webmanifest">
   <link rel="icon" type="image/png" href="./icon192.png"><link rel="apple-touch-icon" href="./icon192.png"><meta name="theme-color" content="#141d18"></head>
   <body>
 
@@ -39,10 +39,7 @@
               <label id="levelLabel"
                 >Botniveau
                 <select id="level">
-                  <option value="35">Beginner ~35</option>
-                  <option value="45" selected>Club ~45</option>
-                  <option value="60">Sterk ~60</option>
-                  <option value="80">Expert ~80</option><option value="custom">Eigen niveau</option>
+                  <option value="20">Level 1 · 20 AVG</option><option value="25">Level 2 · 25 AVG</option><option value="30">Level 3 · 30 AVG</option><option value="35">Level 4 · 35 AVG</option><option value="40">Level 5 · 40 AVG</option><option value="45" selected>Level 6 · 45 AVG</option><option value="50">Level 7 · 50 AVG</option><option value="55">Level 8 · 55 AVG</option><option value="60">Level 9 · 60 AVG</option><option value="65">Level 10 · 65 AVG</option><option value="70">Level 11 · 70 AVG</option><option value="75">Level 12 · 75 AVG</option><option value="80">Level 13 · 80 AVG</option><option value="85">Level 14 · 85 AVG</option><option value="90">Level 15 · 90 AVG</option><option value="custom">Eigen niveau</option>
                 </select><input id="customBot" type="number" min="20" max="110" value="55" aria-label="Gewenst botgemiddelde" hidden></label
               >
             </div>
@@ -52,7 +49,7 @@
                 <div><span>HUIDIG DOEL</span><strong id="challengeTarget">121</strong><label>Startscore <input id="challengeStart23" type="number" min="2" max="170" value="121"></label><label>Dartlimiet <select id="challengeDarts23"><option>3</option><option>6</option><option selected>9</option><option>12</option></select></label></div>
                 <div><span>SAFEHOUSE</span><strong id="safehouseDisplay">Uit</strong></div>
               </div>
-              <p>Finish binnen 9 darts: +1. Niet gelukt: −1. Bereik 170!</p>
+              <p>Kies voor de start hoeveel punten je stijgt of daalt.</p>
               <label for="safehouseMode">Safehouse-instelling</label>
               <select id="safehouseMode">
                 <option value="off">Uit</option>
@@ -228,7 +225,7 @@
     <label id="uInLabel">Beginregel <select id="uIn"><option value="straight">Straight In · iedere score telt</option><option value="double">Double In · eerst dubbel of bull</option></select></label>
     <label id="uOutLabel">Finishregel <select id="uOut"><option value="double">Double Out · dubbel of bull</option><option value="master">Master Out · dubbel, triple of bull</option><option value="straight">Straight Out · ieder geldig vak</option></select></label>
     <label id="uCricketLabel">Variant <select id="uCricket"><option value="cricket">Cricket · 15–20 en bull</option><option value="tactics">Tactics · 10–20 en bull</option><option value="custom">Eigen bereik</option></select></label><label id="uCricketStartLabel63" hidden>Laagste nummer <input id="uCricketStart63" type="number" min="1" max="20" value="15"></label><label id="uCricketEndLabel63" hidden>Hoogste nummer <input id="uCricketEnd63" type="number" min="1" max="20" value="20"></label>
-    <label id="uClockLabel"><span id="turboWrap86"><input type="checkbox" id="turbo86"> Turbo · S +1, D +2, T +3 (alle vakken)</span>Doelvakken <select id="uClock"><option value="all">Alle vakken</option><option value="S">Singles</option><option value="D">Dubbels</option><option value="T">Triples</option></select></label><label id="uClockStartLabel63" hidden>Van nummer <input id="uClockStart63" type="number" min="1" max="20" value="1"></label><label id="uClockEndLabel63" hidden>Tot nummer <input id="uClockEnd63" type="number" min="1" max="20" value="20"></label><label id="uBullLabel"><input type="checkbox" id="uBull"> Eindig met bull</label>
+    <label id="uClockLabel"><span><input type="checkbox" id="shuffle95"> Willekeurige volgorde</span><span id="turboWrap86"><input type="checkbox" id="turbo86"> Turbo · S +1, D +2, T +3 (alle vakken)</span>Doelvakken <select id="uClock"><option value="all">Alle vakken</option><option value="S">Singles</option><option value="D">Dubbels</option><option value="T">Triples</option></select></label><label id="uClockStartLabel63" hidden>Van nummer <input id="uClockStart63" type="number" min="1" max="20" value="1"></label><label id="uClockEndLabel63" hidden>Tot nummer <input id="uClockEnd63" type="number" min="1" max="20" value="20"></label><label id="uBullLabel"><input type="checkbox" id="uBull"> Eindig met bull</label>
     <label id="uTargetLabel">Doelvak <select id="uTarget"></select></label><label id="uCountLabel">Aantal pijlen <input id="uCount" type="number" min="3" max="100" value="30"></label>
     <label id="uFormatLabel">Wedstrijdvorm <select id="uFormat"><option value="first">First to · win dit aantal legs</option><option value="best">Best of · maximaal dit aantal legs</option></select></label>
     <label id="uLegLabel">Aantal legs <input id="uLegs" type="number" min="1" max="21" value="3"></label><label id="uSetFormatLabel63">Setformaat <select id="uSetFormat63"><option value="first">First to</option><option value="best">Best of</option></select></label><label id="uSetLabel">Aantal sets <input id="uSets" type="number" min="1" max="9" value="1"></label><label id="uArenaLabel63">Arena <select id="uArena63"><option value="arena">Arena</option><option value="world">World Championship</option><option value="matchplay">Matchplay</option><option value="club">Club Night</option></select></label>

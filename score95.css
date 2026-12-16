@@ -1,0 +1,76 @@
+.fields95{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields95 label{display:grid;gap:6px;min-width:0;font-size:14px}
+.fields95 label[hidden],.line95[hidden],.fields95:empty{display:none!important}
+.fields95 input:not([type=checkbox]),.fields95 select{width:100%;min-width:0;min-height:44px;font-size:16px}
+.fields95 button{min-height:48px;white-space:normal}
+.fields95 label:has(input[type=checkbox]){display:flex;align-items:center}
+dialog.setup95[open]{max-width:min(94vw,540px)!important;width:94vw;max-height:92dvh!important;overflow:auto}
+.setup95 form button{width:100%;margin:4px 0}
+.setup95 [role=alert]{color:#ff9087}
+.line95{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--lime63);font-weight:750;font-size:14px;min-height:24px}
+.line95 progress{width:24%;height:8px;accent-color:var(--lime63)}
+#app #gamePanel .race86[hidden]{display:none!important}
+#app #lab #unifiedPanel.playing22 #uGame #uScores .player40 .scoreTop40 :is(strong,.remaining61){
+ font-size:clamp(38px,min(14vw,10dvh),76px)!important;line-height:1!important;font-variant-numeric:tabular-nums
+}
+@media(min-width:850px){
+ #app #lab #unifiedPanel.playing22 #uGame #uScores .player40 .scoreTop40 :is(strong,.remaining61){font-size:min(8vw,15dvh,152px)!important}
+ #app #lab #unifiedPanel.playing22 #uGame #uKeys button{font-size:min(4dvh,36px)!important;min-height:min(7dvh,76px)!important}
+}
+#app #training #gamePanel:is([data-training62=checkout],[data-training62=scoring]):not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;align-content:start!important;align-items:start!important;gap:8px!important;padding:8px!important;
+ &>.sectionhead{grid-column:1/-1!important;padding:4px!important;min-height:0!important;margin:0!important}
+ &>.matchSurface25,&>.entrySurface25{grid-row:2!important;margin:0!important;padding:4px!important;gap:4px!important;min-width:0!important;min-height:0!important}
+ &>.matchSurface25{grid-column:1!important}
+ &>.entrySurface25{grid-column:2!important;display:flex!important;flex-direction:column!important}
+ &>.entrySurface25>*{margin:0!important;width:100%}
+ & .mobileRest64,& #turnForm>label:first-child,& .keypadWrap summary,& #turnForm button[type=submit]{display:none!important}
+ & #turnForm,& .inputs,& .keypadWrap,& #keypad{margin:0!important;padding:0!important;gap:4px!important}
+ & .inputs{display:flex!important}
+ & #score{flex:1;min-width:0}
+ & #used{width:88px}
+ & :is(#score,#used,#keypad button,.enter25){min-height:0!important;height:clamp(36px,7dvh,82px)!important;padding:2px!important}
+ & #keypad button{font-size:clamp(19px,3.8dvh,34px)!important}
+ & #keypad{grid-template-rows:repeat(4,auto)!important}
+ & .enter25{display:block!important}
+ &>.legacyOptions25,&>.compactDetails25{order:6!important}
+}
+@media(max-width:850px) and (orientation:portrait){
+ #app #training #gamePanel:is([data-training62=checkout],[data-training62=scoring]):not([hidden]){
+ grid-template-columns:minmax(0,1fr)!important;gap:3px!important;padding:3px!important;
+ &>.entrySurface25{grid-column:1!important;grid-row:3!important}
+ &>.sectionhead{display:flex!important;flex-wrap:nowrap!important;gap:4px!important}
+ &>.sectionhead h2{font-size:16px!important}
+ &>.sectionhead button{font-size:11px!important;padding:4px!important;min-height:32px!important}
+ & #stageToggle,& .last62{display:none!important}
+ & #playerScore{font-size:min(17vw,9dvh)!important}
+ & .scoreboard>div,& #checkoutHelp{padding:4px!important;min-height:0!important;margin:0!important}
+ & .scoreboard{min-height:0!important;margin:0!important}
+ & :is(#score,#used,#keypad button,.enter25){height:clamp(35px,6.6dvh,62px)!important}
+ }
+}
+@media(max-width:850px),(max-height:620px){
+ body:has(#app #training:not([hidden]) #gamePanel[data-mode63]:not([hidden])) header:first-of-type{display:none!important}
+ #app #training #gamePanel:is([data-training62=checkout],[data-training62=scoring]):not([hidden]){
+ & .trainingLast62,& #stageToggle{display:none!important}
+ & .gameHeading{flex-wrap:nowrap!important;gap:4px!important;display:flex!important}
+ & #gameTitle{font-size:14px!important;margin:0!important}
+ & .sectionhead button{font-size:11px!important;min-height:30px!important;height:32px!important;padding:3px!important}
+ & .entrySurface25>button:first-child{order:5}
+ & #turnForm .doubleLabel{min-height:24px!important;height:24px!important;margin:0!important}
+ & #double{height:20px!important;min-height:0!important}
+ & .entrySurface25{gap:2px!important}
+ & #turnForm{min-height:0!important}
+ & .scoreboard span{font-size:11px!important;letter-spacing:0!important}
+ }
+}
+@media(max-height:620px){
+ #app #training #gamePanel:is([data-training62=checkout],[data-training62=scoring]):not([hidden]){
+ & #gameTitle{display:none!important}
+ & #turnForm,& .inputs{min-height:0!important}
+ & #keypad button,& #score,& #used,& .enter25{height:34px!important}
+ & .sectionhead{height:34px!important;padding:0!important}
+ }
+}
+#app #training #gamePanel .trainingLast62.pressing63{display:flex!important}
+#app #lab :is(#drillScoreCards25,#battleScores30) strong{font-size:clamp(34px,min(10vw,11dvh),104px)!important;font-variant-numeric:tabular-nums}

@@ -1,6 +1,6 @@
 import {decathlon} from './mini86.js';
 import {landing} from './flight.js';
-import {followRoute} from './bot62.js';
+import {levels95,throw95,aim95} from './bot95.js';
 import {replay as replayFlight} from './flight.js';
 import {activityCalendar} from './score8.js';
 import { installCamera } from './autoscore.js';
@@ -53,13 +53,14 @@ let challengeTarget=121, challengeFloor=2, safehouseMode='off', fixedFloor=121, 
 const isMatch = () => mode === '501' || mode === '301';
 const isCheckout = () => mode === '121' || mode === '170' || mode === 'random';
 let randomTarget=0, randomAttempts=0, randomWins=0, randomOutcome='';
-const dartLimit=()=>mode==='random'?Number($('randomDarts').value):mode==='121'?Number($('challengeDarts23').value):9;
+var opts95;
+const dartLimit=()=>mode==='170'?(opts95?.darts||9):mode==='random'?Number($('randomDarts').value):mode==='121'?Number($('challengeDarts23').value):9;
 function pickRandom(previous=0){
   const ranges={easy:[2,60],medium:[61,100],hard:[101,170],all:[2,170]};
   const [min,max]=ranges[$('randomRange').value]||ranges.medium;
   const pool=[];
   for(let n=min;n<=max;n++){
-    if(n!==previous&&checkoutRoute(n,3)){
+    if(n!==previous&&checkoutRoute(n,3)&&(!(mode==='random'&&opts95?.filter)|| (opts95.filter===2?checkoutRoute(n,2):!checkoutRoute(n,2)))){
       pool.push(n);
       const misses=mode==='random'?Number(lab?.misses86?.[n])||0:0;
       for(let j=0;j<Math.min(3,misses);j++)pool.push(n);
@@ -79,6 +80,7 @@ function advanceRandom(){
   randomAttempts++;
   if(state.win)randomWins++;
   randomOutcome=state.win?'Checkout! '+randomTarget+' in '+state.darts+' darts.':'Gemist: '+randomTarget+'.';
+  if(opts95?.limit&&randomAttempts>=opts95.limit){$('message').textContent='Klaar · '+randomWins+' / '+randomAttempts;render();return;}
   randomTarget=pickRandom(randomTarget);
   start();
   roundUndo=previous;
@@ -546,7 +548,7 @@ function render() {
     isMatch()
       ? state.bot
       : mode === 'score'
-        ? Math.max(0, 10 - state.turns)
+        ? Math.max(0, (opts95?.turns||10) - state.turns)
         : Math.max(0, dartLimit() - state.darts);
   $('avg').textContent = state.darts
     ? ((3 * state.points) / state.darts).toFixed(2)
@@ -603,10 +605,8 @@ function botVisit() {
   const replay=recorded?(recorded.hits?.length===recorded.n?recorded.hits:decomposeScore(recorded.score,recorded.n,recorded.double)):[];
   for(let i=0;i<3;i++){
     const route=botRoute(left,3-i);
-    const target=route?normalizeHit(route[0]):aim30(left,3-i,'double');
-    if(!recorded&&!state.botPlan62?.length)state.botPlan62=plannedLeg62(left,level,prefs.botStyle,'straight','double',Math.random,true)||[];
-    if(!recorded)followRoute(state.botPlan62,route);
-    const hit=recorded?(replay[i]||'Mis'):state.botPlan62.length?state.botPlan62.shift():calibratedHit24(target,level,prefs.botStyle);
+    const target=aim95(left,3-i);
+    const hit=recorded?(replay[i]||'Mis'):throw95(target,level,prefs.botStyle);
     const next=left-hitValue(hit);
     darts.push(hit);used++;
     frames.push({hit,route:recorded?null:route,aim:target,before:left,after:next});
@@ -735,7 +735,7 @@ function submit(e) {
     state.rest += score;
     state.points += score;
     if (score === 180) state.maxes++;
-    if (state.turns === 10) {
+    if (state.turns === (opts95?.turns||10)) {
       message = 'Training afgerond! Totaal: ' + state.rest;
     }
   } else {
@@ -781,7 +781,7 @@ function submit(e) {
   if(state.points-previousPoints>=100)state.tons++;
   state.log.push(message);
   $('message').textContent = message;
-  if (mode === 'score' && state.turns === 10) complete(true);
+  if (mode === 'score' && state.turns === (opts95?.turns||10)) complete(true);
   else if (
     mode !== 'score' &&
     (state.rest === 0 ||
@@ -817,10 +817,11 @@ function advanceChallenge(){
   const session=JSON.parse(JSON.stringify(state.challenge62||{started:Date.now(),rounds:[],last:null,ended:false}));session.rounds.push({target:challengeTarget,win:state.win,darts:state.darts});
   const won=state.win;
   if(session.duel86)race86(session,challengeTarget,won);
+  if(won&&challengeTarget>=(opts95?.goal||170)){state.challenge62=session;endTraining62();return;}
   if(won&&safehouseMode==='auto'&&state.darts<=3){
     challengeFloor=Math.max(challengeFloor,challengeTarget);
   }
-  challengeTarget=validChallengeTarget28(challengeTarget+(won?1:-1),won?1:-1);
+  challengeTarget=validChallengeTarget28(Math.min(opts95?.goal||170,challengeTarget+(won?(opts95?.plus||1):-(opts95?.minus??1))),won?1:-1);
   challengeOutcome='';
   start();state.challenge62=session;
   roundUndo=previous;
@@ -984,12 +985,14 @@ function navigate(page){
   if(page==='home'||page==='stats'||page==='profile')window.scrollTo({top:0,behavior:'instant'});
   updateAwake29();
 }
-function selectMode(newMode){
-  if(newMode!==mode){
+function selectMode(newMode,configured=false){
+  if(!configured&&!restoringGame&&['121','170','score','random'].includes(newMode)){setup95(newMode);return;}
+
+  if(newMode!==mode||configured){
     mode=newMode;legWins=0;legLosses=0;
     careerRun=null;ghostRun=null;
     if(mode==='121'){resetChallenge();challengeOutcome='';}
-    if(mode==='random'&&!randomTarget)resetRandom();
+    if(mode==='random'&&(!randomTarget||configured))resetRandom();
     $('modes').querySelectorAll('button[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===mode));
     start();
   }
@@ -1144,8 +1147,8 @@ function renderLab(){
   if(drill){
     $('drillTarget').textContent=drillLabel();
     $('drillProgress').textContent='Score '+drill.score+' · '+drill.turns+' beurten / pogingen';
-    $('drillInputLabel').firstChild.textContent=drill.kind==='99'?'Beurtscore ':drill.kind==='bob'?'Aantal geraakte dubbels ':'Succes? 0 = nee, 1 = ja ';
-    $('drillInput').max=drill.kind==='99'?180:drill.kind==='bob'?3:1;
+    $('drillInputLabel').firstChild.textContent=drill.kind==='99'?({hits:'Treffers (0–3) ',ring:'Ringpunten (S=1, D=2, T=3) '}[drill.count95]||'Beurtscore '):drill.kind==='bob'?'Aantal geraakte dubbels ':'Succes? 0 = nee, 1 = ja ';
+    $('drillInput').max=drill.kind==='99'?({hits:3,ring:9}[drill.count95]||180):drill.kind==='bob'?3:1;
     $('drillUndo').disabled=!drillUndo.length;
   }
   $('drillHistory').replaceChildren();
@@ -1158,27 +1161,35 @@ $('drillKind').addEventListener('change',()=>{$('drillRules').textContent=ruleTe
 $('drillStart').addEventListener('click',()=>{
   const kind=$('drillKind').value;
   $('iqOptions').hidden=kind!=='iq';
-  if(kind==='iq'){drill=null;newIQ();renderLab();return;}
-  const target=kind==='ladder'?41:kind==='daily'?dayTarget():kind==='fish'?170:kind==='pressure'?61:kind==='custom'?Math.max(2,Math.min(170,Math.round(Number($('customTarget').value)||81))):1;
+  if(kind==='iq'){if($('iq95').checked){$('iqOptions').hidden=true;quiz95();return;}drill=null;newIQ();renderLab();return;}
+  const target=kind==='ladder'?($('ladder95').value==='pro'?101:$('ladder95').value==='even'?42:41):kind==='daily'?dayTarget():kind==='fish'?170:kind==='pressure'?61:kind==='custom'?Math.max(2,Math.min(170,Math.round(Number($('customTarget').value)||81))):1;
   if(kind==='custom'&&!checkoutRoute(target,3)){$('drillResult').textContent='Kies een haalbare finish in drie darts.';return;}
-  drill={kind,target,score:kind==='bob'?27:0,turns:0,limit:Math.max(1,Math.min(30,Math.round(Number($('customAttempts').value)||10)))};
+  drill={kind,rival95:kind==='fish'?Number($('fish95').value):0,bot95:0,target:kind==='bob'&&$('reverse95').checked?21:target,reverse:$('reverse95').checked,practice:$('practice95').checked,peak:27,ladder:$('ladder95').value,short:$('short95').checked,count95:$('count95').value,score:kind==='bob'?27:0,turns:0,limit:Math.max(1,Math.min(30,Math.round(Number($('customAttempts').value)||10)))};
   drillUndo=[];persistDrill86();$('drillResult').textContent='';$('drillInput').value=0;renderLab();
 });
 $('drillSubmit').addEventListener('click',()=>{
   if(!drill)return;
   const raw=$('drillInput').value,n=Number(raw),max=Number($('drillInput').max);
-  if(raw===''||!Number.isInteger(n)||n<0||n>max||(drill.kind==='99'&&(!possible[3].has(n)||n%20!==0))){$('drillResult').textContent='Ongeldige invoer.';return;}
+  if(raw===''||!Number.isInteger(n)||n<0||n>max||(drill.kind==='99'&&(!drill.count95||drill.count95==='score')&&(!possible[3].has(n)||n%20!==0))){$('drillResult').textContent='Ongeldige invoer.';return;}
   drillUndo.push({...drill});drill.inputs86=[...(drill.inputs86||[]),n];drill.turns++;if(['ladder','daily','fish','pressure','custom'].includes(drill.kind)){drill.streak62=n?(drill.streak62||0)+1:0;drill.best62=Math.max(drill.best62||0,drill.streak62);if(n)drill.highest62=Math.max(drill.highest62||0,drill.target);}else if(drill.kind==='bob')drill.hits62=(drill.hits62||0)+n;else if(drill.kind==='99'){drill.highest62=Math.max(drill.highest62||0,n);drill.tons62=(drill.tons62||0)+Number(n>=100);}
   let done=false;
-  if(drill.kind==='bob'){const val=drill.target===21?50:drill.target*2;drill.score+=n?n*val:-val;drill.target++;done=drill.target>21||drill.score<=0;}
+  if(drill.kind==='bob'){const val=drill.target===21?50:drill.target*2;drill.score+=n?n*val:-val;drill.peak=Math.max(drill.peak||27,drill.score);drill.target+=drill.reverse?-1:1;done=drill.target>21||drill.target<1||(!drill.practice&&drill.score<0);}
   if(drill.kind==='clock'){drill.score+=n;drill.target+=n;done=drill.target>20;}
-  if(drill.kind==='99'){drill.score+=n;done=drill.turns>=33;}
-  if(drill.kind==='ladder'){drill.score+=n;if(n){do{drill.target++;}while(drill.target<=170&&!checkoutRoute(drill.target,3));}done=drill.target>170;}
-  if(drill.kind==='daily'){drill.score+=n;done=drill.turns>=5;}
+  if(drill.kind==='99'){drill.score+=n;done=drill.turns>=(drill.short?15:33);}
+  if(drill.kind==='ladder'){drill.score+=n;if(n){do{drill.target+=drill.ladder==='even'?2:1;}while(drill.target<=170&&!checkoutRoute(drill.target,3));}done=drill.target>({sprint:100,even:120}[drill.ladder]||170);}
+  if(drill.kind==='daily'){drill.score+=n;done=drill.turns>=5;if(done)daily95();}
   if(drill.kind==='pressure'){drill.score+=n;drill.target=Math.max(2,Math.min(170,drill.target+(n?10:-5)));while(!checkoutRoute(drill.target,3))drill.target--;done=drill.turns>=10;}
-  if(drill.kind==='fish'){drill.score+=n;done=drill.score>=5;}
+  if(drill.kind==='fish'){
+    drill.score+=n;
+    if(drill.rival95){
+      let left=170;
+      for(let i=3;i&&left;i--)left-=hitValue(throw95(aim95(left,i),drill.rival95));
+      if(left===0)drill.bot95++;
+    }
+    done=drill.score>=5||drill.bot95>=5;
+  }
   if(drill.kind==='custom'){drill.score+=n;done=drill.turns>=drill.limit;}
-  if(done){recordDrill86(drill);const result=drill.kind==='clock'?drill.turns+' darts':drill.kind==='fish'?drill.turns+' pogingen / 5 finishes':String(drill.score);lab.drills.unshift({date:new Date().toLocaleDateString('nl-NL'),kind:drill.kind,result,report62:drillReport62(drill)});lab.drills=lab.drills.slice(0,100);saveLab();$('drillResult').textContent='Afgerond · '+result;drill=null;drillUndo=[];}
+  if(done){recordDrill86(drill);const result=drill.kind==='99'?thirds95(drill):drill.kind==='bob'?bobStats95(drill):drill.kind==='clock'?drill.turns+' darts':drill.kind==='fish'?drill.turns+' pogingen · '+drill.score+' finishes'+(drill.rival95?' tegen '+drill.bot95:''):String(drill.score);lab.drills.unshift({date:new Date().toLocaleDateString('nl-NL'),kind:drill.kind,result,report62:drillReport62(drill)});lab.drills=lab.drills.slice(0,100);saveLab();$('drillResult').textContent='Afgerond · '+result;drill=null;drillUndo=[];}
   persistDrill86();$('drillInput').value=0;renderLab();
 });
 $('drillUndo').addEventListener('click',()=>{if(drillUndo.length){drill=drillUndo.pop();persistDrill86();renderLab();}});
@@ -1361,7 +1372,7 @@ function paintHeat(counts,total){
   });
   markBoard(heatSvg,Object.entries(counts).filter(([h,n])=>n===max&&h!=='Mis').map(([h])=>h));
 }
-for(let n=1;n<=9;n++)$('clockLevel').add(new Option('Level '+n+' · '+(5+5*n)+'% per pijl',String(n)));
+for(let n=1;n<=15;n++)$('clockLevel').add(new Option('Level '+n+' · '+(5+5*n)+'% per pijl',String(n)));
 const clockSvg=makeBoard(clockThrow);$('clockBoard').append(clockSvg);
 function renderClock(){
   $('clockGame').hidden=!clock;if(!clock)return;
@@ -1507,7 +1518,7 @@ const library21=[
  ['doublein','201 Double In',0,'Begin met een dubbel en finish met een dubbel. Pijlen voor de openingsdubbel tellen niet.','extra'],
  ['masterout','301 Master Out',0,'301 afbouwen, eindig met dubbel, triple of bull.','extra'],
  ['handicap','Handicap Mode',0,'Kies verschillende startscores voor een eerlijke wedstrijd; dubbel uit.','extra'],
- ['121','121 Challenge',1,'Finish binnen 9 darts: +1, anders −1. Optioneel safehouse.','base'],
+ ['121','121 Challenge',1,'Kies je dartlimiet, stappen en safehouse.','base'],
  ['170','Big Fish 170',1,'Finish 170 binnen 9 darts.','base'],
  ['random','Random Checkout',1,'Wisselende haalbare finishes; kies bereik en aantal darts.','base'],
  ['ladder','Checkout Ladder',1,'Vanaf 41: finish binnen 3 darts, daarna volgende haalbare finish.','drill'],
@@ -1520,7 +1531,7 @@ const library21=[
  ['bob',"Bob’s 27",2,'Start 27; drie darts per dubbel, treffers leveren dubbelwaarde op, alle drie missen kost dubbelwaarde.','drill'],
  ['trouble','Double Trouble',2,'Vijf zwakke dubbels, drie darts per dubbel.','extra'],
  ['clock','Around the Clock',2,'Raak 1–20 in volgorde, tel darts.','drill'],
- ['clockbot','Around the Clock vs Dartbot',2,'Race 1–20 tegen de bot, levels 1–9 met 10–50% kans per pijl.','clock'],
+ ['clockbot','Around the Clock vs Dartbot',2,'Race 1–20 tegen de bot, levels 1–15 met 10–80% kans per pijl.','clock'],
  ['score','Scoring Training',3,'Tien beurten van drie darts; zo hoog mogelijk scoren.','base'],
  ['99','99 Darts',3,'33 beurten op 20; voer je score in.','drill'],
  ['hundred','100 Darts at 20',3,'100 pijlen op 20; singles, dubbels, triples en missers tellen.','extra'],
@@ -1629,7 +1640,7 @@ $('calcRun').onclick=()=>{const count=Number($('calcDarts').value),route=checkou
 function render21Game(){
   $('gameRuleText').textContent=entry21(careerRun||mode)?.[3]||entry21(mode)?.[3]||'';
   $('botIdentity').hidden=!isMatch();if(isMatch())$('otherLabel').textContent=prefs.botName+' / RESTEREND';
-  if(!restoringGame&&state&&(state.turns>0||!$('gamePanel').hidden))writeLocal(storageKey()+'-resume21',state.done?null:{mode,state,legWins,legLosses,challengeTarget,challengeFloor,safehouseMode,fixedFloor,randomTarget,randomAttempts,randomWins,careerRun,ghostRun,level:$('level').value,customBot:$('customBot').value,randomRange:$('randomRange').value,randomDarts:$('randomDarts').value,challengeStart:$('challengeStart23').value,challengeDarts:$('challengeDarts23').value,challengeOutcome,randomOutcome});
+  if(!restoringGame&&state&&(state.turns>0||!$('gamePanel').hidden))writeLocal(storageKey()+'-resume21',state.done?null:{mode,state,legWins,legLosses,challengeTarget,challengeFloor,safehouseMode,fixedFloor,randomTarget,randomAttempts,randomWins,careerRun,ghostRun,level:$('level').value,customBot:$('customBot').value,randomRange:$('randomRange').value,randomDarts:$('randomDarts').value,challengeStart:$('challengeStart23').value,challengeDarts:$('challengeDarts23').value,challengeOutcome,randomOutcome,opts95});
 }
 function updateResume(){const s=readLocal(storageKey()+'-resume21',null);$('resumeGame').hidden=!(coach22.match&&!coach22.match.done)&&!(s&&s.state&&!s.state.done&&modes[s.mode]);}
 $('resumeGame').onclick=()=>{
@@ -1637,6 +1648,8 @@ $('resumeGame').onclick=()=>{
   const r=readLocal(storageKey()+'-resume21',null);if(!r?.state||!modes[r.mode]||r.state.done)return;
   mode=r.mode;state=r.state;state.visits=state.visits||[];state.botHits=state.botHits||[];state.playerHits=state.playerHits||[];
   snapshots=[];roundUndo=null;legWins=r.legWins||0;legLosses=r.legLosses||0;
+  opts95=r.opts95;
+  if(r.mode==='121'&&opts95?.opponent)$('raceLevel86').value=opts95.opponent;
   challengeTarget=r.challengeTarget||121;challengeFloor=r.challengeFloor||2;safehouseMode=r.safehouseMode||'off';fixedFloor=r.fixedFloor||121;
   randomTarget=r.randomTarget||0;randomAttempts=r.randomAttempts||0;randomWins=r.randomWins||0;careerRun=r.careerRun||null;ghostRun=r.ghostRun||null;
   $('level').value=r.level||'45';$('customBot').value=r.customBot||55;$('randomRange').value=r.randomRange||'medium';$('randomDarts').value=r.randomDarts||'3';$('challengeStart23').value=r.challengeStart||121;$('challengeDarts23').value=r.challengeDarts||'9';challengeOutcome=r.challengeOutcome||'';randomOutcome=r.randomOutcome||'';
@@ -1644,7 +1657,7 @@ $('resumeGame').onclick=()=>{
 };
 $('leagueStart').onclick=()=>{let l=v2.career.league||(v2.career.league={played:0,wins:0});if(l.played>=7){v2.career.league={played:0,wins:0};l=v2.career.league;saveV2();}beginSpecial('league',[35,40,45,50,55,60,65][l.played]||45);};
 $('survivalStart').onclick=()=>beginSpecial('survival',Math.min(105,30+5*(v2.career.survival?.run||0)));
-function loadExtra(){const d=readLocal(storageKey()+'-extra21',null);if(d&&Array.isArray(d.results))ext={...ext,...d};for(let n=1;n<=9;n++)$('extraLevel').add(new Option('Level '+n+' · '+(5+5*n)+'% doelkans',String(n)));$('extraLevel').value='5';configureExtra();}
+function loadExtra(){const d=readLocal(storageKey()+'-extra21',null);if(d&&Array.isArray(d.results))ext={...ext,...d};for(let n=1;n<=15;n++)$('extraLevel').add(new Option('Level '+n+' · '+(5+5*n)+'% doelkans',String(n)));$('extraLevel').value='5';configureExtra();}
 function saveExtra(){writeLocal(storageKey()+'-extra21',ext);}
 const soloGames=['jdc','hundred','halfeit','trouble','setup'],xGames=['doublein','masterout','handicap'],cricketGames=['cricket','tactics'];
 const extraSvg=makeBoard(extraThrow);$('extraBoard').append(extraSvg);
@@ -1769,7 +1782,7 @@ function extraThrow(hit){
       const aim=botExtraTarget(g),h=simulateHit(aim,(5+5*g.level)/100),before=p.score;
       hits.push(h);applyExtraHit(g,h);frames.push({hit:h,aim,before,after:p.score});
     }
-    g.botTurn=hits;rememberBot(hits);showFlight(frames,p.name,25+7*g.level,()=>ext.game===g&&g.botTurn===hits,()=>{},$('extraActive'));
+    g.botTurn=hits;rememberBot(hits);showFlight(frames,p.name,15+5*g.level,()=>ext.game===g&&g.botTurn===hits,()=>{},$('extraActive'));
   }
   lab.heat=lab.heat.slice(-20000);saveLab();saveExtra();renderExtra();
 }
@@ -1829,7 +1842,7 @@ const setHidden=(id,yes)=>$(id).hidden=yes;
 const uNames=()=>['Mis','25','Bull',...['S','D','T'].flatMap(x=>Array.from({length:20},(_,i)=>x+(i+1)))];
 function loadCoach22(){
   const data=readLocal(storageKey()+'-coach22',null);if(data&&Array.isArray(data.logs)&&Array.isArray(data.favorites)&&Array.isArray(data.playlist))coach22={...coach22,...data};
-  $('uBotLevel').replaceChildren(...Array.from({length:9},(_,i)=>new Option('Level '+(i+1),String(i+1))),new Option('Custom average','custom'));
+  $('uBotLevel').replaceChildren(...Array.from({length:15},(_,i)=>new Option('Level '+(i+1),String(i+1))),new Option('Custom average','custom'));
   $('uBotLevel').value='5';
   for(const id of ['uTarget','uHit','uAim'])$(id).replaceChildren(...(id==='uAim'?[new Option('Niet geregistreerd','')]:[]),...uNames().filter(x=>id==='uHit'||x!=='Mis').map(x=>new Option(x,x)));
   $('uTarget').value='T20';$('uHit').value='S20';$('uAim').value='';
@@ -1882,7 +1895,7 @@ function configureU(){
   for(const id of ['uTargetLabel','uCountLabel'])setHidden(id,!target);
   setHidden('uOppLabel',target);setHidden('uOtherLabel',target||soloNow);setHidden('uBotLabel',target||!botNow);setHidden('uAutoLabel',!x||!botNow);setHidden('uBotStyleLabel',!botNow);setHidden('uCustomAvgLabel',!x||!botNow||uVal('uBotLevel')!=='custom');
   if(!x&&uVal('uBotLevel')==='custom')$('uBotLevel').value='5';$('uBotLevel').querySelector('option[value="custom"]').disabled=!x;
-  for(const opt of $('uBotLevel').options){const level=Number(opt.value);if(Number.isFinite(level))opt.textContent='Level '+level+' · '+(x?'~'+(25+level*7)+' avg':(5+5*level)+'%');}
+  for(const opt of $('uBotLevel').options){const level=Number(opt.value);if(Number.isFinite(level))opt.textContent='Level '+level+' · '+(x?'~'+(15+level*5)+' avg':(5+5*level)+'%');}
   for(const id of ['uFormatLabel','uLegLabel','uSetLabel','uStarterLabel'])setHidden(id,target||soloNow);
   setHidden('uSetLabel',!x||soloNow);setHidden('uSetFormatLabel63',!x||soloNow);setHidden('uBullWinnerLabel',true);
   $('uLegs').max=uVal('uFormat')==='best'?'41':'21';$('uSets').max=uVal('uSetFormat63')==='best'?'17':'9';const legs=Number(uVal('uLegs'))||1;
@@ -1898,11 +1911,11 @@ function xFinish(hit,rule){return rule==='straight'?hit!=='Mis':isDoubleHit(hit)
 function uPlayer(name,start,partner,bot=false){return {name,partner,bot,start,rest:start,opened:false,marks:{},index:0,turn:[],turnStart:start,openedStart:false,darts:0,points:0,maxes:0,tons:0,visits:[],hits:[],aims:[],bounces:0,opportunities:0,finishDarts:0,setupDarts:0,scoringDarts:0,checkoutScore:0,legWins:0,sets:0,turnNo:0,hitCount:0,firstPoints:0,firstDarts:0};}
 function validRange63(a,b){return Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b<=20&&a<=b;}
 function clockCount63(g){return (g.clockEnd63||20)-(g.clockStart63||1)+1;}
-function uClockTarget(g,p){const n=clockCount63(g);return p.index>=n+Number(!!g.bull)?'✓':p.index===n?'Bull':(g.clock==='all'?'':g.clock)+(p.index+(g.clockStart63||1));}
+function uClockTarget(g,p){const n=clockCount63(g);return p.index>=n+Number(!!g.bull)?'✓':p.index===n?'Bull':(g.clock==='all'?'':g.clock)+((g.order95?.[p.index]??(p.index+(g.clockStart63||1))));}
 function uTargetMatches(g,p,hit){
   if(g.kind==='target')return hit===g.target;
   if(p.index===clockCount63(g))return hit==='Bull'||(g.clock==='all'&&hit==='25');
-  return face(hit)===p.index+(g.clockStart63||1)&&(g.clock==='all'||hit.startsWith(g.clock));
+  return face(hit)===(g.order95?.[p.index]??(p.index+(g.clockStart63||1)))&&(g.clock==='all'||hit.startsWith(g.clock));
 }
 function chooseBullStarter(players, onWinner){
   const dialog=dialog63('Bull-off',tr23('Tik op het bord waar je pijl zit. Wie het dichtst bij de bull zit, begint.','Mark the landing spot. Closest to the bull starts.'));
@@ -1983,11 +1996,17 @@ function uNewGame(bullWinner=null){
     return;
   }
   const starter=solo?0:uVal('uStarter')==='random'?Math.floor(Math.random()*2):uVal('uStarter')==='bull'?bullWinner:Number(uVal('uStarter'));
-  const custom=uVal('uBotLevel')==='custom',level=custom?5:Number(uVal('uBotLevel')),avg=kind==='x01'&&uCheck('uAutoBot')?Math.max(20,Math.min(110,currentRecentAvg())):custom?clampInt(uVal('uCustomAvg'),20,110,60):25+level*7;
+  const custom=uVal('uBotLevel')==='custom',level=custom?5:Number(uVal('uBotLevel')),avg=kind==='x01'&&uCheck('uAutoBot')?Math.max(20,Math.min(110,currentRecentAvg())):custom?clampInt(uVal('uCustomAvg'),20,110,60):15+level*5;
   if(coach22.match?.done&&coach22.match.career50&&!career50.isClaimed(coach22.match)){try{career50.capture(coach22.match);}catch(e){$('uFormatHint').textContent=e.message;return;}}
   if(coach22.match&&!coach22.match.done&&coach22.match.players.some(p=>p.darts)&&!coach22.match.career50&&!confirm('Je huidige wedstrijd wordt bewaard onder Spelen. Nieuwe wedstrijd starten?'))return;
   stashMatch31(coach22.match);
   coach22.match={id:newId(),kind,players,bot,solo,level,avg,turbo86:kind==='clock'&&uCheck('turbo86')&&uVal('uClock')==='all',botStyle:uVal('uBotStyle'),active:starter,starter,legNo:1,firstTo:lf.win,firstSets:sf.win,format63:lf,setFormat63:sf,arena63:uVal('uArena63'),clockStart63:clockStart,clockEnd63:clockEnd,cricketStart63:cricketStart,cricketEnd63:cricketEnd,ruleIn:uVal('uIn'),ruleOut:uVal('uOut'),variant:uVal('uCricket'),clock:uVal('uClock'),bull:uCheck('uBull'),target:uVal('uTarget'),limit:clampInt(uVal('uCount'),3,100,30),input:uVal('uInput'),gear:uVal('uGear').trim(),started:Date.now(),elapsed:0,paused:false,done:false,legDone:false,setEnded:false,botTurn:[],last:[],message:'Game on!',averageGoal:uAverageGoal,results:[],phase:'play'};
+  if(target&&$('combo95').value)coach22.match.combo95=[uVal('uTarget'),$('combo95').value];
+  if(kind==='clock'&&$('shuffle95').checked){
+   const order=Array.from({length:clockEnd-clockStart+1},(_,i)=>clockStart+i);
+   for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+   coach22.match.order95=order;
+  }
   coach22.match.botProfile30=coach22.match.bot&&!(kind==='x01'&&uCheck('uAutoBot'))?selectedBot30():null;coach22.match.timeline30=[];career50.attach(coach22.match);if(pendingScenario63&&!coach22.match.career50){const s=pendingScenario63;coach22.match.scenario63=s.id;coach22.match.scenarioResults63=[];coach22.match.players[0].legWins=s.own;coach22.match.players[1].legWins=s.other;pendingScenario63=null;}
   uUndo=[];uAverageGoal=0;saveMatchPrefs23();saveCoach22();$('unifiedPanel').classList.add('playing22');if(settings30.intro63!==false&&!quickStarting){renderU();showIntro63(coach22.match);}else{announce(['Game on!']);runUBot();saveCoach22();renderU();if(!coach22.match.legDone)requireU23(coach22.match);}
 }
@@ -2072,6 +2091,7 @@ function uApply(g,hit,aim='',bounce=false){
     if(p.turn.length===3)uAdvance(g);
   }else if(k==='target'){
     if(uTargetMatches(g,p,hit))p.hitCount++;
+    if(g.combo95)g.target=g.combo95[p.darts%2];
     if(p.darts>=g.limit){uFinishLeg(g,0);return;}
     if(p.turn.length===3)uAdvance(g);
   }else if(k==='cricket'){
@@ -2083,7 +2103,7 @@ function uApply(g,hit,aim='',bounce=false){
 }
 function uCricketTargets(g){const a=g.variant==='custom'&&validRange63(g.cricketStart63,g.cricketEnd63)?g.cricketStart63:g.variant==='tactics'?10:15,b=g.variant==='custom'&&validRange63(g.cricketStart63,g.cricketEnd63)?g.cricketEnd63:20;return [...Array.from({length:b-a+1},(_,i)=>b-i),'Bull'];}
 function uBotTarget(g,p){
-  if(g.kind==='clock'){if(p.index===clockCount63(g))return 'Bull';return (g.clock==='all'?'S':g.clock)+(p.index+(g.clockStart63||1));}
+  if(g.kind==='clock'){if(p.index===clockCount63(g))return 'Bull';return (g.clock==='all'?'S':g.clock)+((g.order95?.[p.index]??(p.index+(g.clockStart63||1))));}
   if(g.kind==='cricket')return cricketAim23(uCricketTargets(g),p,g.players[0]);
   if(!p.opened&&g.ruleIn==='double')return 'D20';
   if(g.ruleOut==='straight'&&p.rest<=60){const h=uNames().find(h=>h!=='Mis'&&hitValue(h)===p.rest);if(h)return h;}
@@ -2094,18 +2114,11 @@ function runUBot(){
   const g=coach22.match;if(!g||g.paused||g.legDone||!g.players[g.active]?.bot)return;
   const frames=[],shots=[],aims=[],p=g.players[g.active],beforePoints=p.points,beforeMarks={...p.marks};
   for(let i=0;i<3&&!g.legDone&&g.players[g.active]?.bot;i++){
-    const route=g.kind==='x01'&&g.ruleOut==='double'&&(p.opened||g.ruleIn!=='double')?botAim86(g,p,3-i):null;
-    const blocked=g.kind==='x01'&&p.rest>230&&shots.length===2&&shots.every(h=>h==='T20');
-    const target=blocked?'T19':route?.[0]||uBotTarget(g,p),probability=botHitChance62(g.level,g.kind,target,g.botStyle);let hit;if(g.kind==='x01'){if(!p.plan62?.length){p.plan62=startBotPlan86(g,p);}followRoute(p.plan62,route);
-      if(matchPoint30(g,g.active)&&route?.length===1&&p.plan62.length===1&&Math.random()<.045){
-        p.plan62.unshift('Mis');
-      }
-      if(blocked&&p.plan62.length>2&&['S20','T20'].includes(p.plan62[0])){
-        const cost=p.plan62[0]==='T20'?3:1;
-        const change=p.plan62.findIndex((h,j)=>j>0&&j<p.plan62.length-1&&h.startsWith('S')&&hitValue(h)+cost<=20);
-        if(change>0){p.plan62[0]=p.plan62[0][0]+'19';p.plan62[change]='S'+(hitValue(p.plan62[change])+cost);}
-      }
-      hit=p.plan62.length?p.plan62.shift():botHit30(target,g.avg,g.botStyle,g.botProfile30);}else hit=simulateHit(target,probability);
+    const standard=g.kind==='x01'&&g.ruleOut==='double'&&(p.opened||g.ruleIn!=='double');
+    const target=standard?aim95(p.rest,3-i):uBotTarget(g,p);
+    const route=standard?[target]:null;
+    const avg=g.botProfile30?(isDoubleHit(target)?g.botProfile30.finishing:g.botProfile30.scoring)||g.avg:g.avg;
+    let hit=g.kind==='x01'?throw95(target,avg,g.botStyle):simulateHit(target,botHitChance62(g.level,g.kind,target,g.botStyle));
     // For Clock, exactly the configured per-dart target chance, including when singles/doubles/triples all count.
     if(g.kind==='clock'&&!uTargetMatches(g,p,target))hit='Mis';
     if(g.kind==='clock'&&hit!==target&&uTargetMatches(g,p,hit))hit='Mis';
@@ -2160,7 +2173,7 @@ function renderU(){
   const p=g.players[g.active],box=$('uScores');box.replaceChildren();
   g.players.forEach((v,i)=>{const el=document.createElement('div'),name=document.createElement('small'),score=document.createElement('strong'),sub=document.createElement('span');name.textContent=v.name+(v.partner?' & '+v.partner:'');score.textContent=g.kind==='x01'?v.rest:g.kind==='clock'?uClockTarget(g,v):g.kind==='target'?v.hitCount:v.points;sub.textContent=v.darts+' darts · '+(g.kind==='x01'&&v.darts?(3*v.points/v.darts).toFixed(1)+' avg · ':g.kind==='cricket'&&v.darts?(3*(v.totalMarks||0)/v.darts).toFixed(2)+' MPR · ':'')+v.legWins+' legs · '+v.sets+' sets';el.classList.toggle('activeExtraPlayer',i===g.active&&!g.legDone);el.append(name,score,sub);box.append(el);});
   $('uTurn').textContent=g.legDone?g.done?'Wedstrijd afgelopen':'Leg afgelopen':g.paused?'Gepauzeerd':uThrower(p)+' · '+(3-p.turn.length)+' pijlen over';
-  $('uHint').textContent=g.kind==='x01'?(g.ruleIn==='double'&&!p.opened?'Open met een dubbel':g.ruleOut==='double'?(checkoutRoute(p.rest,3-p.turn.length)?.join(' · ')||''):g.ruleOut==='master'?'Master Out':'Straight Out'):g.kind==='clock'?'Doel '+uClockTarget(g,p):g.kind==='target'?g.target+' · '+p.hitCount+'/'+p.darts+' raak':'Sluit alle doelen';
+  $('uHint').textContent=g.kind==='x01'?(g.ruleIn==='double'&&!p.opened?'Open met een dubbel':g.ruleOut==='double'?(checkoutRoute(p.rest,3-p.turn.length)?.join(' · ')||''):g.ruleOut==='master'?'Master Out':'Straight Out'):g.kind==='clock'?'Doel '+uClockTarget(g,p):g.kind==='target'?g.target+' · '+p.hitCount+'/'+p.darts+' raak · '+(p.darts?Math.round(100*p.hitCount/p.darts):0)+'%':'Sluit alle doelen';
   const marks=$('uMarks');marks.replaceChildren();
   if(g.kind==='cricket')marks.append(cricketScoreboard23(uCricketTargets(g),g.players,g.active));
   $('uBoard').hidden=g.input!=='board';$('uButtons').hidden=g.input!=='buttons';$('uNumeric').hidden=g.kind!=='x01'||g.input==='board'||g.input==='buttons';$('uHitGrid').hidden=g.kind==='x01'||g.input==='board';if(g.kind!=='x01'&&g.input!=='board')$('uButtons').hidden=true;const human=g.humanTurn||(!g.bot?g.last:[])||[];markBoard(uSvg,human);renderVisitChips23(human);
@@ -2738,7 +2751,7 @@ function setupScoreLayout25(){
   move25(entry,$('turnForm'),game.querySelector('.keypadWrap'),$('quick'),$('message'),$('undo').parentElement);
   // Keep the original submit button and form: the large confirmation button invokes the same handler.
   const submit=$('turnForm').querySelector('[type=submit]');
-  const confirm=document.createElement('button');confirm.type='button';confirm.className='primary enter25';confirm.textContent='OK / Score bevestigen';confirm.onclick=()=>{if(!$('score').disabled)$('turnForm').requestSubmit(submit);};
+  const confirm=document.createElement('button');confirm.type='button';confirm.className='primary enter25';confirm.textContent='Score invullen';confirm.onclick=()=>{if(!$('score').disabled)$('turnForm').requestSubmit(submit);};
   $('keypad').parentElement.after(confirm);
   fold25('legacyOptions25','Wedstrijdinstellingen',[$('challengeSettings'),$('randomSettings'),$('pvpSettings'),$('botIdentity')]);
   const oldRules=game.querySelector('details.boardPanel');if(oldRules&&oldRules!==$('dartInputPanel'))oldRules.classList.add('compactDetails25');
@@ -3104,7 +3117,7 @@ function aim30(rest,count,rule='double'){
  return rank[0]?.h||'S1';
 }
 function selectedBot30(){const id=$('botProfile30')?.value;return settings30.bots.find(b=>b.id===id)||null;}
-function botHit30(target,avg,style,profile,rng=Math.random){if(profile){const a=Number(isDoubleHit(target)?profile.finishing:profile.scoring);avg=Math.max(20,Math.min(110,a||avg));}return calibratedHit24(target,avg,style,rng);}
+function botHit30(target,avg,style,profile,rng=Math.random){if(profile){const a=Number(isDoubleHit(target)?profile.finishing:profile.scoring);avg=Math.max(20,Math.min(110,a||avg));}return throw95(target,avg,style,rng);}
 function trackVisit30(g,p,v){(g.timeline30||(g.timeline30=[])).push({leg:g.legNo,player:g.players.indexOf(p),score:v.score,n:v.n,rest:v.rest,bust:!!v.bust});}
 function points30(n){return n>=2&&n<=170?Math.min(8,Math.max(1,Math.ceil((n-20)/20))):0;}
 function botCheckout30(target,avg,rng=Math.random,profile=null){
@@ -3739,7 +3752,7 @@ const statsLinks61=$30('div',undefined,'actions statsLinks61');statsLinks61.appe
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch61();}});
 const summary62=$30('section',undefined,'trainingSummary62'),last62=$30('div',undefined,'trainingLast62'),finish62Btn=button30('Training beëindigen',()=>endTraining62(),'primary trainingEnd62');summary62.id='trainingSummary62';$('checkoutHelp').before(last62,summary62);$('restart').after(finish62Btn);
 function renderTraining62(){const checkout=isCheckout(),is121=mode==='121';$('gamePanel').dataset.training62=checkout?'checkout':mode==='score'?'scoring':'match';$('score').required=!checkout;last62.hidden=!checkout;summary62.hidden=true;finish62Btn.hidden=!is121;if(is121&&!state.challenge62)state.challenge62={started:Date.now(),rounds:[],last:null,ended:false};const s=state.challenge62||{rounds:[],last:null};if(is121&&s.rounds.length&&!s.ended)for(const id of ['challengeStart23','challengeDarts23','safehouseMode','safehouseValue'])$(id).disabled=true;if(checkout){const v=is121?s.last:state.visits?.at(-1);last62.replaceChildren($30('small','LAATSTE BEURT'),$30('strong',v?String(v.entered??v.score):'—'));if(v?.bust)last62.append($30('small','Bust · 0 telt'));}if(!is121)return;finish62Btn.disabled=!!s.ended;update121Press63();}
-function endTraining62(){if(mode!=='121'||!state.challenge62||state.challenge62.ended)return;const s=state.challenge62,x=checkoutSummary62(s.rounds),d=$30('dialog',undefined,'qualityDialog sessionReport62'),secs=Math.max(0,Math.floor((Date.now()-s.started)/1000)),duration=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');s.ended=true;state.done=true;roundUndo=null;snapshots=[];const rows=readLocal(storageKey()+'-training62',[]);if(x.attempts)writeLocal(storageKey()+'-training62',[{id:newId(),date:new Date().toISOString(),kind:'121',...x,seconds:secs,rounds:s.rounds},...rows].slice(0,250));const grid=$30('div',undefined,'sessionMetrics62');for(const [k,v] of [['Hoogste finish',x.highest||'—'],['Hoogste streak',x.best],['Finishpercentage',x.attempts?x.percentage.toFixed(2)+'%':'—'],['Geslaagde finishes',x.wins+'/'+x.attempts],['Gemist',x.misses],['Trainingsduur',duration]]){const el=$30('div');el.append($30('small',k),$30('strong',String(v)));grid.append(el);}d.append($30('small','121 / SESSION COMPLETE'),$30('h2','Training afgerond'),grid,$30('p','Alleen afgeronde pogingen tellen mee. Geen invloed op je wedstrijd-AVG.','muted'),button30('Nieuwe 121-sessie',()=>{d.close();resetChallenge();start();},'primary'),button30('Naar trainingen',()=>{d.close();navigate('practice52');}),button30('Sluiten',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);render();d.showModal();}
+function endTraining62(){if(mode!=='121'||!state.challenge62||state.challenge62.ended)return;const s=state.challenge62,x=checkoutSummary62(s.rounds),d=$30('dialog',undefined,'qualityDialog sessionReport62'),secs=Math.max(0,Math.floor((Date.now()-s.started)/1000)),duration=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');s.ended=true;state.done=true;roundUndo=null;snapshots=[];const rows=readLocal(storageKey()+'-training62',[]);if(x.attempts)writeLocal(storageKey()+'-training62',[{id:newId(),date:new Date().toISOString(),kind:'121',...x,seconds:secs,rounds:s.rounds},...rows].slice(0,250));const grid=$30('div',undefined,'sessionMetrics62');for(const [k,v] of [['Sterren',stars95(s.rounds)],['Pijlen per finish',x.wins?(s.rounds.filter(r=>r.win).reduce((a,r)=>a+r.darts,0)/x.wins).toFixed(1):'—'],['Uit in 3',s.rounds.filter(r=>r.win&&r.darts<=3).length],['Hoogste finish',x.highest||'—'],['Hoogste streak',x.best],['Finishpercentage',x.attempts?x.percentage.toFixed(2)+'%':'—'],['Geslaagde finishes',x.wins+'/'+x.attempts],['Gemist',x.misses],['Trainingsduur',duration]]){const el=$30('div');el.append($30('small',k),$30('strong',String(v)));grid.append(el);}d.append($30('small','121 / SESSION COMPLETE'),$30('h2','Training afgerond'),grid,$30('p','Alleen afgeronde pogingen tellen mee. Geen invloed op je wedstrijd-AVG.','muted'),button30('Nieuwe 121-sessie',()=>{d.close();resetChallenge();start();},'primary'),button30('Naar trainingen',()=>{d.close();navigate('practice52');}),button30('Sluiten',()=>d.close()));d.addEventListener('close',()=>d.remove());document.body.append(d);render();d.showModal();}
 const trainingStats62=$30('section',undefined,'progressPanel trainingStats62');$('statsTabs').after(trainingStats62);function renderTrainingStats62(){const rows=readLocal(storageKey()+'-training62',[]),legacy=history.filter(r=>['121','170','random','score'].includes(r.mode));trainingStats62.replaceChildren($30('h2','Trainingsstatistieken'),$30('p','Apart van wedstrijd-AVG · 121-sessies, historische checkout- en scoringtrainingen.','muted'));if(rows.length){const latest=rows[0];trainingStats62.append($30('p','Laatste 121: '+latest.wins+'/'+latest.attempts+' · '+latest.percentage.toFixed(2)+'% · hoogste finish '+latest.highest+' · streak '+latest.best));const details=$30('details');details.append($30('summary','121 sessiearchief · '+rows.length));for(const r of rows.slice(0,30))details.append($30('p',new Date(r.date).toLocaleDateString('nl-NL')+' · '+r.wins+'/'+r.attempts+' · '+r.percentage.toFixed(2)+'% · hoogste '+r.highest+' · streak '+r.best));trainingStats62.append(details);}else trainingStats62.append($30('p','Nog geen afgesloten 121-sessies.'));const groups=$30('div',undefined,'sessionMetrics62');for(const mode of ['121','170','random','score']){const r=legacy.filter(x=>x.mode===mode),v=$30('div');v.append($30('small',modes[mode]||mode),$30('strong',String(r.length)),$30('small',mode==='score'?'Oude scoringssessies':'Oude pogingen · '+r.filter(x=>x.win).length+' geslaagd'));groups.append(v);}trainingStats62.append(groups);}
 const stats62=stats;stats=function(){stats62();renderTrainingStats62();};
 const drillResult62=$30('section',undefined,'trainingResult62');$('drillResult').after(drillResult62);const oldLab62=renderLab;renderLab=function(){oldLab62();const kind=$('drillKind').value,row=lab.drills.find(r=>r.kind===kind&&r.report62);drillResult62.hidden=!!drill||!row;if(!drill&&row){drillResult62.replaceChildren($30('small','LAATSTE AFGERONDE TRAINING'),metricGrid62(row.report62));}};
@@ -3758,8 +3771,12 @@ function variantName63(id){return clubGames.find(row=>row[0]===id)?.[1]||variant
 function familyOpen63(f){const ids=f[5];if(ids.length===1){openLibrary(ids[0]);return;}const d=dialog63(f[3],f[4]);d.append(grid63(ids.map(id=>gameTile63(variantName63(id),entry21(id)?.[3]||'Kies jouw variant',f[2],()=>{d.close();openLibrary(id);},f[1]))),button30('Terug',()=>d.close()));d.showModal();}
 let quickStarting=false;
 function quickPlay63(){if(tools51.locked())return;const selected=$('quickPreset63')?.value||'',prior=coach22.match;if(prior?.career50&&!prior.done&&!confirm('Je carrièrewedstrijd wordt bewaard. Een losse wedstrijd starten?'))return;openUnified22('x01');if(selected){$('presetList30').value=selected;$('presetLoad30').click();}else{const saved=readLocal(storageKey()+'-matchPrefs23',{});if(Object.keys(saved).length)loadMatchPrefs23();else{$('uKind').value='x01';$('uStart').value='501';$('uOpp').value='bot';$('uLegs').value='3';$('uSets').value='1';$('uSetFormat63').value='first';$('uInput').value='number';}}configureU();quickStarting=true;try{uNewGame();}finally{quickStarting=false;}}
-function renderCleanLibrary63(){const root=$('gameLibrary'),tabs=$('libraryTabs'),play=librarySection52==='play',q=$('librarySearch').value.trim().toLowerCase();root.replaceChildren();tabs.replaceChildren();$('modes').classList.remove('categoryOverview26','categoryList26');$('modes').classList.add('cleanLibrary63');const all=gameFamilies63.filter(f=>play?f[1]==='play':f[1]!=='play');const cats=[['checkout','Checkouts','121','Bouw finishes op'],['double','Dubbels & precisie','D20','Raak jouw gekozen vak'],['score','Scoring','180','Verhoog je scoreconsistentie'],['learn','Academy & planner','◇','Leer, plan en maak eigen trainingen']];
+function renderCleanLibrary63(){const root=$('gameLibrary'),tabs=$('libraryTabs'),play=librarySection52==='play',q=$('librarySearch').value.trim().toLowerCase();root.replaceChildren();tabs.replaceChildren();$('modes').classList.remove('categoryOverview26','categoryList26');$('modes').classList.add('cleanLibrary63');const all=gameFamilies63.filter(f=>play?f[1]==='play':f[1]!=='play');const cats=[['checkout','Checkouts','121','Bouw finishes op'],['double','Dubbels & precisie','D20','Raak jouw gekozen vak'],['score','Scoring','180','Verhoog je scoreconsistentie'],['pressure95','Onder druk','⚡','Matchdarts en comebacks'],['learn','Academy & planner','◇','Leer, plan en maak eigen trainingen']];
  if(!q&&!onlyFavorites22&&play){const featured=el63('section',undefined,'quickPlay63'),text=el63('div');text.append(el63('small','SNELSTART','kicker'),el63('h2','Snel potje'),el63('p','Speel met je laatste instellingen of kies een preset.'));const pick=el63('select');pick.id='quickPreset63';pick.setAttribute('aria-label','Wedstrijdpreset');pick.add(new Option('Laatste wedstrijdinstellingen',''));for(const x of settings30.presets||[])pick.add(new Option(x.name,x.id));const action=el63('div',undefined,'quickPlayAction63');action.append(pick,button30('Speel nu →',quickPlay63,'primary'));featured.append(text,action);root.append(featured,button30('Online 1 tegen 1 · bèta',()=>online87(),'primary'),button30('WK · Wereldkampioenschap',world87));renderResume31(root);}
+ if(!play&&!q&&!onlyFavorites22&&menuCategory63==='pressure95'){
+ tabs.append(button30('‹ Alle trainingen',()=>{menuCategory63='all';renderLibrary();}));
+ root.append(grid63([gameTile63('Druktraining','Raak +10 · mis −5','10',()=>openLibrary('pressure'),'checkout'),...scenarios63.map(s=>gameTile63(s.name,s.description,'⚡',()=>startScenario63(s),'play'))]));return;
+ }
  if(!play&&!q&&!onlyFavorites22&&menuCategory63==='all'){
  const favorites=all.filter(f=>f[5].some(id=>coach22.favorites.includes(id)));
  if(favorites.length)root.append(el63('h3','★ Favorieten'),grid63(favorites.map(f=>gameTile63(f[3],time86(f),f[2],()=>familyOpen63(f),f[1]))));root.append(grid63(cats.map(([key,title,icon,desc])=>gameTile63(title,desc,icon,()=>{menuCategory63=key;renderLibrary();},key))));const recent=readLocal('dv60-recent'+profileSuffix63,[]).filter(id=>id!=='perfect60'&&all.some(f=>f[5].includes(id))).slice(0,4);if(recent.length){const r=el63('section',undefined,'recent63');r.append(el63('small','LAATST GESPEELD','kicker'),...recent.map(id=>button30(variantName63(id),()=>openLibrary(id))));root.append(r);}return;}
@@ -3851,7 +3868,7 @@ $('turnForm').before(legacyRest64);$('uNumeric').prepend(matchRest64);
 function restTile64(root,label,value,extra=''){root.replaceChildren(el63('small',label),el63('strong',String(value)),el63('span',extra));}
 function legacyPreview64(press=false){
  if(!state)return;const p=mode==='pvp'?state.pvp?.players[state.pvp.active]:null,rest=p?.rest??state.rest;
- if(mode==='score'){const raw=Number($('score').value)||0;restTile64(legacyRest64,press?'TOTAAL NA BEURT':'BEURTEN OVER',press?rest+raw:Math.max(0,10-state.turns));return;}
+ if(mode==='score'){const raw=Number($('score').value)||0;restTile64(legacyRest64,press?'TOTAAL NA BEURT':'BEURTEN OVER',press?rest+raw:Math.max(0,(opts95?.turns||10)-state.turns));return;}
  const score=Number($('score').value)||0,preview=previewRest64(rest,score);
  restTile64(legacyRest64,press?preview.label:'RESTEREND',press?preview.rest:rest,isCheckout()?Math.max(0,dartLimit()-state.darts)+' darts over':'');
 }
@@ -4382,26 +4399,7 @@ function persistDrill86(){
  writeLocal(storageKey()+'-drill86-'+id,drill?{drill,undo:drillUndo.slice(-40)}:null);
 }
 function recordDrill86(x){
- if(x.kind==='99'&&(!lab.best99||x.score>lab.best99.score))lab.best99={score:x.score,inputs:x.inputs86};
-}
-function botAim86(g,p,count){
- const route=botRoute(p.rest,count);
- if(!route||route.length<2||p.rest===69&&count===2)return route;
- const seed=[...p.name].reduce((n,c)=>n+c.charCodeAt(0),0);
- const d=[20,16,18,12,10,8][seed%6],setup=p.rest-2*d;
- if(setup>=1&&setup<=20)return ['S'+setup,'D'+d];
- return route;
-}
-function startBotPlan86(g,p){
- const target=targetAvg62(g.avg,g.botProfile30);
- const pressure=g.players[0].rest<=100&&g.players[0].rest>1;
- // Vary the form for a few legs, never the entered level.
- if(!g.form86||g.legNo>g.form86.until){
-   g.form86={delta:(Math.random()-.5)*.10,until:g.legNo+Math.floor(Math.random()*3)};
- }
- const steady=g.botStyle==='consistent',closing=p.rest<=100,style=g.botStyle==='finisher'?(closing?.06:-.025):g.botStyle==='scorer'?(closing?-.055:.025):0;
- const level=Math.min(110,Math.max(20,target*(1+style+(steady?0:g.form86.delta+(pressure?(g.form86.delta<0?-.03:.03):0)))));
- return plannedLeg62(p.rest,level,g.botStyle,g.ruleIn,g.ruleOut,Math.random,p.opened)||[];
+ if(x.kind==='99'&&!x.short&&(!x.count95||x.count95==='score')&&(!lab.best99||x.score>lab.best99.score))lab.best99={score:x.score,inputs:x.inputs86};
 }
 function practiceStats86(){
  const box=$('history86');
@@ -4425,10 +4423,10 @@ renderLab=function(){
  const hits=drill.inputs86||[];
  if(drill.kind==='bob'){
    const board=makeBoard();board.classList.add('map83');
-   hits.forEach((n,i)=>{const path=board.querySelector('[data-hit="'+(i===20?'Bull':'D'+(i+1))+'"]');if(path)path.style.fill=n?'#8cff94':'#ff625e';});
+   hits.forEach((n,i)=>{const path=board.querySelector('[data-hit="'+(drill.reverse?(i===0?'Bull':'D'+(21-i)):i===20?'Bull':'D'+(i+1))+'"]');if(path)path.style.fill=n?'#8cff94':'#ff625e';});
    drillView86.append(board);
  }
- if(drill.kind==='99'&&hits.length&&lab.best99?.inputs){
+ if(drill.kind==='99'&&!drill.short&&(!drill.count95||drill.count95==='score')&&hits.length&&lab.best99?.inputs){
    const n=hits.length-hits.length%3;
    if(n){const sum=v=>v.slice(0,n).reduce((a,b)=>a+b,0),diff=sum(hits)-sum(lab.best99.inputs);
     drillView86.append(text83('Na '+n*3+' pijlen · '+(diff>0?'+':'')+diff+' t.o.v. je record')); }
@@ -4439,7 +4437,7 @@ function race86(session,target,win){
  let remaining=target,turnStart=target;
  for(let i=0;i<dartLimit()&&remaining>0;i++){
    if(i%3===0)turnStart=remaining;
-   const aim=aim30(remaining,3-i%3,'double'),hit=botHit30(aim,avg,'balanced',null);
+   const aim=aim95(remaining,3-i%3),hit=throw95(aim,avg);
    const before=remaining,next=remaining-hitValue(hit);
    const bust=next<0||next===1||next===0&&!isDoubleHit(hit);
    remaining=bust?turnStart:next;
@@ -4453,7 +4451,7 @@ function race86(session,target,win){
  showFlight(last,'Dartbot · laatste beurt',avg,()=>mode==='121'&&state.challenge62===session);
 }
 const race86box=el63('input'),raceLevel86=el63('select');race86box.type='checkbox';race86box.id='race86';raceLevel86.id='raceLevel86';
-for(const n of [35,45,55,65,75,85])raceLevel86.add(new Option('Bot · '+n+' AVG',n));
+for(const n of levels95)raceLevel86.add(new Option('Level '+(1+(n-20)/5)+' · '+n+' AVG',n));
 raceLevel86.value='45';
 const raceLine86=el63('div',undefined,'race86');raceLine86.append(label30('121 tegen Dartbot',race86box),raceLevel86);
 const resultLine86=el63('p');resultLine86.setAttribute('role','status');
@@ -4470,10 +4468,15 @@ renderTraining62=function(){
    let best=0,n=0,streak=0;const rows=history.filter(r=>r.mode==='170');
    for(const r of rows){n=r.win?n+1:0;best=Math.max(n,best);}
    for(const r of rows){if(!r.win)break;streak++;}
-   resultLine86.hidden=false;resultLine86.textContent='Op rij '+streak+' · persoonlijk record '+best;
+   resultLine86.hidden=false;resultLine86.textContent='Op rij '+streak+' · record '+best;
+   if(state.playerHits?.length)resultLine86.textContent+=' · Bull '+state.playerHits.filter(h=>h==='Bull').length+' · 25 '+state.playerHits.filter(h=>h==='25').length;
  }else if(ghostRun&&mode==='501'){
    const gap=state.bot-state.rest;
    resultLine86.hidden=false;resultLine86.textContent=gap===0?'Gelijk met Ghost':Math.abs(gap)+' punten '+(gap>0?'voor':'achter')+' op Ghost';
+   for(const [name,left] of [['Jij',state.rest],['Ghost',state.bot]]){
+    const bar=el63('progress');bar.max=501;bar.value=501-left;bar.setAttribute('aria-label',name);
+    resultLine86.append(el63('br'),name+' ',bar);
+   }
  }
 };
 const renderMatch86=renderU;
@@ -4846,7 +4849,7 @@ function paint90(){
  const info=avg&&$('dashShow23').checked?t('Gemiddelde laatste legs','Recent average')+'   '+avg:t('501 tegen de Dartbot','501 vs Dartbot');
  const start=button30(t('Snel potje','Quick match'),()=>openLibrary('501'),'go90');
  start.prepend(icon90('play'));actions90.replaceChildren(start);
- copy90.replaceChildren(el63('small','DARTVIBESNL   /   ARENA 9.0'),el63('h1',hello),el63('p',info),actions90);
+ copy90.replaceChildren(el63('small','DARTVIBESNL   /   ARENA 9.5'),el63('h1',hello),el63('p',info),actions90);
  tiles90.replaceChildren();
  const last=coach22.logs.find(r=>r.kind==='x01'&&r.darts);
  const tasks=[
@@ -4927,3 +4930,163 @@ renderU=function(){
  }
  job.timer=setTimeout(advance,100);
 };
+
+// Training controls live in setup, leaving the score and keypad together.
+function field95(root,title,id,values,value,min=0,max=170){
+ const e=el63(values?'select':'input');e.id=id;
+ if(values)for(const item of values){const [v,label]=Array.isArray(item)?item:[item,item];e.add(new Option(label,v));}
+ else{e.type='number';e.min=min;e.max=max;e.inputMode='numeric';e.required=true;}
+ e.value=value;root.append(label30(title,e));return e;
+}
+function setup95(kind){
+ const d=dialog63(({'121':'121 Challenge','170':'Big Fish','random':'Random Checkout',score:'Scoring'})[kind]);
+ d.classList.add('setup95');
+ const form=el63('form'),fields=el63('div',undefined,'fields95'),note=el63('p'),error=el63('p'),key=storageKey()+'-setup95-'+kind,old=readLocal(key,{});
+ const field=(title,id,items,val,min,max)=>field95(fields,title,id+'95',items,old[id]??val,min,max);
+
+ if(kind==='121'){
+  field('Startscore','from',null,121,2);field('Einddoel','goal',null,170,2);
+  field('Uitgegooid +','plus',null,1,1);field('Gemist −','minus',null,1,0);
+  field('Pijlen per ronde','darts',[3,6,9,12],9);
+  const safe=field('Safehouse','safe',[['off','Uit'],['fixed','Vast'],['auto','Automatisch']],'off');
+  const floor=field('Ondergrens','floor',null,121,2);
+  field('Tegenstander','opponent',[[0,'Solo'],...levels95.map((n,i)=>[n,'Level '+(i+1)+' · '+n])],0);
+  safe.onchange=()=>{floor.disabled=safe.value!=='fixed';floor.parentElement.hidden=floor.disabled;note.textContent={off:'Je kunt terugzakken tot 2.',fixed:'Je score blijft op of boven de ondergrens.',auto:'Uit in maximaal 3 pijlen? Dat getal wordt je nieuwe ondergrens.'}[safe.value];};safe.onchange();
+ }else if(kind==='170'){field('Pijlen per poging','darts',[3,6,9],3);}
+ else if(kind==='score'){field('Aantal beurten','turns',[10,15,20],10);field('Mik op','aim',[20,19,18,[0,'Cover · 20 / 19']],20);}
+ else{
+  field('Bereik','range',[['easy','2–60'],['medium','61–100'],['hard','101–170'],['all','2–170']],'medium');
+  field('Minimaal nodig','filter',[[0,'Alle finishes'],[2,'Max. 2 pijlen'],[3,'Precies 3 pijlen']],0);
+  field('Rondes','limit',[[0,'Vrij'],10,20],10);field('Pijlen','darts',[3,6,9],3);
+ }
+ if(kind!=='score')field('Finishadvies','hint',[[1,'Tonen'],[0,'Verbergen']],1);
+ const go=button30('Start training',null,'primary');go.type='submit';error.setAttribute('role','alert');
+ form.append(fields,note,error,go,button30('Terug',()=>d.close()));d.append(form);
+ form.onsubmit=e=>{
+  e.preventDefault();const o={};for(const input of fields.querySelectorAll('input,select')){const k=input.id.slice(0,-2);o[k]=['range','safe'].includes(k)?input.value:Number(input.value);}
+  if(kind==='121'){
+   if(o.goal<o.from||o.safe==='fixed'&&o.floor>o.from){error.textContent='Kies een ondergrens ≤ startscore ≤ einddoel.';return;}
+   if(o.darts===3&&[o.goal,o.from,...(o.safe==='fixed'?[o.floor]:[])].some(n=>!checkoutRoute(n,3))){error.textContent='Kies haalbare finishes of meer pijlen.';return;}
+   $('challengeStart23').value=o.from;$('challengeDarts23').value=o.darts;safehouseMode=o.safe;fixedFloor=o.floor;
+   race86box.checked=!!o.opponent;raceLevel86.value=o.opponent||45;
+  }
+  if(kind==='random'){
+   if(o.filter===3&&['easy','medium'].includes(o.range)){error.textContent='Kies 101–170 of 2–170 voor driepijlsfinishes.';return;}
+   $('randomRange').value=o.range;$('randomDarts').value=o.darts;
+  }
+  opts95=o;writeLocal(key,o);d.close();selectMode(kind,true);
+ };
+ d.showModal();
+}
+const line95=el63('div',undefined,'line95');
+$('turnForm').before(line95);
+const training95=renderTraining62;
+renderTraining62=function(){
+ training95();line95.replaceChildren();line95.hidden=!['121','random','score'].includes(mode);
+ if(isCheckout()&&opts95?.hint===0)$('checkoutHelp').hidden=true;
+ if(mode==='121'){
+  raceLine86.hidden=true;
+  const goal=opts95?.goal||170,bar=el63('progress');bar.max=goal;bar.value=challengeTarget;bar.setAttribute('aria-label','Voortgang naar '+goal);
+  line95.append(el63('span',challengeTarget+' / '+goal+'  ★ '+stars95(state.challenge62?.rounds||[])+'  ·  +'+(opts95?.plus||1)+'  −'+(opts95?.minus??1)+(safehouseMode==='off'?'':'  ·  ⛨ '+challengeFloor)),bar);
+ }else if(mode==='score'){
+  const limit=opts95?.turns||10;
+  const mean=state.turns?state.points/state.turns:0;
+  line95.textContent=(opts95?.aim===0?'20 / 19':'T'+(opts95?.aim||20))+' · '+state.turns+'/'+limit+' · '+mean.toFixed(1)+' gem. · '+(state.done?(mean>=110?'Pro':mean>=90?'Goud':mean>=70?'Zilver':mean>=50?'Brons':'Klaar'):'Prognose '+Math.round(mean*limit));
+ }else if(mode==='random')line95.textContent=randomWins+' raak · '+randomAttempts+' / '+(opts95?.limit||'∞');
+};
+const drillOptions95=el63('div',undefined,'fields95');
+$('drillStart').before(drillOptions95);
+function check95(text,id,kind){
+ const input=el63('input');input.type='checkbox';input.id=id;const row=label30(text,input);row.dataset.kind=kind;drillOptions95.append(row);
+}
+check95('Oefenmodus · onder nul doorgaan','practice95','bob');
+check95('Omgekeerd · Bull naar D1','reverse95','bob');
+check95('45 pijlen in plaats van 99','short95','99');
+field95(drillOptions95,'170 Race','fish95',[[0,'Solo'],...levels95.map((n,i)=>[n,'Level '+(i+1)+' · '+n])],0).parentElement.dataset.kind='fish';
+check95('Quiz · 5 seconden','iq95','iq');
+field95(drillOptions95,'Puntentelling','count95',[['score','Score op 20'],['hits','Aantal treffers'],['ring','Ringpunten']],'score').parentElement.dataset.kind='99';
+field95(drillOptions95,'Ladder','ladder95',[['all','41–170'],['sprint','41–100'],['pro','101–170'],['even','Even · 42–120']],'all').parentElement.dataset.kind='ladder';
+const lab95=renderLab;
+renderLab=function(){
+ lab95();for(const row of drillOptions95.children)row.hidden=!!drill||row.dataset.kind!==$('drillKind').value;
+ if(drill?.kind==='fish'&&drill.rival95)$('drillProgress').textContent='Jij '+drill.score+' – '+drill.bot95+' Dartbot · tot 5';
+ if(drill?.kind==='daily')$('drillProgress').textContent+=' · '+(readLocal(storageKey()+'-daily95',{}).count||0)+' dagen op rij';
+ if(drill?.kind==='bob')$('drillProgress').textContent+=' · Piek '+drill.peak;
+ if(drill?.kind==='99')$('drillProgress').textContent=drill.score+' punten · '+(3*drill.turns)+' / '+(drill.short?45:99)+' pijlen';
+};
+function quiz95(){
+ const d=dialog63('Checkout IQ'),q=el63('h3'),timer=el63('progress'),answers=el63('div',undefined,'fields95'),result=el63('p');
+ let round=0,score=0,interval;timer.max=5000;
+ const next=button30('Volgende',ask,'primary');
+ function ask(){
+  if(round===10){d.close();return;}
+  round++;result.textContent='';answers.replaceChildren();next.hidden=true;
+  const n=Math.random()<.5?2:3,bogey=[159,162,163,165,166,168,169];
+  const target=Math.random()<.2?bogey[Math.floor(Math.random()*7)]:41+Math.floor(Math.random()*(n===2?70:130));
+  const route=checkoutRoute(target,n),right=route?.join(' → ')||'Onmogelijk';
+  q.textContent=round+'/10 · '+target+' over · '+n+' pijlen';
+  const options=new Set(['Onmogelijk',right]);
+  while(options.size<4){const x=2+Math.floor(Math.random()*100),path=checkoutRoute(x,n);if(x!==target&&path)options.add(path.join(' → '));}
+  function finish(choice){
+   clearInterval(interval);if(choice===right)score++;
+   result.textContent=(choice===right?'Goed! ':choice?'Helaas. ':'Tijd om. ')+right+' · '+score+'/'+round;
+   for(const b of answers.children)b.disabled=true;next.hidden=false;if(round===10)next.textContent='Klaar';
+  }
+  for(const choice of [...options].sort(()=>Math.random()-.5))answers.append(button30(choice,()=>finish(choice)));
+  const end=Date.now()+5000;timer.value=5000;interval=setInterval(()=>{timer.value=Math.max(0,end-Date.now());if(!timer.value)finish(null);},80);
+ }
+ d.append(q,timer,answers,result,next,button30('Sluiten',()=>d.close()));d.onclose=()=>clearInterval(interval);d.showModal();ask();
+}
+function stars95(rounds){
+ return rounds.reduce((t,r)=>t+(r.win?Math.max(0,4-Math.ceil(r.darts/3)):0),0);
+}
+function thirds95(d){
+ const size=d.turns/3;
+ return d.score+' · per '+size+' beurten '+[0,1,2].map(i=>d.inputs86.slice(i*size,(i+1)*size).reduce((a,b)=>a+b,0)).join(' / ');
+}
+function daily95(){
+ const now=new Date(),day=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;
+ const key=storageKey()+'-daily95',last=readLocal(key,{});
+ if(last.day!==day)writeLocal(key,{day,count:last.day===day-1?last.count+1:1});
+}
+const plans95=el63('div',undefined,'fields95');
+for(const [time,ids] of [[15,['score','custom']],[30,['score','bob','121']],[45,['score','99','bob','121','pressure']]]){
+ plans95.append(button30('± '+time+' min',()=>{
+  if(coach22.playlist.length&&!confirm('Huidige playlist vervangen?'))return;
+  coach22.playlist=ids.slice();saveCoach22();renderCoach22();
+ }));
+}
+$('playlistList').before(plans95);
+const ghosts95=el63('div',undefined,'fields95');
+for(const [name,compare] of [['Laatste',()=>0],['Beste',(a,b)=>a.darts-b.darts],['Gemiddeld',(a,b,m)=>Math.abs(+a.avg-m)-Math.abs(+b.avg-m)]]){
+ ghosts95.append(button30(name,()=>{
+  const list=v2.ghosts.slice();if(!list.length){alert('Speel eerst een volledige 501-leg.');return;}
+  const mean=list.reduce((t,g)=>t+Number(g.avg),0)/list.length;
+  $('ghostSelect').value=list.sort((a,b)=>compare(a,b,mean))[0].id;
+ }));
+}
+$('ghostSelect').before(ghosts95);
+function bobStats95(d){
+ const a=d.inputs86,max=Math.max(...a),min=Math.min(...a);
+ const names=n=>a.flatMap((v,i)=>{const k=d.reverse?21-i:i+1;return v===n?[k===21?'Bull':'D'+k]:[]}).slice(0,3).join(', ');
+ return d.score+' · piek '+d.peak+(max===min?' · elk vak '+max+' raak':' · sterk '+names(max)+' · zwak '+names(min));
+}
+const combo95=el63('select');combo95.id='combo95';combo95.setAttribute('aria-label','Tweede doelvak');
+combo95.add(new Option('Eén doelvak',''));
+for(const hit of uNames())if(hit!=='Mis')combo95.add(new Option('Afwisselen met '+hit,hit));
+$('uTarget').after(combo95);
+const share95=button30('Link kopiëren',async()=>{
+ try{
+  const code=encode52(Number($('customTarget').value),Number($('customAttempts').value));
+  const link=location.origin+location.pathname+'#finish='+encodeURIComponent(code);
+  try{await navigator.clipboard.writeText(link);$('challengeStatus52').textContent='Link gekopieerd.';}
+  catch{prompt('Kopieer deze link',link);}
+ }catch(e){$('challengeStatus52').textContent=e.message;}
+});
+$('challengeMake52').after(share95);
+if(location.hash.startsWith('#finish=')){
+ try{
+  const c=decode52(decodeURIComponent(location.hash.slice(8)));
+  openLibrary('custom');$('customTarget').value=c.target;$('customAttempts').value=c.attempts;
+ }catch{$('challengeStatus52').textContent='Ongeldige link.';}
+}
