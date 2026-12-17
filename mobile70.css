@@ -340,8 +340,8 @@ body dialog.pauseMenu63::backdrop{background:#020a10a6}
  #app>.top nav[aria-label]{position:fixed!important;inset:auto 0 0!important;z-index:500!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding:5px 4px calc(5px + env(safe-area-inset-bottom))!important;width:100%!important;box-sizing:border-box;background:#101b23;border-top:1px solid #36434a}
  #app>.top nav[aria-label]>.nav:not(.hiddenNav63):not(#profileNav){display:flex!important;flex-direction:column;justify-content:center;align-items:center;font-size:clamp(10px,2.9vw,13px)!important;gap:3px!important;padding:3px 0!important;min-width:0!important;width:100%!important;height:52px!important}
  #app>.top nav[aria-label]>.nav span{display:block!important;font-size:19px!important;line-height:1}
- body:has(#app>.top:not([hidden])):not(:has(#unifiedPanel.playing22:not([hidden]) #uGame:not([hidden]))):not(.matchFull60) #app{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
- body:has(#app #unifiedPanel.playing22:not([hidden]) #uGame:not([hidden])) #app>.top nav,body.matchFull60 #app>.top nav{display:none!important}
+ body:has(#app>.top:not([hidden])):not(:has(#lab:not([hidden]) #unifiedPanel.playing22:not([hidden]) #uGame:not([hidden]))):not(.matchFull60) #app{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+ body:has(#app #lab:not([hidden]) #unifiedPanel.playing22:not([hidden]) #uGame:not([hidden])) #app>.top nav,body.matchFull60 #app>.top nav{display:none!important}
  #app #homePanel .mobileHome70{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(min-width:801px){

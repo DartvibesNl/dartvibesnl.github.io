@@ -1883,7 +1883,7 @@ function configureU(){
   if(uVal('uOpp')==='friend'&&$('uOther').value===prefs.botName)$('uOther').value='Vriend';
   if(uVal('uOpp')==='bot'&&$('uOther').value==='Vriend')$('uOther').value=prefs.botName;
   $('unifiedTitle').textContent=x?'X01':clock?'Around the Clock':cricket?'Cricket / Tactics':'Target Practice';
-  $('unifiedRules').textContent=x?'Straight In: alle scores tellen. Double In: begin met dubbel/bull. Double Out: eindig met dubbel/bull. Master Out: eindig met dubbel, triple of bull. Straight Out: ieder vak mag finishen. Best of is maximaal het gekozen aantal legs; First to is het aantal te winnen legs.':clock?'Raak 1–20 in volgorde, met het gekozen vaktype. Optioneel daarna bull. Elke botpijl heeft een aparte raakkans van 10–50%.':cricket?'Cricket: 15–20 en bull. Tactics: 10–20 en bull. Sluit elk doel met drie marks. S/D/T = 1/2/3, bull 1/2. Extra marks scoren als de ander nog open staat. Sluit alles én sta niet achter.':'Kies een doelvak en aantal darts. Registreer alle treffers en missers.';
+  $('unifiedRules').textContent=x?'Straight In: alle scores tellen. Double In: begin met dubbel/bull. Double Out: eindig met dubbel/bull. Master Out: eindig met dubbel, triple of bull. Straight Out: ieder vak mag finishen. Best of is maximaal het gekozen aantal legs; First to is het aantal te winnen legs.':clock?'Raak 1–20 in volgorde, met het gekozen vaktype. Optioneel daarna bull. Elke botpijl heeft een aparte raakkans van 10–80%.':cricket?'Cricket: 15–20 en bull. Tactics: 10–20 en bull. Sluit elk doel met drie marks. S/D/T = 1/2/3, bull 1/2. Extra marks scoren als de ander nog open staat. Sluit alles én sta niet achter.':'Kies een doelvak en aantal darts. Registreer alle treffers en missers.';
   const soloNow=uVal('uOpp')==='solo',botNow=uVal('uOpp')==='bot';
   for(const id of ['uStartLabel','uInLabel','uOutLabel','uHandLabel'])setHidden(id,!x);
   setHidden('uCustomStartLabel',!x||uVal('uStart')!=='custom');
@@ -2264,7 +2264,7 @@ $('rivalStart').onclick=()=>{openUnified22('x01');$('uOpp').value='bot';$('uAuto
 $('studioBack').onclick=()=>navigate('home');
 const studioSections=[
  ['Spel', ['uKind','uStart','uCustomStart','uCricket','uCricketStart63','uCricketEnd63','uClock','uClockStart63','uClockEnd63','uBull','uTarget','uCount']],
- ['Spelers',['uOpp','uName','uOther','uBotLevel','uCustomAvg']],
+ ['Spelers',['uOpp','uBotLevel','uCustomAvg','uName','uOther']],
  ['Wedstrijd',['uFormat','uLegs','uStarter','uBullWinner']],
  ['Extra instellingen',['uSetFormat63','uSets','uIn','uOut','uAutoBot','uBotStyle','uHandicap','uOwnScore','uOtherScore','uPartner','uOtherPartner','uInput','uGear','uArena63']]
 ];
@@ -3263,7 +3263,7 @@ function refresh30(g){
 }
 const profile30=$30('section',undefined,'studioSection');profile30.innerHTML='<h3>3.0 · Wedstrijdvoorkeuren</h3><label>Scorebordstijl <select id="theme30"><option value="classic">Arena</option><option value="stage">Stage</option><option value="minimal">Minimal</option></select></label><div class="actions"><label>Speler 1 <input id="color130" type="color"></label><label>Speler 2 <input id="color230" type="color"></label></div><label><input id="performance30" type="checkbox"> Performance Mode</label><label><input id="homeStats30" type="checkbox"> Toon dashboard op startscherm</label><label><input id="backup30" type="checkbox"> Automatische lokale reservekopie</label><button id="install30">Installeer app</button><p id="installStatus30" class="muted"></p><h3>Eigen checkout route</h3><label>Restscore <input id="routeScore30" type="number" min="2" max="170" value="121"></label><label>Route (bijv. T20 T11 D14) <input id="routeValue30" maxlength="24"></label><div class="actions"><button id="routeSave30">Opslaan</button><button id="routeRemove30">Verwijder</button></div><p id="routeStatus30"></p><h3>Custom Bot Profiles</h3><label>Naam <input id="botName30" maxlength="24"></label><label>Scoring AVG <input id="botScoring30" type="number" min="20" max="110" value="60"></label><label>Finishing skill (AVG-equivalent) <input id="botFinish30" type="number" min="20" max="110" value="60"></label><button id="botSave30">Bot opslaan</button><div id="botList30"></div><h3>Update Center</h3><p>3.0 · Tegelmenu, leggrafiek, checkout battle, matcharchief, eigen routes, bots, lokale back-up en offline shell.</p><button id="selfTest30">Bugcontrole uitvoeren</button><pre id="selfResult30" class="muted"></pre>';
 $('qualityPrefs').after(profile30);
-const botSelect30=$30('select');botSelect30.id='botProfile30';$('uBotLabel').after(label30('Eigen botprofiel',botSelect30));
+const botSelect30=$30('select');botSelect30.id='botProfile30';$('uBotStyleLabel').after(label30('Eigen botprofiel',botSelect30));
 function applyTheme30(){document.documentElement.classList.toggle('performance30',!!settings30.performance);document.documentElement.classList.toggle('homeStats30',!!settings30.homeStats);}
 function renderPrefs30(){
  $('theme30').value=settings30.theme;$('color130').value=settings30.colors[0];$('color230').value=settings30.colors[1];$('performance30').checked=settings30.performance;$('homeStats30').checked=settings30.homeStats;$('backup30').checked=settings30.backup;
@@ -3771,19 +3771,36 @@ function variantName63(id){return clubGames.find(row=>row[0]===id)?.[1]||variant
 function familyOpen63(f){const ids=f[5];if(ids.length===1){openLibrary(ids[0]);return;}const d=dialog63(f[3],f[4]);d.append(grid63(ids.map(id=>gameTile63(variantName63(id),entry21(id)?.[3]||'Kies jouw variant',f[2],()=>{d.close();openLibrary(id);},f[1]))),button30('Terug',()=>d.close()));d.showModal();}
 let quickStarting=false;
 function quickPlay63(){if(tools51.locked())return;const selected=$('quickPreset63')?.value||'',prior=coach22.match;if(prior?.career50&&!prior.done&&!confirm('Je carrièrewedstrijd wordt bewaard. Een losse wedstrijd starten?'))return;openUnified22('x01');if(selected){$('presetList30').value=selected;$('presetLoad30').click();}else{const saved=readLocal(storageKey()+'-matchPrefs23',{});if(Object.keys(saved).length)loadMatchPrefs23();else{$('uKind').value='x01';$('uStart').value='501';$('uOpp').value='bot';$('uLegs').value='3';$('uSets').value='1';$('uSetFormat63').value='first';$('uInput').value='number';}}configureU();quickStarting=true;try{uNewGame();}finally{quickStarting=false;}}
-function renderCleanLibrary63(){const root=$('gameLibrary'),tabs=$('libraryTabs'),play=librarySection52==='play',q=$('librarySearch').value.trim().toLowerCase();root.replaceChildren();tabs.replaceChildren();$('modes').classList.remove('categoryOverview26','categoryList26');$('modes').classList.add('cleanLibrary63');const all=gameFamilies63.filter(f=>play?f[1]==='play':f[1]!=='play');const cats=[['checkout','Checkouts','121','Bouw finishes op'],['double','Dubbels & precisie','D20','Raak jouw gekozen vak'],['score','Scoring','180','Verhoog je scoreconsistentie'],['pressure95','Onder druk','⚡','Matchdarts en comebacks'],['learn','Academy & planner','◇','Leer, plan en maak eigen trainingen']];
- if(!q&&!onlyFavorites22&&play){const featured=el63('section',undefined,'quickPlay63'),text=el63('div');text.append(el63('small','SNELSTART','kicker'),el63('h2','Snel potje'),el63('p','Speel met je laatste instellingen of kies een preset.'));const pick=el63('select');pick.id='quickPreset63';pick.setAttribute('aria-label','Wedstrijdpreset');pick.add(new Option('Laatste wedstrijdinstellingen',''));for(const x of settings30.presets||[])pick.add(new Option(x.name,x.id));const action=el63('div',undefined,'quickPlayAction63');action.append(pick,button30('Speel nu →',quickPlay63,'primary'));featured.append(text,action);root.append(featured,button30('Online 1 tegen 1 · bèta',()=>online87(),'primary'),button30('WK · Wereldkampioenschap',world87));renderResume31(root);}
+function renderCleanLibrary63(){const root=$('gameLibrary'),tabs=$('libraryTabs'),play=librarySection52==='play',q=$('librarySearch').value.trim().toLowerCase();root.replaceChildren();tabs.replaceChildren();$('modes').classList.remove('categoryOverview26','categoryList26');$('modes').classList.add('cleanLibrary63');$('randomQuick').hidden=play;$('modes').classList.toggle('matches96',play);$('modes').querySelector('.sectionhead').append($('favoriteQuick'));
+ $('librarySearch').placeholder=play?tr23('Zoek 501, cricket of een toernooi…','Find 501, cricket or tournaments…'):tr23('Zoek 121, dubbels of scoring…','Find 121, doubles or scoring…');
+ $('favoriteQuick').setAttribute('aria-pressed',String(onlyFavorites22));
+ const all=gameFamilies63.filter(f=>play?f[1]==='play':f[1]!=='play');const cats=[['checkout','Checkouts','◎','Bouw finishes op'],['double','Dubbels & precisie','D20','Raak jouw gekozen vak'],['score','Scoring','180','Verhoog je scoreconsistentie'],['pressure95','Onder druk','⚡','Matchdarts en comebacks'],['learn','Academy & planner','◇','Leer, plan en maak eigen trainingen']];
+ if(!q&&!onlyFavorites22&&play){
+  renderResume31(root);
+  const actions=el63('div',undefined,'shortcuts96');
+  const pick=el63('select');pick.id='quickPreset63';pick.setAttribute('aria-label',tr23('Wedstrijdinstellingen','Match settings'));
+  pick.add(new Option(tr23('Laatste instellingen','Last settings'),''));
+  for(const x of settings30.presets||[])pick.add(new Option(x.name,x.id));
+  actions.append(pick,button30(tr23('Speel nu →','Play now →'),quickPlay63,'primary'),button30(tr23('Online 1 tegen 1','Online 1v1'),()=>online87()),button30(tr23('WK spelen','World championship'),world87));
+  root.append(actions);
+ }
  if(!play&&!q&&!onlyFavorites22&&menuCategory63==='pressure95'){
  tabs.append(button30('‹ Alle trainingen',()=>{menuCategory63='all';renderLibrary();}));
  root.append(grid63([gameTile63('Druktraining','Raak +10 · mis −5','10',()=>openLibrary('pressure'),'checkout'),...scenarios63.map(s=>gameTile63(s.name,s.description,'⚡',()=>startScenario63(s),'play'))]));return;
  }
  if(!play&&!q&&!onlyFavorites22&&menuCategory63==='all'){
- const favorites=all.filter(f=>f[5].some(id=>coach22.favorites.includes(id)));
+ const fast=el63('div',undefined,'fast96');
+ for(const [id,title] of [['121','121'],['170','Big Fish'],['bob','Bob’s 27']])fast.append(button30(title,()=>openLibrary(id)));
+ root.append(fast);
+ const favorites=all.filter(f=>!['121','170','bob'].includes(f[5][0])&&f[5].some(id=>coach22.favorites.includes(id)));
  if(favorites.length)root.append(el63('h3','★ Favorieten'),grid63(favorites.map(f=>gameTile63(f[3],time86(f),f[2],()=>familyOpen63(f),f[1]))));root.append(grid63(cats.map(([key,title,icon,desc])=>gameTile63(title,desc,icon,()=>{menuCategory63=key;renderLibrary();},key))));const recent=readLocal('dv60-recent'+profileSuffix63,[]).filter(id=>id!=='perfect60'&&all.some(f=>f[5].includes(id))).slice(0,4);if(recent.length){const r=el63('section',undefined,'recent63');r.append(el63('small','LAATST GESPEELD','kicker'),...recent.map(id=>button30(variantName63(id),()=>openLibrary(id))));root.append(r);}return;}
  if(!play&&menuCategory63!=='all'){tabs.append(button30('‹ Alle trainingen',()=>{menuCategory63='all';onlyFavorites22=false;$('librarySearch').value='';renderLibrary();}));}
  const query=['klok','rond de klok','atc'].includes(q)?'around the clock':q;
  const filtered=all.filter(f=>(play||q||onlyFavorites22||f[1]===menuCategory63)&&(f[3]+' '+f[4]+' '+f[5].map(variantName63).join(' ')).toLowerCase().includes(query)&&(!onlyFavorites22||f[5].some(id=>coach22.favorites.includes(id))));
- if(!filtered.length){root.append(el63('p','Geen spellen gevonden.','muted'));return;}const cards=filtered.sort((a,b)=>Number(b[5].some(id=>coach22.favorites.includes(id)))-Number(a[5].some(id=>coach22.favorites.includes(id)))).map(f=>{const card=el63('article',undefined,'gameCard63'),button=gameTile63(f[3],f[4]+" · "+time86(f),f[2],()=>familyOpen63(f),f[1]);const favorite=f[5].some(id=>coach22.favorites.includes(id));const star=button30(favorite?'★':'☆',()=>{const ids=f[5],first=ids[0];coach22.favorites=favorite?coach22.favorites.filter(id=>!ids.includes(id)):[...coach22.favorites,first];saveCoach22();renderLibrary();},'familyStar63');star.setAttribute('aria-label','Favoriet '+f[3]);star.setAttribute('aria-pressed',String(favorite));card.append(button,star);return card;});root.append(grid63(cards));}
+ if(!filtered.length){
+ const empty=el63('div',undefined,'empty96');
+ empty.append(el63('p',onlyFavorites22&&!q?tr23('Tik op ☆ bij een spel om het hier te bewaren.','Tap ☆ to save a game here.'):tr23('Geen spellen gevonden.','No games found.')),button30(tr23('Toon alles','Show all'),()=>{onlyFavorites22=false;menuCategory63='all';$('librarySearch').value='';$('favoriteQuick').textContent=tr23('Favorieten','Favorites');renderLibrary();}));
+ root.append(empty);return;}const cards=filtered.sort((a,b)=>Number(b[5].some(id=>coach22.favorites.includes(id)))-Number(a[5].some(id=>coach22.favorites.includes(id)))).map(f=>{const card=el63('article',undefined,'gameCard63'),button=gameTile63(f[3],f[4]+" · "+time86(f),f[2],()=>familyOpen63(f),f[1]);const favorite=f[5].some(id=>coach22.favorites.includes(id));const star=button30(favorite?'★':'☆',()=>{const ids=f[5],first=ids[0];coach22.favorites=favorite?coach22.favorites.filter(id=>!ids.includes(id)):[...coach22.favorites,first];saveCoach22();renderLibrary();},'familyStar63');star.setAttribute('aria-label','Favoriet '+f[3]);star.setAttribute('aria-pressed',String(favorite));card.append(button,star);return card;});root.append(grid63(cards));}
 const baseLibrary63=renderLibrary;renderLibrary=function(){if(librarySection52==='practice'||librarySection52==='play')renderCleanLibrary63();else baseLibrary63();};
 $('favoriteQuick').onclick=()=>{onlyFavorites22=!onlyFavorites22;$('favoriteQuick').textContent=onlyFavorites22?'Alle games':'Favorieten';renderLibrary();};
 const baseNav63=navigate;navigate=function(page){if(page==='practice52'||page==='play52')menuCategory63='all';baseNav63(page);if(page==='profile')renderProfile63();};
@@ -4846,10 +4863,10 @@ if(social90)identityPage63.append(social90);
 function paint90(){
  const t=tr23,who=nickname(),avg=history.some(x=>['501','301','solo','x01','pvp'].includes(x.mode)&&x.darts)?currentRecentAvg().toFixed(1):null;
  const hello=who?t('Hoi, ','Hey ')+who:t('Klaar om te gooien?','Ready to play?');
- const info=avg&&$('dashShow23').checked?t('Gemiddelde laatste legs','Recent average')+'   '+avg:t('501 tegen de Dartbot','501 vs Dartbot');
- const start=button30(t('Snel potje','Quick match'),()=>openLibrary('501'),'go90');
+ const info=avg&&$('dashShow23').checked?t('Gemiddelde laatste legs','Recent average')+'   '+avg:t('Solo, tegen de Dartbot of met een vriend','Solo, vs Dartbot or with a friend');
+ const start=button30(t('501 starten','Play 501'),()=>openLibrary('501'),'go90');
  start.prepend(icon90('play'));actions90.replaceChildren(start);
- copy90.replaceChildren(el63('small','DARTVIBESNL   /   ARENA 9.5'),el63('h1',hello),el63('p',info),actions90);
+ copy90.replaceChildren(el63('small',t('JOUW ARENA','YOUR ARENA')),el63('h1',hello),el63('p',info),actions90);
  tiles90.replaceChildren();
  const last=coach22.logs.find(r=>r.kind==='x01'&&r.darts);
  const tasks=[

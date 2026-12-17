@@ -85,3 +85,50 @@ dialog.setup95[open]{max-width:min(94vw,540px)!important;width:94vw;max-height:9
  & #doubleLabel,& #used{display:none!important}
  & .inputs{align-items:stretch}
 }
+/* Navigation and setup */
+#app #modes.cleanLibrary63{
+ &>.sectionhead{background:none!important;border:0!important;padding:0!important;min-height:0!important;margin:0!important}
+ &>.sectionhead .kicker,& #libraryTabs:empty,& #randomQuick[hidden]{display:none!important}
+ &>.libraryHeader,&>.actions{margin:8px 0!important;padding:0!important;min-height:0!important;border:none!important;gap:8px!important}
+ &>.actions button{min-height:44px!important}
+ & #favoriteQuick[aria-pressed=true]{color:var(--lime63);border-color:currentColor}
+ & #gameLibrary{gap:12px!important}
+ & .gameGrid63{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))!important;gap:12px!important}
+ & .gameTile63{padding:16px!important;min-height:132px!important;line-height:1.25!important}
+ & .gameCard63{min-width:0!important}
+ & .gameTile63 small{line-height:1.4!important}
+}
+.shortcuts96,.fast96{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fast96{grid-template-columns:repeat(3,minmax(0,1fr))}
+#app #modes :is(.shortcuts96,.fast96)>*{min-width:0;width:100%;min-height:46px;padding:8px;font-size:14px}
+.empty96{text-align:center;padding:24px}
+#app :is(#modes,#homePanel,#unifiedSettings) :is(button,input,select,summary):focus-visible{outline:3px solid #87ceff!important;outline-offset:2px}
+#app #unifiedSettings section.studioSection{padding:12px!important;gap:8px!important;margin-block:0!important}
+#app #unifiedSettings .studioChips button{min-height:42px!important}
+#app #unifiedSettings section.studioSection>h3{margin:0!important}
+@media(max-width:760px){
+ #app #modes.cleanLibrary63 .gameGrid63{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #app #modes.cleanLibrary63 .gameTile63{padding:12px!important;min-height:124px!important;overflow-wrap:anywhere}
+ #app #modes.cleanLibrary63 .gameTile63 strong{font-size:15px!important}
+ #app #modes.cleanLibrary63 .gameTile63 small{font-size:12px!important}
+ .shortcuts96{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app #stats :is(.summary,#personalRecords,#advancedStats,#formStats)>div{min-height:74px!important;padding:10px!important}
+ #app #statsTabs{flex-wrap:wrap!important;gap:5px!important}
+ #app #statsTabs button{flex:1 1 auto;padding:7px!important;font-size:13px!important}
+ #app #unifiedSettings section.studioSection>label{margin:0!important;padding-block:2px!important}
+ #app #unifiedSettings #uOppLabel .studioChips button{padding-inline:6px!important}
+}
+#app #modes.cleanLibrary63>.sectionhead{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important}
+#app #modes.cleanLibrary63 #favoriteQuick{min-height:44px!important;font-size:13px!important}
+#app #modes.cleanLibrary63.matches96>.actions{display:none!important}
+#app #modes.cleanLibrary63 #librarySearch{font-size:16px!important}
+#app #modes.cleanLibrary63 .libraryHeader{gap:4px!important}
+#app #modes.cleanLibrary63 .gameTile63 small{padding-right:10px}
+@media(min-width:1050px){
+ #app #modes.cleanLibrary63.matches96 .gameGrid63{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ #app #stats #statsTabs{display:grid!important;grid-template-columns:repeat(6,1fr)!important;overflow:visible!important}
+ #app #stats #statsTabs>button{grid-column:span 2;min-width:0!important;min-height:44px!important}
+ #app #stats #statsTabs>button:nth-child(n+4){grid-column:span 3}
+}
