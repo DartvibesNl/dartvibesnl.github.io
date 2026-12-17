@@ -1042,8 +1042,8 @@ $('fullscreenBtn').addEventListener('click',async()=>{
   const game=$('gamePanel');
   if(document.fullscreenElement){await document.exitFullscreen().catch(()=>{});return;}
   if(game.classList.contains('expanded')){game.classList.remove('expanded');$('fullscreenBtn').textContent='⛶ Fullscreen';return;}
-  try{if(!game.requestFullscreen)throw Error('unsupported');await game.requestFullscreen();if(mode==='121')$('score').scrollIntoView({block:'center'});}
-  catch{game.classList.add('expanded');if(mode==='121')$('score').scrollIntoView({block:'center'});$('fullscreenBtn').textContent='× Sluiten';}
+  try{if(!game.requestFullscreen)throw Error('unsupported');await game.requestFullscreen();game.scrollTop=0;}
+  catch{game.classList.add('expanded');game.scrollTop=0;$('fullscreenBtn').textContent='× Sluiten';}
 });
 document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'× Sluiten':'⛶ Fullscreen';});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gamePanel').classList.remove('expanded');if(!document.fullscreenElement)$('fullscreenBtn').textContent='⛶ Fullscreen';}});
@@ -3988,7 +3988,7 @@ function listen70(){
   try{r.start();arm();}catch{restart(1500);}
 }
 function toggleVoice70(status){if(wanted70){stopVoice70();report70('Microfoon uit');return;}voiceStatus70=status;if(!active70()){report70('Start eerst een scorewedstrijd.',true);return;}wanted70=true;voiceStatus70.hidden=false;report70('🎙 Luistert…');for(const b of [voiceLegacy70,$('voiceScore29')])b.textContent='■ Stop microfoon';listen70();}
-const voiceLegacyStatus70=el63('p',undefined,'voiceStatus70'),voiceLegacy70=button30('🎙 Handsfree',()=>toggleVoice70(voiceLegacyStatus70));legacyRest64.before(voiceLegacy70,voiceLegacyStatus70);$('voiceScore29').onclick=()=>toggleVoice70($('voiceStatus29'));$('voiceScore29').textContent='🎙 Handsfree';document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend83();else if(wanted70)listen70();});
+const voiceLegacyStatus70=el63('p',undefined,'voiceStatus70'),voiceLegacy70=button30('🎙 Handsfree',()=>toggleVoice70(voiceLegacyStatus70));voiceLegacy70.id='voiceTraining';voiceLegacyStatus70.setAttribute('role','status');legacyRest64.before(voiceLegacy70,voiceLegacyStatus70);$('voiceScore29').onclick=()=>toggleVoice70($('voiceStatus29'));$('voiceScore29').textContent='🎙 Handsfree';document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend83();else if(wanted70)listen70();});
 const autoTheme70=el63('input');autoTheme70.type='checkbox';autoTheme70.checked=!!settings30.autoTheme70;const mq70=matchMedia('(prefers-color-scheme: light)');function theme70(){if(autoTheme70.checked)document.documentElement.classList.toggle('light',mq70.matches);}autoTheme70.onchange=()=>{settings30.autoTheme70=autoTheme70.checked;save30();theme70();};mq70.addEventListener?.('change',theme70);lookPage63.append(label30('Automatisch licht/donker',autoTheme70));
 const left70=el63('input');left70.type='checkbox';left70.checked=!!settings30.left70;left70.onchange=()=>{settings30.left70=left70.checked;document.documentElement.classList.toggle('left70',left70.checked);save30();};playPage63.prepend(label30('Linkshandige indeling',left70));
 const old70=load30;load30=function(){old70();lang70.value=settings30.voiceLang70||'nl-NL';autoTheme70.checked=!!settings30.autoTheme70;left70.checked=!!settings30.left70;document.documentElement.classList.toggle('left70',left70.checked);theme70();};
@@ -4983,6 +4983,8 @@ $('turnForm').before(line95);
 const training95=renderTraining62;
 renderTraining62=function(){
  training95();line95.replaceChildren();line95.hidden=!['121','random','score'].includes(mode);
+ if(mode==='121'&&voiceLegacy70.parentElement!==$('score').parentElement)$('score').parentElement.append(voiceLegacy70);
+ if(mode!=='121'&&voiceLegacy70.parentElement!==legacyRest64.parentElement)legacyRest64.before(voiceLegacy70);
  if(isCheckout()&&opts95?.hint===0)$('checkoutHelp').hidden=true;
  if(mode==='121'){
   raceLine86.hidden=true;
