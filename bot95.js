@@ -8,7 +8,7 @@ function curve(table,avg){
  return table[i]+(x-i)*(table[i+1]-table[i]);
 }
 export function aim95(rest,n){
- if(rest===50&&n===1)return 'Bull';
+ if(rest===50)return n>1?'S18':'Bull';
  if(rest<=40&&rest%2===0)return 'D'+rest/2;
  if(rest<=60){
   for(const d of [32,40,36,24,16,8,4,2])if(rest>d&&rest-d<=20)return 'S'+(rest-d);

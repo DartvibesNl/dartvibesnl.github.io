@@ -8,6 +8,11 @@
   "theme_color": "#0d141b",
   "icons": [
     {
+      "src": "./mark10.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
       "src": "./icon192.png",
       "sizes": "192x192",
       "type": "image/png",
@@ -21,5 +26,5 @@
     }
   ],
   "id": "./",
-  "description": "DartVibesNL • Game Experience"
+  "description": "DartVibesNL Arena 10.0"
 }

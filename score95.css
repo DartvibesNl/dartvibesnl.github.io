@@ -132,3 +132,34 @@ dialog.setup95[open]{max-width:min(94vw,540px)!important;width:94vw;max-height:9
  #app #stats #statsTabs>button{grid-column:span 2;min-width:0!important;min-height:44px!important}
  #app #stats #statsTabs>button:nth-child(n+4){grid-column:span 3}
 }
+/* Arena 10 */
+#app #uGame #uScores .player40 .strip10{display:flex!important;align-items:center;justify-content:space-between;font-size:clamp(11px,1vw,16px)!important;width:100%;min-height:32px!important;padding:4px 6px!important;color:inherit;background:transparent;border:0;border-top:1px solid #879fa338;font-variant-numeric:tabular-nums}
+#app #uGame #uScores .player40 .swipe40{display:none!important}
+#app #uScores .lead10{color:var(--lime63,#bcf649);margin-inline-start:6px;font-size:.72em}
+#app #uGame #uScores .ton10 .strip10 b{color:var(--lime63,#bcf649)}
+#app #uGame #uScores .player40{background:linear-gradient(140deg,#1c3038,#0f1b26);border:1px solid #304451;color:#f6fafb}
+#app #uGame #uScores .player40.activeExtraPlayer{background:linear-gradient(145deg,#244837,#132d29);box-shadow:inset 0 3px var(--lime63,#bcf649)}
+html[data-surface10=oled] #app :is(#uGame,#uScores .player40,#gamePanel,.entrySurface25,.matchSurface25){background:#000!important;color:white!important}
+html[data-surface10=classic] #app #uGame #uScores .player40{background:#173720!important;font-family:Georgia,serif}
+html[data-size10=compact] #app #uGame #uScores .player40:not(.flipped40) .miniStats40{display:none!important}
+.panel10{width:min(94vw,540px);max-height:90dvh;overflow:auto}
+.panel10 details,.tip10{background:#82969715;padding:14px;border:1px solid #879fa338;border-radius:14px;margin:9px 0}
+.panel10 summary{font-weight:750;cursor:pointer}
+.panel10 button,.insight10{width:100%;margin-top:6px;min-height:44px}
+.row10{display:flex;justify-content:space-between;padding-top:10px;font-size:14px;gap:12px}
+.row10 strong{font-variant-numeric:tabular-nums}
+.season10{background:radial-gradient(ellipse at top right,#36533a,transparent 65%),#10212c;padding:clamp(16px,3vw,30px);color:white;border-radius:18px;border:1px solid #90ab935c;display:grid;gap:10px}
+.season10 h2,.season10 p{margin:0;color:white}
+.season10 small{letter-spacing:.1em;color:#d4fa83;font-weight:800}
+.form10{display:flex;gap:8px}
+.form10 span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:850}
+.won10{background:#baf54b;color:#0c1a14}.lost10{background:#542d37;color:#ffd2d6}
+@media(prefers-reduced-motion:no-preference){
+ .board90{animation:arrival10 .65s ease-out}
+ @keyframes arrival10{from{rotate:-16deg;opacity:.1}to{rotate:0deg}}
+}
+@media(max-height:620px){#app #uGame #uScores .player40 .strip10{min-height:22px!important;padding:2px!important}}
+.earned10{color:var(--lime63,#bcf649);font-weight:750}
+#app #career50{scroll-margin-top:78px}
+#app #uGame #uScores .player40 .strip10{cursor:pointer}
+.brand10{vertical-align:middle;flex-shrink:0;margin-inline-end:4px}
