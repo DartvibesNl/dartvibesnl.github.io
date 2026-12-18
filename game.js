@@ -4950,19 +4950,25 @@ const util90=el63('div',undefined,'util90');
 search61.replaceChildren(icon90('find'));search61.setAttribute('aria-label','Zoeken');
 $('homeFullscreen60').replaceChildren(icon90('full'));
 util90.append(search61,$('homeFullscreen60'));
-hero90.append(copy90,board90,util90);
+const welcome101=el63('div',undefined,'welcome101'),intro101=el63('div'),jump101=el63('div',undefined,'jump101');
+welcome101.append(intro101,util90);
+hero90.append(copy90,board90);
 const panel90=$('homePanel');
-panel90.prepend(hero90,resume87,tiles90);
+panel90.prepend(welcome101,resume87,hero90,jump101,tiles90);
 lookPage63.append($('dashOptions23'));
 const social90=document.querySelector('footer a[href*="tiktok"]');
 if(social90)identityPage63.append(social90);
 function paint90(){
  const t=tr23,who=nickname(),avg=history.some(x=>['501','301','solo','x01','pvp'].includes(x.mode)&&x.darts)?currentRecentAvg().toFixed(1):null;
  const hello=who?t('Hoi, ','Hey ')+who:t('Klaar om te gooien?','Ready to play?');
- const info=avg&&$('dashShow23').checked?t('Gemiddelde laatste legs','Recent average')+'   '+avg:t('Solo, tegen de Dartbot of met een vriend','Solo, vs Dartbot or with a friend');
- const start=button30(t('501 starten','Play 501'),()=>openLibrary('501'),'go90');
+ intro101.replaceChildren(el63('small','ARENA 10.1'),el63('h1',hello));
+ const start=button30(t('Speel 501','Play 501'),()=>openLibrary('501'),'go90');
  start.prepend(icon90('play'));actions90.replaceChildren(start);
- copy90.replaceChildren(el63('small','DARTVIBESNL   /   ARENA 10.0'),el63('h1',hello),el63('p',info),actions90);
+ copy90.replaceChildren(el63('small',t('SNELSTART','QUICK PLAY')),el63('strong','501'),actions90);
+ jump101.replaceChildren();
+ for(const [key,title,fn] of [['train',t('Trainen','Practice'),()=>$('practiceNav52').click()],['stats',avg&&$('dashShow23').checked?avg+t(' gem.',' avg'):t('Mijn stats','My stats'),()=>$('statsNav').click()]]){
+   const b=button30(title,fn);b.prepend(icon90(key));jump101.append(b);
+ }
  tiles90.replaceChildren();
  const last=coach22.logs.find(r=>r.kind==='x01'&&r.darts);
  const tasks=[
@@ -4972,7 +4978,7 @@ function paint90(){
  ['stats',last?t('Mijn coach','My coach'):t('Dubbels trainen','Practice doubles'),last?t('Advies na je laatste leg','Latest leg advice'):t('Start met Bob’s 27','Play Bob’s 27'),()=>last?coach90():openLibrary('bob')]
  ];
  for(const [key,title,desc,fn] of tasks){
-  const tile=button30('',fn,'tile90');tile.append(icon90(key),el63('strong',title),el63('small',desc));tiles90.append(tile);
+  const tile=button30('',fn,'tile90');tile.append(icon90(key),el63('strong',title),el63('small',desc),el63('span','›'));tiles90.append(tile);
  }
 }
 function coach90(){
@@ -5256,3 +5262,19 @@ for(const [key,title] of [['full10','Automatisch volledig scherm bij de wedstrij
 lookPage63.prepend(design10);
 const load10=load30;load30=function(){load10();reload10.forEach(fn=>fn());};
 $('uBotStyle').add(new Option('Spiegel · mijn gemiddelde','mirror'));
+
+// An installed app may stay open across deployments. Never interrupt a leg.
+if('serviceWorker' in navigator){
+ const initialWorker101=navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!initialWorker101||document.getElementById('update101'))return;
+  const refresh=button30('Nieuwe versie beschikbaar · Herladen',()=>location.reload(),'primary');
+  refresh.id='update101';panel90.append(refresh);
+ });
+ let checked101=0;
+ document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||Date.now()-checked101<60000||!navigator.onLine)return;
+  checked101=Date.now();
+  try{const reg=await navigator.serviceWorker.getRegistration();await reg?.update();}catch{}
+ });
+}

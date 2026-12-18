@@ -163,3 +163,54 @@ html[data-size10=compact] #app #uGame #uScores .player40:not(.flipped40) .miniSt
 #app #career50{scroll-margin-top:78px}
 #app #uGame #uScores .player40 .strip10{cursor:pointer}
 .brand10{vertical-align:middle;flex-shrink:0;margin-inline-end:4px}
+/* Arena 10.1 */
+html body #app #homePanel:not([hidden]){display:grid!important;grid-template-columns:1.35fr 1fr;gap:16px;align-items:stretch}
+#app #homePanel{
+ & .welcome101{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1}
+ & .welcome101 small{color:var(--lime63,#bcf649);font:800 12px system-ui;letter-spacing:.16em}
+ & .welcome101 h1{font:800 clamp(22px,3vw,40px)/1.1 system-ui!important;letter-spacing:-.045em!important;margin:5px 0!important;overflow-wrap:anywhere}
+ & .welcome101 .util90{position:static;flex:none}
+ & .welcome101 .util90 button{background:#1b2b39!important;color:white;border:1px solid #344655!important}
+ & .resume87{grid-column:1/-1}
+ & .resume87:not(:empty){order:0}
+ & .hero90{background:repeating-linear-gradient(118deg,transparent 0 52px,#ffffff17 53px 54px),linear-gradient(115deg,#d9ff7d,#a4e637 65%,#68ab1e)!important;min-height:320px;grid-column:1;border:0!important}
+ & .hero90 .copy90{padding:32px 6%;width:60%;display:grid;justify-items:start}
+ & .hero90 .copy90 small{color:#243414!important;font:900 12px system-ui;letter-spacing:.18em}
+ & .hero90 .copy90 strong{font:1000 italic clamp(90px,10vw,142px)/.95 system-ui;letter-spacing:-.09em;color:#0b1a1e;margin:4px 0 24px -4px}
+ & .hero90 .go90{background:#0b1a1e!important;color:#fff!important;padding:12px 19px!important;border-radius:12px;min-height:48px;white-space:nowrap;font-size:16px!important}
+ & .hero90 svg.board90{width:74%!important;right:-20%;top:52%;opacity:1;mask-image:none;filter:drop-shadow(-10px 10px 15px #1f340765);pointer-events:none}
+ & .jump101{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ & .jump101 button{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;min-height:58px;background:#1a2c39;color:white;font:750 16px system-ui;border-radius:14px}
+ & .jump101 svg{color:#baf450}
+ & .tiles90{grid-column:2;grid-row:2/span 2;display:grid;grid-template-columns:1fr;gap:0;background:#162430;border:1px solid #30404d;border-radius:20px;overflow:hidden}
+ &:has(.resume87:not(:empty)) .tiles90{grid-row:3/span 2}
+ & .tiles90 .tile90:nth-child(n){display:grid;grid-template-columns:48px 1fr 18px;grid-template-rows:auto auto;align-content:center;min-height:82px;padding:14px 20px;gap:3px 14px;background:none!important;border-radius:0;text-align:left;color:white;justify-items:start}
+ & .tiles90 .tile90+.tile90{border-top:1px solid #30404d!important}
+ & .tiles90 .tile90 svg{grid-row:1/3;align-self:center;background:#baf45017;padding:10px;border-radius:14px;width:48px;height:48px;margin:0}
+ & .tiles90 .tile90:nth-child(even) svg{color:#92cbff;background:#92cbff17}
+ & .tiles90 .tile90 small{grid-column:2}
+ & .tiles90 .tile90 span{grid-row:1/3;grid-column:3;align-self:center;font-size:23px;color:#88a1b4}
+}
+@media(max-width:850px){
+ html body #app #homePanel:not([hidden]){display:flex!important;gap:10px}
+ #app #homePanel{
+ & .hero90{min-height:clamp(180px,26dvh,260px);border-radius:18px}
+ & .hero90 .copy90{padding:18px}
+ & .hero90 .copy90 strong{font-size:clamp(68px,21vw,115px);margin-bottom:14px}
+ & .hero90 .go90{font-size:14px!important;padding:10px 14px!important;gap:6px;min-height:44px}
+ & .tiles90 .tile90:nth-child(n){min-height:68px;padding:10px 12px;grid-template-columns:40px 1fr 14px;column-gap:12px}
+ & .tiles90 .tile90 svg{width:40px;height:40px;padding:9px}
+ & .jump101 button{min-height:50px;font-size:14px}
+ }
+}
+#app #homePanel>.backup87{grid-column:1/-1;order:2}
+#app #homePanel .welcome101>div:first-child{min-width:0}
+#app #modes.cleanLibrary63{
+ & .gameGrid63 .gameTile63{background:#162632!important;border:1px solid #2e4352!important;border-radius:16px!important;color:white!important}
+ & .gameGrid63 .gameTile63 .gameIcon63{display:inline-flex!important;align-items:center;justify-content:center;min-width:42px;width:fit-content;height:32px;padding:0 10px;font:850 16px system-ui!important;background:#baf450;color:#102017!important;border-radius:9px}
+ & .gameGrid63 .gameTile63[data-group63=double] .gameIcon63,& .gameGrid63 .gameTile63[data-group63=learn] .gameIcon63{background:#92cbff}
+ & .gameGrid63 .gameTile63 small{color:#bdcfda!important}
+ & .gameTile63:hover{border-color:#baf450!important}
+ & .shortcuts96 button.primary{background:#baf450!important;color:#102017!important}
+}
+#app #homePanel #update101{grid-column:1/-1;order:3}
