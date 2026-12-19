@@ -1896,7 +1896,7 @@ function configureU(){
   for(const id of ['uClockLabel','uBullLabel','uClockStartLabel63','uClockEndLabel63'])setHidden(id,!clock);for(const id of ['uCricketStartLabel63','uCricketEndLabel63'])setHidden(id,!cricket||uVal('uCricket')!=='custom');
   for(const id of ['uTargetLabel','uCountLabel'])setHidden(id,!target);
   setHidden('uOppLabel',target);setHidden('uOtherLabel',target||soloNow);setHidden('uBotLabel',target||!botNow);setHidden('uAutoLabel',!x||!botNow);setHidden('uBotStyleLabel',!botNow);setHidden('uCustomAvgLabel',!x||!botNow||uVal('uBotLevel')!=='custom');
-  if(!x&&uVal('uBotLevel')==='custom')$('uBotLevel').value='5';$('uBotLevel').querySelector('option[value="custom"]').disabled=!x;
+  if(!x&&uVal('uBotLevel')==='custom')$('uBotLevel').value='5';const customBotOption=$('uBotLevel').querySelector('option[value="custom"]');if(customBotOption)customBotOption.disabled=!x;
   for(const opt of $('uBotLevel').options){const level=Number(opt.value);if(Number.isFinite(level))opt.textContent='Level '+level+' · '+(x?'~'+(15+level*5)+' avg':(5+5*level)+'%');}
   for(const id of ['uFormatLabel','uLegLabel','uSetLabel','uStarterLabel'])setHidden(id,target||soloNow);
   setHidden('uSetLabel',!x||soloNow);setHidden('uSetFormatLabel63',!x||soloNow);setHidden('uBullWinnerLabel',true);
@@ -3987,7 +3987,7 @@ const focusLegacy64=button30('Focus',()=>{$('gamePanel').classList.toggle('focus
 const swipe64=el63('input');swipe64.type='checkbox';swipe64.checked=!!settings30.swipeUndo64;swipe64.onchange=()=>{settings30.swipeUndo64=swipe64.checked;save30();};playPage63.prepend(label30('Swipe naar links op het invoerveld om laatste beurt ongedaan te maken',swipe64));
 function swipeUndo64(node,undo){let start=null,cancelClick=false;node.addEventListener('pointerdown',ev=>{if(!settings30.swipeUndo64||ev.pointerType!=='touch')return;start={x:ev.clientX,y:ev.clientY};});node.addEventListener('pointerup',ev=>{if(!start)return;const dx=ev.clientX-start.x,dy=ev.clientY-start.y;start=null;if(dx< -85&&Math.abs(dy)<35&&!undo.disabled){cancelClick=true;undo.click();}});node.addEventListener('pointercancel',()=>start=null);node.addEventListener('click',ev=>{if(cancelClick){cancelClick=false;ev.preventDefault();ev.stopImmediatePropagation();}},true);}
 swipeUndo64(legacyRest64,$('undo'));swipeUndo64(matchRest64,$('uUndo'));
-const accent64=el63('select');for(const [id,title] of [['default','DartVibes lime'],['blue','Arena blauw'],['purple','Paars'],['gold','Goud']])accent64.add(new Option(title,id));function applyAccent64(){const id=['blue','purple','gold'].includes(settings30.accent64)?settings30.accent64:'default';accent64.value=id;document.documentElement.dataset.accent64=id;}accent64.onchange=()=>{settings30.accent64=accent64.value;applyAccent64();save30();};lookPage63.prepend(label30('Accentkleur',accent64));const oldLoadAccent64=load30;load30=function(){oldLoadAccent64();swipe64.checked=!!settings30.swipeUndo64;applyAccent64();};applyAccent64();
+const accent64=el63('select');for(const [id,title] of [['default','DartVibes Gold'],['blue','Arena blauw'],['purple','Paars'],['gold','Goud']])accent64.add(new Option(title,id));function applyAccent64(){const id=['blue','purple','gold'].includes(settings30.accent64)?settings30.accent64:'default';accent64.value=id;document.documentElement.dataset.accent64=id;}accent64.onchange=()=>{settings30.accent64=accent64.value;applyAccent64();save30();};lookPage63.prepend(label30('Accentkleur',accent64));const oldLoadAccent64=load30;load30=function(){oldLoadAccent64();swipe64.checked=!!settings30.swipeUndo64;applyAccent64();};applyAccent64();
 
 
 /* Mobile home, direct voice entry and camera-assisted manual calibration. */
@@ -4961,7 +4961,7 @@ if(social90)identityPage63.append(social90);
 function paint90(){
  const t=tr23,who=nickname(),avg=history.some(x=>['501','301','solo','x01','pvp'].includes(x.mode)&&x.darts)?currentRecentAvg().toFixed(1):null;
  const hello=who?t('Hoi, ','Hey ')+who:t('Klaar om te gooien?','Ready to play?');
- intro101.replaceChildren(el63('small','ARENA 10.1'),el63('h1',hello));
+ intro101.replaceChildren(el63('small','GOLD EDITION 11.0'),el63('h1',hello));
  const start=button30(t('Speel 501','Play 501'),()=>openLibrary('501'),'go90');
  start.prepend(icon90('play'));actions90.replaceChildren(start);
  copy90.replaceChildren(el63('small',t('SNELSTART','QUICK PLAY')),el63('strong','501'),actions90);
@@ -5278,3 +5278,82 @@ if('serviceWorker' in navigator){
   try{const reg=await navigator.serviceWorker.getRegistration();await reg?.update();}catch{}
  });
 }
+
+// 11.0: the existing match fields remain the source of truth.
+const setup11=$('unifiedSettings');
+// Keep the internal average selector available for career and tournament fixtures.
+if(!$('uBotLevel').querySelector('option[value=custom]')){const custom=new Option('Intern niveau','custom');custom.hidden=true;$('uBotLevel').add(custom);}
+const player11=$('uOppLabel').closest('.studioSection'),game11=$('uStartLabel').closest('.studioSection'),format11=$('uLegLabel').closest('.studioSection'),extra11=$('uInLabel').closest('.studioSection');
+player11.classList.add('players11');game11.classList.add('rules11');format11.classList.add('format11');extra11.classList.add('extras11');
+setup11.prepend(player11,game11,format11,extra11);
+game11.append($('uOutLabel'));
+const roster11=el63('div',undefined,'roster11');
+player11.querySelector('h3').after(roster11);
+$('uOppLabel').classList.add('source11');$('uNameLabel').classList.add('source11');$('uOtherLabel').classList.add('source11');
+$('uBotLabel').classList.add('botLevel11');
+function changed11(id,value){const e=$(id);e.value=String(value);e.dispatchEvent(new Event('change',{bubbles:true}));}
+function rosterCard11(name,role,action,avatar){
+ const card=button30('',action,'playerCard11'),icon=el63('span',avatar,'avatar11'),desc=el63('span',undefined,'playerText11');
+ desc.append(el63('strong',name),el63('small',role));card.append(icon,desc,el63('span','›','chevron11'));return card;
+}
+function nameDialog11(own,type='friend'){
+ const d=dialog63(own?'Jouw speler':'Speler toevoegen');
+ d.classList.add('goldDialog11');
+ const input=el63('input');input.maxLength=24;input.required=true;input.placeholder='Naam of bijnaam';input.value=own?($('uName').value||nickname()||'Jij'):'';
+ const list=el63('div',undefined,'pickList11');
+ function choose(name){
+   if(!name.trim())return;
+   if(!own){$('uOpp').value=type;$('uOther').value=name.trim();$('botProfile30').value='';const key=storageKey()+'-recentPlayers11';writeLocal(key,[...new Set([name.trim(),...readLocal(key,[])])].slice(0,20));}
+   else $('uName').value=name.trim();
+   saveMatchPrefs23();configureU();d.close();
+ }
+ const recent=coach22.logs.filter(r=>r.kind==='x01'&&r.botTarget==null&&r.opponent&&r.opponent!=='Solo').map(r=>r.opponent);
+ const names=[...new Set([...readLocal(storageKey()+'-recentPlayers11',[]),...(prefs.opponents||[]),...recent])].filter(n=>typeof n==='string').slice(0,20);
+ function filter(){list.replaceChildren();if(!own)for(const name of names.filter(n=>n.toLowerCase().includes(input.value.toLowerCase())))list.append(rosterCard11(name,'Lokaal opgeslagen',()=>choose(name),name.slice(0,2).toUpperCase()));}
+ const form=el63('form');form.append(label30(own?'Naam':'Zoek of voeg een gast toe',input));
+ const enter=button30(own?'Opslaan':'Speler gebruiken',null,'primary');enter.type='submit';form.append(enter);form.onsubmit=e=>{e.preventDefault();choose(input.value);};
+ input.oninput=filter;filter();
+ d.append(form,list,button30('Terug',()=>d.close()));d.showModal();
+}
+function choosePlayer11(){
+ const d=dialog63('Tegenstander kiezen');d.classList.add('goldDialog11');
+ const pick=(name,role,icon,fn)=>d.append(rosterCard11(name,role,()=>{d.close();fn();},icon));
+ if($('uKind').value!=='cricket')pick('Solo','Alleen trainen','1',()=>changed11('uOpp','solo'));
+ pick('Dartbot','Kies een niveau','DV',()=>{$('uOther').value=prefs.botName||'Dartbot';$('botProfile30').value='';changed11('uOpp','bot');});
+ pick('Lokale speler','Vriend of gast','+',()=>nameDialog11(false));
+ d.append(button30('Annuleren',()=>d.close()));d.showModal();
+}
+function paintRoster11(){
+ const target=$('uKind').value==='target',solo=target||$('uOpp').value==='solo',bot=$('uOpp').value==='bot';
+ const own=$('uName').value||nickname()||'Jij';
+ roster11.replaceChildren(rosterCard11(own,'Speler 1 · tik om te wijzigen',()=>nameDialog11(true),own.slice(0,2).toUpperCase()));
+ if(!solo){
+  const name=$('uOther').value||(bot?'Dartbot':'Gast');
+  const row=el63('div',undefined,'other11');row.append(rosterCard11(name,bot?'Dartbot · tik om te wijzigen':'Speler 2 · lokaal',choosePlayer11,bot?'DV':name.slice(0,2).toUpperCase()));
+  const remove=button30('×',()=>changed11('uOpp','solo'),'remove11');remove.setAttribute('aria-label','Verwijder tegenstander');remove.hidden=$('uKind').value==='cricket';row.append(remove);roster11.append(row);
+ }
+ if(!target&&solo)roster11.append(button30('+ Speler toevoegen',choosePlayer11,'add11'));
+}
+const configure11=configureU;
+configureU=function(){configure11();paintRoster11();};
+for(const id of ['uName','uOther'])$(id).addEventListener('input',paintRoster11);
+for(const [id,format] of [['uLegs','uFormat'],['uSets','uSetFormat63']]){
+ const input=$(id),label=input.closest('label'),row=el63('div',undefined,'step11');
+ function step(delta){const n=Math.max(1,Math.min(+input.max,Number(input.value)+( $(format).value==='best'?2:1)*delta));changed11(id,$(format).value==='best'&&n%2===0?Math.max(1,n-1):n);}
+ input.before(row);row.append(button30('−',()=>step(-1)),input,button30('+',()=>step(1)));
+ row.firstChild.setAttribute('aria-label','Minder '+(id==='uLegs'?'legs':'sets'));row.lastChild.setAttribute('aria-label','Meer '+(id==='uLegs'?'legs':'sets'));
+}
+const setSwitch11=el63('input');setSwitch11.type='checkbox';setSwitch11.checked=Number($('uSets').value)>1;
+const setsRow11=label30('Met sets spelen',setSwitch11);format11.append(setsRow11);
+const setLabel11=$('uSets').closest('label'),setFormat11=$('uSetFormat63').closest('label');
+format11.append(setFormat11,setLabel11);
+setSwitch11.onchange=()=>{changed11('uSets',setSwitch11.checked?3:1);};
+const cfgSets11=configureU;configureU=function(){cfgSets11();const visible=$('uKind').value==='x01'&&$('uOpp').value!=='solo';setSwitch11.checked=Number($('uSets').value)>1;setsRow11.hidden=!visible;setLabel11.hidden=!visible||!setSwitch11.checked;setFormat11.hidden=setLabel11.hidden;};
+for(const id of ['uKind','uOpp','uFormat','uSets','uSetFormat63'])$(id).addEventListener('change',()=>configureU());
+configureU();
+const update11=button30('Nieuw in Gold Edition 11.0',()=>{
+ const d=dialog63('Gold Edition 11.0');
+ for(const line of ['Zwart-gouden stijl op alle hoofdschermen','Spelerskaarten met gastnamen en recente tegenstanders','Compacte wedstrijdinstellingen en +/- voor legs en sets','Bestaande trainingen, wedstrijdhistorie en carrière blijven beschikbaar'])d.append(el63('p',line));
+ d.append(button30('Sluiten',()=>d.close(),'primary'));d.showModal();
+});
+appPage63.prepend(update11);

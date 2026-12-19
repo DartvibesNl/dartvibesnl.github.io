@@ -4,8 +4,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d141b",
-  "theme_color": "#0d141b",
+  "background_color": "#100f0d",
+  "theme_color": "#100f0d",
   "icons": [
     {
       "src": "./mark10.svg",
@@ -26,5 +26,5 @@
     }
   ],
   "id": "./",
-  "description": "DartVibesNL Arena 10.0"
+  "description": "DartVibesNL Gold Edition 11.0"
 }

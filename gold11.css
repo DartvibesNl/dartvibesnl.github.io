@@ -1,0 +1,79 @@
+/* DartVibesNL 11 — original gold identity; the game engines are unchanged. */
+:root {
+ --gold11:#edca76; --goldSoft11:#a78a4f; --black11:#0c0b09; --card11:#191710;
+}
+html:not(.light):not([data-accent64]),html:not(.light)[data-accent64="default"] {
+ --yellow:#edca76; --arena63:#edca76; --lime63:#edca76;
+}
+html:not(.light) {
+ --bg:#100f0d; --panel:#1a1814; --input:#221f19; --line:#40382a;
+ --text:#f7f2e7; --muted:#b7ad9c; --surface63:#100f0d; --panel63:#1a1814; --edge63:#40382a; --muted63:#b7ad9c;
+}
+html:not(.light) body {background:var(--bg);color:var(--text)}
+html:not(.light) body #app #homePanel:not([hidden]) .hero90 {
+ background:radial-gradient(ellipse at 85% 30%,#71552755,transparent 58%),linear-gradient(130deg,#252016,#15130f 75%)!important;
+ border:1px solid #6b5837!important; box-shadow:0 12px 40px #0003!important;
+}
+html:not(.light) #app #homePanel .hero90 .copy90 strong{color:#f5d992!important;text-shadow:0 3px 22px #edca7626}
+html:not(.light) #app #homePanel .hero90 .copy90 small{color:#e1c385!important}
+html:not(.light) #app #homePanel .hero90 .go90{background:#edca76!important;color:#181308!important;border-color:#edca76!important}
+html:not(.light) #app #homePanel .tiles90 .tile90:nth-child(n),html:not(.light) #app #homePanel .jump101 button{background:#1b1914!important;border-color:#493d28!important;color:#f7f2e7!important}
+html:not(.light) #app #homePanel .tiles90 .tile90 svg,html:not(.light) #app #homePanel .jump101 svg{color:#edca76!important;background:#d1ad5218!important}
+html:not(.light) #app #homePanel .tiles90 .tile90 small {color:#b7ad9c!important}
+html:not(.light) #app :is(.studioSection,.profileCard,.season10,.careerHero50,.careerHeader53,.careerQuickTile53,.entrySurface25,.matchSurface25){background:var(--panel)!important;border-color:var(--line)!important}
+#app #unifiedSettings .source11{display:none!important}
+#app #unifiedSettings .roster11{display:grid;gap:8px;min-width:0}
+#app #unifiedSettings .other11{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:stretch}
+#app #unifiedSettings .other11:has(.remove11[hidden]){grid-template-columns:1fr}
+.playerCard11{display:flex!important;align-items:center;text-align:left;gap:12px;padding:12px!important;width:100%;min-width:0;min-height:64px;border-radius:12px!important;background:var(--input)!important;border:1px solid var(--line)!important;color:var(--text)!important}
+.avatar11{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid #b69b5a;border-radius:50%;background:#c9a65324;color:var(--text);font-size:14px;font-weight:800}
+.playerText11{display:grid;flex:1;min-width:0;gap:4px}
+.playerText11 strong{overflow-wrap:anywhere;font-size:16px;line-height:1.15}
+.playerText11 small{color:var(--muted);font-size:11px;font-weight:500;line-height:1.2}
+.chevron11{font-size:22px;color:var(--muted)}
+.remove11,.add11{min-height:44px}
+.add11{border:1px dashed #aa9055!important;color:var(--text)!important;background:transparent!important;border-radius:10px!important}
+.goldDialog11{max-width:min(440px,calc(100vw - 24px));max-height:85dvh;overflow:auto}
+.goldDialog11 form,.goldDialog11 .pickList11{display:grid;gap:8px;margin-bottom:12px}
+.goldDialog11 .playerCard11{margin-bottom:6px}
+.goldDialog11 form input{width:100%;min-height:44px}
+.step11{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;width:100%}
+.step11 input{min-width:0;text-align:center;width:100%;appearance:textfield}
+.step11 input::-webkit-inner-spin-button,.step11 input::-webkit-outer-spin-button{appearance:none}
+.step11 button{font-size:20px;min-height:44px;padding:4px}
+#app #unifiedSettings .format11 label:has(input[type=checkbox]){display:flex;align-items:center;justify-content:space-between}
+#app #unifiedSettings .format11 input[type=checkbox]{accent-color:#c49c50;width:22px;height:22px}
+#app #unifiedSettings .studioSection>h3{font-size:16px!important;text-transform:none!important;letter-spacing:0!important;color:var(--text)!important}
+html:not(.light) #app #unifiedSettings .studioChips button {border-color:#493d28!important;background:#272219!important;color:#f7f2e7!important}
+html:not(.light) #app #unifiedSettings .studioChips button:is(.active,.selected,[aria-pressed=true]){background:#e8c474!important;border-color:#e8c474!important;color:#171309!important}
+html:not(.light) #app #uGame #uScores .player40 {background:#171510!important;border-color:#483d2a!important}
+html:not(.light) #app #uGame #uScores .player40.activeExtraPlayer{background:#342a16!important;border-color:#e8c474!important}
+html:not(.light) #app #uGame #uKeys button{background:#242017!important;border-color:#433824!important;color:#fff4db!important}
+html:not(.light) #app #uGame #uKeys button:active{background:#6b542b!important}
+html:not(.light) #app :is(button.primary,.primaryButton,.go90){background:#edca76!important;border-color:#edca76!important;color:#20180a!important}
+html:not(.light) #app :is(.nav60,.nav63,.bottomNav63,.bottomNav70) button:is(.active,[aria-selected=true],[aria-current=page]){color:#edca76!important}
+html:not(.light) #app :is(.studioSection,.playerCard11) :is(input,select):focus-visible{outline-color:#edca76}
+@media(min-width:850px){
+ #app #lab #unifiedPanel:not(.playing22) #unifiedSettings {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px!important;align-items:start}
+ #app #unifiedSettings .players11{grid-row:span 2}
+}
+@media(max-width:849px){
+ #app #lab #unifiedPanel:not(.playing22) #unifiedSettings{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ #app #unifiedSettings .studioSection{min-width:0}
+}
+[hidden]{display:none!important}
+html:not(.light){--dv60-bg:#100f0d;--dv60-panel:#191710;--dv60-line:#40382a;--dv60-ink:#f7f2e7;--surface62:linear-gradient(145deg,#241e14,#15130f);--edge62:#40382a;--muted62:#b7ad9c;--surface25:#100f0d;--surface:#191710}
+html:not(.light)[data-accent64=default]{--dv60-accent:#edca76;--dv52:#edca76;--accent62:#edca76;--arena63:#edca76;--lime63:#edca76;--yellow:#edca76}
+html:not(.light) body,html:not(.light) body:has(#homePanel:not([hidden])){background:#100f0d!important}
+html:not(.light) body .top,html:not(.light) body .top nav{background:#15130f!important;border-color:#40382a!important}
+html:not(.light) body .top nav .nav.active{color:#edca76!important;background:#493719!important;border-color:#ad8d48!important}
+html:not(.light) body #app #unifiedPanel:not(.playing22){background:#191710!important;border-color:#40382a!important}
+html:not(.light) body #app #lab{background:transparent!important}
+html:not(.light) body dialog .primary{background:#edca76!important;border-color:#edca76!important;color:#20180a!important}
+html:not(.light) body dialog .kicker{color:#edca76!important}
+html:not(.light) body dialog .introStage63{background:radial-gradient(ellipse at center,#5a441f55,#15130f)!important;border-color:#6b5837!important}
+@media(min-width:850px){#app #lab #unifiedPanel:not(.playing22){max-width:920px!important;width:100%!important}}
+html:not(.light) body #app #uGame :is(.quickScores23,.quick95,.quick10) button{background:#33291a!important;border-color:#554429!important;color:#f5d992!important}
+html:not(.light) body #app #uGame button:focus-visible{outline:2px solid #edca76!important}
+#app :is(#uKeys,#keypad){touch-action:manipulation}
+#app :is(#uScores,#playerScore,#otherScore){font-variant-numeric:tabular-nums}
