@@ -98,6 +98,6 @@ export function decathlon(ctx){
      for(let i=0;i<=max;i+=step)a.append(B(String(i),()=>add(i/max*100)));
    }
  }
- a.append(names,B('Start tienkamp',start,'primary'));d.append(a,B('Sluiten',()=>d.close()));
+ a.append(ctx.roster12?ctx.roster12(names,8,','):names,B('Start tienkamp',start,'primary'));d.append(a,B('Sluiten',()=>d.close()));
  const session=miniSession('decathlon',ctx,d,a,()=>game,x=>game=x,draw,start);d.showModal();
 }

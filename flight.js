@@ -117,6 +117,7 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel,soun
   }
   box.onclose=finish;
   box.querySelector('button').onclick=()=>box.close();
+  box.querySelector('.flightBoard').onclick=()=>box.close();
   box.showModal();
   place();
   // Reserve the end of the last dart's interval for viewing its impact.

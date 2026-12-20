@@ -77,3 +77,114 @@ html:not(.light) body #app #uGame :is(.quickScores23,.quick95,.quick10) button{b
 html:not(.light) body #app #uGame button:focus-visible{outline:2px solid #edca76!important}
 #app :is(#uKeys,#keypad){touch-action:manipulation}
 #app :is(#uScores,#playerScore,#otherScore){font-variant-numeric:tabular-nums}
+
+/* Gold 12 – one navigation and setup layout for all match types */
+html:not(.light){--bg:#0e0e0f;--panel:#1a1918;--input:#252421;--line:#393734;--muted:#bcb9b1;--text:#faf9f5;--surface63:#101010;--panel63:#191918;--edge63:#393734;--muted63:#bab6ad}
+html:not(.light) body #app .top nav button.nav.active,html:not(.light) body #app .top .nav.active{background:#e8c47416!important;color:var(--lime63)!important;border-color:transparent!important;box-shadow:inset 0 -2px var(--lime63)!important}
+html:not(.light) body #app #homePanel .welcome101 .util90 button,html:not(.light) body #app #homePanel .tiles90{background:var(--panel)!important;border-color:var(--line)!important}
+html body #app #modes.cleanLibrary63 #gameLibrary .gameGrid63{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body #app #modes.cleanLibrary63 #gameLibrary .gameGrid63 .gameTile63,body dialog .gameGrid63 button.gameTile63{
+ display:grid!important;grid-template-columns:48px minmax(0,1fr) 18px!important;grid-template-rows:auto auto!important;column-gap:13px!important;row-gap:4px!important;align-content:center!important;align-items:center!important;justify-items:start!important;min-height:88px!important;padding:14px!important;
+ background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:15px!important;text-align:left!important;width:100%!important
+}
+html body #app #modes.cleanLibrary63 #gameLibrary .gameCard63 .gameTile63{padding-right:48px!important;grid-template-columns:48px minmax(0,1fr)!important}
+html body #app #modes.cleanLibrary63 #gameLibrary .gameGrid63 .gameTile63 .gameIcon63,body dialog .gameGrid63 .gameTile63 .gameIcon63{
+ grid-row:1/3!important;grid-column:1!important;display:grid!important;place-items:center!important;width:48px!important;height:48px!important;min-width:0!important;padding:0!important;margin:0!important;background:#d3ad5017!important;color:var(--lime63)!important;border-radius:13px!important;font:750 16px system-ui!important
+}
+html body #app #modes.cleanLibrary63 #gameLibrary .gameTile63 strong,body dialog .gameTile63 strong{grid-column:2!important;grid-row:1!important;margin:0!important;align-self:end;font-size:16px!important;font-weight:700!important}
+html body #app #modes.cleanLibrary63 #gameLibrary .gameTile63 small,body dialog .gameTile63 small{grid-column:2!important;grid-row:2!important;align-self:start;color:var(--muted)!important;font-size:13px!important;font-weight:450!important;line-height:1.35!important;margin:0!important;padding:0!important}
+html body #app #modes.cleanLibrary63 #gameLibrary .gameTile63 .gameArrow63,body dialog .gameTile63 .gameArrow63{grid-row:1/3!important;grid-column:3!important;position:static!important;color:var(--muted)!important}
+#app #gameLibrary .gameCard63 .gameArrow63{display:none!important}
+#app #gameLibrary .gameCard63 .familyStar63{top:50%!important;transform:translateY(-50%);right:4px!important;font-size:22px!important;width:44px!important;height:44px!important;color:var(--muted)!important}
+#app #gameLibrary .gameCard63 .familyStar63[aria-pressed=true]{color:var(--lime63)!important}
+html body #app #modes.cleanLibrary63 #gameLibrary .gameTile63:hover{border-color:var(--lime63)!important}
+html body #app #modes.cleanLibrary63 .shortcuts96 button.primary{background:var(--lime63)!important;color:var(--bg)!important}
+.more12{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:0}
+.more12 summary{cursor:pointer;font-weight:650;font-size:14px;line-height:28px}
+.more12[open] summary{margin-bottom:10px}
+#app #lab:has(#unifiedPanel:not([hidden]):not(.playing22)) .labPageHeader{margin:0 auto 12px!important;max-width:920px;width:100%;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
+#app #lab:has(#unifiedPanel:not([hidden]):not(.playing22)) .labPageHeader .kicker,#app #lab #unifiedPanel:not(.playing22)>:is(.kicker,#unifiedTitle,.studioChoices,#matchSummary23){display:none!important}
+html body #app #lab #unifiedPanel:not(.playing22){border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+#app #lab #unifiedPanel:not(.playing22) #unifiedSettings{align-items:start!important;margin:0!important}
+html body #app #lab #unifiedPanel #unifiedSettings .studioSection{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:0!important;border:1px solid var(--line)!important;border-radius:16px!important;padding:4px 16px!important}
+html body #app #lab #unifiedPanel #unifiedSettings .studioSection[hidden]{display:none!important}
+html body #app #lab #unifiedPanel #unifiedSettings .studioSection>h3{padding:12px 0 8px!important;border:none!important;color:var(--muted)!important;text-transform:uppercase!important;letter-spacing:.13em!important;font:700 11px system-ui!important}
+html body #app #lab #unifiedPanel #unifiedSettings .studioSection>label:not([hidden]):not(.source11){
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important;min-height:53px!important;padding:6px 0!important;margin:0!important;border:0!important;border-top:1px solid var(--line)!important;font-size:14px!important;color:var(--text)!important;font-weight:550!important
+}
+#app #unifiedSettings .step11{width:min(192px,65%)!important;grid-template-columns:40px minmax(0,1fr) 40px;gap:3px}
+#app #unifiedSettings .step11 button,#app #unifiedSettings .step11 input,#app #unifiedSettings .step11 select{min-height:40px!important;text-align:center;padding:4px!important;width:100%!important;max-width:100%!important}
+#app #unifiedSettings .step11 button{color:var(--lime63);background:var(--input);border:0}
+#app #unifiedSettings #uBotLabel .step11{width:min(275px,75%)!important}
+#app #unifiedSettings select:not(.chipSelect){font-size:14px!important;max-width:65%!important;min-width:0}
+#app #unifiedSettings .studioSection #uBotLabel select{max-width:100%!important;font-size:13px!important}
+html body #app #lab #unifiedSettings .studioChips{display:flex!important;flex-wrap:wrap!important;gap:4px!important;justify-content:flex-end;min-width:0;width:auto!important}
+html body #app #lab #unifiedSettings .studioChips button{border:0!important;font-size:13px!important;font-weight:650!important;padding:6px 10px!important;border-radius:9px!important;min-width:40px!important;min-height:40px!important}
+html:not(.light) body #app #lab #unifiedSettings .studioChips button:not(.selected){background:var(--input)!important;color:var(--muted)!important}
+#app #lab #unifiedSettings .roster11,.groupCards12{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;padding:4px 0 12px}
+#app #lab #unifiedSettings .roster11 .seat12,.group12 .seat12{position:relative;display:block!important;min-width:0}
+#app #lab #unifiedSettings .roster11 .seat12:only-child{grid-column:1/-1}
+#app #lab #unifiedSettings .roster11 .playerCard11,.group12 .playerCard11{
+ display:flex!important;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:6px!important;padding:8px 4px!important;background:transparent!important;border:0!important;height:100%!important
+}
+#app #lab #unifiedSettings .roster11 .playerCard11:hover,.group12 .playerCard11:hover{background:#c9a6530e!important}
+.roster11 .avatar11,.group12 .avatar11{height:56px;width:56px;flex-basis:56px;overflow:hidden;font-size:19px;color:var(--text);border:1px solid var(--line);background:var(--input)}
+.roster11 .avatar11 img{width:100%;height:100%;object-fit:cover}
+.roster11 .first12 .avatar11{outline:2px solid var(--lime63);outline-offset:2px}
+.roster11 .add11 .avatar11{font-size:26px;border:1px dashed var(--lime63);color:var(--lime63)}
+.roster11 .chevron11,.group12 .chevron11{display:none}
+.roster11 .playerText11,.group12 .playerText11{width:100%;gap:2px}
+.roster11 .playerText11 strong,.group12 .playerText11 strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+html body .seat12 button.remove11{position:absolute!important;top:-8px!important;left:calc(50% + 1px)!important;width:44px!important;height:44px!important;min-height:44px!important;display:grid;place-items:center;padding:0!important;background:radial-gradient(circle,#343230 0 11px,#77736b 11px 12px,transparent 13px)!important;border:0!important;color:#fff!important;font-size:18px!important;line-height:1!important;z-index:2}
+#app #lab #unifiedPanel .studioStart{display:flex!important;flex-wrap:wrap;gap:6px!important;align-items:center;justify-content:center;padding:8px 0!important;background:var(--bg)!important;border:none!important}
+#app #lab #unifiedPanel.playing22 .studioStart{display:none!important}
+.summary12{flex:1 0 100%;text-align:center;font-size:13px;font-weight:650;color:var(--muted);overflow-wrap:anywhere}
+#app #lab #unifiedPanel #unifiedSettings #uFormatHint{display:block!important;margin:0!important;padding:6px 0 10px;font-size:13px}
+#app #lab #unifiedPanel #unifiedSettings .extras11:not([open])>:not(summary){display:none!important}
+#app #lab #unifiedPanel #unifiedSettings .extras11 summary{padding:12px 0;cursor:pointer}
+.notice12{position:fixed;z-index:10000;bottom:calc(95px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:95vw;white-space:nowrap;border:1px solid var(--line);background:var(--input);color:var(--text);box-shadow:0 6px 30px #0005;border-radius:14px;padding:10px 15px;font-size:14px}
+.notice12 button{margin-left:10px;color:var(--lime63);padding:5px 10px}
+.groupCards12{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.group12 details{margin:8px 0 14px}
+.group12 details>*:not(summary){width:100%}
+.choices12{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+html.offline12 .brand::after{content:'Offline';font-size:11px;color:var(--muted);margin-left:6px}
+#app .tourMonth button[aria-current=date]{outline:2px solid var(--lime63)!important;outline-offset:-3px;border-radius:12px}
+#app .nextEvent12,#app .bracketPlayer53.self53{color:var(--lime63)!important}
+#app .bracketMatch53.mine53{border-color:var(--lime63)!important}
+#app .dvFlight .flightBoard{cursor:pointer}
+html[data-font12=large] body #app :is(#modes,#unifiedSettings,#homePanel,#profile) :is(button,label,strong,select,summary):not(.go90,.copy90 strong){font-size:17px!important}
+@media(min-width:850px){
+ #app #lab #unifiedPanel:not(.playing22) #unifiedSettings .players11{grid-column:1;grid-row:1!important}
+ #app #lab #unifiedPanel:not(.playing22) #unifiedSettings .rules11{grid-column:1;grid-row:2}
+ #app #lab #unifiedPanel:not(.playing22) #unifiedSettings .format11{grid-column:2;grid-row:1/span 2}
+ #app #lab #unifiedPanel:not(.playing22) #unifiedSettings .extras11{grid-column:1/-1}
+}
+@media(max-width:849px){
+ html body #app #modes.cleanLibrary63 #gameLibrary .gameGrid63{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ html body #app #modes.cleanLibrary63 #gameLibrary .gameGrid63 .gameTile63{min-height:78px!important;padding:12px!important}
+ #app #lab #unifiedPanel:not(.playing22) #unifiedSettings{display:flex!important;flex-direction:column}
+ #app #lab #unifiedPanel #unifiedSettings>*{width:100%!important}
+}
+@media(prefers-reduced-motion:no-preference){button:active:not(:disabled){filter:brightness(1.16)}.goldDialog11[open],.setup95[open]{animation:open12 .15s ease-out}@keyframes open12{from{opacity:0;transform:translateY(8px)}}}
+html body #app #lab #unifiedSettings #uOutLabel .studioChips{display:none!important}
+html body #app #lab #unifiedSettings #uOutLabel #uOut{display:block!important;position:static!important;clip-path:none!important;opacity:1!important;pointer-events:auto!important;width:62%!important;height:41px!important;max-width:230px;padding:7px!important;font-size:14px!important}
+html body #app #lab #unifiedSettings #uBotLabel .step11 select{min-width:0!important;width:100%!important}
+#app #lab #unifiedSettings #uBotLabel .step11{grid-template-columns:38px minmax(0,1fr) 38px}
+html body #app #lab #unifiedPanel:not(.playing22) .presetGroup63{padding:14px 16px!important;background:var(--panel)!important}
+html body #app #lab #unifiedPanel:not(.playing22) .presetGroup63>summary{display:list-item!important;cursor:pointer}
+html:not(.light)[data-palette12=oled]{--bg:#000;--panel:#090909;--input:#151515;--line:#333}
+html:not(.light)[data-palette12=classic]{--bg:#0d141b;--panel:#15212b;--input:#223240;--line:#38495c;--lime63:#aed8ff;--yellow:#aed8ff}
+html:not(.light)[data-palette12=neon]{--bg:#07120d;--panel:#102019;--input:#183024;--line:#2c4737;--lime63:#c4f665;--yellow:#c4f665}
+html:not(.light)[data-palette12] body,html:not(.light)[data-palette12] body:has(#homePanel:not([hidden])){background:var(--bg)!important}
+html:not(.light)[data-palette12]:not([data-palette12=gold]) body #app :is(.primary,.hero90 .go90,#unifiedSettings .studioChips .selected){background:var(--lime63)!important;border-color:var(--lime63)!important;color:#111!important}
+html body #app #lab #unifiedSettings .studioSection #uOutLabel select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .panel10 .row10 strong{overflow-wrap:anywhere;text-align:right}
+html:not(.light) body #app #lab #unifiedPanel #uGame #quick29 button{background:var(--input)!important;color:var(--lime63)!important;border-color:var(--line)!important}
+html:not(.light) body #app #lab #unifiedPanel #uGame #uKeys {background:var(--line)!important;border-color:var(--line)!important}
+html:not(.light) body #app #lab #unifiedPanel #uGame #uKeys button{background:var(--panel)!important;border-color:var(--line)!important}
+#app #lab #unifiedPanel #uGame #uKeys button:active{filter:brightness(1.7)}
+html body #app #lab #unifiedPanel #unifiedSettings .format11 #sets12 input{appearance:none;display:inline-block;width:42px!important;min-width:42px!important;height:24px!important;min-height:24px!important;padding:0!important;border-radius:20px!important;background:var(--input);border:1px solid var(--line);margin:0;cursor:pointer}
+html body #app #lab #unifiedPanel #unifiedSettings .format11 #sets12 input:before{content:'';display:block;width:16px;height:16px;border-radius:50%;background:var(--muted);margin:3px}
+html body #app #lab #unifiedPanel #unifiedSettings .format11 #sets12 input:checked{background:var(--lime63)}
+html body #app #lab #unifiedPanel #unifiedSettings .format11 #sets12 input:checked:before{background:var(--bg);transform:translateX(18px)}

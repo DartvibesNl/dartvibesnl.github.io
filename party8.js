@@ -23,11 +23,11 @@ export function playParty(id,ctx){
    ({players,turn,round,score,rule,target,tiles,checked,king,streak,best}=x);pick.value=x.names;
    contenders=x.indices.map(i=>players[i]);
  };
- const session=miniSession(id,ctx,panel,area,read,restore,draw,()=>{setup();area.querySelector('button').click();});
+ const session=miniSession(id,ctx,panel,area,read,restore,draw,()=>{setup();area.querySelector('button.primary').click();});
  const finish=text=>{area.replaceChildren(element('h3',text));session.result(text,id==='king8'?best:id==='mystery8'?score:null);};
  function setup(){
   area.replaceChildren();message.textContent='';turn=score=0;round=1;
-  if(['king8','elimination8','lives8'].includes(id))area.append(element('p','Twee tot acht spelers, gescheiden door komma’s'),pick);
+  if(['king8','elimination8','lives8'].includes(id))area.append(element('p','2–8 spelers'),ctx.roster12?ctx.roster12(pick,8,','):pick);
   else pick.value='Speler 1, Speler 2';
   area.append(button('Start spel',()=>{
    const names=pick.value.split(',').map(n=>n.trim()).filter(Boolean);

@@ -259,18 +259,22 @@ export function createCareerUI(bridge){
   const move=n=>{calendarView.month=n;calendarView.day=1;render();};
   const prev=button('‹ Vorige maand',()=>move(month-1)),next=button('Volgende maand ›',()=>move(month+1));
   prev.disabled=month===1;next.disabled=month===12;
-  actions.append(prev,button('Mijn carrièredatum',()=>{calendarView={};render();}),next);
+  actions.append(prev,button('Vandaag',()=>{calendarView={};render();}),next);
   for(const name of ['Ma','Di','Wo','Do','Vr','Za','Zo'])grid.append(node('b',name));
   const offset=(new Date(year,month-1,1).getDay()+6)%7;
   for(let n=1;n<=new Date(year,month,0).getDate();n++){
    const date=month*100+n,items=events.filter(e=>tourDates[e.id]===date);
    const b=button(String(n),()=>{calendarView.day=n;render();});
    if(n===1)b.style.gridColumnStart=String(offset+1);
-   b.setAttribute('aria-pressed',String(day===n));
+   if(date===today)b.setAttribute('aria-current','date');b.setAttribute('aria-pressed',String(day===n));
    b.setAttribute('aria-label',[n,label,...items.map(e=>e.name)].join(' '));
    for(const e of items)b.append(node('small',e.name));
    grid.append(b);
   }
+  const upcoming=events.filter(e=>tourDates[e.id]>=today&&!s.completed.includes(e.id)).sort((a,b)=>tourDates[a.id]-tourDates[b.id])[0];
+  if(upcoming){const days=date=>Date.UTC(year,Math.floor(date/100)-1,date%100)/86400000;
+   const gap=days(tourDates[upcoming.id])-days(today);
+   panel.append(node('p',upcoming.name+' · '+(gap===0?'vandaag':gap===1?'morgen':'over '+gap+' dagen'),'nextEvent12'));}
   panel.append(actions,grid);body.append(panel);
   const selected=events.filter(e=>tourDates[e.id]===month*100+day);
   body.append(node('h3',day+' '+label),node('p',selected.length?selected.map(e=>e.name+(e.id==='exhibition'?' · optioneel, geen rankingpunten':'')).join(' · '):'Geen evenement gepland.'));
@@ -393,7 +397,7 @@ export function createCareerUI(bridge){
  }
  function bracketDiagram53(draw,names,active){
   const cols=columns53(draw),panel=node('section',null,'careerBracketPanel53');if(!cols.length){panel.append(node('p','Geen bracket beschikbaar.'));return panel;}
-  const heading=node('div',null,'bracketTop53');heading.append(node('h3',phaseLabel53(draw.key)),node('p','Groen = jouw route · ✓ = winnaar · — = nog onbekend','muted'));panel.append(heading);
+  const heading=node('div',null,'bracketTop53');heading.append(node('h3',phaseLabel53(draw.key)),node('p','Goud = jouw route · ✓ = winnaar · — = nog onbekend','muted'));panel.append(heading);
   const matches=cols[0].matches.filter(m=>m.a&&m.b);
   if(matches.length){
    const stage=node('details',null,'draw90'),pair=node('strong'),pos=node('small');let cursor=0;
@@ -412,7 +416,7 @@ export function createCareerUI(bridge){
     for(const id of [m.a,m.b]){const row=node('div',null,'bracketPlayer53'+(id==='P'?' self53':'')+(id&&m.winner===id?' winner53':'')+(id&&m.winner&&m.winner!==id?' loser53':'')+(!id?' pending53':''));row.append(node('span',id?(names[id]||id):'Nog te bepalen'),node('b',id&&m.winner===id?'✓':''));match.append(row);}
     if(m.score)match.append(node('small',(m.a==='P'||m.b==='P'?'Jij: ':'')+m.score,'bracketScore53'));cell.append(match);ladder.append(cell);}
    col.append(ladder);board.append(col);
-  }scroll.append(board);const zoom=select([['.75','75%'],['1','100%'],['1.25','125%']],'1');zoom.onchange=()=>{board.style.zoom=zoom.value;};panel.append(field('Zoom',zoom),button('Exporteer bracket',()=>{const a=node('a');const blob=new Blob([JSON.stringify({draw,names},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);a.href=url;a.download='dartvibes-bracket.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));if(active){const jump=button('Naar mijn wedstrijd ↓',()=>{const match=board.querySelector('.current53');if(!match)return;const m=match.getBoundingClientRect(),r=scroll.getBoundingClientRect();scroll.scrollLeft+=m.left-r.left-(scroll.clientWidth-m.width)/2;scroll.scrollTop+=m.top-r.top-(scroll.clientHeight-m.height)/2;},'bracketJump53');panel.append(jump);}panel.append(scroll);
+  }scroll.append(board);const zoom=select([['.75','75%'],['1','100%'],['1.25','125%']],'1');zoom.onchange=()=>{board.style.zoom=zoom.value;};panel.append(field('Zoom',zoom),button('Exporteer bracket',()=>{const a=node('a');const blob=new Blob([JSON.stringify({draw,names},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);a.href=url;a.download='dartvibes-bracket.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));if(active){const jump=button('Naar mijn wedstrijd ↓',()=>{const match=board.querySelector('.current53');if(!match)return;const m=match.getBoundingClientRect(),r=scroll.getBoundingClientRect();scroll.scrollLeft+=m.left-r.left-(scroll.clientWidth-m.width)/2;scroll.scrollTop+=m.top-r.top-(scroll.clientHeight-m.height)/2;},'bracketJump53');panel.append(jump);requestAnimationFrame(()=>{if(panel.isConnected&&panel.getClientRects().length)jump.click();});}panel.append(scroll);
   const last=cols.at(-1).matches[0];if(last?.winner)panel.append(node('div','🏆 '+(names[last.winner]||last.winner)+' · '+(draw.key.startsWith('night-')?'Winnaar speelavond':'Winnaar bracket'),'bracketChampion53'));
   return panel;
  }
