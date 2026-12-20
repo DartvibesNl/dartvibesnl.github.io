@@ -3545,6 +3545,7 @@ function statsCard40(g,i,el){
   if(i===0){const image=$30('img');image.className='avatar40';image.src=settings30.avatar40||'./icon192.png';image.alt='';name.prepend(image);}
   if(g.firstSets>1)legs.textContent=p.legWins+' / '+p.sets;
   if(g.input==='number'&&!p.bot&&g.active===i&&!g.done&&!g.legDone&&!g.paused&&!p.turn.length){const edit=button30(String(p.rest),()=>remainingDialog61(g,i),'remaining61');edit.title='Voer resterende score in';edit.setAttribute('aria-label','Resterende score invullen, nu '+p.rest);top.append(edit,legs);}else top.append(score,legs);
+  name.prepend(legs);legs.title=g.firstSets>1?'Legs / sets':'Gewonnen legs';
   const route=$30('div',undefined,'checkout40');
   const r=g.ruleOut==='double'&&(g.ruleIn!=='double'||p.opened)&&!g.legDone?
     (p.bot&&p.rest===50&&p.turn.length<2?(g.preferred10===20?['S10','D20']:['S18','D16']):checkoutRoute(p.rest,3-p.turn.length)):null;
@@ -4091,7 +4092,7 @@ const voiceLegacyStatus70=el63('p',undefined,'voiceStatus70'),voiceLegacy70=butt
 const autoTheme70=el63('input');autoTheme70.type='checkbox';autoTheme70.checked=!!settings30.autoTheme70;const mq70=matchMedia('(prefers-color-scheme: light)');function theme70(){if(autoTheme70.checked)document.documentElement.classList.toggle('light',mq70.matches);}autoTheme70.onchange=()=>{settings30.autoTheme70=autoTheme70.checked;save30();theme70();};mq70.addEventListener?.('change',theme70);lookPage63.append(label30('Automatisch licht/donker',autoTheme70));
 const left70=el63('input');left70.type='checkbox';left70.checked=!!settings30.left70;left70.onchange=()=>{settings30.left70=left70.checked;document.documentElement.classList.toggle('left70',left70.checked);save30();};playPage63.prepend(label30('Linkshandige indeling',left70));
 const old70=load30;load30=function(){old70();lang70.value=settings30.voiceLang70||'nl-NL';autoTheme70.checked=!!settings30.autoTheme70;left70.checked=!!settings30.left70;document.documentElement.classList.toggle('left70',left70.checked);theme70();};
-const updates70=el63('section',undefined,'studioSection');updates70.append(button30('Probleem melden',()=>{const d=dialog63('Probleem melden','Beschrijf de fout. Kopieer het verslag en deel het zelf.');const a=el63('textarea');a.placeholder='Wat ging er mis?';d.append(a,button30('Kopieer verslag',async()=>{try{await navigator.clipboard.writeText('DartVibesNL 12.0 | '+navigator.userAgent+' | '+a.value); }catch{a.value='DartVibesNL 12.0 | '+a.value;}},'primary'),button30('Sluiten',()=>d.close()));d.showModal();}));appPage63.prepend(updates70);
+const updates70=el63('section',undefined,'studioSection');updates70.append(button30('Probleem melden',()=>{const d=dialog63('Probleem melden','Beschrijf de fout. Kopieer het verslag en deel het zelf.');const a=el63('textarea');a.placeholder='Wat ging er mis?';d.append(a,button30('Kopieer verslag',async()=>{try{await navigator.clipboard.writeText('DartVibesNL 12.1 | '+navigator.userAgent+' | '+a.value); }catch{a.value='DartVibesNL 12.1 | '+a.value;}},'primary'),button30('Sluiten',()=>d.close()));d.showModal();}));appPage63.prepend(updates70);
 
 const homeExtras=document.createElement('details');
 homeExtras.className='homeMore';
@@ -4321,6 +4322,7 @@ function walk83(d,g){
   d.append(button);
 }
 function menu83(d,g){
+  d.append(button30($('uGame').classList.contains('focusOptions121')?'Focusmodus herstellen':'Meer wedstrijdopties',()=>{$('uGame').classList.toggle('focusOptions121');d.close();}));
   if(g.kind==='x01')d.append(button30('TV op dit apparaat',()=>tv87(d)),button30(stopTV90?'TV loskoppelen':'TV koppelen via QR',()=>share90(d)));
   if(g.kind!=='x01')return;
   const chart=el63('details');
@@ -4442,7 +4444,7 @@ function controls86(d,g){
    group.append(label30('Aanbevolen vak markeren',help));
  }
  if(g.kind==='x01'){
-   group.append(button30('Focusmodus wisselen',()=>$('uFocus').click()),button30('Speel opkomstmuziek',()=>void playWalk40()));
+   group.append(button30('Focusmodus wisselen',()=>{$('uGame').classList.toggle('focusOptions121');}),button30('Speel opkomstmuziek',()=>void playWalk40()));
    const camera=document.querySelector('#uNumeric .autoScore');
    if(camera){
      const toggle=el63('input');toggle.type='checkbox';toggle.checked=camera.open;
@@ -4676,7 +4678,7 @@ refresh87();
 $('statsNav').lastChild.textContent='Stats';
 const gear87=button30('⚙',()=>{
  const d=dialog63('Meer');
- for(const [title,id] of [['Profiel en instellingen','profileNav'],['Ontdekken','hubNav60'],['Wrapped','wrappedNav60'],['PDC Centre','pdcNav60'],['Tools','labNav']])d.append(button30(title,()=>{d.close();$(id).click();}));
+ for(const [title,id] of [['Carrière','careerNav52'],['Profiel en instellingen','profileNav'],['Ontdekken','hubNav60'],['Wrapped','wrappedNav60'],['PDC Centre','pdcNav60'],['Tools','labNav']])d.append(button30(title,()=>{d.close();$(id).click();}));
  d.append(button30('Back-up en installatie',()=>{d.close();$('profileNav').click();profileShow63(3);}),button30('Sluiten',()=>d.close()));d.showModal();
 },'gear87');
 gear87.setAttribute('aria-label','Meer en instellingen');
@@ -4976,7 +4978,7 @@ if(social90)identityPage63.append(social90);
 function paint90(){
  const t=tr23,who=nickname(),avg=history.some(x=>['501','301','solo','x01','pvp'].includes(x.mode)&&x.darts)?currentRecentAvg().toFixed(1):null;
  const hello=who?t('Hoi, ','Hey ')+who:t('Klaar om te gooien?','Ready to play?');
- intro101.replaceChildren(el63('small','GOLD EDITION 12.0'),el63('h1',hello));
+ intro101.replaceChildren(el63('small','GOLD EDITION 12.1'),el63('h1',hello));
  const start=button30(t('Speel 501','Play 501'),()=>openLibrary('501'),'go90');
  start.prepend(icon90('play'));actions90.replaceChildren(start);
  copy90.replaceChildren(el63('small',t('SNELSTART','QUICK PLAY')),el63('strong','501'),actions90);
@@ -5390,9 +5392,9 @@ setSwitch11.onchange=()=>{changed11('uSets',setSwitch11.checked?3:1);};
 const cfgSets11=configureU;configureU=function(){cfgSets11();const visible=$('uKind').value==='x01'&&$('uOpp').value!=='solo';setSwitch11.checked=Number($('uSets').value)>1;setsRow11.hidden=!visible;setLabel11.hidden=!visible||!setSwitch11.checked;setFormat11.hidden=setLabel11.hidden;};
 for(const id of ['uKind','uOpp','uFormat','uSets','uSetFormat63'])$(id).addEventListener('change',()=>configureU());
 configureU();
-const update11=button30('Nieuw in Gold Edition 12.0',()=>{
- const d=dialog63('Gold Edition 12.0');
- for(const line of ['Spelers kiezen en verwijderen via hun foto','Spelregels, legs en sets in één overzicht','Groepsspellen bij elkaar en een nieuwe vormanalyse','Nieuwe spraakopdrachten en instelbare pauze tussen legs'])d.append(el63('p',line));
+const update11=button30('Nieuw in Gold Edition 12.1',()=>{
+ const d=dialog63('Gold Edition 12.1');
+ for(const line of ['Vijf hoofdknoppen en een compact mobiel menu','Automatische focus tijdens wedstrijden en trainingen','Grotere scores met de legstand links van de naam','Rustige invoer, bestaande statistieken en instellingen bereikbaar via Opties'])d.append(el63('p',line));
  d.append(button30('Sluiten',()=>d.close(),'primary'));d.showModal();
 });
 appPage63.prepend(update11);
@@ -5604,3 +5606,61 @@ document.addEventListener('touchstart',e=>{
 document.addEventListener('touchend',e=>{
  const t=e.changedTouches[0];if(edge12&&t.clientX-edge12.clientX>90&&Math.abs(edge12.clientY-t.clientY)<40)$('labBack').click();edge12=null;
 },{passive:true});
+
+// 12.1 focus presentation only: match state, preferences and storage remain unchanged.
+const mainNav121=document.querySelector('.top nav');
+gear87.id='moreNav121';
+gear87.classList.add('nav');
+const moreIcon121=el63('span');moreIcon121.append(icon90('gear'));
+gear87.replaceChildren(moreIcon121,document.createTextNode(tr23('Meer','More')));
+mainNav121.append(gear87);
+$('careerNav52').classList.add('hiddenNav63');
+$('statsNav').lastChild.textContent=tr23('Statistieken','Stats');
+$('appLanguage').addEventListener('change',()=>{gear87.lastChild.textContent=tr23('Meer','More');$('statsNav').lastChild.textContent=tr23('Statistieken','Stats');});
+const previousMark121=markNav52;
+markNav52=function(id){
+ previousMark121(id);
+ const more=!['homeNav','trainNav','practiceNav52','statsNav'].includes(id);
+ gear87.classList.toggle('active',more);
+ if(more)gear87.setAttribute('aria-current','page');else gear87.removeAttribute('aria-current');
+};
+const focusPanels121=['uGame','gamePanel','extraActive','drillActive'].map($).filter(Boolean);
+let focused121=null;
+const focusHead121=new Map();
+for(const panel of focusPanels121.slice(1)){
+ const header=el63('div',undefined,'focusHeader121');
+ const title=el63('b','Training');
+ const menu=button30('Opties',()=>{
+   const expanded=panel.classList.toggle('focusOptions121');
+   menu.textContent=expanded?'Focusmodus':'Opties';
+   menu.setAttribute('aria-expanded',String(expanded));
+ });
+ menu.setAttribute('aria-expanded','false');
+ header.append(title,menu);panel.prepend(header);focusHead121.set(panel,{title,menu});
+}
+function focusUpdate121(){
+ const panel=focusPanels121.find(e=>e.getClientRects().length&&!e.closest('[hidden]'));
+ if(panel!==focused121){
+   if(focused121){
+    focused121.classList.remove('focusScreen121','focusOptions121');
+    const old=focusHead121.get(focused121);
+    if(old){old.menu.textContent='Opties';old.menu.setAttribute('aria-expanded','false');}
+   }
+   focused121=panel;
+   document.body.classList.toggle('focus121',!!panel);
+   if(panel){panel.classList.add('focusScreen121');panel.scrollTop=0;}
+ }
+ if(panel&&focusHead121.has(panel)){
+  const title=focusHead121.get(panel).title;
+  const name=panel.id==='gamePanel'?$('gameTitle').textContent:panel.id==='extraActive'?entry21(activeExtra)?.[1]:$('drillKind')?.selectedOptions[0]?.textContent;
+  if(name&&title.textContent!==name)title.textContent=name;
+ }
+}
+let focusFrame121=0;
+const focusObserver121=new MutationObserver(()=>{
+ if(!focusFrame121)focusFrame121=requestAnimationFrame(()=>{focusFrame121=0;focusUpdate121();});
+});
+for(const el of focusPanels121){
+ for(let parent=el;parent&&parent!==document.body;parent=parent.parentElement)focusObserver121.observe(parent,{attributes:true,attributeFilter:['hidden','class','style']});
+}
+focusUpdate121();

@@ -188,3 +188,103 @@ html body #app #lab #unifiedPanel #unifiedSettings .format11 #sets12 input{appea
 html body #app #lab #unifiedPanel #unifiedSettings .format11 #sets12 input:before{content:'';display:block;width:16px;height:16px;border-radius:50%;background:var(--muted);margin:3px}
 html body #app #lab #unifiedPanel #unifiedSettings .format11 #sets12 input:checked{background:var(--lime63)}
 html body #app #lab #unifiedPanel #unifiedSettings .format11 #sets12 input:checked:before{background:var(--bg);transform:translateX(18px)}
+
+/* 12.1 — five destinations, dedicated play surface. */
+html body #app .top nav .hiddenNav63,html body #app .top nav #profileNav,html body #app .top nav #moreMenu53{display:none!important}
+html body #app .top nav #moreNav121{display:flex!important;position:static!important;align-items:center;justify-content:center;flex-direction:column;gap:3px;width:auto!important;height:auto!important;min-height:44px;background:transparent!important;border:0!important;color:var(--muted)}
+html body #app .top nav #moreNav121.active{color:var(--lime63)!important}
+@media(max-width:767px){
+ html body #app .top nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;width:100%!important;left:0!important;right:0!important;bottom:0!important;padding:5px 2px calc(5px + env(safe-area-inset-bottom))!important;position:fixed!important;z-index:90}
+ html body #app .top nav .nav{font-size:clamp(10px,2.7vw,12px)!important;min-width:0!important;padding:4px 0!important;min-height:50px!important}
+}
+.focusHeader121{display:none}
+body.focus121 #app .top,body.focus121 footer{display:none!important}
+html body #app .focusScreen121:not([hidden]){position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;overflow:auto!important;overscroll-behavior:contain;background:var(--bg)!important;z-index:100!important;box-sizing:border-box!important;touch-action:manipulation;align-content:start!important}
+html body #app .focusScreen121 button:not([hidden]){min-height:44px;touch-action:manipulation}
+html body #app .focusScreen121 .focusHeader121{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1;min-height:44px;position:sticky;top:0;background:var(--bg);z-index:5}
+html body #app .focusScreen121 .focusHeader121 button{padding:8px 14px}
+html body #app .focusScreen121 .focusOptions121{overflow:auto}
+html body #app #uGame.focusScreen121 .name40{display:flex!important;align-items:center!important;gap:6px;min-width:0;font-size:clamp(13px,3vw,21px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #app #uGame.focusScreen121 .name40 .leg40{position:static!important;flex:none!important;min-width:24px;padding:4px!important;border-radius:6px;font-size:17px!important;color:var(--bg)!important;background:var(--lime63)!important;line-height:1.1}
+html body #app #uGame.focusScreen121 .scoreTop40{justify-content:flex-start!important}
+html body #app #uGame.focusScreen121 .scoreTop40 :is(strong,.remaining61){font-variant-numeric:tabular-nums;font-size:clamp(54px,12vw,110px)!important;line-height:1!important;letter-spacing:-.03em}
+html body #app #uGame.focusScreen121 #uScores{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body #app #uGame.focusScreen121 #uScores:has(>:only-child){grid-template-columns:minmax(0,1fr)!important}
+html body #app #uGame.focusScreen121:not(.focusOptions121) :is(.miniStats40,.strip10>b,#uRecentVisits,#uVisitChips,#quick29,#uLiveDetail,#momentumPanel,#matchMore26,.statsIcon40,#matchBack26,.lock51,#uHint,.advice86,#altRoutes23){display:none!important}
+html body #app #uGame.focusScreen121 .strip10{padding:0!important;min-height:25px!important;justify-content:flex-start!important}
+html body #app #uGame.focusScreen121 #matchBar26{min-height:44px!important;height:auto!important}
+html body #app #uGame.focusScreen121 #uPause{min-height:44px!important}
+html body #app #uGame.focusScreen121 #uKeys button{min-height:44px!important}
+html body #app #uGame.focusScreen121 #uNumeric .voiceEntry29{min-height:44px}
+html body #app #gamePanel.focusScreen121:not(.focusOptions121)>:is(.sectionhead,details,#legacyOptions25,#botIdentity,#challengeSettings,#randomSettings,#pvpSettings){display:none!important}
+html body #app #gamePanel.focusScreen121:not(.focusOptions121) :is(#quick,.visits64,.extraMetrics,.mobileRest64,#trainingLast62,.keypadWrap>summary){display:none!important}
+html body #app #gamePanel.focusScreen121 #keypad button{min-height:44px!important}
+html body #app #gamePanel.focusScreen121 .scoreboard strong{font-size:clamp(52px,12vw,100px)!important;font-variant-numeric:tabular-nums;line-height:1}
+html body #app :is(#extraActive,#drillActive).focusScreen121.focusOptions121{position:relative!important;inset:auto!important;height:auto!important;z-index:auto!important}
+body.focus121:has(:is(#extraActive,#drillActive).focusOptions121) #app .top{display:flex!important}
+@media(max-width:767px){
+ html body #app #uGame.focusScreen121 .avatar40{display:none}
+ html body #app #uGame.focusScreen121 .name40 .lead10{display:none}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;gap:5px!important;align-content:start!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121)>.matchSurface25{grid-column:1!important;grid-row:2!important;margin:0!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121)>.entrySurface25{grid-column:1!important;grid-row:3!important;margin:0!important;min-height:0!important}
+ html body #app #uGame.focusScreen121:not(.focusOptions121) #uNumeric{gap:4px!important;padding:0!important}
+ html body #app #uGame.focusScreen121:not(.focusOptions121) #uNumeric>label:not([id]){display:none!important}
+ html body #app #uGame.focusScreen121 #uScores .player40{padding:8px!important}
+ html body #app #uGame.focusScreen121 #uTurn{margin:4px 0!important;font-size:15px!important}
+}
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):not([hidden])>.sectionhead{display:none!important}
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25 .actions :is(#restart,.finish62){display:none!important}
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25 .actions{gap:4px!important;flex-wrap:nowrap!important;padding:0!important;min-height:44px!important;height:auto!important}
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25 .actions button{min-height:44px!important;margin:0!important}
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) :is(#score,#used,#keypad button,.enter25){height:clamp(44px,6.1dvh,68px)!important;min-height:44px!important}
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.focusHeader121{grid-row:1!important;order:-20!important}
+html body #app #training #gamePanel.focusScreen121.focusOptions121>.sectionhead{grid-row:4!important}
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25 .actions{border:0!important}
+@media(max-width:850px) and (orientation:portrait){
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):not([hidden]){grid-template-columns:1fr!important;grid-auto-rows:max-content!important;gap:4px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.matchSurface25{grid-row:2!important;grid-column:1!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.entrySurface25{grid-row:3!important;grid-column:1!important}
+}
+@media(max-height:700px) and (orientation:portrait){
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .scoreboard strong{font-size:48px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .scoreboard>div{padding:3px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #checkoutHelp{min-height:24px!important;padding:2px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #message{min-height:18px!important;margin:0!important;font-size:12px}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .line95{min-height:18px!important;font-size:12px}
+}
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25 .trainingEnd62{display:none!important}
+/* Avoid cramped rows and keep the main entry controls visible on compact devices. */
+html body #app #lab #unifiedPanel #uGame.focusScreen121 #uNumeric #uKeys{grid-template-rows:repeat(4,clamp(44px,7dvh,76px))!important}
+html body #app #lab #unifiedPanel #uGame.focusScreen121 #uNumeric #uKeys button{height:100%!important;min-height:44px!important;font-size:clamp(21px,4dvh,34px)!important}
+html body #app #lab #unifiedPanel #uGame.focusScreen121 :is(#uBust,#uSubmitTotal,#uUndo,#voiceScore29,#cricketRings24 button,#cricketNumbers24 button){min-height:44px!important;height:auto!important}
+html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121) .visits64{display:none!important}
+html body #app #lab #unifiedPanel #uGame.focusScreen121:not([data-mode=x01]) #uHint:not(:empty){display:block!important}
+html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121) .cricketStudio .closedNumber>*{text-decoration:line-through 2px #000;position:relative}
+html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121) .cricketStudio .closedNumber>*:after{content:'';position:absolute;top:50%;height:2px;left:0;right:0;background:#000}
+html body #app :is(#extraActive,#drillActive).focusScreen121:not(.focusOptions121) :is(#extraScore,#drillScoreCards25):has(>:only-child){grid-template-columns:1fr!important}
+html body #app #lab :is(#extraActive,#drillActive).focusScreen121:not(.focusOptions121){gap:6px!important}
+html body #app #lab :is(#extraActive,#drillActive).focusScreen121:not(.focusOptions121)>:is(h2,h3,p){margin:4px 0!important}
+html body #app #lab :is(#extraActive,#drillActive).focusScreen121 .entrySurface25 button{min-height:44px!important}
+@media(max-width:767px){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket]:not(.focusOptions121){display:flex!important;flex-direction:column!important;gap:4px!important;align-items:stretch!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket]:not(.focusOptions121)>.matchSurface25{flex:0 0 auto!important;padding:4px!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket]:not(.focusOptions121) #uMarks{max-height:clamp(125px,25dvh,220px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket]:not(.focusOptions121)>.entrySurface25{flex:1 0 auto!important;padding:4px!important;min-height:0!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket]:not(.focusOptions121) #uScores .player40 .scoreTop40 :is(strong,.remaining61){font-size:clamp(32px,6dvh,50px)!important}
+}
+@media(max-height:700px) and (orientation:portrait){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121 #uNumeric #uKeys{grid-template-rows:repeat(4,44px)!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .metrics{padding:0!important;margin:0!important;gap:2px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .metrics>div{padding:3px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #turnForm{gap:1px!important;padding:0!important}
+}
+html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121) #uNumeric .mobileRest64{display:none!important}
+html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121) .visitHold64{display:none!important}
+html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121) .visitHold64:not(:only-child){display:none!important}
+@media(min-width:768px){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket]:not(.focusOptions121) #uMarks{max-height:calc(100dvh - 245px);overflow-y:auto;overscroll-behavior:contain}
+}
+@media(max-width:767px) and (min-height:701px){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121) #uNumeric #uKeys{grid-template-rows:repeat(4,clamp(44px,8.5dvh,80px))!important}
+}
