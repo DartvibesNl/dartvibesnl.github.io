@@ -357,3 +357,13 @@ dialog.cleanMore122 button.row122{display:grid!important;grid-template-columns:2
 dialog.cleanMore122 button.row122:not(:last-child){border-bottom:1px solid var(--line)!important}
 dialog.cleanMore122 .row122 strong{font-size:14px}
 dialog.cleanMore122 .icon122,dialog.cleanMore122 .arrow122{color:var(--muted)}
+/* Live visual polish: keep resumed games compact and restore setup back navigation. */
+html body #app #lab:has(#unifiedPanel:not([hidden]):not(.playing22)) #labBack{display:inline-flex!important;align-items:center;min-height:44px;padding:8px 12px!important;font-size:13px!important}
+html body #app #homePanel .clean122 .resume87 article{min-height:0!important;grid-auto-rows:min-content!important;gap:4px!important}
+html body #app #homePanel .clean122 .resume87 article>.actions{margin:5px 0 0!important;padding:4px 0 0!important;min-height:0!important;border:0!important;gap:6px!important}
+html body #app #homePanel .clean122 .resume87 article>span{font-size:13px!important;color:var(--muted)!important}
+@media(min-width:650px){
+ html body #app #homePanel .clean122 .resume87 article{grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important}
+ html body #app #homePanel .clean122 .resume87 article>:is(small,strong,span){grid-column:1!important;line-height:1.35}
+ html body #app #homePanel .clean122 .resume87 article>.actions{grid-column:2!important;grid-row:1/span 3!important;margin:0!important;padding:0!important;align-self:center!important}
+}
