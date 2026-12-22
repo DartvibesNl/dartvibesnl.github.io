@@ -39,7 +39,7 @@ function visitSequence(leg,visits){
   }
   return points===leg.points&&darts===leg.darts?rows:null;
 }
-export function calculateStatistics(snapshot,profileId){
+export function comparableLegs(snapshot,profileId){
   if(!validId(profileId))throw Error('Kies een profiel.');
   const rawLegs=(snapshot?.legs??[]).filter(l=>l?.profileId===profileId);
   const legs=unique(rawLegs).filter(l=>eligible(l)&&validLeg(l));
@@ -52,10 +52,14 @@ export function calculateStatistics(snapshot,profileId){
     if(!visitsByLeg.has(v.legId))visitsByLeg.set(v.legId,[]);
     visitsByLeg.get(v.legId).push(v);
   }
+  return {rawLegs,legs:legs.map(leg=>({leg,sequence:tainted.has(leg.id)?null:visitSequence(leg,visitsByLeg.get(leg.id)??[])}))};
+}
+export function calculateStatistics(snapshot,profileId){
+  const {rawLegs,legs}=comparableLegs(snapshot,profileId);
   let points=0,darts=0,wins=0,knownOutcomes=0,bestLeg=null,highestFinish=null;
   let doubleAttempts=0,doubleHits=0,doubleLegs=0,firstNinePoints=0,firstNineLegs=0,completeLegs=0,visitCount=0,maxes=0;
   const distribution={'0–59':0,'60–99':0,'100–139':0,'140–179':0,'180':0};
-  for(const l of legs){
+  for(const {leg:l,sequence} of legs){
     points+=l.points;darts+=l.darts;
     if(typeof l.win==='boolean'){knownOutcomes++;if(l.win)wins++;}
     if(l.win===true){
@@ -65,7 +69,6 @@ export function calculateStatistics(snapshot,profileId){
     if(integer(l.doubleAttempts,1)&&l.doubleAttempts<=l.darts&&integer(l.doubleHits)&&l.doubleHits<=l.doubleAttempts){
       doubleLegs++;doubleAttempts+=l.doubleAttempts;doubleHits+=l.doubleHits;
     }
-    const sequence=tainted.has(l.id)?null:visitSequence(l,visitsByLeg.get(l.id)??[]);
     if(!sequence)continue;
     completeLegs++;
     let openingDarts=0,openingPoints=0;

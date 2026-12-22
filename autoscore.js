@@ -10,11 +10,14 @@ export function readHit(point, bull, top) {
     (r>16 && r*Math.sin((0.5-Math.abs(a*10/Math.PI-Math.round(a*10/Math.PI)))*Math.PI/10)<2);
   return {label: ['S','D','T'].includes(ring)?ring+n:ring,value,wire};
 }
-export function installCamera({input, activeKey, submit, speak, canBook}) {
+export function installCamera({input, activeKey, submit, speak, canBook, onCapture}) {
   const panel=document.createElement('details');
   panel.className='autoScore';
   panel.innerHTML='<summary>📷 AutoScore BETA</summary><div class="cameraControls"><button data-act="start">Camera starten</button><button data-act="stop">Stop</button><label>Punt wijst in beeld <select><option value="down">omlaag</option><option value="up">omhoog</option><option value="left">links</option><option value="right">rechts</option></select></label></div><canvas width="360" height="270" hidden></canvas><p role="status">Zet de camera stil en recht voor het bord.</p><div class="cameraControls"><button data-act="base">Leeg bord vastleggen</button><button data-act="detect">Detecteer pijl</button><button data-act="miss">Mis / bounce-out</button></div><div class="hitList"></div><label><input type="checkbox"> Score invullen bij het pakken van de pijlen</label><button data-act="apply">Score overnemen</button><button data-act="photo" hidden>Bewaar bordfoto</button>';
   input.closest('.voiceEntry29').after(panel);
+  if(typeof onCapture==='function'){
+    const button=document.createElement('button');button.type='button';button.dataset.act='capture13';button.textContent='Bevestig camera-waarnemingen';panel.append(button);
+  }
   const view=panel.querySelector('canvas'), screen=view.getContext('2d'), camera=document.createElement('video');
   camera.muted=true;camera.playsInline=true;
   const sample=document.createElement('canvas'), ctx=sample.getContext('2d',{willReadFrequently:true});
@@ -34,7 +37,7 @@ export function installCamera({input, activeKey, submit, speak, canBook}) {
       select.onchange=()=>{
         if(key!==activeKey())return;
         const l=select.value;
-        Object.assign(h,{label:l,wire:false,value:l==='Mis'?0:l==='Bull'?50:l==='25'?25:Number(l.slice(1))*(l[0]==='T'?3:l[0]==='D'?2:1)});
+        Object.assign(h,{label:l,wire:false,corrected:true,value:l==='Mis'?0:l==='Bull'?50:l==='25'?25:Number(l.slice(1))*(l[0]==='T'?3:l[0]==='D'?2:1)});
         update(true);
       };
       row.append(select);
@@ -111,6 +114,11 @@ export function installCamera({input, activeKey, submit, speak, canBook}) {
   panel.onclick=async e=>{
     const act=e.target.dataset.act;if(!act)return;
     if(act==='stop'){stop();return;}
+    if(act==='capture13'&&typeof onCapture==='function'){
+      if(!bull||!top||!hits.length||key!==activeKey()){say('Geen geldige waarnemingen voor deze beurt.');return;}
+      try{say(onCapture({hits:hits.map(h=>({...h})),bull:{...bull},top:{...top},key})||'Waarnemingen opgeslagen.');}catch(err){say(err.message||'Opslaan mislukt.');}
+      return;
+    }
     if(act==='photo'&&pending){const a=document.createElement('a');a.href=pending;a.download='DartVibesNL-beurt.png';a.click();return;}
     if(act==='start'){
       stop();const token=epoch;
@@ -129,3 +137,4 @@ export function installCamera({input, activeKey, submit, speak, canBook}) {
   };
   panel.ontoggle=()=>{if(!panel.open)stop();};window.addEventListener('pagehide',stop);
 }
+

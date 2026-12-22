@@ -67,6 +67,31 @@ try{
   await page.goto(statsUrl);await page.getByText('Schaduwkopie geladen:',{exact:false}).waitFor();
   assert.equal(await page.locator('#metrics div').filter({hasText:'501-gemiddelde'}).locator('dd').textContent(),'—');
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),JSON.stringify(sample));
+  // Test all new views with synthetic data; never request a physical camera.
+  await page.evaluate(async()=>{
+    const {createCareer}=await import('/career-engine.js');
+    const {cameraKey,confirmedCapture}=await import('/src/analysis/camera.js');
+    const date=new Date().toLocaleDateString('nl-NL');
+    localStorage.setItem('dartvibesnl-history',JSON.stringify([{id:'one',mode:'501',points:501,darts:21,win:true,finish:40,date}]));
+    const career=createCareer({name:'Test',country:'Nederland',min:40,max:50,start:501});
+    localStorage.setItem('dartvibesnl-career50-v1',JSON.stringify(career));
+    const cap=confirmedCapture([{label:'T20',point:{x:100,y:52}}],{x:100,y:100},{x:100,y:20},'camera-demo');
+    localStorage.setItem(cameraKey('default'),JSON.stringify([cap]));
+  });
+  await page.goto(url);await page.getByText('Klaar. Maak eerst').waitFor();
+  await page.locator('#snapshot').click();await page.getByText('Schaduwkopie opgeslagen.',{exact:false}).waitFor();
+  await page.goto(statsUrl);await page.getByText('Schaduwkopie geladen:',{exact:false}).waitFor();
+  await page.locator('#period').selectOption('7');assert.ok((await page.locator('#compare').textContent()).includes('Vorige periode'));
+  await page.locator('#goal').selectOption('doubles');assert.ok((await page.locator('#coachplan').textContent()).includes('dubbels'));
+  assert.equal(await page.locator('#heatmap svg').count(),1);
+  assert.ok((await page.locator('#careerdata').textContent()).includes('201'));
+  const careerBefore=await page.evaluate(()=>localStorage.getItem('dartvibesnl-career50-v1'));
+  await page.locator('#event').selectOption('ukopen');await page.locator('#simulate').click();
+  assert.ok((await page.locator('#simulation').textContent()).includes('digitale proef'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-career50-v1')),careerBefore);
+  await page.goto(statsUrl.replace('statistics.html','camera-lab.html'));await page.getByText('Klaar voor camera-opname.').waitFor();
+  assert.equal(await page.locator('[data-act=capture13]').count(),1);
+  for(const width of [320,360,430,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'camera overflow '+width);}
   assert.deepEqual(errors,[]);
   console.log('PASS: echte IndexedDB migratie, herhaling, transaction rollback, export, import, herstel, reload, originele opslag zeven viewports, statistieken en lege statistieken na herstel.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
