@@ -2,7 +2,7 @@ export const standardHalf=[20,19,'D',18,17,'T',16,15,'Bull'];
 export const extraHalf=['same','different','exact'];
 const order=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 export function dartPoints(hit){return hit==='Bull'?50:hit==='25'?25:hit==='Mis'?0:Number(hit.slice(1))*({S:1,D:2,T:3}[hit[0]]||0);}
-export function dartColor(hit){if(hit==='Bull')return 'red';if(hit==='25')return 'green';if(hit==='Mis')return null;const i=order.indexOf(Number(hit.slice(1)));if(i<0)return null;return hit[0]==='S'?(i%2?'white':'black'):(i%2?'green':'red');}
+export function dartColor(hit){if(typeof hit!=='string')return null;if(hit==='Bull')return 'red';if(hit==='25')return 'green';if(hit==='Mis')return null;const i=order.indexOf(Number(hit.slice(1)));if(i<0)return null;return hit[0]==='S'?(i%2?'white':'black'):(i%2?'green':'red');}
 export function halfTargets(g){return Array.isArray(g.halfRounds123)&&g.halfRounds123.length?g.halfRounds123:standardHalf;}
 export function halfResult(target,hits){const total=hits.reduce((s,h)=>s+dartPoints(h),0),colors=hits.map(dartColor),all=hits.length===3&&colors.every(Boolean);
  if(target==='same'||target==='different')return all&&new Set(colors).size===(target==='same'?1:3)?total:0;
