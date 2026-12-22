@@ -98,7 +98,7 @@ try{
   await page.locator('#dv13Performance').waitFor({state:'attached'});
   await page.locator('#statsNav').click();
   await page.locator('#dv13Performance').waitFor({state:'visible'});
-  await page.getByText('71,57',{exact:true}).first().waitFor();
+  await page.locator('#dv13Performance').getByText('71,57',{exact:true}).waitFor();
   await page.locator('#dv13Period').selectOption('7');
   await page.locator('#dv13Performance').getByRole('button',{name:'Personal Coach'}).click();
   await page.locator('#dv13Coach').waitFor({state:'visible'});
