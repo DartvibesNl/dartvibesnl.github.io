@@ -16,7 +16,7 @@ concurrency:
 jobs:
   verify:
     if: github.ref == 'refs/heads/dev/13.0-alpha1-data-foundation'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
