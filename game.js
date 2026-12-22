@@ -1,3 +1,4 @@
+import {standardHalf,extraHalf,dartPoints,dartColor,halfTargets,halfResult,halfLabel,halfAim} from './input123.js';
 import {breakdown10,table10,pressure10} from './arena10.js';
 import {decathlon} from './mini86.js';
 import {landing} from './flight.js';
@@ -1044,8 +1045,8 @@ $('fullscreenBtn').addEventListener('click',async()=>{
   const game=$('gamePanel');
   if(document.fullscreenElement){await document.exitFullscreen().catch(()=>{});return;}
   if(game.classList.contains('expanded')){game.classList.remove('expanded');$('fullscreenBtn').textContent='⛶ Fullscreen';return;}
-  try{if(!game.requestFullscreen)throw Error('unsupported');await game.requestFullscreen();game.scrollTop=0;}
-  catch{game.classList.add('expanded');game.scrollTop=0;$('fullscreenBtn').textContent='× Sluiten';}
+  try{if(!document.documentElement.requestFullscreen)throw Error('unsupported');await document.documentElement.requestFullscreen();game.scrollTop=0;}
+  catch{game.classList.add('focusScreen121');game.scrollTop=0;$('fullscreenBtn').textContent='⛶ Fullscreen';}
 });
 document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'× Sluiten':'⛶ Fullscreen';});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gamePanel').classList.remove('expanded');if(!document.fullscreenElement)$('fullscreenBtn').textContent='⛶ Fullscreen';}});
@@ -1661,29 +1662,29 @@ $('leagueStart').onclick=()=>{let l=v2.career.league||(v2.career.league={played:
 $('survivalStart').onclick=()=>beginSpecial('survival',Math.min(105,30+5*(v2.career.survival?.run||0)));
 function loadExtra(){const d=readLocal(storageKey()+'-extra21',null);if(d&&Array.isArray(d.results))ext={...ext,...d};for(let n=1;n<=15;n++)$('extraLevel').add(new Option('Level '+n+' · '+(5+5*n)+'% doelkans',String(n)));$('extraLevel').value='5';configureExtra();}
 function saveExtra(){writeLocal(storageKey()+'-extra21',ext);}
-const soloGames=['jdc','hundred','halfeit','trouble','setup'],xGames=['doublein','masterout','handicap'],cricketGames=['cricket','tactics'];
+const soloGames=['jdc','hundred','trouble','setup'],xGames=['doublein','masterout','handicap'],cricketGames=['cricket','tactics'];
 const extraSvg=makeBoard(extraThrow);$('extraBoard').append(extraSvg);
 function configureExtra(){
-  const g=entry21(activeExtra);$('extraTitle').textContent=g[1];$('extraRules').textContent=g[3];
-  $('extraOpponentLabel').hidden=soloGames.includes(activeExtra)||activeExtra==='killer';$('extraNamesLabel').hidden=soloGames.includes(activeExtra)&&activeExtra!=='halfeit';
+  const g=entry21(activeExtra);if($('halfConfig123'))$('halfConfig123').hidden=activeExtra!=='halfeit';$('extraTitle').textContent=g[1];$('extraRules').textContent=g[3];
+  $('extraOpponentLabel').hidden=soloGames.includes(activeExtra)||activeExtra==='killer'||activeExtra==='halfeit';$('extraNamesLabel').hidden=soloGames.includes(activeExtra)&&activeExtra!=='halfeit';
   const group=['killer','halfeit','shanghai'].includes(activeExtra);
   $('extraNames').maxLength=group?200:120;
   $('extraNamesLabel').firstChild.textContent=group?'Maximaal 8 spelers, één per regel'+(activeExtra==='halfeit'?' · leeg voor solo':''):'Spelers (bijnamen, één per regel)';
 
-  $('handicapSettings').hidden=activeExtra!=='handicap';$('extraLevelLabel').hidden=soloGames.includes(activeExtra)||activeExtra==='killer'||$('extraOpponent').value==='local';renderExtra();
+  $('handicapSettings').hidden=activeExtra!=='handicap';$('extraLevelLabel').hidden=soloGames.includes(activeExtra)||activeExtra==='killer'||(activeExtra==='halfeit'?!$('halfBot123')?.checked:$('extraOpponent').value==='local');renderExtra();
 }
 $('extraOpponent').onchange=configureExtra;
 $('extraStart').onclick=()=>{
-  const kind=activeExtra,solo=soloGames.includes(kind),killer=kind==='killer',bot=!solo&&!killer&&$('extraOpponent').value==='bot';
+  const kind=activeExtra,solo=soloGames.includes(kind),killer=kind==='killer',bot=kind==='halfeit'?!!$('halfBot123')?.checked:!solo&&!killer&&$('extraOpponent').value==='bot';
   let names=$('extraNames').value.split(/\r?\n/).map(x=>x.trim().slice(0,24)).filter(Boolean);
-  if(kind==='halfeit')names=names.length?names.slice(0,8):[nickname()||'Jij'];
+  if(kind==='halfeit')names=bot?[names[0]||nickname()||'Jij',prefs.botName]:names.length?names.slice(0,8):[nickname()||'Jij'];
   else if(killer||kind==='shanghai'&&!bot)names=names.length>=2?names.slice(0,8):[names[0]||'Speler 1','Speler 2'];
   else names=solo?[nickname()||'Jij']:[names[0]||nickname()||'Jij',bot?prefs.botName:names[1]||'Vriend'];
   const targets=cricketGames.includes(kind)?[...Array.from({length:kind==='cricket'?6:11},(_,i)=>20-i),'Bull']:[];
   const weak=Array.from({length:20},(_,i)=>'D'+(i+1)).sort((a,b)=>{const x=ext.double[a],y=ext.double[b];return (x?.attempts?x.hits/x.attempts:0)-(y?.attempts?y.hits/y.attempts:0);}).slice(0,5);
   const score=id=>Math.max(101,Math.min(701,Math.round(Number($(id).value)||501)));
   const players=names.map((name,i)=>({name,score:kind==='halfeit'?40:kind==='handicap'?score(i?'handicapOther':'handicapOwn'):kind==='doublein'?201:kind==='masterout'?301:0,darts:0,hits:0,marks:{},opened:kind!=='doublein',lives:3,killer:false,num:20-(i*3)%20,turn:[],roundScore:0,turnStart:0,openedStart:kind!=='doublein'}));
-  ext.game={id:newId(),kind,bot,level:Number($('extraLevel').value),players,active:0,round:0,targets,weak,done:false,winner:null,botTurn:[],last:[],status:'',setupDouble:prefs.first||'D20',setupLeft:setupTarget28(prefs.first||'D20',0),setupHits:0,setupDarts:0};extraUndo=[];saveExtra();renderExtra();
+  ext.game={id:newId(),kind,bot,...(kind==='halfeit'?{halfRounds123:[...standardHalf,...extraHalf].filter(t=>$('halfRound123'+t)?.checked!==false)}:{}),level:Number($('extraLevel').value),players,active:0,round:0,targets,weak,done:false,winner:null,botTurn:[],last:[],status:'',setupDouble:prefs.first||'D20',setupLeft:setupTarget28(prefs.first||'D20',0),setupHits:0,setupDarts:0};extraUndo=[];saveExtra();renderExtra();
 };
 function face(hit){return hit==='Bull'||hit==='25'?'Bull':hit==='Mis'?null:Number(hit.slice(1));}
 function rings(hit){return hit==='Bull'?2:hit==='25'?1:hit==='Mis'?0:hit[0]==='T'?3:hit[0]==='D'?2:1;}
@@ -1691,7 +1692,7 @@ function jdcTarget(darts){return darts<18?{type:'number',n:10+Math.floor(darts/3
 function extraTarget(g,p){
   if(g.kind==='jdc')return jdcTarget(p.darts).n;
   if(g.kind==='hundred')return '20';
-  if(g.kind==='halfeit')return [20,19,'Dubbel',18,17,'Triple',16,15,'Bull'][g.round]||'—';
+  if(g.kind==='halfeit')return halfLabel(halfTargets(g)[g.round])||'—';
   if(g.kind==='trouble')return g.weak[Math.floor(p.darts/3)]||'—';
   if(g.kind==='setup')return 'Laat '+(g.setupDouble||prefs.first||'D20')+' over · rest '+g.setupLeft;
   if(g.kind==='killer')return p.killer?'Raak een dubbel van de tegenstander':'Raak je eigen D'+p.num;
@@ -1748,8 +1749,8 @@ function applyExtraHit(g,hit){
     const wanted=hitValue(g.setupDouble||prefs.first||'D20');g.setupLeft-=value;g.setupDarts++;
     if(g.setupLeft<=wanted||g.setupDarts===2){if(g.setupLeft===wanted){p.score++;g.setupHits++;}g.round++;g.setupDarts=0;p.turn=[];if(g.round>=10)endExtra(g,null);else g.setupLeft=setupTarget28(g.setupDouble||prefs.first||'D20',g.round);}
   }else if(k==='halfeit'){
-    const target=[20,19,'D',18,17,'T',16,15,'Bull'][g.round],valid=typeof target==='number'?n===target:target==='Bull'?n==='Bull':hit.startsWith(target);
-    if(valid)p.roundScore+=value;if(p.turn.length===3){p.score=p.roundScore?p.score+p.roundScore:Math.floor(p.score/2);advanceExtra(g);if(g.round>=9)rank83(g);}
+    const target=halfTargets(g)[g.round];
+    p.roundScore=halfResult(target,p.turn);if(p.turn.length===3){const gained=p.roundScore;const old=p.score;p.score=gained?p.score+gained:Math.floor(p.score/2);(p.halfHistory123??=[]).push({target,gained,score:p.score,hits:p.turn.slice()});advanceExtra(g);g.status=gained?'+'+gained:'Gehalveerd: '+old+' → '+p.score;if(g.round>=halfTargets(g).length)rank83(g);}
   }else if(k==='shanghai'){
     const target=g.round+1;if(n===target)p.score+=value;if(['S','D','T'].every(b=>p.turn.includes(b+target)))endExtra(g,g.active);
     else if(p.turn.length===3){advanceExtra(g);if(g.round>=7)rank83(g);}
@@ -1772,19 +1773,23 @@ function botExtraTarget(g){
   const p=g.players[1],other=g.players[0];
   if(cricketGames.includes(g.kind))return cricketAim23(g.targets,p,other);
   if(g.kind==='shanghai')return 'T'+(g.round+1);
+  if(g.kind==='halfeit')return halfAim(halfTargets(g)[g.round],p.turn);
   if(!p.opened)return 'D20';return normalizeHit(checkoutRoute(p.score,3-p.turn.length)?.[0]||(p.score<=62&&p.score%2?'1':'T20'));
 }
 function extraThrow(hit){
   const g=ext.game;if(!g||g.done||g.kind!==activeExtra||g.bot&&g.active===1)return;
   extraUndo.push({game:JSON.parse(JSON.stringify(g)),double:JSON.parse(JSON.stringify(ext.double)),heat:lab.heat.length,botHeat:v2.botHeat.length});if(extraUndo.length>120)extraUndo.shift();
   lab.heat.push(hit);applyExtraHit(g,hit);
+  finishExtraEntry123(g);
+}
+function finishExtraEntry123(g){
   if(g.bot&&!g.done&&g.active===1){
     const hits=[],frames=[],p=g.players[1];
     for(let i=0;i<3&&!g.done&&g.active===1;i++){
       const aim=botExtraTarget(g),h=simulateHit(aim,(5+5*g.level)/100),before=p.score;
       hits.push(h);applyExtraHit(g,h);frames.push({hit:h,aim,before,after:p.score});
     }
-    g.botTurn=hits;rememberBot(hits);showFlight(frames,p.name,15+5*g.level,()=>ext.game===g&&g.botTurn===hits,()=>{},$('extraActive'));
+    g.botTurn=hits;rememberBot(hits);showFlight(frames,p.name,15+5*g.level,()=>ext.game===g&&g.botTurn===hits,()=>{if(ext.game===g)queueMicrotask(()=>renderExtra());},$('extraActive'));
   }
   lab.heat=lab.heat.slice(-20000);saveLab();saveExtra();renderExtra();
 }
@@ -1797,7 +1802,7 @@ function renderExtra(){
   const p=g.players[g.active],box=$('extraScore');box.replaceChildren();
   g.players.forEach((player,i)=>{const el=document.createElement('div'),label=document.createElement('small'),score=document.createElement('strong'),sub=document.createElement('span');label.textContent=player.name;score.textContent=g.kind==='killer'?player.lives:player.score;sub.textContent=player.darts+' darts'+(g.kind==='killer'?' · D'+player.num+(player.killer?' · Killer':''):'');el.classList.toggle('activeExtraPlayer',i===g.active&&!g.done);el.append(label,score,sub);box.append(el);});
   $('extraTarget').textContent=g.done?'Afgerond':p.name+' · '+extraTarget(g,p);
-  $('extraProgress').textContent=g.kind==='hundred'?'S20 '+(p.marks.S20||0)+' · D20 '+(p.marks.D20||0)+' · T20 '+(p.marks.T20||0)+' · anders '+(p.darts-p.hits):g.kind==='setup'?g.round+'/10 · '+g.setupHits+' gelukt':g.kind==='jdc'?p.darts+'/57 darts':g.kind==='trouble'?p.darts+'/15 darts':g.kind==='halfeit'?Math.min(9,g.round+1)+'/9 doelen':g.kind==='shanghai'?'Ronde '+Math.min(7,g.round+1)+'/7':'';
+  $('extraProgress').textContent=g.kind==='hundred'?'S20 '+(p.marks.S20||0)+' · D20 '+(p.marks.D20||0)+' · T20 '+(p.marks.T20||0)+' · anders '+(p.darts-p.hits):g.kind==='setup'?g.round+'/10 · '+g.setupHits+' gelukt':g.kind==='jdc'?p.darts+'/57 darts':g.kind==='trouble'?p.darts+'/15 darts':g.kind==='halfeit'?Math.min(halfTargets(g).length,g.round+1)+'/'+halfTargets(g).length+' doelen':g.kind==='shanghai'?'Ronde '+Math.min(7,g.round+1)+'/7':'';
   $('extraStatus').textContent=g.status||g.last.join(' · ');const marks=$('extraMarks');marks.replaceChildren();
   if(cricketGames.includes(g.kind)){const table=document.createElement('table');table.className='cricketTable';for(const target of g.targets){const row=document.createElement('tr');for(const value of [target,...g.players.map(p=>'●'.repeat(p.marks[target]||0)+'○'.repeat(3-(p.marks[target]||0)))]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}table.append(row);}marks.append(table);}
   renderExtraPad25(g);markBoard(extraSvg,g.last||[]);extra86(g,p);$('extraMiss').disabled=g.done;$('extraUndo').disabled=!extraUndo.length;$('extraBotPanel').hidden=!g.bot;if(g.bot)renderMinis('extraBotBoards',g.botTurn||[]);
@@ -2157,6 +2162,7 @@ function runUBot(){
     flight91.delete(g);
     speak();
     if(visit.require&&!g.paused)requireU23(g);
+    if(g.kind==='cricket'&&coach22.match===g)queueMicrotask(()=>renderU());
   },$('uGame'));
 }
 function uManual(hit,bounce=false){
@@ -2200,7 +2206,7 @@ function renderU(){
   for(const id of ['uMiss','uBounce','uEnterHit'])$(id).disabled=g.paused||g.legDone;
   $('uTime').textContent=Math.floor(uElapsed(g)/60000)+' min actief';renderMomentum22(g);renderQualityU23(g);
 }
-document.addEventListener('keydown',e=>{if(document.querySelector('.dvFlight[open]')||$('unifiedPanel').hidden||$('lab').hidden||$('uGame').hidden||e.target.matches('input,select,textarea,button'))return;if(e.key==='m'||e.key==='M'){e.preventDefault();uManual('Mis');}if(e.key==='Enter'&&coach22.match?.input==='buttons'){e.preventDefault();uManual(uVal('uHit'));}});
+document.addEventListener('keydown',e=>{if(coach22.match?.kind==='cricket'&&coach22.match.input!=='board'||document.querySelector('.dvFlight[open]')||$('unifiedPanel').hidden||$('lab').hidden||$('uGame').hidden||e.target.matches('input,select,textarea,button'))return;if(e.key==='m'||e.key==='M'){e.preventDefault();uManual('Mis');}if(e.key==='Enter'&&coach22.match?.input==='buttons'){e.preventDefault();uManual(uVal('uHit'));}});
 function renderCoach22(){
   const prep=coach22.prep||{};$('prepPlan').textContent=prep.date?'Richting '+prep.date+' · '+prep.minutes+' min: 5 min rustige warming-up, daarna scoring en checkouts afwisselen. Neem pauze als je moe wordt.':'Kies een datum en maak een trainingsplan.';
   $('playlistList').textContent=coach22.playlist.length?coach22.playlist.map(id=>entry21(id)?.[1]||id).join(' → '):'Nog geen playlist.';
@@ -4474,7 +4480,7 @@ function extra86(g,p){
    const needed=['S','D','T'].map(b=>b+(g.round+1)).filter(h=>!p.turn.includes(h));
    if(needed.length===1)$('extraTarget').textContent=p.name+' · '+needed[0]+' voor de winst!';
  }
- if(g.kind==='halfeit'&&!g.done&&!p.roundScore)root.append(text83('Bij drie missers · −'+Math.ceil(p.score/2)+' → '+Math.floor(p.score/2)));
+ if(g.kind==='halfeit'&&!g.done&&!p.roundScore&&!extraHalf.includes(halfTargets(g)[g.round]))root.append(text83('Bij drie missers · −'+Math.ceil(p.score/2)+' → '+Math.floor(p.score/2)));
  for(const node of extraSvg.querySelectorAll('[data-hit]'))node.style.removeProperty('fill');
  if(g.kind==='killer'){
    g.players.forEach((v,i)=>{
@@ -4979,7 +4985,7 @@ if(social90)identityPage63.append(social90);
 function paint90(){
  const t=tr23,who=nickname(),avg=history.some(x=>['501','301','solo','x01','pvp'].includes(x.mode)&&x.darts)?currentRecentAvg().toFixed(1):null;
  const hello=who?t('Hoi, ','Hey ')+who:t('Klaar om te gooien?','Ready to play?');
- intro101.replaceChildren(el63('small','GOLD EDITION 12.2'),el63('h1',hello));
+ intro101.replaceChildren(el63('small','GOLD EDITION 12.3'),el63('h1',hello));
  const start=button30(t('Speel 501','Play 501'),()=>openLibrary('501'),'go90');
  start.prepend(icon90('play'));actions90.replaceChildren(start);
  copy90.replaceChildren(el63('small',t('SNELSTART','QUICK PLAY')),el63('strong','501'),actions90);
@@ -5393,9 +5399,9 @@ setSwitch11.onchange=()=>{changed11('uSets',setSwitch11.checked?3:1);};
 const cfgSets11=configureU;configureU=function(){cfgSets11();const visible=$('uKind').value==='x01'&&$('uOpp').value!=='solo';setSwitch11.checked=Number($('uSets').value)>1;setsRow11.hidden=!visible;setLabel11.hidden=!visible||!setSwitch11.checked;setFormat11.hidden=setLabel11.hidden;};
 for(const id of ['uKind','uOpp','uFormat','uSets','uSetFormat63'])$(id).addEventListener('change',()=>configureU());
 configureU();
-const update11=button30('Nieuw in Gold Edition 12.2',()=>{
- const d=dialog63('Gold Edition 12.2');
- for(const line of ['Nieuw: compact Spelen-menu met profiel en 501-gemiddelde','Nieuw: Road to 10 met eigen doel en minpunten','Vijf hoofdknoppen en een compact mobiel menu','Automatische focus tijdens wedstrijden en trainingen','Grotere scores met de legstand links van de naam','Rustige invoer, bestaande statistieken en instellingen bereikbaar via Opties'])d.append(el63('p',line));
+const update11=button30('Nieuw in Gold Edition 12.3',()=>{
+ const d=dialog63('Gold Edition 12.3');
+ for(const line of ['Nieuw: Cricket / Tactics met geïntegreerde turven en drie pijlvakjes','Nieuw: Halve-It met instelbare kleur- en exactscore-rondes','Nieuw: schermvullende invoer en kleine scorewaarden per vak','Nieuw: compact Spelen-menu met profiel en 501-gemiddelde','Nieuw: Road to 10 met eigen doel en minpunten','Vijf hoofdknoppen en een compact mobiel menu','Automatische focus tijdens wedstrijden en trainingen','Grotere scores met de legstand links van de naam','Rustige invoer, bestaande statistieken en instellingen bereikbaar via Opties'])d.append(el63('p',line));
  d.append(button30('Sluiten',()=>d.close(),'primary'));d.showModal();
 });
 appPage63.prepend(update11);
@@ -5787,6 +5793,7 @@ function roadDialog122(){
  function draw(){
   const run=data.active;if(!run){setup();return;}
   area.replaceChildren(el63('p',tr23('Doelvak','Target')+' '+run.number+' · '+tr23('Doel','Goal')+' '+run.goal),el63('strong',String(run.points),'roadScore122'),el63('p',run.hits.length+' '+tr23('pijlen','darts')));
+  const meter=el63('progress');meter.max=run.goal-Math.min(0,run.points);meter.value=Math.max(0,run.points-Math.min(0,run.points));meter.setAttribute('aria-label','Voortgang naar '+run.goal+' punten');area.append(meter);
   const grid=el63('div',undefined,'roadKeys122');
   for(const [label,hit] of [['Single +1',1],[tr23('Dubbel +2','Double +2'),2],['Triple +3',3],[tr23('Mis −1','Miss −1'),-1]]){
    const b=button30(label,()=>{data.active=roadHit(run,hit);save();draw();});b.disabled=run.done;grid.append(b);
@@ -5814,3 +5821,183 @@ gear87.onclick=()=>{
  section122(d,tr23('Spelen & ontdekken','Play & discover'),[row122(tr23('Carrière','Career'),'cup',go('careerNav52')),row122(tr23('Ontdekken','Discover'),'find',go('hubNav60')),row122('PDC Centre','cup',go('pdcNav60')),row122('Wrapped','stats',go('wrappedNav60')),row122('Tools','gear',go('labNav'))]);
  d.append(button30(tr23('Sluiten','Close'),()=>d.close()));d.showModal();
 };
+
+// 12.3 — staged dart entry, game-specific controls, no stored-state migration.
+const halfConfig123=el63('details');halfConfig123.id='halfConfig123';halfConfig123.hidden=true;
+halfConfig123.append(el63('summary','Halve-It · rondes en tegenstander'));
+const halfSaved123=readLocal(storageKey()+'-half123',{});
+const halfBot123=el63('input');halfBot123.id='halfBot123';halfBot123.type='checkbox';halfBot123.checked=!!halfSaved123.bot;
+halfConfig123.append(label30('Tegen Dartbot',halfBot123));
+const roundGrid123=el63('div',undefined,'halfRoundGrid123');
+for(const t of [...standardHalf,...extraHalf]){
+ const input=el63('input');input.type='checkbox';input.id='halfRound123'+t;input.checked=!Array.isArray(halfSaved123.rounds)||halfSaved123.rounds.includes(t);
+ input.onchange=()=>{if(!roundGrid123.querySelector('input:checked'))input.checked=true;saveHalf123();};
+ roundGrid123.append(label30(halfLabel(t),input));
+}
+halfConfig123.append(roundGrid123);$('extraStart').before(halfConfig123);
+function saveHalf123(){writeLocal(storageKey()+'-half123',{bot:halfBot123.checked,rounds:[...standardHalf,...extraHalf].filter(t=>$('halfRound123'+t).checked)});}
+halfBot123.onchange=()=>{saveHalf123();configureExtra();};
+
+const entryDraft123={u:null,extra:null};
+function draft123(scope,g,p,count){
+ let state=entryDraft123[scope];
+ if(!state||state.game!==g||state.active!==g.active||state.darts!==p.darts){
+  state=entryDraft123[scope]={game:g,active:g.active,darts:p.darts,hits:[],edit:-1,ring:'S',limit:count};
+ }
+ state.limit=count;return state;
+}
+function dartButton123(hit,action,disabled=false,color=false){
+ const b=button30('',action,'hit123');
+ b.disabled=disabled;b.append(el63('strong',hit==='Bull'?'Bull':hit==='25'?'25':hit==='Mis'?'Mis':hit),el63('small','('+dartPoints(hit)+')'));
+ if(color&&dartColor(hit))b.dataset.dartColor=dartColor(hit);
+ return b;
+}
+function draftBar123(state,redraw,commit,disabled,extra=''){
+ const wrap=el63('div',undefined,'draftBar123');
+ const slots=el63('div',undefined,'slots123');
+ for(let i=0;i<state.limit;i++){
+  const hit=state.hits[i],b=button30(hit||'—',()=>{state.edit=state.edit===i?-1:i;redraw();},'slot123');
+  b.disabled=disabled||!hit;b.classList.toggle('editing123',state.edit===i);b.setAttribute('aria-label','Pijl '+(i+1)+(hit?' '+hit+' aanpassen':' leeg'));slots.append(b);
+ }
+ const tools=el63('div',undefined,'draftActions123');
+ const total=state.hits.reduce((sum,h)=>sum+dartPoints(h),0);
+ const undo=button30('↶',()=>{state.hits.pop();state.edit=-1;redraw();});undo.disabled=disabled||!state.hits.length;undo.setAttribute('aria-label','Laatste invoer wissen');
+ const submit=button30('Score invullen',commit,'primary');submit.disabled=disabled;
+ tools.append(el63('strong',String(total),'draftTotal123'),undo,submit);
+ wrap.append(slots,tools);if(extra)wrap.setAttribute('aria-label',extra);
+ return wrap;
+}
+function addDraft123(state,hit,redraw){
+ if(state.edit>=0&&state.edit<state.hits.length){state.hits[state.edit]=hit;state.edit=-1;}
+ else if(state.hits.length<state.limit)state.hits.push(hit);
+ else return;
+ redraw();
+}
+function canAdd123(state){return state.edit>=0||state.hits.length<state.limit;}
+function flushDraft123(scope,state,g,throwOne,undo,model,done){
+ const actor=g.players[g.active],start=g.active,prevRound=g.round,prevLeg=g.legNo;
+ const shots=Array.from({length:state.limit},(_,i)=>state.hits[i]||'Mis');
+ const priorSnapshots=new Set(undo());
+ entryDraft123[scope]=null;
+ for(const hit of shots){
+  if(g!==model()||g.done||g.legDone||g.paused||g.active!==start||g.players[g.active]!==actor||g.round!==prevRound||g.legNo!==prevLeg||done())break;
+  throwOne(hit);
+ }
+ // Undo a committed visit in one press, including the bot reply.
+ const stack=undo();
+ const first=stack.findIndex(s=>!priorSnapshots.has(s));if(first>=0&&stack.length>first+1)stack.splice(first+1);
+ entryDraft123[scope]=null;
+}
+function cricketPad123(g){
+ const root=$('cricketNew123'),panel=$('uGame'),p=g.players[g.active];
+ const use=g.kind==='cricket'&&g.input!=='board';
+ panel.classList.toggle('cricket123',use);root.hidden=!use;if(!use)return;$('cricketInput24').hidden=true;
+ const marks=$('uMarks');marks.hidden=true;
+ const state=draft123('u',g,p,3-p.turn.length);
+ const blocked=!!(g.done||g.legDone||g.paused||p.bot||pendingFlight91(g));
+ const redraw=()=>cricketPad123(g);
+ const commit=()=>{if(blocked)return;flushDraft123('u',state,g,uManual,()=>uUndo,()=>coach22.match,()=>!!pendingFlight91(g));renderU();};
+ root.replaceChildren(draftBar123(state,redraw,commit,blocked));
+ const table=el63('div',undefined,'cricketRows123');table.setAttribute('aria-label','Cricket: turven en invoer');
+ const heads=el63('div',undefined,'cricketRow123 header123');
+ for(const label of [g.players[0].name,'S','D','T',g.players[1]?.name||''])heads.append(el63('span',label));
+ table.append(heads);
+ for(const n of uCricketTargets(g)){
+  const row=el63('div',undefined,'cricketRow123');const closed=g.players.every(v=>(v.marks[n]||0)>=3);row.classList.toggle('closed123',closed);
+  const mark=i=>{const amount=g.players[i]?.marks[n]||0;const m=el63('span',['—','╱','×','⊗'][amount]||'⊗','turf123');m.setAttribute('aria-label',amount+' turven');return m;};
+  row.append(mark(0));
+  const hits=n==='Bull'?['25','Bull',null]:['S'+n,'D'+n,'T'+n];
+  for(const h of hits)row.append(h?dartButton123(h,()=>addDraft123(state,h,redraw),blocked||!canAdd123(state)):el63('span','—'));
+  row.append(mark(1));table.append(row);
+ }
+ const actions=el63('div',undefined,'entryActions123');
+ const miss=button30('Mis',()=>addDraft123(state,'Mis',redraw));miss.disabled=blocked||!canAdd123(state);
+ const undo=button30('Vorige beurt',()=>{$('uUndo').click();});undo.disabled=!uUndo.length;
+ const board=button30('Dartbord',()=>{$('cricketBoard27').click();});actions.append(miss,undo,board);
+ root.append(table,actions);
+}
+const oldRenderCricket123=renderCricketInput24;
+renderCricketInput24=function(g){$('uMarks').hidden=false;oldRenderCricket123(g);cricketPad123(g);};
+// Keep legacy controls available for board mode and switching input.
+const oldCricketInput123=$('cricketInput24');
+const newCricketInput123=el63('div',undefined,'cricketInput123');newCricketInput123.id='cricketNew123';oldCricketInput123.after(newCricketInput123);
+
+
+function extraPad123(g){
+ const panel=$('extraActive'),root=$('extraPad25'),p=g.players[g.active];
+ const use=['halfeit','jdc','hundred','trouble','shanghai','killer'].includes(g.kind);
+ panel.classList.toggle('staged123',use);panel.dataset.extra123=g.kind;root.classList.toggle('draftExtra123',use);if(!use||g.done)return;
+ const limit=g.kind==='jdc'&&jdcTarget(p.darts).type==='double'?1:g.kind==='hundred'?Math.min(3-p.turn.length,100-p.darts):3-p.turn.length;
+ const state=draft123('extra',g,p,limit);
+ const blocked=!!(g.bot&&g.active===1||panel.querySelector('.dvFlight[open]'));
+ const redraw=()=>extraPad123(g);
+ const commit=()=>{if(blocked)return;flushDraft123('extra',state,g,extraThrow,()=>extraUndo,()=>ext.game,()=>!!panel.querySelector('.dvFlight[open]'));renderExtra();};
+ root.replaceChildren(draftBar123(state,redraw,commit,blocked));root.classList.add('draftExtra123');
+ let hits=[],target=g.kind==='halfeit'?halfTargets(g)[g.round]:null;
+ if(g.kind==='halfeit'&&typeof target==='number')hits=['S','D','T'].map(b=>b+target);
+ else if(g.kind==='halfeit'&&target==='Bull')hits=['25','Bull'];
+ else if(g.kind==='jdc'){const t=jdcTarget(p.darts);hits=t.type==='double'?[t.n]:['S','D','T'].map(b=>b+t.n);}
+ else if(g.kind==='hundred')hits=['S20','D20','T20'];
+ else if(g.kind==='trouble')hits=[g.weak[Math.floor(p.darts/3)]];
+ else if(g.kind==='shanghai')hits=['S','D','T'].map(b=>b+(g.round+1));
+ else if(g.kind==='killer')hits=g.players.map(v=>'D'+v.num);
+ if(!hits.length){
+  if(target==='D'||target==='T')state.ring=target;
+  const tabs=el63('div',undefined,'ringTabs123');
+  for(const [code,label] of [['S','Single'],['D','Double'],['T','Triple']]){
+   const b=button30(label,()=>{state.ring=code;redraw();});b.classList.toggle('selected',state.ring===code);b.disabled=blocked||target==='D'&&code!=='D'||target==='T'&&code!=='T';tabs.append(b);
+  }
+  for(const hit of ['25','Bull'])tabs.append(dartButton123(hit,()=>addDraft123(state,hit,redraw),blocked||!canAdd123(state)||target==='T'||target==='D'&&hit==='25',extraHalf.includes(target)));
+  root.append(tabs);
+  hits=Array.from({length:20},(_,i)=>state.ring+(i+1));
+ }
+ const grid=el63('div',undefined,'dartGrid123');grid.classList.toggle('full123',hits.length===20);
+ for(const hit of hits.filter(Boolean))grid.append(dartButton123(hit,()=>addDraft123(state,hit,redraw),blocked||!canAdd123(state),extraHalf.includes(target)));
+ root.append(grid);
+ if(target==='exact'){
+  const totals=el63('div',undefined,'exactTotal123');
+  const input=el63('input');input.type='text';input.inputMode='numeric';input.maxLength=3;input.placeholder='Beurtscore';input.setAttribute('aria-label','Exacte beurtscore');
+  const send=button30('Totaal invullen',()=>{if(!/^\d{1,3}$/.test(input.value)||!valid70.has(Number(input.value))){input.setCustomValidity('Ongeldige score');input.reportValidity();return;}halfTotal123(g,Number(input.value));});
+  input.oninput=()=>input.setCustomValidity('');input.disabled=send.disabled=blocked||!!state.hits.length||p.turn.length>0;
+  totals.append(input,send);
+  const shortcuts=el63('div',undefined,'entryActions123');
+  for(const n of [65,85]){const b=button30(String(n),()=>halfTotal123(g,n));b.disabled=send.disabled;shortcuts.append(b);}
+  const high=button30('121+',()=>{input.focus();});high.disabled=send.disabled;shortcuts.append(high);
+  root.append(totals,shortcuts);
+ }
+ const actions=el63('div',undefined,'entryActions123');
+ const miss=button30('Mis',()=>addDraft123(state,'Mis',redraw));miss.disabled=blocked||!canAdd123(state);
+ const undo=button30('Vorige beurt',()=>{$('extraUndo').click();});undo.disabled=!extraUndo.length;
+ actions.append(miss,undo);root.append(actions);
+ if(g.kind==='halfeit'){
+  $('extraMarks').replaceChildren();
+  const ledger=el63('div',undefined,'halfLedger123');
+  for(const t of [target]){
+   const row=el63('div',undefined,'halfLedgerRow123');
+   row.append(el63('span',halfLabel(t)));
+   for(const v of g.players){const scores=v.halfHistory123||[];const played=scores[g.round];row.append(el63('strong',played?(played.gained?'+'+played.gained:'½'):'—'));}
+   ledger.append(row);
+  }
+  $('extraMarks').append(ledger);
+ }
+}
+function halfTotal123(g,n){
+ if(g!==ext.game||g.done||g.kind!=='halfeit'||halfTargets(g)[g.round]!=='exact'||!valid70.has(n)||g.bot&&g.active===1)return;
+ const p=g.players[g.active];if(p.turn.length)return;
+ extraUndo.push({game:JSON.parse(JSON.stringify(g)),double:JSON.parse(JSON.stringify(ext.double)),heat:lab.heat.length,botHeat:v2.botHeat.length});if(extraUndo.length>120)extraUndo.shift();
+ const old=p.score,gained=n===65||n===85||n>=121?n:0;p.darts+=3;p.score=gained?p.score+gained:Math.floor(p.score/2);
+ (p.halfHistory123??=[]).push({target:'exact',gained,score:p.score,total:n});g.last=[];advanceExtra(g);g.status=gained?'+'+gained:'Gehalveerd: '+old+' → '+p.score;
+ if(g.round>=halfTargets(g).length)rank83(g);
+ entryDraft123.extra=null;finishExtraEntry123(g);
+}
+const renderExtra123=renderExtra;
+renderExtra=function(){renderExtra123();const g=ext.game;if(g&&g.kind===activeExtra&&!$('extraActive').hidden)extraPad123(g);else $('extraActive').classList.remove('staged123');};
+const renderU123=renderU;
+renderU=function(){renderU123();const g=coach22.match;if(g&&!$('uGame').hidden){const use=g.kind==='cricket'&&g.input!=='board';$('cricketNew123').hidden=!use;$('uMarks').hidden=use;oldCricketInput123.hidden=use||g.kind!=='cricket'||g.input==='board';if(use)cricketPad123(g);else $('uGame').classList.remove('cricket123');}};
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement&&focused121){focused121.scrollTop=0;}});
+for(const panel of focusPanels121.slice(1)){
+ const header=focusHead121.get(panel)?.title?.parentElement;if(!header)continue;
+ const full=button30('⛶',async()=>{if(document.fullscreenElement){await document.exitFullscreen().catch(()=>{});return;}try{await document.documentElement.requestFullscreen();}catch{panel.classList.add('focusScreen121');panel.scrollTop=0;}});
+ full.setAttribute('aria-label','Volledig scherm');header.append(full);
+ const back=button30('‹',()=>{if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});if(panel.id==='gamePanel')$('backHome').click();else navigate('home');});back.setAttribute('aria-label','Terug naar menu');header.prepend(back);
+}
