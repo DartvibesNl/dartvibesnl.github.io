@@ -96,7 +96,8 @@ export function buildProjection(input) {
       doubleHits:nonneg(row.doubleHits)&&(row.doubleHits>0||row.doubleAttempts>0)?row.doubleHits:null,
       date:typeof row.date==='string'?row.date:null,timestamp:Number.isFinite(row.timestamp10)?row.timestamp10:null,
       input:kind==='detail'&&Array.isArray(row.visits)&&row.visits.some(v=>Array.isArray(v?.hits)&&v.hits.length)?'segment-or-mixed':'unknown',
-      origin:'legacy-local',row};
+      ruleIn:typeof row.ruleIn==='string'?row.ruleIn:null,ruleOut:typeof row.ruleOut==='string'?row.ruleOut:null,
+      team:kind==='detail'&&Array.isArray(row.players)&&row.players.length>0?Boolean(row.players[0]?.partner):null,origin:'legacy-local',row};
     const id=identity(profile,row.id);
     if(!candidates.has(id)) candidates.set(id,[]);
     candidates.get(id).push(item);
@@ -176,7 +177,7 @@ export function buildProjection(input) {
       date:value('date'),timestamp:value('timestamp'),finish:value('finish'),firstNine:value('firstNine'),
       doubleAttempts:badDoubles?null:attempts,
       doubleHits:badDoubles?null:hits,
-      origin:'legacy-local',input:best.input,matchId:value('matchId')};
+      origin:'legacy-local',input:best.input,matchId:value('matchId'),ruleIn:value('ruleIn'),ruleOut:value('ruleOut'),team:value('team')};
     out.legs.push(leg);
     if(leg.matchId){
       const mid=identity(leg.profileId,leg.matchId);

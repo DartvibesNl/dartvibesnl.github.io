@@ -1,4 +1,4 @@
-# DartVibesNL 13.0 Alpha 1 — Data Foundation
+# DartVibesNL 13.0 — Data & Statistics Foundation
 
 Status: development-only; not deployed. The 12.2 storage remains the source of truth.
 Open **Statistieken → Data Foundation (Alpha 1)** (opens a new tab) or foundation.html.
@@ -41,5 +41,13 @@ The browser test serves the branch temporarily on localhost and uses a fresh bro
 ## Verified in development
 - 15 new Node tests: 10 migration/validation and 5 database control-flow tests using a transaction double.
 - All four existing test files passed (9 reported top-level Node tests, including their internal simulations; bot95 ran 45,000 501 legs).
-- Native Playwright check attempted: Chromium launcher exists but its binary is absent in this execution environment. Browser tests are supplied but NOT passed or verified. Real quota failure, browser compatibility, responsive full-app layout and personal-save migration remain release gates.
+- Alpha 1 native Chromium browser tests passed in GitHub Actions run 51190899335 on Ubuntu 24.04 (synthetic saves, native IndexedDB, rollback, restore, export and seven viewport sizes). Real quota failure, Safari/Firefox compatibility, responsive full-app layout and personal-save migration remain release gates.
 - Existing app JS, statistics, bots, gameplay and career code unchanged. Only a link in index.html and additive Foundation cache entries/new dev cache version are integrated. No release to main.
+
+## Alpha 2 — Statistics Foundation (initial implementation)
+- Open Statistics Foundation from the Data Foundation page. It reads a single committed shadow snapshot, never modifies it or legacy saves. Refresh rereads the snapshot; source changes require explicit re-migration.
+- One pure statistics engine: weighted three-dart average, known leg-win percentage, best won leg, highest recorded possible finish, first-nine average, recorded double hit rate, 180s and score distribution. Leg wins are not match wins.
+- Only individual 501 histories with known comparable rules. Old base 501/solo modes have implicit straight-in/double-out; unified X01 requires explicit rules and individual/team metadata. Older Alpha 1 copies must be recreated to include this metadata. PVP legacy team ambiguity and career-unclassified records are excluded. No claim that local history proves physical throws.
+- Missing or conflicting values remain unknown; first nine and distribution require a reconciled complete visit sequence. Double rate is over recorded attempts only, not necessarily every real attempt. Coverage is shown, so partial logs are not treated as universal.
+- Schema version stays at 1; newly projected legs have additive rule and team metadata. Legacy data remains authoritative. No auto-copy, no new runtime packages and no bot, training, career or scoring engine changes. No exact heatmap, simulated career stats, automatic live integration or claims about training totals.
+- Test coverage: existing Alpha 1 and regression tests, eight new statistics tests, expanded native Chromium checks for the statistics preview and unchanged source storage. See the branch-only foundation-checks workflow for actual CI results. No deployment.

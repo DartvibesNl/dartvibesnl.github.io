@@ -52,3 +52,14 @@ export async function readSnapshot(db){
   return {entries:validateEntries(raw.result.map(({key,value})=>({key,value}))),metadata:meta.result};
 }
 export const readCollection=(db,name)=>{if(!STORES.includes(name))throw Error('Onbekende collectie.');return readAll(db,name);};
+
+// A reader sees one complete committed revision, even if another tab migrates.
+export async function readStatisticsSnapshot(db){
+  const names=['profiles','legs','visits','metadata'];
+  const tx=db.transaction(names,'readonly'),done=completion(tx);
+  const requests=Object.fromEntries(names.map(name=>[name,tx.objectStore(name).getAll()]));
+  await done;
+  const metadata=requests.metadata.result.find(row=>row.id==='snapshot');
+  if(!metadata)return null;
+  return {metadata,profiles:requests.profiles.result,legs:requests.legs.result,visits:requests.visits.result};
+}

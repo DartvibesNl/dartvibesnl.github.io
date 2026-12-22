@@ -32,6 +32,16 @@ try{
   await page.locator('#snapshot').click();await page.getByText('Schaduwkopie opgeslagen.',{exact:false}).waitFor();
   const before=await page.evaluate(async()=>{const {openFoundation,readSnapshot,readCollection}=await import('/src/data/database.js');const db=await openFoundation();const data={snapshot:await readSnapshot(db),legs:await readCollection(db,'legs')};db.close();return data;});
   assert.equal(before.legs.length,1);assert.equal(before.snapshot.entries.length,1);
+  const statsUrl=url.replace('foundation.html','statistics.html');
+  await page.goto(statsUrl);await page.getByText('Schaduwkopie geladen:',{exact:false}).waitFor();
+  assert.equal(await page.locator('#metrics div').filter({hasText:'501-gemiddelde'}).locator('dd').textContent(),'71,57');
+  assert.equal(await page.locator('#metrics div').filter({hasText:'First 9'}).locator('dd').textContent(),'—');
+  for(const width of [320,360,390,430,768,1366,1920]){
+    await page.setViewportSize({width,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'statistics horizontal overflow '+width);
+  }
+  await page.locator('#refresh').click();await page.getByText('Schaduwkopie geladen:',{exact:false}).waitFor();
+  await page.goto(url);await page.getByText('Klaar. Maak eerst').waitFor();
+
   // Force a real IndexedDB ConstraintError, after clear/add operations were queued.
   const rollback=await page.evaluate(async()=>{
     const {openFoundation,readSnapshot,writeProjection}=await import('/src/data/database.js');
@@ -54,6 +64,9 @@ try{
   for(const [width,height] of [[320,568],[360,800],[390,844],[430,932],[768,1024],[1366,768],[1920,1080]]){
     await page.setViewportSize({width,height});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+width);
   }
+  await page.goto(statsUrl);await page.getByText('Schaduwkopie geladen:',{exact:false}).waitFor();
+  assert.equal(await page.locator('#metrics div').filter({hasText:'501-gemiddelde'}).locator('dd').textContent(),'—');
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),JSON.stringify(sample));
   assert.deepEqual(errors,[]);
-  console.log('PASS: echte IndexedDB migratie, herhaling, transaction rollback, export, import, herstel, reload, originele opslag en zeven viewports.');
+  console.log('PASS: echte IndexedDB migratie, herhaling, transaction rollback, export, import, herstel, reload, originele opslag zeven viewports, statistieken en lege statistieken na herstel.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
