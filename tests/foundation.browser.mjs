@@ -1,0 +1,59 @@
+// Run from the repository root with Playwright available (see FOUNDATION.md).
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,dirname,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const server=createServer(async(req,res)=>{
+  try{
+    const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
+    if(!path.startsWith(root+sep))throw Error('not found');
+    const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+    const bytes=await readFile(path);res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'});res.end(bytes);
+  }catch{res.writeHead(404);res.end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let browser;
+try{
+  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+  const context=await browser.newContext({viewport:{width:360,height:800},acceptDownloads:true});
+  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const url='http://127.0.0.1:'+server.address().port+'/foundation.html';
+  await page.goto(url);await page.getByText('Klaar. Maak eerst').waitFor();
+  const key='dartvibesnl-history';
+  const sample=[{id:'one',mode:'501',points:501,darts:21,win:true,finish:40}];
+  await page.evaluate(({key,sample})=>{localStorage.setItem(key,JSON.stringify(sample));localStorage.setItem('other-app','leave intact');},{key,sample});
+  await page.locator('#scan').click();await page.getByText('Niets geschreven.',{exact:false}).waitFor();
+  assert.equal(await page.evaluate(async()=>{const {openFoundation,readSnapshot}=await import('/src/data/database.js');const db=await openFoundation(),s=await readSnapshot(db);db.close();return s;}),null);
+  await page.locator('#snapshot').click();await page.getByText('Schaduwkopie opgeslagen.',{exact:false}).waitFor();
+  await page.locator('#snapshot').click();await page.getByText('Schaduwkopie opgeslagen.',{exact:false}).waitFor();
+  const before=await page.evaluate(async()=>{const {openFoundation,readSnapshot,readCollection}=await import('/src/data/database.js');const db=await openFoundation();const data={snapshot:await readSnapshot(db),legs:await readCollection(db,'legs')};db.close();return data;});
+  assert.equal(before.legs.length,1);assert.equal(before.snapshot.entries.length,1);
+  // Force a real IndexedDB ConstraintError, after clear/add operations were queued.
+  const rollback=await page.evaluate(async()=>{
+    const {openFoundation,readSnapshot,writeProjection}=await import('/src/data/database.js');
+    const {buildProjection}=await import('/src/data/migration.js');
+    const db=await openFoundation(),old=await readSnapshot(db);
+    const bad=buildProjection([{key:'dartvibesnl-history',value:'[]'}]);bad.raw.push(bad.raw[0]);
+    let aborted=false;try{await writeProjection(db,bad);}catch{aborted=true;}
+    const same=JSON.stringify(old)===JSON.stringify(await readSnapshot(db));db.close();return {aborted,same};
+  });
+  assert.deepEqual(rollback,{aborted:true,same:true});
+  const download=page.waitForEvent('download');await page.locator('#backup').click();const dl=await download;
+  const bytes=await readFile(await dl.path());const backup=JSON.parse(bytes);assert.equal(backup.entries[0].value,JSON.stringify(sample));
+  const restoreBackup={...backup,entries:[{key,value:'[]'}]};
+  await page.locator('#file').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(restoreBackup))});
+  await page.getByText('Back-up gevalideerd.',{exact:false}).waitFor();
+  page.once('dialog',d=>d.accept());await page.locator('#restore').click();await page.getByText('Back-up hersteld in de schaduw database.',{exact:false}).waitFor();
+  const after=await page.evaluate(async({key})=>{const {openFoundation,readSnapshot,readCollection}=await import('/src/data/database.js');const db=await openFoundation(),data={snapshot:await readSnapshot(db),legs:await readCollection(db,'legs'),original:localStorage.getItem(key),other:localStorage.getItem('other-app')};db.close();return data;},{key});
+  assert.equal(after.legs.length,0);assert.equal(after.snapshot.entries[0].value,'[]');assert.equal(after.original,JSON.stringify(sample));assert.equal(after.other,'leave intact');
+  await page.reload();await page.getByText('Klaar. Maak eerst').waitFor();
+  for(const [width,height] of [[320,568],[360,800],[390,844],[430,932],[768,1024],[1366,768],[1920,1080]]){
+    await page.setViewportSize({width,height});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+width);
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS: echte IndexedDB migratie, herhaling, transaction rollback, export, import, herstel, reload, originele opslag en zeven viewports.');
+}finally{await browser?.close();await new Promise(r=>server.close(r));}

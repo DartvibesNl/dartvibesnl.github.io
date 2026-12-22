@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DartVibesNL · Data Foundation</title>
+<link rel="icon" href="./mark10.svg">
+<link rel="stylesheet" href="./src/data/foundation.css">
+</head>
+<body><main>
+<a href="./index.html" class="back">← Terug naar DartVibesNL</a>
+<h1>Data Foundation</h1>
+<p class="muted">13.0 Alpha 1 · Ontwikkelversie</p>
+<section><h2>Veilige migratie</h2>
+<p>Controleer en kopieer de bestaande gegevens naar de nieuwe database. De normale app blijft de originele gegevens gebruiken. Dit is geen definitieve overstap.</p>
+<div class="actions"><button id="backup">Download privéback-up</button><button id="scan">Controleer lokale gegevens</button><button id="snapshot" class="primary">Maak schaduwkopie</button></div>
+<p id="status" role="status" aria-live="polite">Database openen…</p>
+<dl id="counts"></dl>
+</section>
+<section><h2>Back-up controleren en herstellen</h2>
+<p>Herstel werkt uitsluitend op de Alpha 1-schaduwkopie. De bestaande opslag, actieve wedstrijden en audio blijven onaangeraakt. Back-ups bevatten alle lokale profielen; deel ze niet openbaar.</p>
+<label for="file">Kies Foundation-back-up (JSON)</label><input id="file" type="file" accept=".json,application/json">
+<button id="restore" disabled>Herstel schaduwkopie</button>
+<p class="muted">Losse audiobestanden in de bestaande audio-database worden niet geëxporteerd.</p></section>
+</main><script type="module" src="./src/data/foundation-ui.js"></script></body></html>
