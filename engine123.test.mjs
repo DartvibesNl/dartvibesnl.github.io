@@ -100,3 +100,46 @@ test('draft grouping works across bounded 120-entry undo history',()=>{
  const env=setup('halfeit',[20,19]);for(let i=0;i<120;i++)env.undo.push({id:i});draft(env,['T20','D20','S20']);
  assert.equal(env.undo.at(-1).game.players[0].score,40);assert.equal(env.undo.filter(s=>s.game).length,1);assert.equal(env.g.players[0].score,160);
 });
+
+// Minimal DOM double for inspecting generated controls and their click handlers.
+// It does not measure CSS layout or emulate browser APIs.
+class Node {
+ constructor(tag,text='',cls=''){this.tag=tag;this.text=text??'';this.children=[];this.dataset={};this.attrs={};this.classes=new Set(cls.split(' ').filter(Boolean));this.classList={toggle:(c,v)=>{if(v)this.classes.add(c);else this.classes.delete(c);},add:(c)=>this.classes.add(c)};}
+ append(...nodes){this.children.push(...nodes);}
+ replaceChildren(...nodes){this.children=nodes;}
+ setAttribute(k,v){this.attrs[k]=v;}
+ querySelector(){return null;}
+ get textContent(){return String(this.text)+this.children.map(n=>n.textContent).join('');}
+ flatten(){return [this,...this.children.flatMap(n=>n.flatten())];}
+ click(){if(!this.disabled)this.onclick?.();}
+}
+function ui(env){
+ const nodes=new Map();
+ const get=id=>{if(!nodes.has(id))nodes.set(id,new Node('div'));return nodes.get(id);};
+ const {ctx,g,undo}=env;
+ Object.assign(ctx,{$:get,el63:(tag,text,cls)=>new Node(tag,text,cls),button30:(text,fn,cls)=>{const n=new Node('button',text,cls);n.onclick=fn;return n;},pendingFlight91:()=>false,uUndo:undo,coach22:{match:g},uManual:h=>{undo.push({game:structuredClone(g)});ctx.uApply(g,h);},renderU(){}});
+ vm.runInContext([range('function draft123(scope,g,p,count)','function addDraft123'),range('function cricketPad123(g)','const oldRenderCricket123'),range('function extraPad123(g)','function halfTotal123')].join('\n'),ctx);
+ return get;
+}
+function find(root,text){return root.flatten().find(n=>n.tag==='button'&&n.textContent===text);}
+test('Cricket controls generated as integrated table with marks on both sides, three input columns and staged confirmation',()=>{
+ const env=setup('cricket');env.g.input='buttons';env.g.players.forEach(p=>p.marks[20]=3);
+ const get=ui(env);env.ctx.cricketPad123(env.g);const root=get('cricketNew123');
+ const row=root.flatten().find(n=>n.classes.has('cricketRow123')&&n.classes.has('closed123'));assert.ok(row);
+ same(row.children.map(n=>n.textContent),['⊗','S20(20)','D20(40)','T20(60)','⊗']);
+ find(root,'T19(57)').click();find(root,'D18(36)').click();
+ assert.equal(env.g.players[0].darts,0);assert.ok(find(root,'Score invullen'));
+ find(root,'Score invullen').click();assert.equal(env.g.players[0].marks[19],3);assert.equal(env.g.players[0].marks[18],2);assert.equal(env.g.players[0].darts,3);assert.equal(env.g.active,1);
+});
+test('Halve-It colour controls switch between Single, Double and Triple with correct label and board colour',()=>{
+ const env=setup('halfeit',['same']);const get=ui(env);env.ctx.extraPad123(env.g);const root=get('extraPad25');
+ assert.equal(find(root,'S18(18)').dataset.dartColor,'black');find(root,'Double').click();
+ assert.equal(find(root,'D18(36)').dataset.dartColor,'red');find(root,'Triple').click();
+ assert.equal(find(root,'T18(54)').dataset.dartColor,'red');find(root,'T18(54)').click();assert.equal(env.g.players[0].darts,0);
+});
+test('JDC double round exposes only one dart slot, 100 darts final round also only one',()=>{
+ for(const [kind,darts,hit] of [['jdc',18,'D1(2)'],['hundred',99,'T20(60)']]){
+  const env=setup(kind);env.g.players[0].darts=darts;const get=ui(env);env.ctx.extraPad123(env.g);
+  const root=get('extraPad25');assert.equal(root.flatten().filter(n=>n.classes.has('slot123')).length,1);assert.ok(find(root,hit));
+ }
+});
