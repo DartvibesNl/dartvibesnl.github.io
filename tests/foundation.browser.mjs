@@ -92,6 +92,21 @@ try{
   await page.goto(statsUrl.replace('statistics.html','camera-lab.html'));await page.getByText('Klaar voor camera-opname.').waitFor();
   assert.equal(await page.locator('[data-act=capture13]').count(),1);
   for(const width of [320,360,430,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'camera overflow '+width);}
+  // Native main-app smoke test: existing game module, navigation and active-profile integration.
+  await page.evaluate(()=>localStorage.setItem('dartvibesnl-language',JSON.stringify('nl')));
+  await page.goto(statsUrl.replace('statistics.html','index.html'));
+  await page.locator('#dv13Performance').waitFor({state:'attached'});
+  await page.locator('#statsNav').click();
+  await page.locator('#dv13Performance').waitFor({state:'visible'});
+  await page.getByText('71,57',{exact:true}).first().waitFor();
+  await page.locator('#dv13Period').selectOption('7');
+  await page.locator('#dv13Performance').getByRole('button',{name:'Personal Coach'}).click();
+  await page.locator('#dv13Coach').waitFor({state:'visible'});
+  await page.locator('#dv13Goal').selectOption('doubles');
+  assert.equal(await page.locator('#dv13Coach .dv13-game-list button').count(),3);
+  await page.locator('#dv13Coach .dv13-game-list button').first().click();
+  assert.equal(await page.locator('#dv13Coach').isVisible(),false);
+  for(const width of [360,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'main app horizontal overflow '+width);}
   assert.deepEqual(errors,[]);
   console.log('PASS: echte IndexedDB migratie, herhaling, transaction rollback, export, import, herstel, reload, originele opslag zeven viewports, statistieken en lege statistieken na herstel.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

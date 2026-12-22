@@ -5,6 +5,9 @@ import {levels95,throw95,aim95} from './bot95.js';
 import {replay as replayFlight} from './flight.js';
 import {activityCalendar} from './score8.js';
 import { installCamera } from './autoscore.js';
+import {matchCapture,bookedCapture} from './src/analysis/camera.js';
+let cameraPending13=null;
+const cameraKey13=g=>[g.id,g.legNo,g.active,g.players[g.active].turnNo].join('/');
 import { clubGames, playClubGame } from './club-games.js';
 import {parse70,valid70,minFinish70,test70} from './next70.js';
 import {caller60,coreTests60,remaining61,queue61,coreTests61,games60} from './core60.js';
@@ -1986,6 +1989,7 @@ function chooseBullStarter(players, onWinner){
   dialog.append(status,board,actions);draw();dialog.showModal();
 }
 function uNewGame(bullWinner=null){
+  cameraPending13=null;
   const kind=uVal('uKind'),target=kind==='target',solo=target||uVal('uOpp')==='solo',bot=!solo&&uVal('uOpp')==='bot';let lf={win:1,mode:'first',count:1},sf={win:1,mode:'first',count:1};const clockStart=Number(uVal('uClockStart63')),clockEnd=Number(uVal('uClockEnd63')),cricketStart=Number(uVal('uCricketStart63')),cricketEnd=Number(uVal('uCricketEnd63'));try{if(!solo){lf=format63(uVal('uFormat'),uVal('uLegs'));if(kind==='x01')sf=format63(uVal('uSetFormat63'),uVal('uSets'),9);}if(kind==='clock'&&!validRange63(clockStart,clockEnd)||kind==='cricket'&&uVal('uCricket')==='custom'&&!validRange63(cricketStart,cricketEnd))throw Error('Kies een geldig bereik van 1 t/m 20.');}catch(e){$('uFormatHint').textContent=e.message;return;}
   const start=startScore40();if(kind==='x01'&&start===null){$('uCustomStartError').textContent='Kies een geldige startscore (2–1001).';$('uCustomStart').focus();return;}
   const own=uCheck('uHandicap')?clampInt(uVal('uOwnScore'),2,1001,start):start,other=uCheck('uHandicap')?clampInt(uVal('uOtherScore'),2,1001,start):start;
@@ -2168,7 +2172,7 @@ function uManual(hit,bounce=false){
 const uSvg=makeBoard(hit=>uManual(hit));$('uBoard').append(uSvg);
 $('uEnterHit').onclick=()=>uManual(uVal('uHit'));$('uMiss').onclick=()=>uManual('Mis');$('uBounce').onclick=()=>uManual('Mis',true);
 $('uUndo').onclick=()=>{
-  const snap=uUndo.pop();if(!snap)return;
+  cameraPending13=null;const snap=uUndo.pop();if(!snap)return;
   const ids=new Set(snap.ids),removed=coach22.logs.filter(x=>!ids.has(x.id));
   const removedLegs=removed.filter(r=>r.kind==='x01'&&r.darts).length;
   if(removedLegs){const key=storageKey()+'-legs87';writeLocal(key,Math.max(0,Number(readLocal(key,0))-removedLegs));}
@@ -2543,6 +2547,7 @@ function applyTotal23(score,n,attempts,opening,forceBust=false){
   p.opened=wasOpen||opening;
   const bust=forceBust||before-score<0||(before-score===1&&g.ruleOut!=='straight');
   if(bust){p.opened=wasOpen;n=3;score=0;}
+  const camera13=!user&&g.active===0&&!p.partner&&!g.scenario63&&g.ruleIn==='straight'?bookedCapture(cameraPending13,cameraKey13(g),score,n,bust):null;cameraPending13=null;
   p.rest-=score;p.points+=score;p.darts+=n;p.turnNo++;
   if(score===180)p.maxes++;if(score>=100)p.tons++;
   if(p.firstDarts<9){p.firstDarts+=n;p.firstPoints+=score;}
@@ -2550,7 +2555,7 @@ function applyTotal23(score,n,attempts,opening,forceBust=false){
   p.doubleAttempts=(p.doubleAttempts||0)+Math.min(n,attempts||0);
   p.doubleHits=(p.doubleHits||0)+(finish&&g.ruleOut==='double'?1:0);
   p.opportunities+=Math.min(n,attempts||0);
-  p.visits.push({score,n,double:finish&&g.ruleOut==='double',hits:[],rest:p.rest,restBefore:before,bust,attempts:attempts||0,opening:!!opening});trackVisit30(g,p,p.visits.at(-1));
+  p.visits.push({score,n,double:finish&&g.ruleOut==='double',hits:[],rest:p.rest,restBefore:before,bust,attempts:attempts||0,opening:!!opening,...(camera13?{camera13}:{})});trackVisit30(g,p,p.visits.at(-1));
   g.humanTurn=[];g.last=[];g.message=bust?'Bust · no score':tr23('Score ','Score ')+score;
   $('uTotal').value='';$('uAttempts').value='';$('uDoubleOpen').checked=false;
   if(!finish||bust)announce([bust?'Bust. No score':scoreWords(score)]);
@@ -3378,7 +3383,7 @@ function correctedPlayer31(g,index,visitIndex,value){
  const p=g.players[index];if(g.kind!=='x01'||g.input!=='number'||g.ruleIn!=='straight'||g.legDone||g.done||!p||p.bot||g.players.some(v=>v.turn.length)||!p.visits[visitIndex])return {error:'Correctie alleen in een lopende numerieke straight-in leg.'};
  if(!Number.isInteger(value)||!possible[3].has(value))return {error:'Onmogelijke score.'};
  const v=JSON.parse(JSON.stringify(p)),visits=v.visits;if(visits.some(x=>x.n!==3||x.hits?.length))return {error:'Per-pijl beurten kunnen hier niet worden gecorrigeerd.'};
- visits[visitIndex]={...visits[visitIndex],score:value,bust:false};
+ visits[visitIndex]={...visits[visitIndex],score:value,bust:false};delete visits[visitIndex].camera13;
  let rest=v.start,points=0,firstPoints=0,firstDarts=0,tons=0,maxes=0,scoringDarts=0,setupDarts=0,finishDarts=0;
  for(const [i,t] of visits.entries()){
   const before=rest,after=before-t.score;
@@ -4190,7 +4195,9 @@ renderU=function(){
 };
 installCamera({
  input:$('uTotal'),
- activeKey:()=>{const g=coach22.match;if(active70()!=='match')return null;return [g.id,g.legNo,g.active,g.players[g.active].turnNo].join('/');},
+ activeKey:()=>{const g=coach22.match;if(active70()!=='match')return null;return cameraKey13(g);},
+ onInvalidate:()=>{cameraPending13=null;},
+ onCapture:({hits,bull,top,key})=>{const g=coach22.match;if(user||active70()!=='match'||g.active!==0||g.players[0].partner||g.scenario63||g.ruleIn!=='straight')throw Error('Alleen eigen individuele straight-in beurten.');const c=matchCapture(hits,bull,top,key);if(!c)throw Error('Bevestig alleen een volledige, betrouwbare camerabeurt.');cameraPending13=c;return 'Camerabeurt bevestigd. Boek exact deze score om de posities te bewaren.';},
  submit:()=>$('uSubmitTotal').click(),
  canBook:(n,count)=>count===3||n===coach22.match.players[coach22.match.active].rest,
  speak:n=>{if(callerEnabled)announce([scoreWords(n)]);}
@@ -5814,3 +5821,18 @@ gear87.onclick=()=>{
  section122(d,tr23('Spelen & ontdekken','Play & discover'),[row122(tr23('Carrière','Career'),'cup',go('careerNav52')),row122(tr23('Ontdekken','Discover'),'find',go('hubNav60')),row122('PDC Centre','cup',go('pdcNav60')),row122('Wrapped','stats',go('wrappedNav60')),row122('Tools','gear',go('labNav'))]);
  d.append(button30(tr23('Sluiten','Close'),()=>d.close()));d.showModal();
 };
+
+// 13.0 Beta 1: shared profile dashboard added to the existing five-tab app.
+import {mountBeta} from './src/integration/beta-ui.js';
+const beta13=mountBeta({
+ stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
+ allowed:()=>!tools51.locked(),gameName:id=>variantName63(id),
+ openGame:id=>openLibrary(id),openCoach:()=>{if(!tools51.locked()){showLabCard($('coachPanel'));beta13.refresh();}},
+ openCareer:()=>{if(!tools51.locked())career50.open();}
+});
+const oldStats13=stats;stats=function(){oldStats13();beta13.refresh();};
+const oldCoach13=renderCoach22;renderCoach22=function(){oldCoach13();if(!$('coachPanel').hidden)beta13.refresh();};
+const oldShow13=showLabCard;showLabCard=function(card){oldShow13(card);if(card===$('coachPanel')&&!card.hidden)beta13.refresh();};
+coach90=()=>{if(!tools51.locked()){showLabCard($('coachPanel'));beta13.refresh();}};
+const oldLanding13=landing122;landing122=function(){oldLanding13();main122.append(list122([row122('Personal Coach','train',coach90),row122('Performance Lab','stats',()=>navigate('stats'))]));};landing122();
+const oldLibrary13=renderLibrary;renderLibrary=function(){oldLibrary13();if(librarySection52==='practice'&&!$('librarySearch').value.trim()&&!onlyFavorites22){const b=button30('Personal Coach →',coach90,'dv13-shortcut');$('gameLibrary').prepend(b);}};

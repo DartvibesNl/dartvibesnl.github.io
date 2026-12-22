@@ -10,7 +10,7 @@ export function readHit(point, bull, top) {
     (r>16 && r*Math.sin((0.5-Math.abs(a*10/Math.PI-Math.round(a*10/Math.PI)))*Math.PI/10)<2);
   return {label: ['S','D','T'].includes(ring)?ring+n:ring,value,wire};
 }
-export function installCamera({input, activeKey, submit, speak, canBook, onCapture}) {
+export function installCamera({input, activeKey, submit, speak, canBook, onCapture, onInvalidate}) {
   const panel=document.createElement('details');
   panel.className='autoScore';
   panel.innerHTML='<summary>📷 AutoScore BETA</summary><div class="cameraControls"><button data-act="start">Camera starten</button><button data-act="stop">Stop</button><label>Punt wijst in beeld <select><option value="down">omlaag</option><option value="up">omhoog</option><option value="left">links</option><option value="right">rechts</option></select></label></div><canvas width="360" height="270" hidden></canvas><p role="status">Zet de camera stil en recht voor het bord.</p><div class="cameraControls"><button data-act="base">Leeg bord vastleggen</button><button data-act="detect">Detecteer pijl</button><button data-act="miss">Mis / bounce-out</button></div><div class="hitList"></div><label><input type="checkbox"> Score invullen bij het pakken van de pijlen</label><button data-act="apply">Score overnemen</button><button data-act="photo" hidden>Bewaar bordfoto</button>';
@@ -36,7 +36,7 @@ export function installCamera({input, activeKey, submit, speak, canBook, onCaptu
       select.value=h.label;select.disabled=key!==activeKey();
       select.onchange=()=>{
         if(key!==activeKey())return;
-        const l=select.value;
+        onInvalidate?.();const l=select.value;
         Object.assign(h,{label:l,wire:false,corrected:true,value:l==='Mis'?0:l==='Bull'?50:l==='25'?25:Number(l.slice(1))*(l[0]==='T'?3:l[0]==='D'?2:1)});
         update(true);
       };
@@ -49,7 +49,7 @@ export function installCamera({input, activeKey, submit, speak, canBook, onCaptu
     }
   }
   function stop(){
-    epoch++;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;camera.srcObject=null;
+    onInvalidate?.();epoch++;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;camera.srcObject=null;
     view.hidden=true;empty=base=prev=bull=top=zoom=null;hits=[];update();say('Camera uit.');
   }
   function delta(a,b){return Math.abs(a-b);}
@@ -86,7 +86,7 @@ export function installCamera({input, activeKey, submit, speak, canBook, onCaptu
     const tip=points.slice(0,Math.max(3,Math.ceil(points.length*.035)));
     const point={x:tip.reduce((s,p)=>s+p.x,0)/tip.length,y:tip.reduce((s,p)=>s+p.y,0)/tip.length};
     const h={...readHit(point,bull,top),point};
-    hits.push(h);base=frame;zoom={point,time:performance.now()};update(hits.length===3);
+    onInvalidate?.();hits.push(h);base=frame;zoom={point,time:performance.now()};update(hits.length===3);
     say(h.wire?'Dicht bij de draad. Controleer pijl '+hits.length+'.':'Pijl '+hits.length+' · '+h.label);
     snapPhoto();
   }
@@ -130,9 +130,9 @@ export function installCamera({input, activeKey, submit, speak, canBook, onCaptu
       }catch{if(epoch===token){stop();say('Camera niet beschikbaar. Controleer je cameratoestemming.');}}return;
     }
     if(!top||!prev){say('Start de camera en kalibreer eerst.');return;}
-    if(act==='base'){empty=base=prev;key=activeKey();hits=[];removed=false;update();say('Klaar voor de eerste pijl.');}
+    if(act==='base'){onInvalidate?.();empty=base=prev;key=activeKey();hits=[];removed=false;update();say('Klaar voor de eerste pijl.');}
     if(act==='detect')detect(prev,true);
-    if(act==='miss'&&base&&key===activeKey()&&hits.length<3){hits.push({label:'Mis',value:0});update(hits.length===3);snapPhoto();}
+    if(act==='miss'&&base&&key===activeKey()&&hits.length<3){onInvalidate?.();hits.push({label:'Mis',value:0});update(hits.length===3);snapPhoto();}
     if(act==='apply'&&hits.length&&key===activeKey()){update();if(!removed)snapPhoto();speak(total());say('Controleer het totaal en bevestig op het scorebord.');}
   };
   panel.ontoggle=()=>{if(!panel.open)stop();};window.addEventListener('pagehide',stop);

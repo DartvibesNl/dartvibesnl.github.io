@@ -1,3 +1,4 @@
+import {bookedCapture} from '../analysis/camera.js';
 // DartVibesNL 13.0 Alpha 1: a read-only projection of legacy storage.
 // Legacy storage remains authoritative. Never write to it from this module.
 export const FORMAT = 'dartvibesnl-foundation-v1';
@@ -150,7 +151,7 @@ export function buildProjection(input) {
       out.careerSaves.push({id:key,profileId:owner,slot,sourceKey:key,season:value.season??null});
       const results=value.extra52?.matches;
       if(Array.isArray(results)) results.forEach((r,i)=>{
-        if(plain(r))out.careerResults.push({id:identity(key,i),profileId:owner,careerId:key,sourceKey:key,sourceIndex:i,origin:'career-unclassified',record:r});
+        if(plain(r))out.careerResults.push({id:identity(key,i),profileId:owner,careerId:key,sourceKey:key,sourceIndex:i,origin:r.origin==='digital'?'career-digital':r.origin==='physical-entry'?'career-physical-entry':r.origin==='npc-simulation'?'career-npc-simulation':'career-unclassified',record:r});
       });
       continue;
     }
@@ -188,7 +189,8 @@ export function buildProjection(input) {
     if(Array.isArray(detail?.row.visits))detail.row.visits.forEach((v,i)=>{
       if(!plain(v)||!nonneg(v.score)||!Number.isInteger(v.n)||v.n<1||v.n>3||v.score>60*v.n){issue(id,'invalid-visit',String(i));return;}
       const vid=identity(id,i);
-      out.visits.push({id:vid,legId:id,profileId:leg.profileId,index:i,score:v.score,dartCount:v.n,bust:v.bust===true,rest:nonneg(v.rest)?v.rest:null,restBefore:nonneg(v.restBefore)?v.restBefore:null});
+      const camera13=leg.team===false&&v.camera13?bookedCapture(v.camera13,v.camera13.id,v.score,v.n,v.bust===true):null;
+      out.visits.push({id:vid,legId:id,profileId:leg.profileId,index:i,score:v.score,dartCount:v.n,bust:v.bust===true,rest:nonneg(v.rest)?v.rest:null,restBefore:nonneg(v.restBefore)?v.restBefore:null,...(camera13?{camera13}:{})});
       if(Array.isArray(v.hits)&&v.hits.length<=v.n&&v.hits.every(h=>typeof h==='string'&&segment.test(h))){
         v.hits.forEach((hit,j)=>out.darts.push({id:identity(vid,j),visitId:vid,legId:id,profileId:leg.profileId,index:j,segment:hit,position:null,source:'legacy-segment'}));
       }else if(Array.isArray(v.hits)&&v.hits.length)issue(id,'invalid-dart-segments',String(i));
