@@ -29,3 +29,15 @@
 - Added verified rule supplements where older summaries omit details or disagree with the engine, e.g. Bob's 27 includes bull, Pressure Training adjusts the next target, 99 Darts has input variants, and standalone WK currently runs 128 players/seven rounds. Existing games and score logic are unchanged.
 - Coach explains named games, compares two games, recommends existing exercises for a training goal, and provides an expandable searchable/filterable rulebook with direct route buttons. Current custom training parameters still depend on the user's actual settings.
 - Existing checkout, tournament and personal coaching take priority for relevant requests. No new game engine, network service or generative AI.
+
+## Alpha 2 — Coach Lab
+
+- Progress: comparable recorded 501 legs in two 30-day periods, weighted average and recorded doubles; minimum sample thresholds of five legs and twenty double attempts per period. Undated legs are excluded.
+- Match Review: selects actual recorded games/legs, distinguishes scoring and finishing turns where complete logs exist, preserves unknown values, and does not infer a player's intended target.
+- Adaptive training uses the existing personalized Coach and plan engine, with user confirmation before replacement.
+- Equipment A/B compares equal dart counts and a single declared change using manually entered target hits; no automatic technique diagnosis, camera measurements or causal claims.
+- Tournament Journey archives the completed self-reported reflection on request, reusing existing event follow-up rather than duplicating it. Only one active event is supported.
+- Notebook holds up to 50 explicit local notes per player profile, plus 30 tests and latest Academy quiz result. Chat can propose a note, but cannot save it without confirmation. Existing score and career saves are untouched.
+- Academy quiz: 12 questions, explanations, local latest result. All five lab tabs reuse existing game routes.
+- Added deterministic unit tests and expanded browser integration, including waiting for the asynchronously rendered game rulebook. Local regression suite: 80 passing tests. Browser checks run in branch CI; no main release.
+- The coach is still an offline intent-based system, not an unrestricted language model. Manual A/B experiments cannot diagnose equipment or throwing technique.

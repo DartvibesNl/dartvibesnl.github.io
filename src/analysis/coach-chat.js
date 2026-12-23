@@ -1,3 +1,4 @@
+import {developmentAnswer} from './coach-development.js';
 import {coachGameAnswer} from './coach-games.js';
 import {knowledgeAnswer,validSource} from './coach-knowledge.js';
 import {localDay} from './performance.js';
@@ -67,9 +68,9 @@ export function coachTurn(chat,input,report,today=localDay(),options={}){
   const current=checked(chat),text=String(input??'').trim();if(!text||text.length>MAX)throw Error('Typ een dartsvraag van 1–500 tekens.');
   const t=norm(text);
   const health=/\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t);
-  const facts=health?null:coachGameAnswer(text,options.catalog)||knowledgeAnswer(text,options);
+  const facts=health?null:developmentAnswer(text,options.development)||coachGameAnswer(text,options.catalog)||knowledgeAnswer(text,options);
   const event=health||facts?null:tournamentTurn(current.tournament,text,t,report,today);
   const result=facts?{...facts,topic:current.topic,stage:current.stage}:event?{...event,topic:'general',stage:'followup'}:reply(current,t,report);
   const next={version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...current.messages,{role:'user',text},{role:'coach',text:result.text,...(result.sources?.length?{sources:result.sources}:{})}].slice(-LIMIT)};
-  return {chat:checked(next),game:result.game,...(result.games?.length?{games:result.games}:{})};
+  return {chat:checked(next),game:result.game,...(result.games?.length?{games:result.games}:{}),...(result.labTab?{labTab:result.labTab}:{}),...(result.noteDraft?{noteDraft:result.noteDraft}:{})};
 }

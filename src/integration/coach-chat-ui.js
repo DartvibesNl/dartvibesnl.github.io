@@ -1,3 +1,5 @@
+import {readNotebook} from '../analysis/coach-development.js';
+import {mountCoachDevelopment} from './coach-development-ui.js';
 import {searchCoachGames} from '../analysis/coach-games.js';
 import {knowledgeSources,validSource} from '../analysis/coach-knowledge.js';
 import {localDay} from '../analysis/performance.js';
@@ -39,6 +41,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   }
   rulebook.addEventListener('toggle',()=>{if(rulebook.open)renderRulebook();});search.addEventListener('input',renderRulebook);category.addEventListener('change',renderRulebook);
 
+  const development=mountCoachDevelopment({getProfile,allowed,openGame,gameName:id=>catalog().find(g=>g.id===id)?.title||gameName(id),onPlanSaved});root.append(development.root);
   let active=null,lastRaw,lastDay,usable=false;
   const eventBox=el('div',null,'dv14-action dv14-event');eventBox.id='dv14Tournament';root.insertBefore(eventBox,form);
   function bubble(role,text,sources=[]){const box=el('div',null,'dv14-message '+(role==='user'?'dv14-user':'dv14-coach'));box.append(el('small',role==='user'?'Jij':'Coach'),el('p',text));if(sources.length){const links=el('div',null,'dv14-sources');for(const id of sources.filter(validSource)){const source=knowledgeSources[id],a=el('a',source.name);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}box.append(links);}return box;}
@@ -76,7 +79,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   }
   function setEnabled(on){usable=on;input.disabled=send.disabled=!on;for(const b of quick.children)b.disabled=!on;reset.disabled=!active;}
   function refresh(){
-    const profile=getProfile();if(profile!==active){active=profile;lastRaw=undefined;lastDay=undefined;input.value='';action.replaceChildren();eventBox.replaceChildren();log.replaceChildren();status.textContent='';}
+    development.refresh();const profile=getProfile();if(profile!==active){active=profile;lastRaw=undefined;lastDay=undefined;input.value='';action.replaceChildren();eventBox.replaceChildren();log.replaceChildren();status.textContent='';}
     if(!profile){setEnabled(false);status.textContent='Open een lokaal profiel om te chatten.';return;}
     try{
       const raw=localStorage.getItem(chatKey(profile));
@@ -88,11 +91,13 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
     const profile=getProfile();if(!usable||!allowed()||profile!==active||!profile)return;
     const draft=input.value.trim();if(!draft)return;
     try{
-      const raw=localStorage.getItem(chatKey(profile));const chat=readChat(localStorage,profile);let report=null;
-      try{report=liveReport(liveProfile(localStorage,profile),profile,0,'auto');}catch{/* missing stats do not block conversation */}
-      const result=coachTurn(chat,draft,report,localDay(),{routeFor,catalog:catalog()});
+      const raw=localStorage.getItem(chatKey(profile));const chat=readChat(localStorage,profile);let report=null,snapshot=null,notebook=null;
+      try{snapshot=liveProfile(localStorage,profile);report=liveReport(snapshot,profile,0,'auto');}catch{/* missing stats do not block conversation */}
+      try{notebook=readNotebook(localStorage,profile);}catch{}
+      const result=coachTurn(chat,draft,report,localDay(),{routeFor,catalog:catalog(),development:{profile,snapshot,notebook,today:localDay()}});
       if(profile!==getProfile()||raw!==localStorage.getItem(chatKey(profile)))throw Error('Gesprek gewijzigd; probeer opnieuw.');
       saveChat(localStorage,profile,result.chat);lastRaw=localStorage.getItem(chatKey(profile));lastDay=localDay();input.value='';render(result.chat);status.textContent='';action.replaceChildren();
+      if(result.labTab)action.append(button('Open Coach Lab →',()=>{if(allowed()&&getProfile()===profile)development.open(result.labTab,result.noteDraft);}));
       for(const id of [...new Set([...(result.game?[result.game]:[]),...(result.games??[])])])action.append(button('Open '+(catalog().find(g=>g.id===id)?.title||gameName(id))+' →',()=>{if(allowed()&&getProfile()===profile)openGame(id);}));
     }catch(e){status.textContent='Bericht niet opgeslagen: '+e.message;}
   }
