@@ -1,0 +1,54 @@
+/* Approved black/gold menu concept. Native app themes, existing game surfaces and
+   navigation routes remain authoritative; desktop sidebar never enters focus mode. */
+#app .menuHero133{border:1px solid var(--line);border-radius:16px;background:linear-gradient(115deg,#dbb96c20,transparent 85%),var(--panel);padding:clamp(18px,3vw,30px);margin:0 0 16px;display:grid;min-width:0}
+#app .menuHero133 small{color:var(--lime63);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+#app .menuHero133 h2{font-size:clamp(25px,4vw,36px);line-height:1.13;letter-spacing:-.7px;margin:9px 0 18px}
+#app .menuHero133 button{min-height:44px}
+#app .menuHeading133{font-size:17px;margin:16px 0 8px}
+#app .homeMetrics133,#app .menuGrid133{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;min-width:0}
+#app .homeMetrics133>div{display:grid;gap:4px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#app .homeMetrics133 strong{font-size:clamp(20px,3vw,27px);font-variant-numeric:tabular-nums;color:var(--lime63)}
+#app .homeMetrics133 small{color:var(--muted);font-size:12px}
+html body #app button.menuTile133{min-height:104px;align-content:center;justify-items:start;text-align:left!important;padding:14px!important;background:var(--panel)!important;border:1px solid var(--line)!important;gap:5px!important;border-radius:12px!important}
+html body #app button.menuTile133.primary{color:#14110b!important;background:var(--lime63)!important}
+#app .menuTile133 small{font-size:12px;line-height:1.35;white-space:normal;color:inherit;opacity:.85}
+#app .menuTile133:not(.primary) .icon122{color:var(--lime63)}
+#app .menuTile133 strong{font-size:15px}
+#app .matchMenu133{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:transparent;border:0;overflow:visible}
+html body #app .matchMenu133 button.row122{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important;min-height:64px;gap:7px;padding:10px!important}
+#app .menuFocus133{grid-template-columns:repeat(3,minmax(0,1fr))}
+#app .dv131-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:6px;max-width:100%;margin-block:12px}
+#app .dv131-tabs button{min-width:0;white-space:normal;min-height:42px}
+#app .matchCam133{min-width:0;min-height:36px;font-size:12px;padding:4px 8px!important}
+#app .matchCam133[hidden]{display:none!important}
+@media(min-width:1051px){
+ body:not(.focus121):not(.matchFull60) #app:has(>.top:not([hidden])){padding-left:196px!important;max-width:none!important;width:100%!important}
+ body:not(.focus121):not(.matchFull60) #app>.top:not([hidden]){position:fixed!important;inset:0 auto 0 0!important;width:196px!important;height:100dvh!important;max-height:none!important;min-height:0!important;display:flex;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:19px!important;padding:22px 12px!important;border-right:1px solid var(--line)!important;border-bottom:0!important;overflow-y:auto!important;box-shadow:none!important}
+ body:not(.focus121):not(.matchFull60) #app>.top .brand{font-size:15px!important;white-space:nowrap;justify-content:flex-start!important}
+ body:not(.focus121):not(.matchFull60) #app>.top .brand small{display:none!important}
+ body:not(.focus121):not(.matchFull60) #app>.top nav[aria-label]{position:static!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;flex:0 0 auto!important;width:100%!important;gap:6px!important;padding:0!important;margin:0!important}
+ body:not(.focus121):not(.matchFull60) #app>.top nav[aria-label]>.nav:not(.hiddenNav63):not(#profileNav){width:100%!important;min-height:46px!important;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:10px!important;border-radius:9px!important;padding:10px 12px!important;font-size:14px!important}
+ body:not(.focus121):not(.matchFull60) #app>.top nav .nav.active{box-shadow:inset 3px 0 var(--lime63)!important}
+ body:not(.focus121):not(.matchFull60) #app>.top .accountControls{margin-top:auto;max-width:100%;flex-wrap:wrap}
+ body:not(.focus121):not(.matchFull60) #app>main{max-width:1200px!important;width:100%!important;padding:25px clamp(16px,3vw,40px)!important;margin:0 auto!important}
+}
+@media(max-width:480px){#app .menuFocus133,#app .matchMenu133{grid-template-columns:repeat(2,minmax(0,1fr))}#app .menuTile133{padding:10px!important}#app .menuTile133 small{font-size:11px}}
+/* Keep the camera shortcut compact on very short landscape match layouts. */
+@media(max-height:500px){#app .matchCam133{min-height:30px!important;padding:2px 6px!important;font-size:11px}}
+/* Shared camera presentation (the MediaStream and calibration are unchanged). */
+.camera133 .cameraTabs133{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+.camera133 .cameraTabs133 button{min-width:0;min-height:42px;white-space:normal;padding:7px!important;font-size:13px;border-radius:8px}
+.camera133 .cameraTabs133 button[aria-pressed=true]{background:var(--lime63,#e5c478)!important;color:#18160f!important;border-color:transparent!important}
+.camera133 .cameraPane133[hidden]{display:none!important}
+.camera133 .cameraPane133{min-width:0;display:grid;align-content:start;gap:8px;padding:12px;border:1px solid var(--line,#433d30);border-radius:11px;background:var(--panel,#1c1e19)}
+.camera133 .cameraWorkspace133{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:start}
+.camera133 .cameraWorkspace133:has(canvas[hidden]){grid-template-columns:1fr}
+.camera133 .cameraWorkspace133:has(canvas[hidden]) .cameraViewport{display:none}
+.camera133 .cameraViewport{border:1px solid var(--line,#433d30);border-radius:11px;background:#090b09}
+.camera133 .cameraPane133 .hitList{display:grid!important;gap:6px;margin:0}
+.camera133 .cameraPane133 .cameraHit133{background:var(--input,#292d24);border-radius:6px;padding:7px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.camera133 .cameraPane133 .hitList strong{font-size:clamp(22px,3vw,34px);font-variant-numeric:tabular-nums;color:var(--lime63,#e5c478);line-height:1.15;order:-1}
+.camera133 .cameraPane133 .cameraControls{margin:0;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.camera133 .cameraPane133 select{max-width:100%;min-width:0}
+.camera133 .cameraPane133 output{color:var(--lime63,#e5c478);font-weight:650}
+@media(max-width:600px){.camera133 .cameraWorkspace133{grid-template-columns:1fr}.camera133 .cameraPane133{padding:9px}.camera133 .cameraViewport{max-height:38dvh}}

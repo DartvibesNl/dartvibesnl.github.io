@@ -20,3 +20,10 @@ Synthetic images: board perspective, 20 sectors, double/triple/bull, adjacent wi
 - Camera selection switches between individually available video inputs (not simultaneous multi-camera fusion); switching requires recalibration. Visual zoom does not crop or change the calibrated image coordinates. Diagnostic brightness/detail/glare and per-dart confidence labels are heuristic, not measured probabilities.
 - Heatmap data stays confirmed-only and existing saves retain their original format. No media upload or new dependencies. Camera remains active while minimized only in the same session, with an explicit stop control.
 - Physical phone/webcam testing, especially dark shafts, wires, overlapping darts and camera movement, remains required before main release.
+
+## Alpha 3 – Menu & Camera presentation
+- The five existing navigation IDs remain in place. Home and Play have their own presentation; the desktop navigation uses a sidebar at wide widths and the existing mobile bottom bar remains intact.
+- Home uses actual stored 501 observations, not the mockup's demo numbers. Unknown records appear as a dash. Existing resume cards, library search, game variants, online/local tools, coach, career, and profile routes remain available.
+- Camera AutoScore is linked from Home, Play, More and the eligible numeric X01 scoreboard. Camera Lab reads the existing local profile projection directly rather than requiring users to make a shadow backup first. Data Foundation backup remains available.
+- Camera setup, live scoring and diagnostics now share the same camera component and MediaStream. Camera recognition itself is unchanged from Alpha 2; no trained model or real-camera accuracy claim.
+- This branch must pass the existing three-browser regression suite and new navigation/camera menu assertions before release. Main remains untouched.

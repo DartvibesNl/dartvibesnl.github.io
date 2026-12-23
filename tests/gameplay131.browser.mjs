@@ -26,6 +26,23 @@ try{
  const url='http://127.0.0.1:'+server.address().port+'/index.html';
  await page.goto(url);await page.locator('#dv13Performance').waitFor({state:'attached'});
  const click=selector=>page.locator(selector).click();
+ await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
+ for(const width of [320,390,768,1366,1920]){
+  await page.setViewportSize({width,height:800});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'menu overflow '+width);
+  assert.equal(await page.locator('.top nav .nav:visible').count(),5);
+ }
+ await page.setViewportSize({width:1366,height:768});
+ assert.equal(await page.locator('#app>.top').evaluate(e=>getComputedStyle(e).position),'fixed');
+ await click('#moreNav121');
+ const more=page.locator('dialog.cleanMore122[open]');
+ await more.getByRole('button',{name:'Camera AutoScore',exact:false}).waitFor();
+ await more.getByRole('button',{name:'Sluiten',exact:true}).click();
+ await click('#trainNav');
+ assert.equal(await page.locator('#homePanel .menuHero133').count(),0);
+ await click('#homeNav');
+ await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
+
  const viewports=[[320,568],[360,800],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080]];
  async function checkLayout(id,control){
    for(const [width,height] of viewports){
@@ -124,7 +141,7 @@ try{
    Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>stream});
    window.alpha2={stream,draw:n=>{mode=n;paint();}};
   });
-  const panel=page.locator('#uNumeric .camera133');await panel.evaluate(el=>el.open=true);
+  const panel=page.locator('#uNumeric .camera133');await page.locator('#matchBar26 .matchCam133').click();
   await panel.locator('[data-act=start]').click();
   await panel.getByText('Tik op het midden van de bull.',{exact:true}).waitFor();
   const canvas=panel.locator('canvas');
@@ -132,6 +149,7 @@ try{
   await panel.getByText('Kalibratie klaar.',{exact:false}).waitFor();
   await page.waitForTimeout(800);await panel.locator('[data-act=base]').click();
   await panel.getByText('Leeg bord vastgelegd.',{exact:false}).waitFor();
+  assert.equal(await panel.locator('[data-camera-tab=live]').getAttribute('aria-pressed'),'true');
   const before=await page.locator('#uTotal').inputValue();
   await page.evaluate(()=>window.alpha2.draw(1));
   await panel.getByText('1 / 3 · 60 punten',{exact:true}).waitFor();

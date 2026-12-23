@@ -5891,3 +5891,77 @@ render=function(){
  }
  dockUpdate131($('gamePanel'),isMatch()||!!session?.duel86,state.botHits||[]);
 };
+
+// 13.3 Alpha 3 — new menu presentation; existing game routes own all state.
+let menuPage133='home';
+const homeMetrics133=el63('div',undefined,'homeMetrics133');
+const menuT133=(a,b)=>tr23(a,b);
+function menuTile133(title,desc,icon,fn,primary=false){
+ const b=card122(title,icon,fn,primary),detail=el63('small',desc);
+ detail.setAttribute('aria-hidden','true');b.append(detail);b.classList.add('menuTile133');return b;
+}
+function menuGrid133(parent,tiles){const grid=el63('div',undefined,'menuGrid133');grid.append(...tiles);parent.append(grid);return grid;}
+function menuCamera133(){if(tools51.locked())return;window.open('./camera-lab.html','_blank','noopener');}
+function updateMenuMetrics133(){
+ const starts=new Map(coach22.logs.filter(r=>r?.kind==='x01'&&r.id).map(r=>[r.id,r.start??r.players?.[0]?.start]));
+ const wins=history.filter(r=>r?.win===true&&['501','solo','x01','pvp'].includes(r.mode)&&Number(r.start??r.game??starts.get(r.id)??(['501','solo'].includes(r.mode)?501:0))===501&&Number.isInteger(r.darts)&&r.darts>=9&&r.points===501);
+ const finishes=wins.map(r=>r.finish).filter(n=>Number.isInteger(n)&&n>=2&&n<=180);
+ const values=[[menuT133('Hoogste finish','Highest finish'),finishes.length?Math.max(...finishes):'—'],[menuT133('Beste 501-leg','Best 501 leg'),wins.length?Math.min(...wins.map(r=>r.darts))+' '+menuT133('darts','darts'):'—']];
+ homeMetrics133.replaceChildren(...values.map(([label,value])=>{const cell=el63('div');cell.append(el63('strong',String(value)),el63('small',label));return cell;}));
+}
+const menuProfile133=cleanProfile122;cleanProfile122=function(){menuProfile133();updateMenuMetrics133();};
+landing122=function(){
+ cleanProfile122();main122.replaceChildren(el63('h1',menuPage133==='home'?menuT133('Home','Home'):menuT133('Spelen','Play')));
+ if(menuPage133==='home'){
+  const hero=el63('section',undefined,'menuHero133');
+  const copy=el63('div');copy.append(el63('small',menuT133('Snel spelen','Quick play')),el63('h2',menuT133('Een potje 501?','Ready for 501?')),button30(menuT133('Start wedstrijd →','Start match →'),()=>openLibrary('501'),'primary'));
+  hero.append(copy);main122.append(hero,homeMetrics133,el63('h2',menuT133('Direct naar','Go to'),'menuHeading133'));
+  menuGrid133(main122,[menuTile133(menuT133('Training','Practice'),menuT133('Scoring, dubbels en finishing','Scoring, doubles and finishing'),'train',()=>navigate('practice52')),menuTile133('Performance Lab',menuT133('Analyseer je spel','Analyse your game'),'stats',()=>navigate('stats')),menuTile133('Camera AutoScore',menuT133('Cameratest en kalibratie','Camera test and calibration'),'◎',menuCamera133),menuTile133(menuT133('Carrière','Career'),menuT133('Toernooien en ranking','Tournaments and ranking'),'cup',()=>{if(!tools51.locked())career50.open();})]);
+  main122.append(row122('Personal Coach','train',coach90));return;
+ }
+ menuGrid133(main122,[menuTile133(menuT133('Lokaal spelen','Play local'),menuT133('X01, Cricket en Tactics','X01, Cricket and Tactics'),'play',()=>navigate('play52'),true),menuTile133(menuT133('Trainingsgames','Training games'),menuT133('Alle trainingen','All practice games'),'train',()=>navigate('practice52')),menuTile133('Camera AutoScore',menuT133('Test je camera apart','Test your camera separately'),'◎',menuCamera133),menuTile133(menuT133('Online spelen','Play online'),menuT133('Bestaande lokale verbinding','Existing peer connection'),'↗',()=>online87())]);
+ section122(main122,menuT133('Competitie','Competition'),[row122(menuT133('Carrière','Career'),'cup',()=>career50.open()),row122(menuT133('Toernooien','Tournaments'),'cup',()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63'))),row122(menuT133('WK spelen','World championship'),'cup',world87)]);
+ const more=el63('details',undefined,'more122');
+ more.append(el63('summary',menuT133('Meer opties','More options')),list122([
+ row122(menuT133('Snel potje 501','Quick 501'),'play',()=>openLibrary('501')),row122(menuT133('Daguitdaging','Daily challenge'),'train',()=>openLibrary('daily')),
+ row122('Personal Coach','train',coach90),row122('Performance Lab','stats',()=>navigate('stats')),row122(menuT133('Zoeken','Search'),'find',()=>search61.click()),row122(menuT133('Volledig scherm','Fullscreen'),'full',()=>$('homeFullscreen60').click()),row122(menuT133('Instellingen','Settings'),'gear',()=>navigate('profile'))
+ ]));main122.append(more);
+};
+const menuNavigate133=navigate;
+navigate=function(page){
+ const result=menuNavigate133(page);
+ if(!tools51.locked()&&['home','playLanding122'].includes(page)&&!$('homePanel').hidden){menuPage133=page==='home'?'home':'play';landing122();}
+ return result;
+};
+landing122();
+const libraryMenu133=renderLibrary;
+renderLibrary=function(){
+ libraryMenu133();
+ if(!$('modes').classList.contains('cleanMenu122'))return;
+ const root=$('gameLibrary'),practice=librarySection52==='practice';
+ if(practice){
+  const grid=el63('div',undefined,'menuGrid133 menuFocus133');
+  grid.append(menuTile133(menuT133('Scoring','Scoring'),menuT133('60+ en 20/19 drills','60+ and 20/19 drills'),'stats',()=>openLibrary('road122')),menuTile133(menuT133('Dubbels','Doubles'),'Bob’s 27 · Around the Clock','◎',()=>openLibrary('bob')),menuTile133(menuT133('Finishing','Finishing'),'121 · Big Fish 170','play',()=>openLibrary('121')));
+  const anchor=root.querySelector('.list122');root.insertBefore(grid,anchor);
+ }else{
+  const list=root.querySelector('.list122');if(list){
+   list.classList.add('matchMenu133');
+   list.prepend(row122(menuT133('Halve-It','Halve-It'),'½',()=>openLibrary('halfeit')));
+  }
+ }
+};
+const moreMenu133=gear87.onclick;
+gear87.onclick=()=>{
+ moreMenu133();
+ const d=document.querySelector('dialog.cleanMore122[open]');if(!d)return;
+ const first=d.querySelector('.list122');
+ if(first)first.append(row122('Camera AutoScore','◎',()=>{d.close();menuCamera133();}));
+};
+// Visible shortcut in an eligible numeric X01 match; no new scoring mode.
+const matchCam133=button30('Camera',()=>{const panel=document.querySelector('#uNumeric .camera133');if(panel)panel.open=true;},'matchCam133');
+$('matchBar26').append(matchCam133);
+const cameraRender133=renderU;
+renderU=function(){
+ cameraRender133();const g=coach22.match;
+ matchCam133.hidden=!g||g.kind!=='x01'||g.input!=='number'||g.done;
+};

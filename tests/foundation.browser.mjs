@@ -24,6 +24,10 @@ try{
   const context=await browser.newContext({viewport:{width:360,height:800},acceptDownloads:true});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const url='http://127.0.0.1:'+server.address().port+'/foundation.html';
+  // First-time Camera Lab entry no longer requires a shadow backup.
+  await page.goto(url.replace('foundation.html','camera-lab.html'));
+  await page.getByText('Klaar voor camera-opname.').waitFor();
+  assert.equal(await page.locator('#profile').inputValue(),'default');
   await page.goto(url);await page.getByText('Klaar. Maak eerst').waitFor();
   const key='dartvibesnl-history';
   const sample=[{id:'one',mode:'501',points:501,darts:21,win:true,finish:40}];

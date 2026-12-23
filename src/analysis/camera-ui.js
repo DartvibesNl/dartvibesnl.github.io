@@ -1,5 +1,5 @@
 import {installCamera} from '../../autoscore.js';
-import {openFoundation,readStatisticsSnapshot} from '../data/database.js';
+import {liveProfile} from '../integration/live.js';
 import {cameraKey,confirmedCapture} from './camera.js';
 const $=id=>document.getElementById(id);
 let key=crypto.randomUUID(),profile=null,saved=false;
@@ -7,9 +7,9 @@ function reset(){key=crypto.randomUUID();saved=false;$('camera-score').value='';
 $('next').onclick=reset;
 $('profile').onchange=()=>{reset();profile=$('profile').value;};
 try{
-  const db=await openFoundation(),s=await readStatisticsSnapshot(db);db.close();
+  const s=liveProfile(localStorage,'default');
   for(const p of s?.profiles??[])$('profile').add(new Option(p.name||p.id,p.id));
-  if(!s?.profiles.length)throw Error('Maak eerst een schaduwkopie in Data Foundation.');
+  if(!s?.profiles.length)throw Error('Geen geldig lokaal profiel gevonden.');
   if(s.profiles.some(p=>p.active))$('profile').value=s.profiles.find(p=>p.active).id;
   profile=$('profile').value;$('profile').disabled=false;$('next').disabled=false;$('status').textContent='Klaar voor camera-opname.';
   installCamera({input:$('camera-score'),sessionKey:()=>profile,activeKey:()=>profile?key:null,submit:()=>{},speak:()=>{},canBook:()=>false,onCapture:({hits,bull,top,calibration,key:id})=>{
@@ -20,6 +20,6 @@ try{
     if(rows.length>=10000)throw Error('Maximum aantal camera-opnames bereikt. Maak een privéback-up.');
     if(localStorage.getItem(storage)!==raw)throw Error('Opslag veranderde. Probeer opnieuw.');
     localStorage.setItem(storage,JSON.stringify([...rows,capture]));saved=true;
-    return capture.points.length+' camera-posities opgeslagen. Maak een nieuwe schaduwkopie.';
+    return capture.points.length+' camera-posities opgeslagen. Ververs Performance Lab.';
   }});
 }catch(e){$('status').textContent=e.message;}

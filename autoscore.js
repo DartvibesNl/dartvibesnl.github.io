@@ -33,6 +33,32 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  if(typeof onCapture==='function'){
   const button=document.createElement('button');button.type='button';button.dataset.act='capture13';button.textContent='Bevestig camera-waarnemingen';panel.querySelector('[data-act=apply]').before(button);
  }
+ // Split the controls into the approved setup/live/diagnostics navigation.
+ const groups=[...panel.querySelectorAll('.cameraControls')],tabBar=document.createElement('nav');
+ tabBar.className='cameraTabs133';tabBar.setAttribute('aria-label','Camera');
+ const setup=document.createElement('div'),live=document.createElement('div'),diag=document.createElement('div'),workspace=document.createElement('div');
+ const menu={setup,live,diag};let cameraTab='setup';
+ workspace.className='cameraWorkspace133';setup.className='cameraPane133';live.className='cameraPane133';diag.className='cameraPane133';
+ const viewport=panel.querySelector('.cameraViewport'),status=panel.querySelector('[role=status]'),hitList=panel.querySelector('.hitList');
+ const configure=document.createElement('div');configure.className='cameraControls';
+ configure.append(device.closest('label'),panel.querySelector('[data-dir]').closest('label'),getMenu('calibrate'),getMenu('base'));
+ setup.append(configure);
+ const liveActions=document.createElement('div');liveActions.className='cameraControls';
+ liveActions.append(getMenu('detect'),getMenu('point'));
+ live.append(hitList,liveActions,groups[3],groups[4]);
+ diag.append(document.createTextNode(' De beeldkwaliteit is een indicatie; controleer het bord en de punt bij twijfel.'));
+ const diagInfo=document.createElement('output');diagInfo.setAttribute('aria-live','polite');diag.prepend(diagInfo);
+ const selectTab=(name)=>{
+  cameraTab=name;for(const [id,pane] of Object.entries(menu))pane.hidden=id!==name;
+  tabBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cameraTab===name)));
+  workspace.dataset.cameraTab=name;diagInfo.textContent=quality.textContent;
+ };
+ function getMenu(act){return panel.querySelector('[data-act='+act+']');}
+ for(const [id,label] of [['setup','Instellen'],['live','Live scoren'],['diag','Diagnostiek']]){
+  const b=document.createElement('button');b.type='button';b.dataset.cameraTab=id;b.textContent=label;b.onclick=()=>selectTab(id);tabBar.append(b);
+ }
+ groups[0].after(tabBar);groups[1].after(status,workspace);workspace.append(viewport,setup,live,diag);
+ groups[2].remove();selectTab('setup');
  const view=panel.querySelector('canvas'),screen=view.getContext('2d'),camera=document.createElement('video');camera.muted=true;camera.playsInline=true;
  const sample=document.createElement('canvas'),ctx=sample.getContext('2d',{willReadFrequently:true});
  const get=act=>panel.querySelector('[data-act='+act+']'),say=s=>panel.querySelector('[role=status]').textContent=s;
@@ -72,10 +98,10 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  }
  function stop(preserve=false){
   if(!preserve)invalidate();epoch++;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;camera.srcObject=null;
-  dock.hidden=true;quality.textContent='Camera uit';session=null;applied=false;view.hidden=true;calibration=vision=empty=base=prev=null;points=[];shots=[];key=null;stable=0;removed=pointMode=false;review=null;render();say('Camera uit.');
+  dock.hidden=true;quality.textContent='Camera uit';selectTab('setup');session=null;applied=false;view.hidden=true;calibration=vision=empty=base=prev=null;points=[];shots=[];key=null;stable=0;removed=pointMode=false;review=null;render();say('Camera uit.');
  }
  function resetCalibration(){
-  applied=false;invalidate();points=[];calibration=vision=empty=base=null;prev=null;shots=[];key=null;removed=pointMode=false;review=null;stable=0;render();say(prompts[0]);
+  selectTab('setup');applied=false;invalidate();points=[];calibration=vision=empty=base=null;prev=null;shots=[];key=null;removed=pointMode=false;review=null;stable=0;render();say(prompts[0]);
  }
  function add(h,frame){
   if(!canAdd())return;
@@ -126,7 +152,7 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
   const frame=ctx.getImageData(0,0,sample.width,sample.height).data;
   if(vision&&++diagnosticTick%6===0){
    const q=vision.quality(frame);
-   quality.textContent=view.width+'×'+view.height+' · '+(q.brightness<45?'Te donker':q.glare>.4?'Veel glare':q.detail<2?'Weinig detail':'Beeld OK')+' · helderheid '+q.brightness+'/255';
+   quality.textContent=view.width+'×'+view.height+' · '+(q.brightness<45?'Te donker':q.glare>.4?'Veel glare':q.detail<2?'Weinig detail':'Beeld OK')+' · helderheid '+q.brightness+'/255';diagInfo.textContent=quality.textContent;
   }
   if(vision&&prev){
    const q=vision.compare(prev,frame);stable=q.quiet?stable+1:0;
@@ -172,7 +198,7 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
    if(input.readOnly&&confirmed){say('Start een nieuwe camera-opname via de knop onder deze sectie.');return;}
    if(!activeKey()){say('Start eerst je eigen beurt.');return;}
    if(stable<2){say('Wacht tot de camera en het lege bord stil zijn.');return;}
-   invalidate();empty=base=prev;key=activeKey();shots=[];applied=false;removed=pointMode=false;review=null;render();say('Leeg bord vastgelegd. Gooi één pijl per herkenning.');return;
+   invalidate();empty=base=prev;key=activeKey();shots=[];applied=false;removed=pointMode=false;review=null;selectTab('live');render();say('Leeg bord vastgelegd. Gooi één pijl per herkenning.');return;
   }
   if(act==='detect'&&canAdd()){if(stable<2){say('Wacht tot het beeld stil is.');return;}detect(prev,true);return;}
   if(act==='point'&&canAdd()){pointMode=!pointMode;say(pointMode?'Tik op het daadwerkelijke inslagpunt.':'Automatische detectie hervat.');return;}
