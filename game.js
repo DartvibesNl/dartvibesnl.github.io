@@ -4208,6 +4208,7 @@ renderU=function(){
 };
 installCamera({
  input:$('uTotal'),
+ sessionKey:()=>{const g=coach22.match;return g&&g.kind==='x01'&&g.input==='number'&&!g.done&&!$('uGame').hidden&&!$('unifiedPanel').hidden&&!$('lab').hidden?g.id:null;},
  activeKey:()=>{const g=coach22.match;if(active70()!=='match'||!g||g.kind!=='x01'||g.active!==0||g.done||g.legDone||g.paused||pendingFlight91(g))return null;return cameraKey13(g);},
  onInvalidate:()=>{cameraPending13=null;},
  onCapture:({hits,bull,top,calibration,key})=>{const g=coach22.match;if(user||active70()!=='match'||g.active!==0||g.players[0].partner||g.scenario63||g.ruleIn!=='straight')throw Error('Alleen eigen individuele straight-in beurten.');const c=matchCapture(hits,bull,top,key,calibration);if(!c)throw Error('Bevestig alleen een volledige, betrouwbare camerabeurt.');cameraPending13=c;return 'Camerabeurt bevestigd. Boek exact deze score om de posities te bewaren.';},

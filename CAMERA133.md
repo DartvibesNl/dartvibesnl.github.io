@@ -13,3 +13,10 @@ Camera frames are processed locally in memory. An explicit optional photo downlo
 
 ## Test coverage
 Synthetic images: board perspective, 20 sectors, double/triple/bull, adjacent wires, multiple objects, illumination, stationary frames, new dart detection, duplicate rejection, corrected-position exclusion. Chromium browser: synthetic canvas media stream, calibration clicks, automatic score suggestions, manual miss, data confirmation and track shutdown. Firefox/WebKit: existing responsive UI and regressions; real physical camera testing still required on actual devices.
+
+## Alpha 2 – continuous capture
+- The camera and five-point calibration remain in memory across visits of the same numbered X01 match or Camera Lab profile. Apply proposes the score and minimizes the panel; the normal match booking button remains mandatory. The small camera dock reopens or explicitly stops capture. Leaving the match, changing profile, finishing the match, closing the page or hiding the tab stops capture. Returning after a stop requires fresh calibration.
+- Empty-board comparison rejects partial removals and mixed changes. Contrast-based shadow/endpoint review uses conservative heuristics; genuinely dark darts or bad directions can still need manual confirmation. Distributed rim anchor patches flag likely camera movement when sufficient texture is available. These are not a trained classifier or a guarantee of correct recognition.
+- Camera selection switches between individually available video inputs (not simultaneous multi-camera fusion); switching requires recalibration. Visual zoom does not crop or change the calibrated image coordinates. Diagnostic brightness/detail/glare and per-dart confidence labels are heuristic, not measured probabilities.
+- Heatmap data stays confirmed-only and existing saves retain their original format. No media upload or new dependencies. Camera remains active while minimized only in the same session, with an explicit stop control.
+- Physical phone/webcam testing, especially dark shafts, wires, overlapping darts and camera movement, remains required before main release.

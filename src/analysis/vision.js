@@ -89,10 +89,51 @@ export function createVision(c){
    }
    return list.sort((a,b)=>b.length-a.length);
  }
- function detect(base,frame,direction='down'){
+ // Compare against the empty board as well as the previous stable frame.
+ // Changes reverting to the empty image are removals, not new darts.
+ function occupancy(base,frame,empty){
+  const before=compare(empty,base,true),after=compare(empty,frame,true);
+  let added=0,removed=0;
+  for(let i=0;i<N;i++){if(after.mask[i]&&!before.mask[i])added++;if(before.mask[i]&&!after.mask[i])removed++;}
+  return {added,removed,empty:after.quiet,exposure:before.exposure||after.exposure};
+ }
+ // Dispersed rim patches detect a shifted board without confusing a
+ // single shaft with global motion. A textureless image has no anchors.
+ function alignment(reference,frame){
+  let anchors=0,changed=0;const sides=new Set();
+  for(let i=0;i<4;i++)for(const f of [.18,.38,.62,.82]){
+   const a=c.rim[i],b=c.rim[(i+1)%4],x=Math.round((a.x*(1-f)+b.x*f)*.96+c.bull.x*.04),y=Math.round((a.y*(1-f)+b.y*f)*.96+c.bull.y*.04);
+   if(x<4||y<4||x>=w-4||y>=h-4)continue;
+   let lo=255,hi=0,d=0,n=0;
+   for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+    const k=((y+dy)*w+x+dx)*4;
+    const a=(reference[k]+reference[k+1]+reference[k+2])/3,b=(frame[k]+frame[k+1]+frame[k+2])/3;
+    lo=Math.min(lo,a);hi=Math.max(hi,a);d+=Math.abs(a-b);n++;
+   }
+   if(hi-lo<35)continue;
+   anchors++;if(d/n>24){changed++;sides.add(i);}
+  }
+  return {anchors,changed,moved:anchors>=6&&changed>=Math.max(5,anchors*.45)&&sides.size>=3};
+ }
+ function quality(frame){
+  let n=0,sum=0,dark=0,bright=0,edges=0;
+  for(let i=0;i<N;i+=7)if(roi[i]){
+   const k=i*4,v=(frame[k]+frame[k+1]+frame[k+2])/3;n++;sum+=v;
+   if(v<25)dark++;if(v>245)bright++;
+   if(i%w>0){const j=k-4;edges+=Math.abs(v-(frame[j]+frame[j+1]+frame[j+2])/3);}
+  }
+  return {brightness:Math.round(sum/Math.max(1,n)),dark:dark/Math.max(1,n),glare:bright/Math.max(1,n),detail:edges/Math.max(1,n)};
+ }
+ function detect(base,frame,direction='down',empty=null){
   const diff=compare(base,frame,true);
   if(diff.exposure)return {status:'uncertain',reason:'Licht veranderd. Controleer het bord en leg opnieuw een leeg bord vast.'};
   if(diff.quiet)return {status:'none'};
+  if(empty){
+   const o=occupancy(base,frame,empty);
+   if(o.exposure)return {status:'uncertain',reason:'Licht veranderd. Controleer het lege bord.'};
+   if(o.removed>=minMotion&&o.added<o.removed*.35)return {status:'removed',reason:'Pijl verwijderd; geen nieuwe score.'};
+   if(o.removed>=minMotion&&o.added>=minMotion)return {status:'uncertain',reason:'Bord of meerdere pijlen veranderd. Controleer de kalibratie.'};
+  }
   if(diff.changed>area*.065)return {status:'uncertain',reason:'Te veel beweging of schaduw. Wacht tot het beeld stil is.'};
   const groups=components(diff.mask),g=groups[0];
   if(!g||g.length<minMotion)return {status:'uncertain',reason:'Te weinig zichtbare verandering. Wijs het punt aan of vul handmatig in.'};
@@ -107,13 +148,21 @@ export function createVision(c){
   const len=max-min,minor=(xx+yy-Math.hypot(xx-yy,2*xy))/2,major=(xx+yy+Math.hypot(xx-yy,2*xy))/2;
   if(len<10||major/Math.max(1,minor)<3.2||Math.abs(align)<.5)return {status:'uncertain',reason:'Geen duidelijke richting of pijlvorm. Wijs het inslagpunt aan.'};
   const tips=g.filter(p=>along(p)>=max-Math.max(1.2,len*.045));
+  // A thin darkening can be a shadow OR a dark dart; do not silently
+  // trust it. A strongly wider chosen endpoint is likely the flight.
+  const tail=g.filter(p=>along(p)<=min+Math.max(2,len*.15));
+  const head=g.filter(p=>along(p)>=max-Math.max(2,len*.15));
+  const dark=g.filter(p=>{const i=(p.y*w+p.x)*4;return frame[i]+frame[i+1]+frame[i+2]<base[i]+base[i+1]+base[i+2]-72;}).length/g.length;
+  const ambiguous=dark>.8||head.length>tail.length*1.65;
   const point={x:tips.reduce((s,p)=>s+p.x,0)/tips.length,y:tips.reduce((s,p)=>s+p.y,0)/tips.length};
   const boardPoint=projectPoint(point,c);
   if(!boardPoint)return {status:'uncertain',reason:'Punt buiten kalibratie.'};
   const tolerance=Math.max(2,c.error+170/c.radius*Math.max(1,Math.sqrt(Math.max(0,minor)/g.length)*.8));
   const result=segmentAt(boardPoint,tolerance);
   if(!result||result.label==='Mis')return {status:'uncertain',reason:'Punt buiten het bord. Registreer een misser handmatig.',point};
-  return {status:result.wire?'review':'detected',reason:result.wire?'Punt te dicht bij een draad; controleer het vak.':'Nieuwe pijl gevonden.',point,boardPoint,...result,tolerance};
+  const review=result.wire||ambiguous;
+  const confidence=review?'controle':Math.abs(align)>.8&&result.margin>tolerance*1.5&&tail.length>head.length*1.15?'sterk':'matig';
+  return {status:review?'review':'detected',reason:ambiguous?'Schaduw, donkere pijl of onduidelijke punt; controleer handmatig.':result.wire?'Punt te dicht bij een draad; controleer het vak.':'Nieuwe pijl gevonden.',point,boardPoint,...result,wire:review,tolerance,confidence};
  }
- return {compare,detect,area,minMotion};
+ return {compare,detect,occupancy,alignment,quality,area,minMotion};
 }

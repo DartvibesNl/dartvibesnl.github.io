@@ -3,7 +3,7 @@ import {openFoundation,readStatisticsSnapshot} from '../data/database.js';
 import {cameraKey,confirmedCapture} from './camera.js';
 const $=id=>document.getElementById(id);
 let key=crypto.randomUUID(),profile=null,saved=false;
-function reset(){key=crypto.randomUUID();saved=false;const panel=document.querySelector('.autoScore');panel?.querySelector('[data-act=stop]')?.click();$('camera-score').value='';}
+function reset(){key=crypto.randomUUID();saved=false;$('camera-score').value='';}
 $('next').onclick=reset;
 $('profile').onchange=()=>{reset();profile=$('profile').value;};
 try{
@@ -12,7 +12,7 @@ try{
   if(!s?.profiles.length)throw Error('Maak eerst een schaduwkopie in Data Foundation.');
   if(s.profiles.some(p=>p.active))$('profile').value=s.profiles.find(p=>p.active).id;
   profile=$('profile').value;$('profile').disabled=false;$('next').disabled=false;$('status').textContent='Klaar voor camera-opname.';
-  installCamera({input:$('camera-score'),activeKey:()=>profile?key:null,submit:()=>{},speak:()=>{},canBook:()=>false,onCapture:({hits,bull,top,calibration,key:id})=>{
+  installCamera({input:$('camera-score'),sessionKey:()=>profile,activeKey:()=>profile?key:null,submit:()=>{},speak:()=>{},canBook:()=>false,onCapture:({hits,bull,top,calibration,key:id})=>{
     if(saved||id!==key)throw Error('Deze opname is al verwerkt. Start een nieuwe opname.');
     const capture=confirmedCapture(hits,bull,top,id,new Date().toISOString(),calibration);if(!capture)throw Error('Geen betrouwbare camera-posities.');
     const storage=cameraKey(profile),raw=localStorage.getItem(storage),rows=JSON.parse(raw??'[]');

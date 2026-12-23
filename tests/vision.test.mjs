@@ -44,3 +44,33 @@ test('perspective positions retained only for confirmed consistent hits, correct
  assert.equal(matchCapture([r,{...r,corrected:true}],bull,top,'one',c),null);
  const booked=matchCapture([r],bull,top,'one',c);assert.equal(bookedCapture(booked,'one',60,1,false),booked);assert.equal(bookedCapture(booked,'one',60,3,false),null);
 });
+test('Alpha 2: partial dart removal is not a new dart and mixed change is uncertain',()=>{
+ const empty=frame(),a=line(empty.slice(),240,90,137,2),b=line(a.slice(),406,198,240,2);
+ assert.equal(vision.detect(b,a,'down',empty).status,'removed');
+ assert.equal(vision.detect(a,b,'down',empty).label,'D6');
+ const other=line(empty.slice(),406,198,240,2);
+ assert.equal(vision.detect(a,other,'down',empty).status,'uncertain');
+ assert.equal(vision.occupancy(a,empty,empty).empty,true);
+});
+test('Alpha 2: dark shadow and backwards wide endpoint require review, never heatmap',()=>{
+ const empty=frame(),shadow=empty.slice();
+ for(let y=90;y<=137;y++)for(let x=238;x<=242;x++){const i=(y*w+x)*4;shadow[i]=shadow[i+1]=shadow[i+2]=35;}
+ const r=vision.detect(empty,shadow,'down',empty);
+ assert.equal(r.status,'review');assert.equal(r.confidence,'controle');
+ assert.equal(confirmedCapture([r],bull,top,'shadow',undefined,c),null);
+ const flight=line(empty.slice(),240,90,137,1);
+ for(let y=130;y<=137;y++)for(let x=234;x<=246;x++){const i=(y*w+x)*4;flight[i]=flight[i+1]=flight[i+2]=240;}
+ assert.equal(vision.detect(empty,flight,'down',empty).status,'review');
+});
+test('Alpha 2: distributed anchor motion, diagnostics and no movement from a single dart',()=>{
+ const textured=frame(),shifted=frame();
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4,g=(Math.floor(x/4)+Math.floor(y/4))%2?70:190,j=(Math.floor((x+4)/4)+Math.floor(y/4))%2?70:190;
+  textured[i]=textured[i+1]=textured[i+2]=g;shifted[i]=shifted[i+1]=shifted[i+2]=j;
+ }
+ assert.equal(vision.alignment(textured,shifted).moved,true);
+ assert.equal(vision.alignment(textured,line(textured.slice(),240,90,137,2)).moved,false);
+ assert.equal(vision.alignment(frame(),frame()).moved,false);
+ assert.equal(vision.quality(frame(20)).brightness,20);
+ assert.ok(vision.quality(textured).detail>2);
+});

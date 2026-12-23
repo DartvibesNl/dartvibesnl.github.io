@@ -102,9 +102,9 @@ try{
     await page.evaluate(()=>{
       const fixture=document.createElement('canvas');fixture.width=fixture.height=480;const c=fixture.getContext('2d');
       let mode=0;const paint=()=>{c.fillStyle='rgb(115,115,115)';c.fillRect(0,0,480,480);c.fillStyle='rgb(240,240,240)';if(mode>0)c.fillRect(238,90,5,48);if(mode>1)c.fillRect(404,198,5,43);};
-      const draw=(second=false)=>{mode=second?2:1;paint();};paint();const stream=fixture.captureStream(12);const timer=setInterval(paint,90);stream.getVideoTracks()[0].addEventListener('ended',()=>clearInterval(timer));
+      const draw=(second=false)=>{mode=second?2:1;paint();};const clear=()=>{mode=0;paint();};paint();const stream=fixture.captureStream(12);const timer=setInterval(paint,90);stream.getVideoTracks()[0].addEventListener('ended',()=>clearInterval(timer));
       Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>stream});
-      window.cameraFixture133={draw,stream};
+      window.cameraFixture133={draw,clear,stream};
     });
     await page.locator('[data-act=start]').click();
     await page.getByText('Tik op het midden van de bull.',{exact:true}).waitFor();
@@ -124,6 +124,15 @@ try{
     const cap=await page.evaluate(()=>JSON.parse(localStorage.getItem('dartvibesnl-history-camera13')).at(-1));
     assert.deepEqual(cap.points.map(p=>p.segment),['T20','D6']);
     assert.ok(cap.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+    await page.locator('#next').click();
+    await page.evaluate(()=>window.cameraFixture133.clear());
+    await page.getByText('Bord leeg. Klaar voor jouw volgende beurt.').waitFor();
+    await page.locator('[data-zoom]').selectOption('2');
+    assert.equal(await canvas.evaluate(el=>el.classList.contains('zoomed133')),true);
+    await page.locator('[data-zoom]').selectOption('1');
+    await page.evaluate(()=>window.cameraFixture133.draw());
+    await page.waitForFunction(()=>document.querySelector('#camera-score').value==='60');
+    assert.equal(await page.evaluate(()=>window.cameraFixture133.stream.getTracks().every(t=>t.readyState==='live')),true);
     await page.locator('[data-act=stop]').click();
     assert.equal(await page.evaluate(()=>window.cameraFixture133.stream.getTracks().every(t=>t.readyState==='ended')),true);
     console.log('PASS: synthetic video stream, five-step calibration, automatic T20+D6, miss, confirmed-only positions, camera stopped.');

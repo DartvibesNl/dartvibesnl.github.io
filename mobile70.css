@@ -362,3 +362,6 @@ body dialog.pauseMenu63::backdrop{background:#020a10a6}
 .live87 button{min-height:44px;margin:3px}
 
 #app #uGame .camera133[open]{position:fixed;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));z-index:10000;overflow:auto;background:#171614;color:#f6ead0;max-width:780px;margin:auto;padding:12px;overscroll-behavior:contain}.camera133[open] canvas:not([hidden]){max-height:42dvh;object-fit:contain;width:auto;max-width:100%;margin-inline:auto}.camera133 .cameraHit133{display:grid;min-width:0;gap:4px}.camera133 .hitList strong{flex:1 1 100%}.camera133 .cameraControls button{white-space:normal}.cameraNote133{font-size:.85rem}
+.cameraDock133:not([hidden]){display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.cameraDock133 button{font-size:12px;padding:4px 8px;min-height:36px}
+.cameraViewport{overflow:auto;max-height:48dvh;max-width:100%;overscroll-behavior:contain}
+.camera133 canvas.zoomed133:not([hidden]){width:calc(100% * var(--camera-zoom))!important;max-width:none!important;max-height:none!important;height:auto!important;object-fit:initial!important}

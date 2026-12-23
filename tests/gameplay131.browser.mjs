@@ -116,6 +116,45 @@ try{
  await page.getByRole('button',{name:'Game on! →'}).click();
  await page.locator('#uTotal').fill('60');await click('#uSubmitTotal');
  assert.match(await page.locator('#uScores').textContent(),/441/);
+ if(browserName==='chromium'){
+  await page.evaluate(()=>{
+   const fixture=document.createElement('canvas');fixture.width=fixture.height=480;const c=fixture.getContext('2d');
+   let mode=0;const paint=()=>{c.fillStyle='#737373';c.fillRect(0,0,480,480);c.fillStyle='#f0f0f0';if(mode>0)c.fillRect(238,90,5,48);if(mode>1)c.fillRect(404,198,5,43);};
+   paint();const stream=fixture.captureStream(12);setInterval(paint,90);
+   Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>stream});
+   window.alpha2={stream,draw:n=>{mode=n;paint();}};
+  });
+  const panel=page.locator('#uNumeric .camera133');await panel.evaluate(el=>el.open=true);
+  await panel.locator('[data-act=start]').click();
+  await panel.getByText('Tik op het midden van de bull.',{exact:true}).waitFor();
+  const canvas=panel.locator('canvas');
+  for(const [x,y] of [[240,240],[240,70],[410,240],[240,410],[70,240]]){const box=await canvas.boundingBox();await canvas.click({position:{x:x*box.width/480,y:y*box.height/480}});}
+  await panel.getByText('Kalibratie klaar.',{exact:false}).waitFor();
+  await page.waitForTimeout(800);await panel.locator('[data-act=base]').click();
+  await panel.getByText('Leeg bord vastgelegd.',{exact:false}).waitFor();
+  const before=await page.locator('#uTotal').inputValue();
+  await page.evaluate(()=>window.alpha2.draw(1));
+  await panel.getByText('1 / 3 · 60 punten',{exact:true}).waitFor();
+  assert.equal(await page.locator('#uTotal').inputValue(),before);
+  await page.evaluate(()=>window.alpha2.draw(2));
+  await panel.getByText('2 / 3 · 72 punten',{exact:true}).waitFor();
+  await panel.locator('[data-act=miss]').click();
+  await panel.locator('[data-act=apply]').click();
+  assert.equal(await page.locator('#uTotal').inputValue(),'72');
+  assert.match(await page.locator('#uScores').textContent(),/441/);
+  const dock=page.locator('#uNumeric .cameraDock133');
+  await dock.waitFor({state:'visible'});
+  await click('#uSubmitTotal');
+  assert.match(await page.locator('#uScores').textContent(),/369/);
+  await page.evaluate(()=>window.alpha2.draw(0));
+  await dock.getByRole('button',{name:/Camera actief · 0\/3/}).waitFor();
+  await page.evaluate(()=>window.alpha2.draw(1));
+  await dock.getByRole('button',{name:/Camera actief · 1\/3 · 60/}).waitFor();
+  await dock.getByRole('button',{name:'Stop camera'}).click();
+  assert.equal(await page.evaluate(()=>window.alpha2.stream.getTracks().every(t=>t.readyState==='ended')),true);
+  console.log('PASS: X01 camera persists over a booked turn; manual score confirmation; empty-board reset; stop.');
+ }
+
  await checkLayout('#uGame','#uSubmitTotal');
  await page.locator('#uGame .back131').click();
  await click('#statsNav');

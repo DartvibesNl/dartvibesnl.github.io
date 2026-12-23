@@ -48,6 +48,7 @@ export function drawHeatmap(host,points){
 
 // Match samples must cover the entire booked visit; partial or corrected detections
 // may remain usable in standalone Camera Lab but never become match observations.
+const validPosition=p=>segments.test(p?.segment)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.hypot(p.x,p.y)<=170&&segmentAt(p)?.label===p.segment;
 const segmentValue=s=>s==='Bull'?50:s==='25'?25:Number(s.slice(1))*(s[0]==='T'?3:s[0]==='D'?2:1);
 export function matchCapture(hits,bull,top,key,calibration=null){
   const c=confirmedCapture(hits,bull,top,key,new Date().toISOString(),calibration);
@@ -56,6 +57,6 @@ export function matchCapture(hits,bull,top,key,calibration=null){
 }
 export function bookedCapture(c,key,score,n,bust=false){
   if(bust||!c||c.id!==key||c.format!==CAMERA_FORMAT||c.score!==score||c.dartCount!==n||!Array.isArray(c.points)||c.points.length!==n||n<1||n>3)return null;
-  if(!c.points.every(p=>segments.test(p?.segment)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.hypot(p.x,p.y)<=170)||c.points.reduce((sum,p)=>sum+segmentValue(p.segment),0)!==score)return null;
+  if(!c.points.every(validPosition)||c.points.reduce((sum,p)=>sum+segmentValue(p.segment),0)!==score)return null;
   return c;
 }

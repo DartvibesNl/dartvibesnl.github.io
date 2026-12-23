@@ -2,13 +2,13 @@ name: 13.3 Camera Alpha checks
 on:
   push:
     branches:
-      - dev/13.3-camera-alpha-1
+      - dev/13.3-camera-alpha-2
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/dev/13.3-camera-alpha-1'
+    if: github.ref == 'refs/heads/dev/13.3-camera-alpha-2'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
