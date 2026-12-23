@@ -97,3 +97,14 @@ html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) .drillView
  html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121):not(:has(>.botDock131:not([hidden])))>.entrySurface25{grid-row:2!important}
  html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) .drillView86 svg{height:clamp(100px,39dvh,180px)!important}
 }
+@media(max-height:650px){
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.focusHeader121 button,
+ html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121) #matchBar26 #uPause{
+  min-height:34px!important;height:34px!important;padding:2px 6px!important;
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25 #voiceTraining{
+  min-height:36px!important;height:36px!important;padding:2px 6px!important;
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25>p{font-size:11px!important;line-height:1.15!important;padding:0!important;margin:0!important;min-height:0!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121) #uMessage{padding:0!important;line-height:1.15!important;min-height:0!important}
+}

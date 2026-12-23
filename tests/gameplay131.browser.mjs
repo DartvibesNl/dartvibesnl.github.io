@@ -168,7 +168,7 @@ try{
  assert.equal(await page.locator('#playerScore').textContent(),'60');
  await checkLayout('#gamePanel','#keypad button');
  await back('#gamePanel');
- const searchGame=async(name)=>{await click('#practiceNav52');await page.locator('.more122 summary').click();await page.locator('.more122').getByRole('button',{name:new RegExp(name,'i')}).first().click();};
+ const searchGame=async(name)=>{await click('#practiceNav52');const summary=page.getByText('Alle overige trainingen',{exact:true});await summary.click();await summary.locator('..').getByRole('button',{name:new RegExp(name,'i')}).first().click();};
  await searchGame('99 Darts');
  await click('#drillStart');
  await page.locator('#drillInput').fill('60');await click('#drillSubmit');
