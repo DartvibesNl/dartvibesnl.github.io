@@ -90,6 +90,16 @@ try{
  assert.match(await page.locator('#extraScore').textContent(),/80/);
  await checkLayout('#extraActive','#extraMiss');
  await page.locator('#extraActive .back131').click();
+ await click('#trainNav');await page.getByRole('button',{name:'Lokaal spelen'}).click();
+ await page.getByRole('button',{name:/501 X01/}).click();
+ await page.locator('#uOpp').evaluate(el=>{el.value='solo';el.dispatchEvent(new Event('change',{bubbles:true}));});
+ await page.locator('#uStart').evaluate(el=>{el.value='501';el.dispatchEvent(new Event('change',{bubbles:true}));});
+ page.once('dialog',d=>d.accept());await click('#uStartGame');
+ await page.getByRole('button',{name:'Game on! →'}).click();
+ await page.locator('#uTotal').fill('60');await click('#uSubmitTotal');
+ assert.match(await page.locator('#uScores').textContent(),/441/);
+ await checkLayout('#uGame','#uSubmitTotal');
+ await page.locator('#uGame .back131').click();
  await click('#statsNav');
  await page.locator('#dv13Performance').waitFor({state:'visible'});
  for(const name of ['scoring','doubles','finishing','consistency','pressure','compare','records','heatmap','tactical']){
