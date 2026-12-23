@@ -62,9 +62,17 @@ try{
      }
      const undo=dialog.getByRole('button',{name:/Vorige beurt/});
      await undo.waitFor({state:'visible'});assert.equal(await undo.isEnabled(),true,'mini game did not register a turn');await undo.click();action='turn+undo';
-    }else if(title==='Koude start'){
+    }else if(title==='Koude start'||title==='cold83'){
      await dialog.getByRole('button',{name:'Start training',exact:true}).click();
      await dialog.getByRole('button',{name:'Gehaald',exact:true}).click();action='turn';
+    }else if(title==='map83'){
+     await dialog.getByRole('button',{name:/^Train D/}).first().click();
+     await dialog.getByRole('button',{name:'1',exact:true}).click();action='turn';
+    }else if(title==='Scenario Mode'){
+     await dialog.getByRole('button',{name:/The Comeback/}).click();
+     await page.getByRole('button',{name:'Game on! →'}).click();
+     await page.locator('#uTotal').fill('60');await page.locator('#uSubmitTotal').click();
+     assert.match(await page.locator('#uScores').textContent(),/441/);action='turn';
     }else if(title==='Random Checkout'){
      const solo=dialog.getByRole('button',{name:'Solo training',exact:true});
      if(await solo.isVisible())await solo.click();
@@ -74,13 +82,18 @@ try{
    }else if(await visible('#drillStart')){
     await page.locator('#drillStart').click();
     if(await visible('#drillActive')){
-     const first=page.locator('#drillPad25 button').first();await first.click();
-     if(await page.locator('#drillKind').inputValue()==='99')await page.locator('#drillSubmit').click();
+     if(await page.locator('#drillKind').inputValue()==='99'){
+      await page.locator('#drillInput').fill('60');await page.locator('#drillSubmit').click();
+     }else await page.locator('#drillPad25 button').first().click();
      assert.equal(await page.locator('#drillUndo').isEnabled(),true);await page.locator('#drillUndo').click();action='turn+undo';
     }
    }else if(await visible('#extraStart')){
     if(await visible('#extraOpponent'))await page.locator('#extraOpponent').selectOption('local');
-    await page.locator('#extraStart').click();await page.locator('#extraPad25 button').first().click();
+    await page.locator('#extraStart').click();
+    if(title==='Setup Trainer'){
+     await page.locator('#extraBoard [data-hit="S20"]').first().waitFor({state:'visible'});
+     await page.locator('#extraMiss').click();
+    }else await page.locator('#extraPad25 button').first().click();
     assert.equal(await page.locator('#extraUndo').isEnabled(),true);await page.locator('#extraUndo').click();action='dart+undo';
    }else if(await visible('#uStartGame')){
     await page.locator('#uOpp').evaluate(el=>{el.value='solo';el.dispatchEvent(new Event('change',{bubbles:true}));});
@@ -95,6 +108,8 @@ try{
      const number=root.locator('input[type=number]').first();if(await number.count()&&await number.isVisible())await number.fill('60');
      await go.click();await root.getByText('BEURT 1',{exact:true}).waitFor();action='turn';
     }
+   }else if(await visible('#gamePanel .enter25')){
+    await page.locator('#score').fill('60');await page.locator('#gamePanel .enter25').click();action='turn';
    }else if(await visible('#calcRun')){
     await page.locator('#calcRun').click();assert.ok((await page.locator('#calcResult').textContent()).trim());action='calculation';
    }
