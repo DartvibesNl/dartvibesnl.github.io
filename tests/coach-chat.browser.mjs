@@ -49,6 +49,11 @@ try{
  await ask('Vooral D16 en D20');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/D16 en D20/);
  await ask('Waarom juist die');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/pogingen en treffers/);
  await ask('Die is saai');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Dubbelkaart/);
+ await page.reload();await open();await ask('Ik heb maar 8 minuten');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Dubbelkaart/);
+ await ask('Hoeveel 180s heb ik gegooid?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/onbekend/);
+ await ask('Hoe goed is mijn first 9?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/onbekend/);
+ await ask('Waarom is 169 onmogelijk?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/119/);
+ await ask('Mijn darts zitten steeds in de 5 en 1');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Mik je eigenlijk op de 20/);
  await ask('Hoe gooi ik 100 uit?');await page.reload();await open();await ask('En met 2 pijlen?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/100 uitgooien met maximaal 2/);
  await ask('En 80?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/80 uitgooien met maximaal 2/);
  await ask('Onthoud dat ik vaker D16 wil raken');await page.locator('.dv14-action').first().getByRole('button',{name:'Open Coach Lab →',exact:true}).click();

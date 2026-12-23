@@ -51,3 +51,11 @@
 - Existing tournament, game rulebook, knowledge, and health guard routes retain priority. No scores or notes are silently saved. Profiles and save format are unchanged.
 - Five new unit tests plus expanded cross-browser interaction tests. Local suite: 85 passing. Alpha 2's previous CI completed successfully; Alpha 3 requires its own CI.
 - Limitations: supported Dutch phrasing only; not a generative language model or motion-analysis tool. No inference of technique or medical causes from scores.
+
+## Alpha 4 — Coach Accuracy
+
+- Answers personal First 9 and 180-count questions using the existing statistics engine. First 9 includes only legs with verified opening visits; 180-count explicitly reports complete visit-log coverage, excludes other modes, and distinguishes missing data from measured zero.
+- Explains standard three-dart bogeys, including the arithmetic behind 169. No additional checkout engine.
+- Recognizes self-reported repeated misses in 1/5, asks whether 20 was the intended target and suggests an existing drill without diagnosing technique.
+- Adds an optional validated exercise ID to the existing profile-scoped chat save. Old saves load without migration; alternatives, follow-up explanations and time-budget prompts keep the current exercise. New topic clears unrelated drill context. Alternatives cycle through actual existing routes only.
+- Adds direct regression cases for the five issues discovered in the exploratory 32-question audit, including reload and incomplete statistics; 88 local tests pass. Browser tests extended, pending CI.

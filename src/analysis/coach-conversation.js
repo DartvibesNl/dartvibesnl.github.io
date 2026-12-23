@@ -7,6 +7,33 @@ const goals={
  finishing:{label:'finishing',game:'121',exercise:'een paar 121-finishes',measure:'resterende score en of de finish lukte'},
  consistency:{label:'consistentie',game:'road122',exercise:'een korte Road to 10 met dezelfde routine',measure:'verschillen tussen herhaalde rondes'}
 };
+// Only these existing drill routes can be remembered as an exercise for a focus.
+const alternativeDrills={
+ doubles:[{game:'map83',exercise:'Dubbelkaart op een gekozen dubbel',measure:'pogingen en treffers per dubbel'},{game:'double60',exercise:'Double or Nothing op een gekozen dubbel',measure:'je langste reeks treffers'}],
+ scoring:[{game:'99',exercise:'99 Darts op 20',measure:'treffers of ringpunten onder dezelfde instellingen'},{game:'ton60',exercise:'100+ Challenge',measure:'het aantal 100+ beurten'}],
+ finishing:[{game:'170',exercise:'170 Big Fish',measure:'geslaagde finishes en resterende score'},{game:'ladder',exercise:'Checkout Ladder',measure:'de bereikte finish en geslaagde pogingen'}],
+ consistency:[{game:'consistent60',exercise:'Consistency Challenge',measure:'verschil tussen hoogste en laagste beurt'},{game:'cold83',exercise:'Koude start',measure:'gehaalde opdrachten bij dezelfde pauze'}]
+};
+export function exerciseFor(topic,id){
+ if(!Object.hasOwn(goals,topic))return null;
+ return [goals[topic],...alternativeDrills[topic]].find(x=>x.game===id)??null;
+}
+export function personalStatAnswer(raw,report){
+ const t=clean(raw);
+ if(!/\b(mijn|ik|me|mij)\b/.test(t)||!/\b(hoe|hoeveel|wat|welke|toon|laat zien)\b/.test(t))return null;
+ // Mathematical questions still belong to the authoritative knowledge calculator.
+ if(/\b(als ik|stel|bereken|berekenen|in \d+ (?:darts?|pijl(?:en)?))\b/.test(t))return null;
+ const s=report?.lab?.stats;
+ if(/\b(180(?:s| ers| er| s)?|maxima|maxes)\b/.test(t)&&/\b(hoeveel|aantal|gegooid|heb|had|maak)\b/.test(t)){
+  if(!s||!Number.isInteger(s.maxes)||s.maxes<0||!Number.isInteger(s.completeLegs)||s.completeLegs<1)return {text:'Je aantal 180’s is onbekend: er zijn nog geen volledig geregistreerde vergelijkbare 501-legs. Ontbrekende beurten tellen niet als nul.'};
+  return {text:'Geregistreerde 180’s: '+s.maxes+' in '+s.completeLegs+' van '+s.legs+' vergelijkbare 501-legs met volledige beurtlogs. Dit is geen totaal over alle spelmodi; ontbrekende beurtlogs kunnen niet worden meegeteld.'};
+ }
+ if(/\b(first ?9|first nine|eerste negen|eerste 9)\b/.test(t)){
+  if(!s||!Number.isFinite(s.firstNineAverage)||!Number.isInteger(s.firstNineLegs)||s.firstNineLegs<1)return {text:'Je persoonlijke First 9-gemiddelde is onbekend: er zijn nog geen betrouwbare openingsbeurten in je geregistreerde 501-legs.'};
+  return {text:'Je geregistreerde First 9-gemiddelde is '+fmt(s.firstNineAverage)+' over '+s.firstNineLegs+' vergelijkbare 501-legs met een bekende eerste negen pijlen. Vergelijk dit met je volledige 501-gemiddelde'+(Number.isFinite(s.average)?' van '+fmt(s.average):'')+'.'};
+ }
+ return null;
+}
 const patterns={
  doubles:/\b(dubbel(?:s|en)?|double(?:s)?|tops|d(?:20|1[0-9]|[1-9]))\b/,
  scoring:/\b(scoring|score(?:s|n)?|gemiddelde|avg|triple(?:s)?|treble(?:s)?|lage beurten|first 9)\b/,
@@ -42,7 +69,7 @@ export function contextualFact(chat,raw,options){
  return knowledgeAnswer('Hoe gooi ik '+(r?r[1]:prev[1])+' uit met '+(d?d[1]:prev[2])+' darts?',options);
 }
 export function conversationalAnswer(chat,raw,report,options={}){
- const t=clean(raw),last=chat.messages.at(-1)?.text??'',focus=selectedFocus(t,chat,report),g=goals[focus],words=t.split(' ');
+ const t=clean(raw),last=chat.messages.at(-1)?.text??'',focus=selectedFocus(t,chat,report),g=goals[focus],selected=focus===chat.topic?exerciseFor(focus,chat.exercise)||g:g,words=t.split(' ');
  // No general-life companion, automatic storage or inferred personal traits.
  if(/^(waar waren we|waar hadden we het over|waar ging ons gesprek over|wat bespraken we|verder met vorige onderwerp)$/.test(t)){
   if(!chat.messages.length||chat.topic==='general')return reply(chat,'Er is geen actief trainingsonderwerp. Wil je scoring, dubbels, finishing of materiaal bespreken?');
@@ -69,6 +96,9 @@ export function conversationalAnswer(chat,raw,report,options={}){
  if(/\b(26|41|45)\b/.test(t)&&/\b(steeds|alleen maar|telkens|vaak)\b/.test(t)&&/\b(gooi|gooien|scoor)\b/.test(t)&&!/\b(uit|over|rest|finish)\b/.test(t)){
   return reply(chat,'Je beschrijft terugkerende lage beurten. '+statLine(report,'scoring')+' Zonder doelvakregistratie weet ik niet waar de pijlen missen. Gaan de pijlen links of rechts van de 20, of belanden ze boven of onder het doel?',{topic:'scoring',stage:'followup',game:'road122'});
  }
+ if(/\b(ik|mijn)\b/.test(t)&&/\b(steeds|vaak|telkens|meestal)\b/.test(t)&&/\b(1 en 5|5 en 1|1 of 5|5 of 1|s1 en s5|s5 en s1)\b/.test(t)&&/\b(gooi|gooien|zitten|belanden|landen|raak|mis|treffen)\b/.test(t)){
+  return reply(chat,'Je noemt de 1 en 5, de twee vakken naast de 20. Mik je eigenlijk op de 20? Dan kan een korte Road to 10 op 20 helpen om werkelijke treffers te vergelijken. Noteer ook missers links en rechts van je doel; uit die beschrijving alleen kan ik de oorzaak niet vaststellen.',{topic:'scoring',stage:'followup',game:'road122'});
+ }
  const corrected=t.replace(/\b(dubels|dubbelss)\b/g,'dubbels').replace(/\b(gemidelde|gemmidelde)\b/g,'gemiddelde').replace(/\b(finisching|finishhing)\b/g,'finishing').replace(/\b(tripels|trippels)\b/g,'triples');
  if(corrected!==t&&/\b(ik|mijn|trainen|oefenen|beter|mis)\b/.test(corrected)){
   const found=find(corrected);if(found.length===1){const k=found[0],x=goals[k];return reply(chat,'Bedoel je '+x.label+'? '+statLine(report,k)+' Probeer '+x.exercise+'. Waar loop je het meest tegenaan?',{topic:k,stage:'followup',game:x.game});}
@@ -79,25 +109,25 @@ export function conversationalAnswer(chat,raw,report,options={}){
  if(g&&/\b(hoe lang|hoeveel tijd|korter|weinig tijd|(?:ik heb|maar|slechts) \d{1,2} min(?:uten)?|korte training)\b/.test(t)){
   const n=t.match(/\b(\d{1,2}) min(?:uten)?\b/);const budget=n?Number(n[1]):null;
   if(budget===0)return reply(chat,'Dan hoef je nu niets te oefenen. Pak de training later weer op.');
-  return reply(chat,(budget!==null?'Met '+budget+' minuten beschikbaar: ':'Als je weinig tijd hebt: ')+'kies alleen '+g.exercise+'. Stop wanneer je tijd op is; je hoeft geen ronde af te maken. Noteer '+g.measure+' als dat lukt.',{topic:focus,stage:'followup',game:g.game});
+  return reply(chat,(budget!==null?'Met '+budget+' minuten beschikbaar: ':'Als je weinig tijd hebt: ')+'kies alleen '+selected.exercise+'. Stop wanneer je tijd op is; je hoeft geen ronde af te maken. Noteer '+selected.measure+' als dat lukt.',{topic:focus,stage:'followup',game:selected.game});
  }
  if(g&&goalOf(chat)&&/\b(oefen|oefening|bob|road to 10|121|treffers|pogingen|training|doelvak|dubbelkaart|99 darts|big fish)\b/i.test(last)&&/^(waarom|waarom dat|waarom deze oefening|waarom juist die|waarom raad je dat aan|wat meet ik dan|hoe meet ik dat|hoe weet ik of het werkt)$/.test(t)){
-  return reply(chat,'Bij '+g.exercise+' kun je '+g.measure+' volgen. '+statLine(report,focus)+' Vergelijk meerdere rondes met gelijke instellingen; één ronde zegt nog weinig.',{topic:focus,stage:'followup',game:g.game});
+  return reply(chat,'Bij '+selected.exercise+' kun je '+selected.measure+' volgen. '+statLine(report,focus)+' Vergelijk meerdere rondes met gelijke instellingen; één ronde zegt nog weinig.',{topic:focus,stage:'followup',game:selected.game});
  }
  if(g&&goalOf(chat)&&/^(iets anders|andere oefening|nog een oefening|heb je iets anders|die is saai|dat is saai|die vind ik saai|ik wil afwisseling)$/.test(t)){
-  const alternatives={doubles:['map83','Dubbelkaart: vergelijk treffers op afzonderlijke dubbels.'],scoring:['99','99 Darts: registreer je resultaten op een vast target.'],finishing:['170','170 Big Fish: oefen het opbouwen en uitgooien van reststanden.'],consistency:['consistent60','Consistency: vergelijk beurten op dezelfde instellingen.']};
-  const [game,description]=alternatives[focus];return reply(chat,'Andere oefening voor '+g.label+': '+description+' Kies wat je prettig vindt om te oefenen.',{topic:focus,stage:'followup',game});
+  const choices=[g,...alternativeDrills[focus]],index=choices.findIndex(x=>x.game===selected.game),next=choices[(index+1)%choices.length];
+  return reply(chat,'Andere oefening voor '+g.label+': '+next.exercise+'. Meet '+next.measure+'. Kies wat je prettig vindt om te oefenen.',{topic:focus,stage:'followup',game:next.game});
  }
  // Short answers to the question about where misses occur.
  if(chat.topic==='doubles'&&chat.stage==='followup'&&words.length<=8){
   const targets=words.filter(validTarget).map(x=>x.toUpperCase());
-  if(targets.length)return reply(chat,'Je noemt '+[...new Set(targets)].join(' en ')+'. Noteer op die vakken zowel missers als treffers; vergelijk dat met een andere dubbel. Levert vooral de eerste poging problemen op of de hele beurt?',{stage:'test',game:'bob'});
+  if(targets.length)return reply(chat,'Je noemt '+[...new Set(targets)].join(' en ')+'. Noteer op die vakken zowel missers als treffers; vergelijk dat met een andere dubbel. Levert vooral de eerste poging problemen op of de hele beurt?',{stage:'test',game:selected?.game??'bob'});
  }
  if(g&&goalOf(chat)&&/^(?:(?:het )?(?:gaat|ging) )?(?:veel )?(?:beter|slechter|zelfde|hetzelfde|nog steeds slecht|nog niet gelukt)$/.test(t)&&last){
-  return reply(chat,'Dat is je eigen terugblik op '+g.label+'. '+statLine(report,focus)+' Wil je vertellen hoeveel pogingen of beurten je had, of na een volgende training opnieuw vergelijken? Ik schrijf geen scores weg vanuit deze chat.',{stage:'followup',game:g.game});
+  return reply(chat,'Dat is je eigen terugblik op '+g.label+'. '+statLine(report,focus)+' Wil je vertellen hoeveel pogingen of beurten je had, of na een volgende training opnieuw vergelijken? Ik schrijf geen scores weg vanuit deze chat.',{stage:'followup',game:selected.game});
  }
  if(/\b(geen idee|weet ik niet|weet niet|geen flauw idee)\b/.test(t)&&words.length<=6&&chat.topic!=='general'){
-  return reply(chat,g?'Dan beginnen we klein: probeer '+g.exercise+' en noteer '+g.measure+'. Daarna kunnen we gericht verder.':'Geen probleem. Kijk eerst of het om het doelvak gaat of de stand van de dart in het bord. Je hoeft nu niets aan je materiaal te veranderen.',{...(g?{game:g.game}:{})});
+  return reply(chat,g?'Dan beginnen we klein: probeer '+selected.exercise+' en noteer '+selected.measure+'. Daarna kunnen we gericht verder.':'Geen probleem. Kijk eerst of het om het doelvak gaat of de stand van de dart in het bord. Je hoeft nu niets aan je materiaal te veranderen.',{...(g?{game:selected.game}:{})});
  }
  return null;
 }
