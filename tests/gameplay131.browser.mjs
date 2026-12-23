@@ -149,7 +149,7 @@ try{
   await panel.getByText('Kalibratie klaar.',{exact:false}).waitFor();
   await page.waitForTimeout(800);await panel.locator('[data-act=base]').click();
   await panel.getByText('Leeg bord vastgelegd.',{exact:false}).waitFor();
-  assert.equal(await panel.locator('[data-camera-tab=live]').getAttribute('aria-pressed'),'true');
+  assert.equal(await panel.locator('button[data-camera-tab=live]').getAttribute('aria-pressed'),'true');
   const before=await page.locator('#uTotal').inputValue();
   await page.evaluate(()=>window.alpha2.draw(1));
   await panel.getByText('1 / 3 · 60 punten',{exact:true}).waitFor();
