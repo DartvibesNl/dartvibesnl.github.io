@@ -360,3 +360,5 @@ body dialog.pauseMenu63::backdrop{background:#020a10a6}
 .scores87 strong{display:block;font:800 clamp(36px,10vw,62px)/1.2 system-ui;font-variant-numeric:tabular-nums;color:#c0f452}
 .live87 input,.live87 select{max-width:100%;min-height:44px}
 .live87 button{min-height:44px;margin:3px}
+
+#app #uGame .camera133[open]{position:fixed;inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));z-index:10000;overflow:auto;background:#171614;color:#f6ead0;max-width:780px;margin:auto;padding:12px;overscroll-behavior:contain}.camera133[open] canvas:not([hidden]){max-height:42dvh;object-fit:contain;width:auto;max-width:100%;margin-inline:auto}.camera133 .cameraHit133{display:grid;min-width:0;gap:4px}.camera133 .hitList strong{flex:1 1 100%}.camera133 .cameraControls button{white-space:normal}.cameraNote133{font-size:.85rem}

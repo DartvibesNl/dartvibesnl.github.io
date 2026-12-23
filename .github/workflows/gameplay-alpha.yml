@@ -1,14 +1,14 @@
-name: 13.2 Intelligence release checks
+name: 13.3 Camera Alpha checks
 on:
   push:
     branches:
-      - release/13.2
+      - dev/13.3-camera-alpha-1
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/release/13.2'
+    if: github.ref == 'refs/heads/dev/13.3-camera-alpha-1'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:

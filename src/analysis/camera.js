@@ -1,3 +1,4 @@
+import {projectPoint,segmentAt} from './vision.js';
 export const CAMERA_FORMAT='dv-camera-calibrated-v1';
 const segments=/^(25|Bull|[SDT](?:[1-9]|1\d|20))$/;
 export function normalizedPosition(point,bull,top){
@@ -12,12 +13,14 @@ export function cameraKey(profileId){
   if(typeof profileId!=='string'||!/^[A-Za-z0-9_-]+$/.test(profileId))throw Error('Ongeldig profiel.');
   return 'dartvibesnl-history'+(profileId==='default'?'':'-p-'+profileId)+'-camera13';
 }
-export function confirmedCapture(hits,bull,top,id,date=new Date().toISOString()){
+export function confirmedCapture(hits,bull,top,id,date=new Date().toISOString(),calibration=null){
   if(typeof id!=='string'||!id||!Array.isArray(hits)||hits.length<1||hits.length>3)return null;
   const points=hits.flatMap(h=>{
     if(h.wire||h.corrected||!segments.test(h.label))return [];
-    const pos=normalizedPosition(h.point,bull,top);
-    return pos?[{...pos,segment:h.label}]:[];
+    const pos=calibration?projectPoint(h.point,calibration):normalizedPosition(h.point,bull,top);
+    if(!pos||Math.hypot(pos.x,pos.y)>170)return [];
+    if(calibration){const measured=segmentAt(pos,Math.max(2,Number(h.tolerance)||0,calibration.error||0));if(!measured||measured.wire||measured.label!==h.label)return [];}
+    return [{...pos,segment:h.label}];
   });
   return points.length?{id,date,format:CAMERA_FORMAT,points}:null;
 }
@@ -46,8 +49,8 @@ export function drawHeatmap(host,points){
 // Match samples must cover the entire booked visit; partial or corrected detections
 // may remain usable in standalone Camera Lab but never become match observations.
 const segmentValue=s=>s==='Bull'?50:s==='25'?25:Number(s.slice(1))*(s[0]==='T'?3:s[0]==='D'?2:1);
-export function matchCapture(hits,bull,top,key){
-  const c=confirmedCapture(hits,bull,top,key);
+export function matchCapture(hits,bull,top,key,calibration=null){
+  const c=confirmedCapture(hits,bull,top,key,new Date().toISOString(),calibration);
   if(!c||c.points.length!==hits.length)return null;
   return {...c,score:c.points.reduce((n,p)=>n+segmentValue(p.segment),0),dartCount:hits.length};
 }

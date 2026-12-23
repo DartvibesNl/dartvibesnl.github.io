@@ -1,0 +1,119 @@
+// Local, deterministic computer vision. No images are sent or persisted.
+// All lengths in normalized board space are millimetres.
+const order=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const dst=[{x:0,y:-170},{x:170,y:0},{x:0,y:170},{x:-170,y:0}];
+const finite=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y);
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function solve(a){
+ for(let i=0;i<8;i++){
+  let k=i;for(let j=i+1;j<8;j++)if(Math.abs(a[j][i])>Math.abs(a[k][i]))k=j;
+  if(Math.abs(a[k][i])<1e-10)return null;
+  [a[i],a[k]]=[a[k],a[i]];const q=a[i][i];for(let j=i;j<9;j++)a[i][j]/=q;
+  for(let k=0;k<8;k++)if(k!==i){const q=a[k][i];for(let j=i;j<9;j++)a[k][j]-=q*a[i][j];}
+ }
+ return a.map(r=>r[8]);
+}
+export function projectPoint(p,c){
+ if(!finite(p)||!Array.isArray(c?.matrix)||c.matrix.length!==8)return null;
+ const [a,b,d,e,f,g,h,i]=c.matrix,den=h*p.x+i*p.y+1;
+ if(Math.abs(den)<1e-8)return null;
+ const x=(a*p.x+b*p.y+d)/den,y=(e*p.x+f*p.y+g)/den;
+ return Number.isFinite(x)&&Number.isFinite(y)?{x,y}:null;
+}
+export function calibrateBoard(points,width,height){
+ if(!Array.isArray(points)||points.length!==5||!points.every(p=>finite(p)&&p.x>=0&&p.x<width&&p.y>=0&&p.y<height))throw Error('Tik op vijf geldige punten in beeld.');
+ const [bull,...rim]=points;
+ // Taps ordered top, right, bottom, left. Screen axes may rotate slightly, but no mirrored feed.
+ const cross=(a,b,c)=>(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+ if(rim.some((p,i)=>cross(p,rim[(i+1)%4],rim[(i+2)%4])<=0))throw Error('Volg de volgorde: D20, D6, D3 en D11.');
+ const radii=rim.map(p=>distance(p,bull)),min=Math.min(...radii),max=Math.max(...radii);
+ if(min<95||max/min>2.2||Math.min(distance(rim[0],rim[2]),distance(rim[1],rim[3]))<190)throw Error('Bord te klein of te schuin. Zet de camera stil en dichterbij.');
+ const rows=rim.flatMap(({x,y},i)=>{const u=dst[i].x,v=dst[i].y;return [[x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v]];});
+ const matrix=solve(rows);if(!matrix)throw Error('Kalibratie niet geldig. Probeer opnieuw.');
+ const c={matrix,width,height,bull:{...bull},rim:rim.map(p=>({...p})),radius:min};
+ const center=projectPoint(bull,c);if(!center||Math.hypot(center.x,center.y)>5)throw Error('De vijf punten komen niet overeen. Tik nauwkeurig op de bull en buitenranden.');
+ // Validate polygon geometry and local projection. No extreme distortion or singularity in the board.
+ for(const p of [bull,...rim]){const q=projectPoint(p,c);if(!q)throw Error('Ongeldige perspectiefcorrectie.');}
+ c.error=Math.hypot(center.x,center.y)+170/min;
+ return c;
+}
+export function segmentAt(p,tolerance=2){
+ if(!finite(p))return null;
+ const r=Math.hypot(p.x,p.y),a=Math.atan2(p.x,-p.y),index=Math.round(a*10/Math.PI),n=order[(index+20)%20];
+ const ring=r>170?'Mis':r<6.35?'Bull':r<15.9?'25':r>=162?'D':r>=99&&r<=107?'T':'S';
+ const label=['D','T','S'].includes(ring)?ring+n:ring;
+ const value=ring==='Mis'?0:ring==='Bull'?50:ring==='25'?25:n*(ring==='D'?2:ring==='T'?3:1);
+ const margin=Math.min(...[6.35,15.9,99,107,162,170].map(k=>Math.abs(k-r)),r>15.9&&r<=170?r*Math.sin((.5-Math.abs(a*10/Math.PI-index))*Math.PI/10):Infinity);
+ return {label,value,wire:margin<=tolerance,margin};
+}
+function validFrame(a,c){return a&&a.length===c.width*c.height*4;}
+export function createVision(c){
+ const {width:w,height:h}=c,N=w*h,roi=new Uint8Array(N);
+ let area=0;
+ // Precompute perspective-aware region. Include outer rim for uncertain edge hits.
+ const limit=183;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const p=projectPoint({x,y},c);if(p&&Math.hypot(p.x,p.y)<=limit){roi[y*w+x]=1;area++;}
+ }
+ const minMotion=Math.max(9,Math.round(area*.00020));
+ function compare(a,b,mask=false){
+  if(!validFrame(a,c)||!validFrame(b,c))throw Error('Beeldformaat gewijzigd; kalibreer opnieuw.');
+  // Median per-channel offset separates exposure changes from new local objects.
+  const hist=Array.from({length:3},()=>new Int32Array(511));let samples=0;
+  for(let p=0;p<N;p+=7)if(roi[p]){
+   for(let j=0;j<3;j++)hist[j][b[p*4+j]-a[p*4+j]+255]++;samples++;
+  }
+  const offsets=hist.map(bins=>{let s=0;for(let i=0;i<511;i++){s+=bins[i];if(s>=samples/2)return i-255;}return 0;});
+  let changed=0,raw=0;const out=mask?new Uint8Array(N):null;
+  for(let p=0;p<N;p++)if(roi[p]){
+   const k=p*4;let d=0,u=0;
+   for(let j=0;j<3;j++){const v=b[k+j]-a[k+j];d+=Math.abs(v-offsets[j]);u+=Math.abs(v);}
+   if(u>72)raw++;
+   if(d>72){changed++;if(out)out[p]=1;}
+  }
+  const exposure=Math.max(...offsets.map(Math.abs))>12||raw>area*.18&&changed<raw*.3;
+  return {changed,exposure,mask:out,quiet:changed<minMotion&&!exposure};
+ }
+ function components(mask){
+   const list=[],queue=new Int32Array(N);
+   for(let p=0;p<N;p++)if(mask[p]){
+    let start=0,end=1;queue[0]=p;mask[p]=0;
+    while(start<end){
+     const q=queue[start++],x=q%w,y=Math.floor(q/w);
+     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy||x+dx<0||x+dx>=w||y+dy<0||y+dy>=h)continue;
+      const n=q+dy*w+dx;if(mask[n]){mask[n]=0;queue[end++]=n;}
+     }
+    }
+    if(end>=Math.max(7,minMotion*.3))list.push(Array.from(queue.subarray(0,end),q=>({x:q%w,y:Math.floor(q/w)})));
+   }
+   return list.sort((a,b)=>b.length-a.length);
+ }
+ function detect(base,frame,direction='down'){
+  const diff=compare(base,frame,true);
+  if(diff.exposure)return {status:'uncertain',reason:'Licht veranderd. Controleer het bord en leg opnieuw een leeg bord vast.'};
+  if(diff.quiet)return {status:'none'};
+  if(diff.changed>area*.065)return {status:'uncertain',reason:'Te veel beweging of schaduw. Wacht tot het beeld stil is.'};
+  const groups=components(diff.mask),g=groups[0];
+  if(!g||g.length<minMotion)return {status:'uncertain',reason:'Te weinig zichtbare verandering. Wijs het punt aan of vul handmatig in.'};
+  if(groups[1]?.length>=g.length*.35)return {status:'uncertain',reason:'Meerdere objecten veranderd. Wijs één punt aan.'};
+  const mx=g.reduce((s,p)=>s+p.x,0)/g.length,my=g.reduce((s,p)=>s+p.y,0)/g.length;
+  let xx=0,xy=0,yy=0;for(const p of g){const dx=p.x-mx,dy=p.y-my;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy;}
+  const theta=.5*Math.atan2(2*xy,xx-yy),dx=Math.cos(theta),dy=Math.sin(theta);
+  const vectors={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]},v=vectors[direction]||vectors.down;
+  const align=dx*v[0]+dy*v[1],sign=align<0?-1:1;
+  const along=p=>sign*((p.x-mx)*dx+(p.y-my)*dy);
+  let min=Infinity,max=-Infinity;for(const p of g){const s=along(p);min=Math.min(min,s);max=Math.max(max,s);}
+  const len=max-min,minor=(xx+yy-Math.hypot(xx-yy,2*xy))/2,major=(xx+yy+Math.hypot(xx-yy,2*xy))/2;
+  if(len<10||major/Math.max(1,minor)<3.2||Math.abs(align)<.5)return {status:'uncertain',reason:'Geen duidelijke richting of pijlvorm. Wijs het inslagpunt aan.'};
+  const tips=g.filter(p=>along(p)>=max-Math.max(1.2,len*.045));
+  const point={x:tips.reduce((s,p)=>s+p.x,0)/tips.length,y:tips.reduce((s,p)=>s+p.y,0)/tips.length};
+  const boardPoint=projectPoint(point,c);
+  if(!boardPoint)return {status:'uncertain',reason:'Punt buiten kalibratie.'};
+  const tolerance=Math.max(2,c.error+170/c.radius*Math.max(1,Math.sqrt(Math.max(0,minor)/g.length)*.8));
+  const result=segmentAt(boardPoint,tolerance);
+  if(!result||result.label==='Mis')return {status:'uncertain',reason:'Punt buiten het bord. Registreer een misser handmatig.',point};
+  return {status:result.wire?'review':'detected',reason:result.wire?'Punt te dicht bij een draad; controleer het vak.':'Nieuwe pijl gevonden.',point,boardPoint,...result,tolerance};
+ }
+ return {compare,detect,area,minMotion};
+}

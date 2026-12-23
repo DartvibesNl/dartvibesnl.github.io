@@ -12,9 +12,9 @@ try{
   if(!s?.profiles.length)throw Error('Maak eerst een schaduwkopie in Data Foundation.');
   if(s.profiles.some(p=>p.active))$('profile').value=s.profiles.find(p=>p.active).id;
   profile=$('profile').value;$('profile').disabled=false;$('next').disabled=false;$('status').textContent='Klaar voor camera-opname.';
-  installCamera({input:$('camera-score'),activeKey:()=>profile?key:null,submit:()=>{},speak:()=>{},canBook:()=>false,onCapture:({hits,bull,top,key:id})=>{
+  installCamera({input:$('camera-score'),activeKey:()=>profile?key:null,submit:()=>{},speak:()=>{},canBook:()=>false,onCapture:({hits,bull,top,calibration,key:id})=>{
     if(saved||id!==key)throw Error('Deze opname is al verwerkt. Start een nieuwe opname.');
-    const capture=confirmedCapture(hits,bull,top,id);if(!capture)throw Error('Geen betrouwbare camera-posities.');
+    const capture=confirmedCapture(hits,bull,top,id,new Date().toISOString(),calibration);if(!capture)throw Error('Geen betrouwbare camera-posities.');
     const storage=cameraKey(profile),raw=localStorage.getItem(storage),rows=JSON.parse(raw??'[]');
     if(!Array.isArray(rows)||rows.some(r=>r.id===id))throw Error('Ongeldige of dubbele camera-opname.');
     if(rows.length>=10000)throw Error('Maximum aantal camera-opnames bereikt. Maak een privéback-up.');

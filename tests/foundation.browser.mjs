@@ -94,6 +94,44 @@ try{
   await page.goto(statsUrl.replace('statistics.html','camera-lab.html'));await page.getByText('Klaar voor camera-opname.').waitFor();
   assert.equal(await page.locator('[data-act=capture13]').count(),1);
   for(const width of [320,360,430,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'camera overflow '+width);}
+  // Camera Alpha: actual controls and media lifecycle, synthetic pixels only.
+  await page.setViewportSize({width:1366,height:900});
+  await page.locator('.camera133 summary').click();
+  assert.equal(await page.locator('[data-act=base]').isEnabled(),false);
+  if(browserName==='chromium'){
+    await page.evaluate(()=>{
+      const fixture=document.createElement('canvas');fixture.width=fixture.height=480;const c=fixture.getContext('2d');
+      let mode=0;const paint=()=>{c.fillStyle='rgb(115,115,115)';c.fillRect(0,0,480,480);c.fillStyle='rgb(240,240,240)';if(mode>0)c.fillRect(238,90,5,48);if(mode>1)c.fillRect(404,198,5,43);};
+      const draw=(second=false)=>{mode=second?2:1;paint();};paint();const stream=fixture.captureStream(12);const timer=setInterval(paint,90);stream.getVideoTracks()[0].addEventListener('ended',()=>clearInterval(timer));
+      Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>stream});
+      window.cameraFixture133={draw,stream};
+    });
+    await page.locator('[data-act=start]').click();
+    await page.getByText('Tik op het midden van de bull.',{exact:true}).waitFor();
+    const canvas=page.locator('.camera133 canvas');
+    for(const [x,y] of [[240,240],[240,70],[410,240],[240,410],[70,240]]){const box=await canvas.boundingBox();await canvas.click({position:{x:x*box.width/480,y:y*box.height/480}});}
+    await page.getByText('Kalibratie klaar.',{exact:false}).waitFor();
+    await page.waitForTimeout(700);await page.locator('[data-act=base]').click();
+    await page.getByText('Leeg bord vastgelegd.',{exact:false}).waitFor();
+    await page.evaluate(()=>window.cameraFixture133.draw());
+    await page.waitForFunction(()=>document.querySelector('#camera-score').value==='60');
+    await page.evaluate(()=>window.cameraFixture133.draw(true));
+    await page.waitForFunction(()=>document.querySelector('#camera-score').value==='72');
+    await page.locator('[data-act=miss]').click();
+    assert.equal(await page.locator('#camera-score').inputValue(),'72');
+    await page.locator('[data-act=capture13]').click();
+    await page.getByText('2 camera-posities opgeslagen.',{exact:false}).waitFor();
+    const cap=await page.evaluate(()=>JSON.parse(localStorage.getItem('dartvibesnl-history-camera13')).at(-1));
+    assert.deepEqual(cap.points.map(p=>p.segment),['T20','D6']);
+    assert.ok(cap.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+    await page.locator('[data-act=stop]').click();
+    assert.equal(await page.evaluate(()=>window.cameraFixture133.stream.getTracks().every(t=>t.readyState==='ended')),true);
+    console.log('PASS: synthetic video stream, five-step calibration, automatic T20+D6, miss, confirmed-only positions, camera stopped.');
+  }else{
+    assert.equal(await page.locator('[data-act=start]').isEnabled(),true);
+    await page.locator('[data-act=stop]').click();
+    await page.getByText('Camera uit.',{exact:true}).waitFor();
+  }
   // Native main-app smoke test: existing game module, navigation and active-profile integration.
   await page.evaluate(()=>localStorage.setItem('dartvibesnl-language',JSON.stringify('nl')));
   await page.goto(statsUrl.replace('statistics.html','index.html'));

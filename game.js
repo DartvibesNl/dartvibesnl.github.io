@@ -4208,9 +4208,9 @@ renderU=function(){
 };
 installCamera({
  input:$('uTotal'),
- activeKey:()=>{const g=coach22.match;if(active70()!=='match')return null;return cameraKey13(g);},
+ activeKey:()=>{const g=coach22.match;if(active70()!=='match'||!g||g.kind!=='x01'||g.active!==0||g.done||g.legDone||g.paused||pendingFlight91(g))return null;return cameraKey13(g);},
  onInvalidate:()=>{cameraPending13=null;},
- onCapture:({hits,bull,top,key})=>{const g=coach22.match;if(user||active70()!=='match'||g.active!==0||g.players[0].partner||g.scenario63||g.ruleIn!=='straight')throw Error('Alleen eigen individuele straight-in beurten.');const c=matchCapture(hits,bull,top,key);if(!c)throw Error('Bevestig alleen een volledige, betrouwbare camerabeurt.');cameraPending13=c;return 'Camerabeurt bevestigd. Boek exact deze score om de posities te bewaren.';},
+ onCapture:({hits,bull,top,calibration,key})=>{const g=coach22.match;if(user||active70()!=='match'||g.active!==0||g.players[0].partner||g.scenario63||g.ruleIn!=='straight')throw Error('Alleen eigen individuele straight-in beurten.');const c=matchCapture(hits,bull,top,key,calibration);if(!c)throw Error('Bevestig alleen een volledige, betrouwbare camerabeurt.');cameraPending13=c;return 'Camerabeurt bevestigd. Boek exact deze score om de posities te bewaren.';},
  submit:()=>$('uSubmitTotal').click(),
  canBook:(n,count)=>count===3||n===coach22.match.players[coach22.match.active].rest,
  speak:n=>{if(callerEnabled)announce([scoreWords(n)]);}
