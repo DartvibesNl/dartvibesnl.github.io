@@ -41,3 +41,13 @@
 - Academy quiz: 12 questions, explanations, local latest result. All five lab tabs reuse existing game routes.
 - Added deterministic unit tests and expanded browser integration, including waiting for the asynchronously rendered game rulebook. Local regression suite: 80 passing tests. Browser checks run in branch CI; no main release.
 - The coach is still an offline intent-based system, not an unrestricted language model. Manual A/B experiments cannot diagnose equipment or throwing technique.
+
+## Alpha 3 — Conversational Intelligence
+
+- Adds a local contextual router without a new save schema: persisted active training topic and recent conversation pairs supply context for short follow-ups. No network, external API key or unrestricted LLM.
+- Recognizes contrasting self-reported strengths and problems, selected double targets, common Dutch misspellings, short progress feedback, drill rationale, alternative exercises, and available time. Multiple ambiguous goals prompt a choice.
+- Explicit requests to use saved goals read the existing Notebook, and distinguish observed statistics from the player's own statements.
+- Checkout follow-ups reuse the existing verified checkout calculator and the immediately preceding calculator response (including after reload); topic changes do not reuse an old score. Singular Dutch pijl is supported.
+- Existing tournament, game rulebook, knowledge, and health guard routes retain priority. No scores or notes are silently saved. Profiles and save format are unchanged.
+- Five new unit tests plus expanded cross-browser interaction tests. Local suite: 85 passing. Alpha 2's previous CI completed successfully; Alpha 3 requires its own CI.
+- Limitations: supported Dutch phrasing only; not a generative language model or motion-analysis tool. No inference of technique or medical causes from scores.

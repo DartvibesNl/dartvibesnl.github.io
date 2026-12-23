@@ -45,6 +45,12 @@ try{
  await page.locator('#dv14GameSearch').fill('Dartgolf');const golf=page.locator('#dv14RulesList [data-game="golf"]');await golf.locator('summary').click();assert.match(await golf.innerText(),/Negen holes/);await golf.getByRole('button',{name:'Open Dartgolf',exact:true}).click();await page.locator('dialog[open]').getByRole('button',{name:'Start spel'}).waitFor();await page.locator('dialog[open]').getByRole('button',{name:'Sluiten',exact:true}).click();
  await page.locator('#dv14Rulebook > summary').click();await ask('Wat is het verschil tussen Cricket en Tactics?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Cricket:/);assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Tactics:/);assert.equal(await page.locator('.dv14-action').first().getByRole('button').count(),2);
  await ask('Welk spel raad je aan voor dubbels?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Dubbelkaart/);assert.equal(await page.locator('.dv14-action').first().getByRole('button').count(),3);
+ await ask('Mijn scoring gaat goed maar ik mis veel dubbels');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/dubbels lastig/);
+ await ask('Vooral D16 en D20');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/D16 en D20/);
+ await ask('Waarom juist die');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/pogingen en treffers/);
+ await ask('Die is saai');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Dubbelkaart/);
+ await ask('Hoe gooi ik 100 uit?');await page.reload();await open();await ask('En met 2 pijlen?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/100 uitgooien met maximaal 2/);
+ await ask('En 80?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/80 uitgooien met maximaal 2/);
  await ask('Onthoud dat ik vaker D16 wil raken');await page.locator('.dv14-action').first().getByRole('button',{name:'Open Coach Lab →',exact:true}).click();
  const lab=page.locator('#dv14Development'),note=lab.getByRole('textbox',{name:'Dartnotitie',exact:true});
  await note.waitFor();assert.match(await note.inputValue(),/D16/);await lab.getByRole('button',{name:'Bewaar notitie',exact:true}).click();
