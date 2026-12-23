@@ -109,6 +109,14 @@ try{
   await page.locator('#dv13Coach .dv13-game-list button').first().click();
   assert.equal(await page.locator('#dv13Coach').isVisible(),false);
   for(const width of [360,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'main app horizontal overflow '+width);}
+  await page.locator('#statsNav').click();
+  await page.locator('#dv13Performance').getByRole('button',{name:'Carrière',exact:true}).click();
+  await page.locator('#career50').waitFor({state:'visible'});
+  assert.ok((await page.locator('#career50').textContent()).includes('Test'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-career50-v1')),careerBefore);
+  await page.locator('#statsNav').click();
+  await page.locator('#dv13Performance').getByText('71,57',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
+  console.log('PASS: Lab, Personal Coach and live Career navigation preserve existing save.');
   console.log('PASS: echte IndexedDB migratie, herhaling, transaction rollback, export, import, herstel, reload, originele opslag zeven viewports, statistieken en lege statistieken na herstel.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

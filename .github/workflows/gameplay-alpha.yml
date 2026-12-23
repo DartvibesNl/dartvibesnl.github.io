@@ -1,14 +1,14 @@
-name: 13.1 Gameplay Alpha 3 checks
+name: 13.1 release checks
 on:
   push:
     branches:
-      - dev/13.1-alpha-3-gameplay
+      - release/13.1
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/dev/13.1-alpha-3-gameplay'
+    if: github.ref == 'refs/heads/release/13.1'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -25,8 +25,8 @@ jobs:
         with:
           node-version: '24'
       - run: node --test tests/*.test.mjs *.mjs
-      - run: |
-          npm install --no-save --ignore-scripts --no-package-lock playwright@1.58.2
-          npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node tests/foundation.browser.mjs
       - run: node tests/gameplay131.browser.mjs
+      - run: node tests/release131.browser.mjs
