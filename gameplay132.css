@@ -55,3 +55,16 @@ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket] #cric
  html body #app #lab :is(#extraActive,#drillActive).focusScreen121:not(.focusOptions121) .entrySurface25{grid-column:2!important;grid-row:2/6!important}
  html body #app #lab :is(#extraActive,#drillActive).focusScreen121:not(.focusOptions121) .entrySurface25 button{min-height:36px!important}
 }
+/* Never let a reserved bot row cover the bottom of the score-entry grid. */
+@media (max-width:899px) and (orientation:portrait){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121){
+  grid-template-rows:auto auto minmax(max-content,1fr) auto!important;
+ }
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:600px){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121),
+ html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121)[data-mode=x01][data-input=number],
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121){grid-template-rows:auto minmax(max-content,1fr) auto!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121)>.entrySurface25{grid-row:2/4!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121)>.botDock131{grid-column:1!important;grid-row:3!important}
+}
