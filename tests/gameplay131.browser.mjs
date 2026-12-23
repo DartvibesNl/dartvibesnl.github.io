@@ -66,6 +66,18 @@ try{
  await page.locator('#cricketNumbers24 [data-hit131="T10"]').waitFor();
  assert.equal(await page.locator('#cricketNumbers24 tbody tr').count(),12);
  await checkLayout('#uGame','#uUndo');
+ // The target bank is a view-only choice: all targets remain present, and
+ // selecting a lower bank must still register/undo the exact mark.
+ await page.setViewportSize({width:320,height:568});
+ const pager=page.locator('.cricketPager132');await pager.waitFor({state:'visible'});
+ await pager.getByRole('button').last().click();
+ await page.locator('#cricketNumbers24 [data-hit131="T10"]').click();
+ const low=page.locator('#cricketNumbers24 tr').filter({has:page.locator('[data-hit131="T10"]')});
+ assert.equal(await low.locator('.marks131').first().textContent(),'⊗');
+ await click('#uUndo');
+ assert.equal(await low.locator('.marks131').first().textContent(),'—');
+ await page.setViewportSize({width:1366,height:768});
+ assert.equal(await pager.isVisible(),false);
  await page.locator('#uGame .back131').click();
  await click('#practiceNav52');
  await page.getByRole('button',{name:/121 Challenge/}).click();
@@ -108,6 +120,49 @@ try{
  }
  await click('[data-category="heatmap"]');
  assert.match(await page.locator('#dv13Performance').textContent(),/Geen bot-, simulatie- of handmatig afgeleide posities/);
+ // Additional modes exercise the same existing engines and score handling.
+ const practice=async(name)=>{await click('#practiceNav52');await page.getByRole('button',{name}).first().click();};
+ const back=async(id)=>page.locator(id+' .back131').click();
+ await practice(/Bob’s 27/);
+ await click('#drillStart');
+ await page.locator('#drillPad25 button').first().waitFor();
+ await page.locator('#drillPad25 button').filter({hasText:/^1$/}).click();
+ assert.match(await page.locator('#drillScoreCards25').textContent(),/29/);
+ await checkLayout('#drillActive','#drillPad25 button');
+ await back('#drillActive');
+ await practice(/Big Fish 170/);
+ await page.locator("#darts95").selectOption("9");
+ await page.getByRole('button',{name:'Start training',exact:true}).click();
+ await page.locator('#score').fill('60');await page.locator('#gamePanel .enter25').click();
+ assert.equal(await page.locator('#playerScore').textContent(),'110');
+ await checkLayout('#gamePanel','#keypad button');
+ await back('#gamePanel');
+ await practice(/Road to 10/);
+ await page.getByRole('button',{name:'Start training',exact:true}).click();
+ await page.getByRole('button',{name:'Triple +3'}).click();
+ assert.equal(await page.locator('.roadScore122').textContent(),'3');
+ await page.getByRole('button',{name:'Vorige pijl'}).click();
+ assert.equal(await page.locator('.roadScore122').textContent(),'0');
+ await page.getByRole('button',{name:'Dubbel +2'}).click();
+ await page.getByRole('button',{name:'Pauzeren & sluiten'}).click();
+ await practice(/Road to 10/);
+ assert.equal(await page.locator('.roadScore122').textContent(),'2');
+ await checkLayout('dialog.road122[open]','.roadKeys122 button');
+ await page.getByRole('button',{name:'Pauzeren & sluiten'}).click();
+ await practice(/JDC Challenge/);
+ await click('#extraStart');
+ await page.locator('#extraPad25 [data-hit131="T10"]').waitFor();
+ await click('#extraPad25 [data-hit131="T10"]');
+ assert.match(await page.locator('#extraScore').textContent(),/30/);
+ await checkLayout('#extraActive','#extraMiss');
+ await back('#extraActive');
+ await practice(/Scoring/);
+ await page.getByRole('button',{name:'Start training',exact:true}).click();
+ await page.locator('#score').fill('60');await page.locator('#gamePanel .enter25').click();
+ assert.equal(await page.locator('#playerScore').textContent(),'60');
+ await checkLayout('#gamePanel','#keypad button');
+ await back('#gamePanel');
+ console.log('PASS: Bob’s 27, Big Fish, Road to 10 resume, JDC and Scoring.');
  assert.deepEqual(errors,[]);
  console.log('PASS: direct marks, undo, inline bot skip, Tactics, 121, nine viewports and Lab navigation.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

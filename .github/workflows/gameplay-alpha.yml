@@ -1,14 +1,14 @@
-name: 13.1 Gameplay Alpha checks
+name: 13.1 Gameplay Alpha 2 checks
 on:
   push:
     branches:
-      - dev/13.1-alpha-1-gameplay
+      - dev/13.1-alpha-2-gameplay
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/dev/13.1-alpha-1-gameplay'
+    if: github.ref == 'refs/heads/dev/13.1-alpha-2-gameplay'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:

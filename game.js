@@ -2731,6 +2731,7 @@ function calibratedHit24(target,avg,style='balanced',rng=Math.random){
   return 'S'+boardOrder[(i+(rng()<.5?19:1))%20];
 }
 let cricketRing24='S';
+let cricketBank132={id:null,index:0};
 function renderCricketInput24(g){
   const root=$('cricketInput24'),cricket=g.kind==='cricket',active=cricket&&g.input!=='board';
   $('cricketToggle27').hidden=!cricket;root.hidden=!active;
@@ -2750,10 +2751,27 @@ function renderCricketInput24(g){
   for(const name of [g.players[0].name,'S','D','T',g.players[1].name]){
     const cell=document.createElement('th');cell.scope='col';cell.textContent=name;head.append(cell);
   }
-  const body=table.createTBody();
-  for(const n of uCricketTargets(g)){
+  const body=table.createTBody(),targets=uCricketTargets(g);
+  // On low viewports, show balanced banks rather than shrinking touch targets.
+  // Normal viewports retain the entire table; page selection never changes match state.
+  const bankCount=Math.ceil(targets.length/6),bankSize=Math.ceil(targets.length/bankCount);
+  if(cricketBank132.id!==g.id)cricketBank132={id:g.id,index:0};
+  cricketBank132.index=Math.min(cricketBank132.index,bankCount-1);
+  numbers.dataset.long132=String(targets.length>7);
+  const pager=el63('div',undefined,'cricketPager132');pager.setAttribute('role','group');pager.setAttribute('aria-label','Doelvakken');
+  const selectBank=index=>{
+    cricketBank132.index=index;
+    for(const row of body.rows)row.classList.toggle('otherBank132',Number(row.dataset.bank132)!==index);
+    for(const [i,b] of [...pager.children].entries())b.setAttribute('aria-pressed',String(i===index));
+  };
+  for(let i=0;i<bankCount;i++){
+    const bank=targets.slice(i*bankSize,(i+1)*bankSize);
+    const title=bank.length===1?String(bank[0]):bank[0]+' – '+bank.at(-1);
+    const b=button30(title,()=>selectBank(i));b.type='button';pager.append(b);
+  }
+  for(const [targetIndex,n] of targets.entries()){
     const row=body.insertRow(),closed=g.players.every(player=>(player.marks[n]||0)===3);
-    row.classList.toggle('closed131',closed);
+    row.classList.toggle('closed131',closed);row.dataset.bank132=String(Math.floor(targetIndex/bankSize));
     const marks=player=>{const cell=row.insertCell(),count=player.marks[n]||0;
       cell.textContent=['—','╱','×','⊗'][count];cell.className='marks131';
       cell.setAttribute('aria-label',player.name+' '+n+': '+count+' van 3');};
@@ -2769,6 +2787,8 @@ function renderCricketInput24(g){
     if(n==='Bull')row.insertCell();
     marks(g.players[1]);
   }
+  selectBank(cricketBank132.index);
+  if(bankCount>1)numbers.append(pager);
   numbers.append(table);
   $('cricketInputHint24').textContent=tr23('Tik één vak per pijl. Na drie pijlen wordt de beurt verwerkt.','Tap one segment per dart. Three darts complete the visit.');
 
