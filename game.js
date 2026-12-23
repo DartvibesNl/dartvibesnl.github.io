@@ -5840,7 +5840,7 @@ gear87.onclick=()=>{
 import {mountBeta} from './src/integration/beta-ui.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
- allowed:()=>!tools51.locked(),gameName:id=>variantName63(id),
+ allowed:()=>!tools51.locked(),gameName:id=>variantName63(id),routeFor:(rest,count)=>checkoutRoute(rest,count),
  openGame:id=>openLibrary(id),openCoach:()=>{if(!tools51.locked()){showLabCard($('coachPanel'));beta13.refresh();}},
  openCareer:()=>{if(!tools51.locked())career50.open();}
 });

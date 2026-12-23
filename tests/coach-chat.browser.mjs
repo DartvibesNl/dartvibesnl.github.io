@@ -20,6 +20,9 @@ try{
  await open();await ask('Mijn pijlen gaan laag in het bord');assert.match(await page.locator('#dv14Messages').innerText(),/achterkant/);
  await page.reload();await open();await ask('Onder de triple 20');assert.match(await page.locator('#dv14Messages').innerText(),/derde/);await ask('Vooral de derde pijl');assert.match(await page.locator('#dv14Messages').innerText(),/Verander nog geen materiaal/);
  for(const width of [320,360,768,1366]){await page.setViewportSize({width,height:740});assert.ok(await page.evaluate(()=>{const e=document.querySelector('#dv14Chat');return e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1;}),'overflow '+width);}
+ await ask('Wat is de aftand naar de bull naar de oche?');const facts=page.locator('#dv14Messages .dv14-coach').last();assert.match(await facts.innerText(),/2,93 m/);assert.match(await facts.innerText(),/2,37 m/);assert.ok(await facts.locator('a[href^="https://"]').count());
+ await ask('En softtip?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/2,44 m/);
+ await ask('Hoe gooi ik 170 uit?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/T20 → T20 → Bull/);
  await ask('<img src=x onerror=alert(1)>');assert.equal(await page.locator('#dv14Messages img').count(),0);
  const key='dartvibesnl-coachchat14-default';const original=await page.evaluate(k=>localStorage.getItem(k),key);assert.ok(original);
  await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('other')));await page.reload();await open();assert.doesNotMatch(await page.locator('#dv14Messages').innerText(),/Onder de triple/);await ask('dubbels');await page.getByRole('button',{name:'Wis gesprek'}).click();assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),original);assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-coachchat14-other')),null);

@@ -1,3 +1,4 @@
+import {knowledgeAnswer,validSource} from './coach-knowledge.js';
 import {localDay} from './performance.js';
 import {checkedTournament,tournamentTurn} from './coach-tournament.js';
 // Local, deterministic conversation engine. No network or generated diagnosis.
@@ -5,16 +6,16 @@ const VERSION=1, LIMIT=24, MAX=500;
 const topics=['general','low','angle','gear','scoring','doubles','finishing','consistency','stats'];
 const stages=['none','clarify','frequency','setup','test','followup'];
 export const welcome='Waar wil je beter in worden, of wat valt je op tijdens het gooien? Vertel wat er gebeurt, dan zoeken we gericht naar de volgende stap.';
-export const suggestions=['Mijn pijlen gaan te laag','Ik mis veel dubbels','Welke training past bij mij?','Mijn materiaal vergelijken','Ik heb een toernooi'];
+export const suggestions=['Mijn pijlen gaan te laag','Ik mis veel dubbels','Welke training past bij mij?','Mijn materiaal vergelijken','Ik heb een toernooi','Wat is de afstand van bull tot oche?'];
 export function chatKey(profile){
   if(typeof profile!=='string'||!/^[A-Za-z0-9_-]+$/.test(profile))throw Error('Ongeldig profiel.');
   return 'dartvibesnl-coachchat14-'+profile;
 }
 export function emptyChat(){return {version:VERSION,topic:'general',stage:'none',messages:[],tournament:null};}
-const valid=m=>m&&['user','coach'].includes(m.role)&&typeof m.text==='string'&&m.text.length>0&&m.text.length<1800;
+const valid=m=>m&&['user','coach'].includes(m.role)&&typeof m.text==='string'&&m.text.length>0&&m.text.length<1800&&(m.sources===undefined||(m.role==='coach'&&Array.isArray(m.sources)&&m.sources.length<=6&&m.sources.every(validSource)));
 function checked(v){
   if(!v||v.version!==VERSION||!topics.includes(v.topic)||!stages.includes(v.stage)||!Array.isArray(v.messages)||v.messages.length>LIMIT||v.messages.length%2||!v.messages.every((m,i)=>valid(m)&&m.role===(i%2?'coach':'user')))throw Error('Coachgesprek is beschadigd of van een onbekende versie.');
-  return {version:VERSION,topic:v.topic,stage:v.stage,messages:v.messages.map(({role,text})=>({role,text})),tournament:checkedTournament(v.tournament)};
+  return {version:VERSION,topic:v.topic,stage:v.stage,messages:v.messages.map(({role,text,sources})=>({role,text,...(sources?.length?{sources:[...new Set(sources)]}:{})})),tournament:checkedTournament(v.tournament)};
 }
 export function readChat(storage,profile){const raw=storage.getItem(chatKey(profile));return raw===null?emptyChat():checked(JSON.parse(raw));}
 export function saveChat(storage,profile,chat){storage.setItem(chatKey(profile),JSON.stringify(checked(chat)));}
@@ -61,11 +62,13 @@ function reply(chat,t,report){
   if(has(t,/^(hoi|hey|hallo|yo|hi|hello)$/))return respond('general','none',welcome);
   return respond(chat.topic,chat.stage,'Kun je iets specifieker zijn? Vertel bijvoorbeeld wat je probeert te raken, waar de pijlen landen en wanneer het gebeurt. Ik kan helpen met scoring, dubbels, finishes, materiaal en je geregistreerde statistieken.');
 }
-export function coachTurn(chat,input,report,today=localDay()){
+export function coachTurn(chat,input,report,today=localDay(),options={}){
   const current=checked(chat),text=String(input??'').trim();if(!text||text.length>MAX)throw Error('Typ een dartsvraag van 1–500 tekens.');
   const t=norm(text);
-  const event= /\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t)?null:tournamentTurn(current.tournament,text,t,report,today);
-  const result=event?{...event,topic:'general',stage:'followup'}:reply(current,t,report);
-  const next={version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...current.messages,{role:'user',text},{role:'coach',text:result.text}].slice(-LIMIT)};
+  const health=/\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t);
+  const facts=health?null:knowledgeAnswer(text,options);
+  const event=health||facts?null:tournamentTurn(current.tournament,text,t,report,today);
+  const result=facts?{...facts,topic:current.topic,stage:current.stage}:event?{...event,topic:'general',stage:'followup'}:reply(current,t,report);
+  const next={version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...current.messages,{role:'user',text},{role:'coach',text:result.text,...(result.sources?.length?{sources:result.sources}:{})}].slice(-LIMIT)};
   return {chat:checked(next),game:result.game};
 }

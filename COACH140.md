@@ -14,3 +14,11 @@
 - The first coach visit after the date shows a follow-up question with response choices; no notifications or background tasks. It asks for the main difficulty, then proposes a plan using existing drills.
 - Explicit confirmation is required to replace a saved plan; evidence is labeled self-reported. The existing progress tracker stays authoritative. Automatic focus uses current recorded statistics.
 - One event at a time; a new tournament replaces the completed or cancelled event. Chat reset also clears the event, not saved training plans. No real LLM or automatic tournament scoring.
+
+## Alpha 1c — Offline darts knowledge
+
+- 28+ rule, equipment, training and terminology topics plus targeted handlers for measurements, scoring, statistics, tournament organizations and checkout calculations. Verified information cites NDB, DRA, WDF (2018 board specification), DARTSLIVE, ADO and other relevant references directly in the chat. No live rankings; unsupported questions fall back to the existing coaching logic.
+- Steel-tip measurements distinguish board face to oche, bull height and diagonal; electronic DARTSLIVE distances are separately labeled.
+- Checkout questions invoke the authoritative game checkout calculator (including custom routes) and verify the returned route length, score and final double/bull before showing it. No duplicated route engine.
+- Whitelisted source IDs are stored optionally on coach messages, compatible with earlier chat/tournament saves. No fetched code or source HTML; only static links.
+- Tests cover Dutch questions and common typo, board rules, game mode definitions, custom routes, unknown responses, safe persisted sources and unaffected tournament/coach memory. Browser integration checks real calculator and source links.

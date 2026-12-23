@@ -1,3 +1,4 @@
+import {knowledgeSources,validSource} from '../analysis/coach-knowledge.js';
 import {localDay} from '../analysis/performance.js';
 import {tournamentPrompt,tournamentGoalLabel} from '../analysis/coach-tournament.js';
 import {createPlan,readPlan,savePlan} from '../analysis/intelligence.js';
@@ -5,7 +6,7 @@ import {chatKey,readChat,saveChat,clearChat,coachTurn,welcome,suggestions} from 
 import {liveProfile,liveReport} from './live.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,action)=>{const b=el('button',text);b.type='button';b.onclick=action;return b;};
-export function mountCoachChat({getProfile,allowed,openGame,gameName,onPlanSaved=()=>{}}){
+export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,onPlanSaved=()=>{}}){
   const root=el('section',null,'dv14-chat');root.id='dv14Chat';root.setAttribute('aria-labelledby','dv14ChatTitle');
   const title=el('h3','Coachgesprek');title.id='dv14ChatTitle';
   const heading=el('div',null,'dv14-chat-head');
@@ -25,10 +26,10 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,onPlanSaved
   root.append(heading,note,log,quick,action,form,status);
   let active=null,lastRaw,lastDay,usable=false;
   const eventBox=el('div',null,'dv14-action dv14-event');eventBox.id='dv14Tournament';root.insertBefore(eventBox,form);
-  function bubble(role,text){const box=el('div',null,'dv14-message '+(role==='user'?'dv14-user':'dv14-coach'));box.append(el('small',role==='user'?'Jij':'Coach'),el('p',text));return box;}
+  function bubble(role,text,sources=[]){const box=el('div',null,'dv14-message '+(role==='user'?'dv14-user':'dv14-coach'));box.append(el('small',role==='user'?'Jij':'Coach'),el('p',text));if(sources.length){const links=el('div',null,'dv14-sources');for(const id of sources.filter(validSource)){const source=knowledgeSources[id],a=el('a',source.name);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}box.append(links);}return box;}
   function render(chat){
     const prompt=tournamentPrompt(chat.tournament);const last=chat.messages.at(-1)?.text;
-    log.replaceChildren(bubble('coach',welcome),...chat.messages.map(m=>bubble(m.role,m.text)));
+    log.replaceChildren(bubble('coach',welcome),...chat.messages.map(m=>bubble(m.role,m.text,m.sources)));
     if(prompt&&prompt!==last)log.append(bubble('coach',prompt));
     quick.hidden=chat.messages.length>0;log.scrollTop=log.scrollHeight;
     renderEvent(chat);
@@ -74,7 +75,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,onPlanSaved
     try{
       const raw=localStorage.getItem(chatKey(profile));const chat=readChat(localStorage,profile);let report=null;
       try{report=liveReport(liveProfile(localStorage,profile),profile,0,'auto');}catch{/* missing stats do not block conversation */}
-      const result=coachTurn(chat,draft,report);
+      const result=coachTurn(chat,draft,report,localDay(),{routeFor});
       if(profile!==getProfile()||raw!==localStorage.getItem(chatKey(profile)))throw Error('Gesprek gewijzigd; probeer opnieuw.');
       saveChat(localStorage,profile,result.chat);lastRaw=localStorage.getItem(chatKey(profile));lastDay=localDay();input.value='';render(result.chat);status.textContent='';action.replaceChildren();
       if(result.game)action.append(button('Open '+gameName(result.game)+' →',()=>{if(allowed()&&getProfile()===profile)openGame(result.game);}));

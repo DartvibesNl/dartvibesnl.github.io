@@ -11,7 +11,7 @@ const pick=options=>{const s=el('select');for(const [v,t] of options)s.add(new O
 const number=(n,d=0)=>n==null?'—':Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=n=>n==null?'—':number(n,1)+'%';
 const fill=(node,rows)=>{node.replaceChildren(...rows.map(([k,v])=>{const d=el('div');d.append(el('small',k),el('strong',v));return d;}));};
-export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,openCareer,gameName}){
+export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,openCareer,gameName,routeFor}){
   const root=el('section',null,'dv13-panel');root.id='dv13Performance';
   const heading=el('div',null,'dv13-heading'),title=el('h2','Performance Lab'),period=pick([[0,'Alles'],[1,'Vandaag'],[7,'7 dagen'],[30,'30 dagen'],[90,'90 dagen'],[365,'365 dagen']]);
   period.id='dv13Period';
@@ -45,7 +45,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   // One new panel; legacy statistics stay available through their existing tabs.
   const anchor=stats.querySelector('.sectionhead');if(anchor)anchor.after(root);else stats.prepend(root);
   const cp=el('section',null,'dv13-panel');cp.id='dv13Coach';const goal=pick([['auto','Automatisch'],['doubles','Dubbels'],['scoring','Scoring'],['finishing','Finishing'],['variation','Consistentie']]);goal.id='dv13Goal';
-  const reason=el('p'),games=el('div',null,'dv13-game-list'),note=el('p',null,'muted');const coachPlan=el('div',null,'dv132-plan');coachPlan.id='dv132CoachPlan';const chat=mountCoachChat({getProfile,allowed,openGame,gameName,onPlanSaved:()=>refresh()});cp.append(el('h3','Personal Coach'),chat.root,label('Trainingsfocus',goal),reason,coachPlan,games,note);coach.prepend(cp);
+  const reason=el('p'),games=el('div',null,'dv13-game-list'),note=el('p',null,'muted');const coachPlan=el('div',null,'dv132-plan');coachPlan.id='dv132CoachPlan';const chat=mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,onPlanSaved:()=>refresh()});cp.append(el('h3','Personal Coach'),chat.root,label('Trainingsfocus',goal),reason,coachPlan,games,note);coach.prepend(cp);
   function renderPlan(container,profile,snapshot){
     container.replaceChildren();
     const p=readPlan(localStorage,profile);
