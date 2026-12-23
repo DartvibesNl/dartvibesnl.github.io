@@ -73,3 +73,27 @@ html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) .entrySurf
 }
 /* Give the optional native board a separate row only when actually opened. */
 html body #app #lab #extraActive.focusScreen121:not(.focusOptions121) #extraBoardDetails25{margin:0!important;padding:2px!important}
+/* Put Bob's visual hit history beside the controls on wide screens, and
+   scale the whole board rather than removing any segments. */
+html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) .drillView86:empty{display:none!important}
+html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) .drillView86 svg{display:block;width:auto!important;max-width:100%!important;height:clamp(120px,29dvh,310px)!important;margin:0 auto}
+@media(min-width:900px),(orientation:landscape) and (min-width:600px){
+ html body #app #lab #drillActive.focusScreen121:not(.focusOptions121)>.drillView86{grid-column:1!important;grid-row:5!important;min-width:0}
+}
+@media(max-height:650px){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121) #cricketInput24{padding:2px!important;gap:2px!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121) #cricketToggle27 button{min-height:30px!important;padding:2px 6px!important}
+ html body #app #training #gamePanel.focusScreen121[data-mode63]:not(.focusOptions121) #turnLog{display:none!important}
+ html body #app #training #gamePanel.focusScreen121[data-mode63]:not(.focusOptions121) :is(.keypadWrap,#turnForm,.inputs){padding:0!important;margin:0!important;gap:2px!important;min-height:0!important}
+ html body #app #training #gamePanel.focusScreen121[data-mode63]:not(.focusOptions121) .entrySurface25>*{margin:0!important}
+ html body #app #training #gamePanel.focusScreen121[data-mode63="121"]:not(.focusOptions121) .challengeMetrics131{grid-template-columns:repeat(4,minmax(0,1fr));margin:1px 0!important;gap:2px!important}
+ html body #app #training #gamePanel.focusScreen121[data-mode63="121"]:not(.focusOptions121) .challengeMetrics131>div{padding:1px!important;gap:0!important}
+ html body #app #training #gamePanel.focusScreen121[data-mode63="121"]:not(.focusOptions121) .challengeMetrics131 strong{font-size:14px!important;line-height:1.15}
+ html body #app #training #gamePanel.focusScreen121[data-mode63="121"]:not(.focusOptions121) .challengeMetrics131 small{font-size:9px!important;line-height:1.15}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #turnForm :is(#doubleLabel,#doubleAttemptsLabel):not([hidden]){min-height:22px!important;padding:0!important;margin:0!important;font-size:12px!important}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:600px){
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):not(:has(>.botDock131:not([hidden])))>.entrySurface25,
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121):not(:has(>.botDock131:not([hidden])))>.entrySurface25{grid-row:2!important}
+ html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) .drillView86 svg{height:clamp(100px,39dvh,180px)!important}
+}

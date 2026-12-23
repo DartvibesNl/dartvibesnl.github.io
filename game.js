@@ -2754,7 +2754,7 @@ function renderCricketInput24(g){
   const body=table.createTBody(),targets=uCricketTargets(g);
   // On low viewports, show balanced banks rather than shrinking touch targets.
   // Normal viewports retain the entire table; page selection never changes match state.
-  const bankCount=Math.ceil(targets.length/6),bankSize=Math.ceil(targets.length/bankCount);
+  const bankCount=Math.ceil(targets.length/(targets.length>7?4:6)),bankSize=Math.ceil(targets.length/bankCount);
   if(cricketBank132.id!==g.id)cricketBank132={id:g.id,index:0};
   cricketBank132.index=Math.min(cricketBank132.index,bankCount-1);
   numbers.dataset.long132=String(targets.length>7);
