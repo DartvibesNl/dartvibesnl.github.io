@@ -4,7 +4,9 @@ import {readFile} from 'node:fs/promises';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
-const {chromium}=createRequire(import.meta.url)('playwright');
+const browserName=process.env.BROWSER_ENGINE||'chromium';
+const engine=createRequire(import.meta.url)('playwright')[browserName];
+assert.ok(engine,'Unknown browser '+browserName);
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const server=createServer(async(req,res)=>{
  try{
@@ -16,7 +18,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;
 try{
- browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+ browser=await engine.launch({headless:true,...(browserName==='chromium'?{...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']}: {})});
  const ctx=await browser.newContext({viewport:{width:1366,height:768}});
  const page=await ctx.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -28,13 +30,17 @@ try{
  async function checkLayout(id,control){
    for(const [width,height] of viewports){
      await page.setViewportSize({width,height});
+     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
      await page.locator(id).waitFor({state:'visible'});
      const range=await page.locator(id).evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight}));
      assert.ok(range.width>=width-4,id+' fills width '+width+' '+JSON.stringify(range));
      assert.ok(range.scrollWidth<=range.clientWidth+3,id+' horizontal overflow '+width+' '+JSON.stringify(range));
      await page.locator(control).first().scrollIntoViewIfNeeded();
      assert.ok(await page.locator(control).first().isVisible(),id+' control must remain reachable');
-     console.log(id,width+'×'+height,range.scrollHeight>range.clientHeight+3?'vertical fallback':'fits');
+     const overflow=range.scrollHeight>range.clientHeight+3;
+     console.log(id,width+'×'+height,overflow?'vertical fallback':'fits');
+     if(overflow)console.log('LAYOUT',JSON.stringify(await page.locator(id).evaluate(el=>({scroll:el.scrollHeight,available:el.clientHeight,parts:[...el.children].filter(c=>c.getClientRects().length).map(c=>({name:c.id||c.className,h:Math.round(c.getBoundingClientRect().height),y:Math.round(c.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop)}))}))));
+
    }
    await page.setViewportSize({width:1366,height:768});
  }
@@ -162,6 +168,21 @@ try{
  assert.equal(await page.locator('#playerScore').textContent(),'60');
  await checkLayout('#gamePanel','#keypad button');
  await back('#gamePanel');
+ const searchGame=async(name)=>{await click('#practiceNav52');await page.getByRole('button',{name:/Alle spellen, zoeken/}).click();await page.locator('#librarySearch').fill(name);await page.getByRole('button',{name:new RegExp(name,'i')}).first().click();};
+ await searchGame('99 Darts');
+ await click('#drillStart');
+ await page.locator('#drillInput').fill('60');await click('#drillSubmit');
+ assert.match(await page.locator('#drillScoreCards25').textContent(),/60/);
+ await click('#drillUndo');assert.match(await page.locator('#drillScoreCards25').textContent(),/Score0/);
+ await checkLayout('#drillActive','#drillPad25 button');
+ await back('#drillActive');
+ await searchGame('100 Darts at 20');
+ await click('#extraStart');await click('#extraPad25 [data-hit131="T20"]');
+ assert.match(await page.locator('#extraScore').textContent(),/60/);
+ await click('#extraUndo');assert.match(await page.locator('#extraScore').textContent(),/0/);
+ await checkLayout('#extraActive','#extraMiss');
+ await back('#extraActive');
+ console.log('PASS: 99 Darts and 100 Darts at 20.');
  console.log('PASS: Bob’s 27, Big Fish, Road to 10 resume, JDC and Scoring.');
  assert.deepEqual(errors,[]);
  console.log('PASS: direct marks, undo, inline bot skip, Tactics, 121, nine viewports and Lab navigation.');

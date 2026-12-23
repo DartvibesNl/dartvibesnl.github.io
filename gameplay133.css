@@ -1,0 +1,75 @@
+/* Alpha 3: fit the active controls, not the setup screen. Keep scroll as a
+   safety fallback for larger accessibility fonts and unusual viewports. */
+html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121){
+ display:grid!important;grid-auto-rows:max-content!important;grid-template-rows:none!important;
+ grid-template-columns:minmax(0,1fr)!important;align-content:start!important;align-items:start!important;
+}
+html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121)>.entrySurface25{
+ grid-column:1!important;grid-row:auto!important;display:grid!important;gap:4px!important;
+ height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:6px!important;
+}
+html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121)>.entrySurface25>*{
+ margin:0!important;min-width:0!important;
+}
+html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) :is(#drillInputLabel,#drillSubmit,#drillUndo){margin:0!important}
+html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) #drillInputLabel{display:flex;align-items:center;gap:6px}
+html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) #drillInput{width:90px;min-width:0}
+html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) .entrySurface25 .mobileRest64{display:none!important}
+@media(min-width:900px),(orientation:landscape) and (min-width:600px){
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121){
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;
+  grid-template-rows:auto repeat(5,max-content)!important;
+ }
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121)>.focusHeader121{grid-column:1/-1!important;grid-row:1!important}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121)>:is(#extraScore,#drillScoreCards25){grid-row:2!important;grid-column:1!important}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121)>:is(#extraTarget,#drillTarget){grid-row:3!important;grid-column:1!important}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121)>:is(#extraProgress,#drillProgress){grid-row:4!important;grid-column:1!important}
+ html body #app #lab #extraActive.focusScreen121:not(.focusOptions121)>#extraMarks{grid-row:5!important;grid-column:1!important}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121)>.entrySurface25{grid-row:2/7!important;grid-column:2!important}
+ html body #app #lab #extraActive.focusScreen121:not(.focusOptions121)>.botDock131{grid-column:1!important;grid-row:6!important}
+}
+@media(max-height:650px){
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121){gap:3px!important}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121) :is(#drillScoreCards25,#extraScore)>div{padding:4px!important;gap:2px!important}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121) :is(#drillScoreCards25,#extraScore) strong{font-size:clamp(26px,8dvh,44px)!important}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121) :is(#drillTarget,#extraTarget,#drillProgress,#extraProgress){margin:0!important;padding:0!important;line-height:1.2}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121) .entrySurface25{padding:3px!important;gap:3px!important}
+ html body #app #lab :is(#drillActive,#extraActive).focusScreen121:not(.focusOptions121) .entrySurface25 :is(button,input){min-height:36px!important;height:auto!important;padding:3px!important}
+ html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) #drillPad25 button{height:36px!important;font-size:19px!important}
+ html body #app #training #gamePanel.focusScreen121[data-mode63]:not(.focusOptions121) :is(#score,#used,#keypad button,.enter25){height:36px!important;min-height:36px!important}
+ html body #app #training #gamePanel.focusScreen121[data-mode63="121"]:not(.focusOptions121) :is(#score,#keypad button,.enter25){height:36px!important;min-height:36px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) :is(.scoreboard,.scoreboard>div,#checkoutHelp,.metrics,.metrics>div){min-height:0!important;padding:2px!important;margin:0!important;gap:2px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) :is(.line95,#message){min-height:0!important;margin:0!important;padding:0!important;font-size:11px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25 .actions{min-height:36px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25 .actions button{min-height:34px!important}
+ dialog.road122[open]{padding:6px!important}
+ dialog.road122[open]>div{gap:4px}
+ dialog.road122[open] :is(h2,p){margin:2px 0!important}
+ dialog.road122[open] .roadScore122{font-size:clamp(36px,10dvh,60px);line-height:1}
+ dialog.road122[open] button{min-height:36px!important;margin:0!important;padding:4px!important}
+ dialog.road122[open] .roadKeys122{gap:4px}
+ dialog.road122[open] .roadKeys122 button{min-height:44px!important}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:600px){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121),
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121),
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121){
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;
+  grid-template-rows:auto max-content max-content!important;grid-auto-rows:max-content!important;align-content:start!important;
+ }
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121)>.entrySurface25,
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121)>.entrySurface25,
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.entrySurface25{grid-column:2!important;grid-row:2/4!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #keypad,
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121) #uNumeric #uKeys{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(2,42px)!important;gap:3px!important;
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #keypad button,
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=x01][data-input=number]:not(.focusOptions121) #uNumeric #uKeys button{height:42px!important;min-height:42px!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121) #cricketNumbers24 .directCricket131 button{min-height:28px!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121) #uVisitChips{gap:2px!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121) #uVisitChips>*{min-height:0!important;padding:1px!important}
+ dialog.road122[open] .roadKeys122{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Give the optional native board a separate row only when actually opened. */
+html body #app #lab #extraActive.focusScreen121:not(.focusOptions121) #extraBoardDetails25{margin:0!important;padding:2px!important}
