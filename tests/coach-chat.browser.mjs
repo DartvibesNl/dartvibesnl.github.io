@@ -11,7 +11,7 @@ const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+new U
 await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
 try{
  browser=await engine.launch({headless:true,...(engineName==='chromium'?{args:['--no-sandbox'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})}:{})});
- const page=await browser.newPage({viewport:{width:360,height:740}});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ const page=await browser.newPage({viewport:{width:360,height:740}});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));let acceptDialog=true;page.on('dialog',d=>acceptDialog?d.accept():d.dismiss());
  const url='http://127.0.0.1:'+server.address().port+'/index.html';
  await page.goto(url);await page.locator('#dv13Performance').waitFor({state:'attached'});
  await page.evaluate(()=>{localStorage.setItem('dartvibesnl-language',JSON.stringify('nl'));localStorage.setItem('dv63-profiles',JSON.stringify([{id:'other',name:'Test'}]));});await page.reload();
@@ -25,5 +25,18 @@ try{
  await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('other')));await page.reload();await open();assert.doesNotMatch(await page.locator('#dv14Messages').innerText(),/Onder de triple/);await ask('dubbels');await page.getByRole('button',{name:'Wis gesprek'}).click();assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),original);assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-coachchat14-other')),null);
  await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('default')));await page.reload();await open();assert.match(await page.locator('#dv14Messages').innerText(),/Onder de triple/);
  await page.locator('#dv13Goal').selectOption('doubles');assert.equal(await page.locator('#dv13Coach .dv13-game-list button').count(),3);assert.deepEqual(errors,[]);
+ await ask('Ik heb vandaag een toernooi, wat kan ik oefenen?');assert.match(await page.locator('#dv14Messages').innerText(),/Voor je toernooi/);
+ assert.equal(await page.locator('#dv14Tournament').getByRole('button',{name:'Ging slecht'}).count(),0);
+ // Simulate reopening on the next local calendar day without changing the runner clock.
+ await page.evaluate(k=>{const c=JSON.parse(localStorage.getItem(k));c.tournament.day--;localStorage.setItem(k,JSON.stringify(c));},key);
+ await page.reload();await open();assert.match(await page.locator('#dv14Messages').innerText(),/Hoe ging je toernooi/);
+ await page.locator('#dv14Tournament').getByRole('button',{name:'Ging slecht'}).click();assert.match(await page.locator('#dv14Messages').innerText(),/Waar ging het vooral mis/);
+ await page.locator('#dv14Tournament').getByRole('button',{name:'Dubbels',exact:true}).click();assert.match(await page.locator('#dv14Messages').innerText(),/Bob’s 27/);
+ const planKey='dartvibesnl-history-intelligence132';
+ await page.locator('#dv14Tournament').getByRole('button',{name:'Opslaan in Mijn trainingsplan'}).click();
+ const plan=await page.evaluate(k=>localStorage.getItem(k),planKey);assert.equal(JSON.parse(plan).goal,'doubles');assert.match(JSON.parse(plan).evidence[0],/Zelfgerapporteerde/);
+ acceptDialog=false;await page.locator('#dv14Tournament').getByRole('button',{name:'Opslaan in Mijn trainingsplan'}).click();assert.equal(await page.evaluate(k=>localStorage.getItem(k),planKey),plan);acceptDialog=true;
+ await page.reload();await open();assert.equal(await page.locator('#dv14Tournament').getByRole('button',{name:'Ging slecht'}).count(),0);assert.match(await page.locator('#dv14Tournament').innerText(),/Voorgesteld plan: dubbels/);assert.deepEqual(errors,[]);
+ console.log('PASS: tournament preparation, next-day follow-up, debrief and confirmed plan persistence.');
  console.log('PASS: coach conversation, persistence, profile isolation, delete, safe rendering, 4 viewport widths, legacy coach.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

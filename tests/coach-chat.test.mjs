@@ -30,3 +30,30 @@ test('bounded memory, input validation, user text not interpreted as instruction
  let c=emptyChat();for(let i=0;i<30;i++)c=coachTurn(c,'hoi '+i).chat;assert.equal(c.messages.length,24);assert.equal(c.messages[0].text,'hoi 18');assert.throws(()=>coachTurn(c,' '));assert.throws(()=>coachTurn(c,'a'.repeat(501)));assert.throws(()=>chatKey('../x'));
  const r=coachTurn(c,'<script>alert(1)</script>');assert.equal(r.chat.messages.at(-2).text,'<script>alert(1)</script>');assert.match(last(r),/specifieker/);
 });
+
+import {tournamentPrompt} from '../src/analysis/coach-tournament.js';
+import {dayOf} from '../src/analysis/performance.js';
+const day=dayOf('2026-12-23');
+test('tournament preparation uses stats, survives reload and follows up next day',()=>{
+ let r=coachTurn(emptyChat(),'Ik heb vandaag een toernooi, wat kan ik het beste oefenen?',report,day);assert.equal(r.chat.tournament.day,day);assert.equal(r.game,'bob');assert.match(last(r),/Bob’s 27/);assert.equal(tournamentPrompt(r.chat.tournament,day),null);
+ const s=storage();saveChat(s,'default',r.chat);const saved=readChat(s,'default');assert.match(tournamentPrompt(saved.tournament,day+1),/Hoe ging je toernooi/);assert.equal(tournamentPrompt(readChat(s,'other').tournament,day+1),null);
+ r=coachTurn(saved,'Ging slecht',report,day+1);assert.equal(r.chat.tournament.phase,'debrief');assert.match(last(r),/Waar ging het vooral mis/);assert.equal(tournamentPrompt(r.chat.tournament,day+1),null);
+ r=coachTurn(r.chat,'Scoring ging goed maar ik miste veel dubbels',report,day+1);assert.equal(r.chat.tournament.goal,'doubles');assert.equal(r.game,'bob');assert.match(last(r),/Zelf|jouw terugblik/);assert.match(last(r),/Mijn trainingsplan/);assert.equal(tournamentPrompt(r.chat.tournament,day+2),null);
+});
+test('unknown date, tomorrow, rescheduling and cancellation avoid false followups',()=>{
+ let r=coachTurn(emptyChat(),'Ik heb een toernooi wat kan ik oefenen?',report,day);assert.equal(r.chat.tournament.confirmed,false);assert.match(tournamentPrompt(r.chat.tournament,day+1),/al gespeeld/);
+ r=coachTurn(r.chat,'Morgen',report,day);assert.equal(r.chat.tournament.day,day+1);assert.equal(tournamentPrompt(r.chat.tournament,day+1),null);assert.ok(tournamentPrompt(r.chat.tournament,day+2));
+ r=coachTurn(r.chat,'Nog niet gespeeld, verplaatst naar 27 december 2026',report,day+2);assert.equal(r.chat.tournament.day,day+4);assert.equal(tournamentPrompt(r.chat.tournament,day+4),null);
+ r=coachTurn(r.chat,'Afgelast',report,day+3);assert.equal(r.chat.tournament.phase,'cancelled');assert.equal(tournamentPrompt(r.chat.tournament,day+10),null);
+});
+test('tournament memory persists independently of bounded chat and old saves migrate',()=>{
+ const s=storage();s.setItem(chatKey('default'),JSON.stringify({version:1,topic:'general',stage:'none',messages:[]}));assert.equal(readChat(s,'default').tournament,null);
+ let r=coachTurn(readChat(s,'default'),'Toernooi morgen',report,day);for(let n=0;n<30;n++)r=coachTurn(r.chat,'Hoi '+n,report,day);assert.equal(r.chat.messages.length,24);assert.equal(r.chat.tournament.day,day+1);
+ saveChat(s,'default',r.chat);assert.ok(tournamentPrompt(readChat(s,'default').tournament,day+2));clearChat(s,'default');assert.equal(readChat(s,'default').tournament,null);
+});
+test('good and mixed results, specific scoring, finishing, pressure, and unknown',()=>{
+ for(const [text,goal] of [['Ik scoorde te weinig','scoring'],['Finishing','finishing'],['Zenuwen en spanning','variation'],['Afwisselend','auto']]){
+  let r=coachTurn(emptyChat(),'Ik heb vandaag een toernooi',report,day);r=coachTurn(r.chat,'Ging wisselend',report,day+1);r=coachTurn(r.chat,text,report,day+1);assert.equal(r.chat.tournament.goal,goal,text);
+ }
+ let r=coachTurn(emptyChat(),'Ik heb vandaag een toernooi',report,day);r=coachTurn(r.chat,'Ging goed',report,day+1);assert.match(last(r),/Wat werkte het beste/);r=coachTurn(r.chat,'Weet niet',report,day+1);assert.match(last(r),/eerste op een finish/);assert.equal(r.chat.tournament.phase,'debrief');
+});
