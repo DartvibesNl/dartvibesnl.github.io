@@ -23,7 +23,7 @@ export function slicePeriod(snapshot,profileId,from,to){
 export function periodReport(snapshot,profileId,days,now=localDay()){
   const all=calculateStatistics(snapshot,profileId);
   if(days===0)return {current:all,previous:null,delta:null,unknownDates:comparableLegs(snapshot,profileId).legs.filter(x=>dayOf(x.leg.date)===null).length,trend:[]};
-  if(![7,30,90,365].includes(days)||!Number.isInteger(now))throw Error('Ongeldige periode.');
+  if(![1,7,30,90,365].includes(days)||!Number.isInteger(now))throw Error('Ongeldige periode.');
   const current=calculateStatistics(slicePeriod(snapshot,profileId,now-days+1,now),profileId);
   const previous=calculateStatistics(slicePeriod(snapshot,profileId,now-days*2+1,now-days),profileId);
   const trend=[];const step=Math.ceil(days/10);

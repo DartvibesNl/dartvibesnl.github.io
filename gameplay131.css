@@ -1,0 +1,103 @@
+/* Alpha 1: a shared play surface, layered after legacy themes. */
+html body #app .focusScreen121:not([hidden]){
+  width:100%!important;max-width:none!important;height:100dvh!important;
+  padding: max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+  overflow:auto!important;scrollbar-width:thin;
+}
+html body #app .focusScreen121 .focusHeader121,html body #app .focusScreen121 #matchBar26{
+  display:flex!important;position:relative!important;grid-column:1/-1!important;min-height:40px!important;
+  gap:5px!important;align-items:center!important;flex-wrap:wrap;
+}
+html body #app .focusScreen121 :is(.full131,.back131,.options131){min-width:40px!important;min-height:40px!important;padding:5px 10px!important;}
+html body #app .focusScreen121 .matchSurface25,html body #app .focusScreen121 .entrySurface25{
+  max-width:none!important;width:100%!important;min-width:0!important;box-sizing:border-box;
+}
+html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121){
+  display:grid!important;grid-template-columns: minmax(0,1fr)!important;grid-template-rows:auto auto 1fr auto!important;
+  align-content:start!important;gap:4px!important;
+}
+html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]>.matchSurface25,
+html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]>.entrySurface25{grid-column:1!important;grid-row:auto!important;padding:4px!important;margin:0!important}
+html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons] #uVisitChips:not([hidden]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0!important;}
+html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons] #uVisitChips>div{padding:2px!important;min-height:0!important;}
+html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons] #uHint{display:none!important}
+html body #app #cricketInput24 #cricketNumbers24{display:block!important;max-width:none!important;}
+html body #app #cricketInput24 #cricketRings24[hidden]{display:none!important;}
+.directCricket131{width:100%;border-spacing:3px 2px;table-layout:fixed;margin:0;}
+.directCricket131 th{font-size:clamp(10px,2.4vw,16px);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px;}
+.directCricket131 td{padding:0;text-align:center;}
+html body #app #cricketNumbers24 .directCricket131 button{
+  display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;
+  gap:3px!important;width:100%!important;min-width:0!important;min-height:clamp(34px,5.4dvh,54px)!important;
+  height:auto!important;padding:2px!important;font-size:clamp(12px,2.8vw,22px)!important;touch-action:manipulation;
+}
+.directCricket131 button small{font-size:.72em;opacity:.82}
+.directCricket131 .marks131{font-size:clamp(19px,4vw,32px);font-weight:800;}
+.directCricket131 .closed131{background:rgba(127,127,127,.13)}
+.directCricket131 .closed131 .marks131{opacity:.55;}
+.directCricket131 .closed131 button{opacity:.65;}
+html body #app #cricketInputHint24{font-size:11px!important;margin:1px!important;}
+html body #app #uGame.focusScreen121 #cricketToggle27 button{min-height:32px!important;padding:3px 8px!important;}
+html body #app #uGame.focusScreen121[data-mode=cricket] #uScores .player40{padding:4px!important}
+html body #app #uGame.focusScreen121[data-mode=cricket] #uScores .scoreTop40 :is(strong,.remaining61){font-size:clamp(28px,5.1dvh,62px)!important;}
+html body #app #uGame.focusScreen121[data-mode=cricket] #uTurn{font-size:12px!important;margin:1px!important}
+html body #app .focusScreen121 #extraPad25[data-kind=halfeit]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+html body #app #extraPad25[data-kind=halfeit] button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:clamp(42px,8dvh,75px)!important;font-size:clamp(17px,3vw,26px)}
+#extraPad25 button small{font-size:.7em}
+.challengeMetrics131{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:3px 0}
+.challengeMetrics131[hidden]{display:none!important}
+.challengeMetrics131>div{border:1px solid var(--line);border-radius:8px;display:grid;gap:1px;padding:3px;text-align:center}
+.challengeMetrics131 small{font-size:10px;color:var(--muted)}
+.challengeMetrics131 strong{font-size:clamp(15px,3dvh,30px);font-variant-numeric:tabular-nums}
+html body #app #gamePanel.focusScreen121[data-mode63="121"] :is(.metrics,.extraMetrics){display:none!important}
+html body #app #gamePanel.focusScreen121[data-mode63="121"] .trainingEnd62{display:inline-flex!important}
+html body #app #gamePanel.focusScreen121[data-mode63="121"] .entrySurface25 .actions{flex-wrap:wrap!important}
+.botDock131{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;min-height:76px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);grid-column:1/-1;align-self:start;}
+.botDock131[hidden]{display:none!important}
+.botDock131>strong{font-size:12px;color:var(--muted)}
+.botDock131>span{font-size:14px;font-weight:700}
+html body #app .botDock131 .flight131{display:grid!important;position:static!important;inset:auto!important;margin:0!important;width:100%!important;height:auto!important;max-height:none!important;grid-template-columns:76px minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:2px 7px!important;background:transparent!important;padding:0!important;border:0!important}
+html body #app .flight131 .flightBoard{grid-column:1;grid-row:1/3;min-width:0;min-height:0}
+html body #app .flight131 svg.dartSvg{width:100%!important;height:auto!important;max-height:76px!important;aspect-ratio:1}
+html body #app .flight131 header,html body #app .flight131 footer{display:flex!important;grid-column:2;align-items:center;justify-content:space-between;gap:4px!important;min-height:0!important;margin:0!important;}
+html body #app .flight131 output{font-size:20px!important}
+html body #app .flight131 footer :is(span,button){padding:3px!important;font-size:11px!important;min-height:28px!important}
+html body #app .flight131 footer button{min-height:36px!important}
+html body #app .animating131 .entrySurface25{pointer-events:none;opacity:.78}
+html body #app .focusScreen121:not(.focusOptions121) #uGame .botDock131{grid-column:1/-1;}
+@media(min-width:900px){
+ html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121)[data-mode=x01][data-input=number],
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121),
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121){
+   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+   grid-template-rows:auto minmax(0,1fr) auto!important;align-items:start!important;gap:10px!important;
+ }
+ html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121)>.matchSurface25,
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.matchSurface25{grid-column:1!important;grid-row:2!important;}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121:not(.focusOptions121)>.entrySurface25,
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.entrySurface25{grid-column:2!important;grid-row:2!important;}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121)>.entrySurface25{grid-column:2!important;grid-row:2!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121)>.matchSurface25{grid-column:1!important;grid-row:2!important}
+ html body #app .focusScreen121 .botDock131{grid-row:3;grid-column:1/-1;min-height:94px}
+ html body #app .focusScreen121 .flight131{grid-template-columns:88px minmax(0,1fr)!important;}
+ html body #app .focusScreen121 .flight131 svg.dartSvg{max-height:88px!important}
+ html body #app #lab #unifiedPanel #uGame.focusScreen121 #uNumeric #uKeys{grid-template-rows:repeat(4,clamp(44px,9dvh,90px))!important}
+}
+@media(max-height:700px){
+ html body #app .focusScreen121 .botDock131{min-height:54px}
+ html body #app .botDock131 .flight131{grid-template-columns:54px minmax(0,1fr)!important}
+ html body #app .flight131 svg.dartSvg{max-height:54px!important}
+}
+.dv131-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:5px;margin:8px 0}
+.dv131-tabs button{min-height:42px}
+.dv131-tabs button[aria-pressed=true]{border:2px solid var(--lime63);color:var(--lime63)}
+.dv131-explain{font-size:.86rem;color:var(--muted)}
+/* Group/minigame dialogs retain their own setup, undo and save handlers. */
+dialog.mini86[open],dialog.road122[open]{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;inset:0!important;border-radius:0!important;box-sizing:border-box;overflow:auto!important;padding:clamp(8px,2vw,24px)!important;}
+dialog.mini86[open] button,dialog.road122[open] button{min-height:44px;touch-action:manipulation}
+dialog.road122[open] .roadKeys122{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+dialog.road122[open] .roadKeys122 button{min-height:clamp(52px,11dvh,100px)}
+.botDock131{min-height:94px}
+html body #app #uGame.focusScreen121[data-mode=cricket] #uVisitChips{margin:0!important}
+html body #app #uGame.focusScreen121[data-mode=cricket] #uMessage{font-size:12px!important;margin:0!important}
+html body #app .dv13-panel [hidden]{display:none!important}

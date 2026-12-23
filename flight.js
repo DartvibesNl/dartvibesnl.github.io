@@ -47,8 +47,8 @@ function impact86(svg,x,y,index,name,bounce=false){
 }
 
 export function replay(frames,name,speed,board,order,avg,current,done,panel,sound=()=>{},zoom=false){
-  const box=document.createElement('dialog');
-  box.className='dvFlight';
+  const box=document.createElement('section');
+  box.className='dvFlight flight131';
   box.setAttribute('aria-label','Beurt van de dartbot');
   box.innerHTML='<header><strong></strong><small></small><output></output></header><div class="flightBoard"></div><footer><span>·</span><span>·</span><span>·</span><button type="button">Overslaan</button></footer>';
   box.querySelector('strong').textContent=name;
@@ -65,61 +65,28 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel,soun
   const turn=unified?panel.querySelector('#uTurn'):null;
   const previous=turn?.textContent;
   if(turn)turn.textContent=name+' is aan de beurt';
-  const place=()=>{
-    const rect=scores?.getBoundingClientRect();
-    const bottom=Math.max(rect?.bottom||0,turn?.getBoundingClientRect().bottom||0);
-    if(!rect?.height||bottom>innerHeight-155||rect.top<0){
-      box.classList.remove('inline84');return;
-    }
-    box.classList.add('inline84');
-    box.style.setProperty('--top84',Math.ceil(bottom+6)+'px');
-    box.style.setProperty('--center84',(rect.left+rect.width/2)+'px');
-    box.style.setProperty('--width84',rect.width+'px');
-  };
-  panel.classList.add('throwing84');
+  // Inline, reserved dock. Do not change scroll position or obscure the keypad.
+  const dock=panel.querySelector('.botDock131')||document.createElement('aside');
+  if(!dock.isConnected){dock.className='botDock131';panel.append(dock);}
+  dock.hidden=false;
+  dock.querySelector('.flight131')?.querySelector('button')?.click();
+  dock.replaceChildren(box);
+  panel.classList.add('animating131');
   if(rest)rest.textContent=frames[0].before;
-  (document.fullscreenElement||document.body).append(box);
-  place();
-  const observer=new ResizeObserver(place);
-  if(scores)observer.observe(scores);
-  if(turn)observer.observe(turn);
-  window.addEventListener('resize',place);
-  const oldScroll=panel.scrollTop;
-  panel.scrollTop=0;
-  let timer,highlight,i=0;
+  let timer,highlight,i=0,ended=false;
   function finish(){
-    clearTimeout(timer);
-    observer.disconnect();
-    window.removeEventListener('resize',place);
-    panel.classList.remove('throwing84');
-    if(turn&&turn.isConnected)turn.textContent=previous;
-    panel.querySelector('#last85')?.remove();
-    if(turn&&current()&&panel.dataset.mode==='x01'&&panel.dataset.input==='number'&&previous?.includes('beurt')){
-      const last=document.createElement('section');
-      last.id='last85';
-      const svg=board.cloneNode(true);
-      svg.querySelectorAll('.bounce86').forEach(n=>n.remove());
-      svg.querySelector('.lit')?.classList.remove('lit');
-      for(const frame of frames.slice(i)){
-        const {x,y}=landing(frame.hit,frame.aim,avg,order);
-        if(!frame.bounce)impact86(svg,x,y,frames.indexOf(frame),name);
-      }
-      const label=document.createElement('div');
-      label.textContent=name+' · Laatste beurt';
-      const hits=document.createElement('strong');
-      hits.textContent=frames.map(f=>f.bounce?'Bounce':f.hit).join('   ·   ');
-      label.append(hits);last.append(svg,label);turn.after(last);
-    }
-    if(rest&&rest.isConnected)rest.textContent=original;
-    box.remove();
-    panel.scrollTop=oldScroll;
-    if(current())done();
+    if(ended)return;ended=true;clearTimeout(timer);
+    panel.classList.remove('animating131');
+    if(current()){
+      if(turn&&turn.isConnected)turn.textContent=previous;
+      if(rest&&rest.isConnected)rest.textContent=original;
+      const label=document.createElement('strong');label.textContent=name;
+      const hits=document.createElement('span');hits.textContent=frames.map(f=>f.bounce?'Bounce':f.hit).join(' · ');
+      dock.replaceChildren(label,hits);
+      done();
+    }else if(box.isConnected)box.remove();
   }
-  box.onclose=finish;
-  box.querySelector('button').onclick=()=>box.close();
-  box.querySelector('.flightBoard').onclick=()=>box.close();
-  box.showModal();
-  place();
+  box.querySelector('button').onclick=finish;
   // Reserve the end of the last dart's interval for viewing its impact.
   const start=performance.now(),hold=Math.min(560,speed*.45);
   function schedule(){
@@ -129,8 +96,8 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel,soun
     timer=setTimeout(step,Math.max(0,start+at-performance.now()));
   }
   function step(){
-    if(!box.open)return;
-    if(!current()||!panel.getClientRects().length||i===frames.length){box.close();return;}
+    if(ended)return;
+    if(!current()||!panel.getClientRects().length||i===frames.length){finish();return;}
     highlight?.classList.remove('lit');
     const {hit,aim,after}=frames[i];
     const spot=landing(hit,aim,avg,order);
