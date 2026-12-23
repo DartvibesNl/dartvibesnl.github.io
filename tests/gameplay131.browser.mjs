@@ -60,7 +60,7 @@ try{
  await page.locator('#uGame .back131').click();
  await click('#trainNav');await page.getByRole('button',{name:'Lokaal spelen'}).click();
  await page.getByRole('button',{name:/Cricket \/ Tactics/}).click();
- await page.getByRole('checkbox',{name:'Tactics',exact:true}).click();
+ await page.locator('#uCricket').evaluate(el=>{el.value='tactics';el.dispatchEvent(new Event('change',{bubbles:true}));});
  page.once('dialog',d=>d.accept());await click('#uStartGame');
  await page.getByRole('button',{name:'Game on! →'}).click();
  await page.locator('#cricketNumbers24 [data-hit131="T10"]').waitFor();
@@ -73,7 +73,23 @@ try{
  await page.locator('.challengeMetrics131').waitFor({state:'visible'});
  assert.match(await page.locator('.challengeMetrics131').textContent(),/Hoogste bereikt121/);
  await checkLayout('#gamePanel','#keypad button');
+ await page.locator('#score').fill('60');
+ await page.locator('#gamePanel .enter25').click();
+ assert.equal(await page.locator('#playerScore').textContent(),'61');
+ assert.match(await page.locator('.challengeMetrics131').textContent(),/Pijlen over6/);
  await page.locator('#gamePanel .back131').click();
+ await click('#practiceNav52');
+ await page.getByRole('button',{name:/Alle spellen, zoeken/}).click();
+ await page.locator('#librarySearch').fill('Halve');
+ await page.getByRole('button',{name:/Halve.It/}).first().click();
+ await page.locator('#extraStart').click();
+ await page.locator('#extraPad25 [data-hit131="D20"]').waitFor();
+ assert.match(await page.locator('#extraPad25 [data-hit131="D20"]').textContent(),/D20\(40\)/);
+ await click('#extraPad25 [data-hit131="D20"]');
+ await click('#extraMiss');await click('#extraMiss');
+ assert.match(await page.locator('#extraScore').textContent(),/80/);
+ await checkLayout('#extraActive','#extraMiss');
+ await page.locator('#extraActive .back131').click();
  await click('#statsNav');
  await page.locator('#dv13Performance').waitFor({state:'visible'});
  for(const name of ['scoring','doubles','finishing','consistency','pressure','compare','records','heatmap','tactical']){
