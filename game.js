@@ -633,6 +633,7 @@ function complete(win) {
   state.id = Date.now().toString(36) + Math.random().toString(36).slice(2);
   history.unshift({
     id: state.id,
+    timestamp10:Date.now(),
     doubleAttempts:state.doubleAttempts||0,doubleHits:state.doubleHits||0,
     mode,
     win,
@@ -3732,6 +3733,7 @@ const testsExtra40=selfTests30;selfTests30=function(){const r=testsExtra40();r.p
 
 /* 5.0 Road to Glory: existing match engine, local-only career persistence. */
 const career50=createCareerUI({
+ intelligenceProfile:()=>ready&&!user?profileId63:null,
  profileSuffix:()=>profileSuffix63,
  mount:root=>$('labGrid').append(root),
  show:root=>showLabCard(root),

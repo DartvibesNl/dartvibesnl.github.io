@@ -7,6 +7,8 @@ export function liveProfile(storage,profileId){
   const suffix=profileId==='default'?'':'-p-'+profileId;
   const base='dartvibesnl-history'+suffix;
   const keys=['dv63-profiles','dv63-active-profile',base,base+'-coach22',base+'-lab',base+'-extra21',base+'-training62',base+'-road122',base+'-camera13','dv60-arcadeResults'+suffix];
+  const career='dartvibesnl-career50-v1'+suffix;
+  keys.push(career,...[2,3,4,5].map(n=>career+'-'+n));
   const read=()=>keys.flatMap(key=>{const value=storage.getItem(key);return value===null?[]:[{key,value}];});
   const first=read(),second=read();
   if(JSON.stringify(first)!==JSON.stringify(second))throw Error('Gegevens veranderden; ververs opnieuw.');

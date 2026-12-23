@@ -182,6 +182,28 @@ try{
  await click('#extraUndo');assert.match(await page.locator('#extraScore').textContent(),/0/);
  await checkLayout('#extraActive','#extraMiss');
  await back('#extraActive');
+ // 13.2: create a plan from Coach, finish a real Road to 10 run, verify the same saved plan in Lab.
+ await click('#statsNav');await click('[data-category="intelligence"]');
+ await page.locator('#dv132LabPlan').getByRole('button',{name:'Naar Personal Coach'}).click();
+ await page.locator('#dv13Goal').selectOption('scoring');
+ const oldHistory=await page.evaluate(()=>localStorage.getItem('dartvibesnl-history'));
+ await page.locator('#dv132CoachPlan').getByRole('button',{name:'Maak mijn trainingsplan'}).click();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-history')),oldHistory);
+ await page.locator('#dv132CoachPlan .dv132-step').filter({hasText:'Road to 10'}).getByRole('button',{name:'Open',exact:true}).click();
+ for(let i=0;i<3;i++)await page.getByRole('button',{name:'Triple +3'}).click();
+ await page.getByRole('button',{name:'Training afronden'}).click();
+ await page.getByRole('button',{name:'Sluiten',exact:true}).click();
+ await click('#statsNav');await click('[data-category="intelligence"]');
+ assert.match(await page.locator('#dv132LabPlan').textContent(),/1 afgeronde sessies/);
+ const progress=page.locator('#dv132LabPlan progress');assert.equal(await progress.getAttribute('value'),'1');
+ await page.locator('#dv132LabPlan .dv132-step').filter({hasText:'9 min 60+'}).getByRole('button',{name:'Afvinken'}).click();
+ assert.equal(await progress.getAttribute('value'),'2');
+ for(const [width,height] of viewports){
+   await page.setViewportSize({width,height});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'intelligence overflow '+width);
+ }
+ await page.reload();await click('#statsNav');await click('[data-category="intelligence"]');
+ assert.equal(await page.locator('#dv132LabPlan progress').getAttribute('value'),'2');
+ console.log('PASS: 13.2 Coach / Lab real Road to 10 completion, manual step, persistence and responsive widths.');
  console.log('PASS: 99 Darts and 100 Darts at 20.');
  console.log('PASS: Bob’s 27, Big Fish, Road to 10 resume, JDC and Scoring.');
  assert.deepEqual(errors,[]);

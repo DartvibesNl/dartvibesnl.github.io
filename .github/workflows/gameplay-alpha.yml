@@ -1,14 +1,14 @@
-name: 13.1 release checks
+name: 13.2 intelligence alpha checks
 on:
   push:
     branches:
-      - release/13.1
+      - dev/13.2-intelligence-alpha-1
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/release/13.1'
+    if: github.ref == 'refs/heads/dev/13.2-intelligence-alpha-1'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:

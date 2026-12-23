@@ -1,3 +1,5 @@
+import {liveProfile} from './src/integration/live.js';
+import {readPlan,planProgress,careerEvidence,taskNames} from './src/analysis/intelligence.js';
 import {arena,quick,metrics as digitalMetrics,skill as digitalSkill,tests82} from './digital82.js';
 import {startPath,reserve,tourMap} from './tour8.js';
 import {careerGroups63,careerGroup63,normalizedRules63} from './experience63.js';
@@ -128,6 +130,23 @@ export function createCareerUI(bridge){
   if(!s.extra60.retired)front.append(button(s.active?'Toernooiboom':'Kalender',()=>setTab(s.active?'bracket':'calendar'),'primary'));
   const ownModes=data52(s).matches.filter(m=>m.a==='P'||m.b==='P');const modeSummary=node('p','Echte invoer: '+ownModes.filter(m=>m.origin==='physical-entry').length+' · digitaal: '+ownModes.filter(m=>m.origin==='digital').length+' · bron onbekend: '+ownModes.filter(m=>!['physical-entry','digital'].includes(m.origin)).length,'muted');front.append(modeSummary);
   body.append(front);
+  const intelligenceProfile=bridge.intelligenceProfile?.();
+  if(intelligenceProfile){
+   try{
+    const snapshot=liveProfile(localStorage,intelligenceProfile),plan=readPlan(localStorage,intelligenceProfile);
+    const evidence=careerEvidence(snapshot,intelligenceProfile,slot===1?careerKey:careerKey+'-'+slot);
+    const content=[node('p','Echte score-invoer: '+evidence.physical+' · digitaal: '+evidence.digital+' · onbekend: '+evidence.unknown)];
+    if(plan){
+     const progress=planProgress(snapshot,intelligenceProfile,plan);
+     content.push(node('p','Trainingsplan: '+progress.completed+'/'+progress.items.length+' oefeningen'));
+     const next=progress.items.find(i=>!i.done);
+     if(next)content.push(node('p','Volgende oefening: '+taskNames[next.id]));
+     if(progress.current.average!==null)content.push(node('p','501 sinds start: '+progress.current.average.toFixed(2)+' ('+progress.current.legs+' vergelijkbare legs)'));
+    }else content.push(node('p','Maak een persoonlijk plan in de Personal Coach.'));
+    content.push(node('p','Training verandert je virtuele carrière-rating niet automatisch.','muted'),button('Open Personal Coach',()=>bridge.extra('coach')));
+    body.append(card('Training & wedstrijdvorm',content));
+   }catch(e){body.append(card('Training & wedstrijdvorm',[node('p',e.message),button('Open Personal Coach',()=>bridge.extra('coach'))]));}
+  }
   if(s.transfers?.length)body.append(node('p',s.transfers[0]));
   if(!s.active&&!s.extra60.retired)body.append(button('Naar de volgende speeldag',()=>action(advance),'primary'));
   if(!s.active&&s.profile.path==='amateur'&&!s.amateurResult){
