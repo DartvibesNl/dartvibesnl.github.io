@@ -1,3 +1,4 @@
+import {mountCoachChat} from './coach-chat-ui.js';
 import {benchmark95} from '../../bot95.js';
 import {rng62} from '../../bot62.js';
 import {liveProfile,liveReport} from './live.js';
@@ -44,7 +45,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   // One new panel; legacy statistics stay available through their existing tabs.
   const anchor=stats.querySelector('.sectionhead');if(anchor)anchor.after(root);else stats.prepend(root);
   const cp=el('section',null,'dv13-panel');cp.id='dv13Coach';const goal=pick([['auto','Automatisch'],['doubles','Dubbels'],['scoring','Scoring'],['finishing','Finishing'],['variation','Consistentie']]);goal.id='dv13Goal';
-  const reason=el('p'),games=el('div',null,'dv13-game-list'),note=el('p',null,'muted');const coachPlan=el('div',null,'dv132-plan');coachPlan.id='dv132CoachPlan';cp.append(el('h3','Personal Coach'),label('Trainingsfocus',goal),reason,coachPlan,games,note);coach.prepend(cp);
+  const reason=el('p'),games=el('div',null,'dv13-game-list'),note=el('p',null,'muted');const coachPlan=el('div',null,'dv132-plan');coachPlan.id='dv132CoachPlan';const chat=mountCoachChat({getProfile,allowed,openGame,gameName});cp.append(el('h3','Personal Coach'),chat.root,label('Trainingsfocus',goal),reason,coachPlan,games,note);coach.prepend(cp);
   function renderPlan(container,profile,snapshot){
     container.replaceChildren();
     const p=readPlan(localStorage,profile);
@@ -82,6 +83,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
     if(container===labPlan)container.append(button('Naar Personal Coach',openCoach),button('Naar carrière',openCareer));
   }
   function refresh(){
+    chat.refresh();
     try{
       const profile=getProfile();if(!profile)throw Error('Geen lokaal profiel beschikbaar.');
       const snapshot=liveProfile(localStorage,profile),r=liveReport(snapshot,profile,Number(period.value),goal.value),s=r.current,l=r.lab;

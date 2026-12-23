@@ -1,0 +1,67 @@
+// Local, deterministic conversation engine. No network or generated diagnosis.
+const VERSION=1, LIMIT=24, MAX=500;
+const topics=['general','low','angle','gear','scoring','doubles','finishing','consistency','stats'];
+const stages=['none','clarify','frequency','setup','test','followup'];
+export const welcome='Waar wil je beter in worden, of wat valt je op tijdens het gooien? Vertel wat er gebeurt, dan zoeken we gericht naar de volgende stap.';
+export const suggestions=['Mijn pijlen gaan te laag','Ik mis veel dubbels','Welke training past bij mij?','Mijn materiaal vergelijken'];
+export function chatKey(profile){
+  if(typeof profile!=='string'||!/^[A-Za-z0-9_-]+$/.test(profile))throw Error('Ongeldig profiel.');
+  return 'dartvibesnl-coachchat14-'+profile;
+}
+export function emptyChat(){return {version:VERSION,topic:'general',stage:'none',messages:[]};}
+const valid=m=>m&&['user','coach'].includes(m.role)&&typeof m.text==='string'&&m.text.length>0&&m.text.length<1800;
+function checked(v){
+  if(!v||v.version!==VERSION||!topics.includes(v.topic)||!stages.includes(v.stage)||!Array.isArray(v.messages)||v.messages.length>LIMIT||v.messages.length%2||!v.messages.every((m,i)=>valid(m)&&m.role===(i%2?'coach':'user')))throw Error('Coachgesprek is beschadigd of van een onbekende versie.');
+  return {version:VERSION,topic:v.topic,stage:v.stage,messages:v.messages.map(({role,text})=>({role,text}))};
+}
+export function readChat(storage,profile){const raw=storage.getItem(chatKey(profile));return raw===null?emptyChat():checked(JSON.parse(raw));}
+export function saveChat(storage,profile,chat){storage.setItem(chatKey(profile),JSON.stringify(checked(chat)));}
+export function clearChat(storage,profile){storage.removeItem(chatKey(profile));}
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+ ]/g,' ').replace(/\s+/g,' ').trim();
+const has=(t,pat)=>pat.test(t);
+const fmt=n=>Number.isFinite(n)?n.toLocaleString('nl-NL',{maximumFractionDigits:1}):'onbekend';
+function evidence(report,topic){
+  const s=report?.lab?.stats,l=report?.lab;if(!s)return 'Ik heb nu geen betrouwbare statistieken beschikbaar.';
+  if(topic==='doubles')return s.doubleAttempts>0&&Number.isFinite(s.doubleRate)?`Je geregistreerde dubbels: ${fmt(s.doubleRate)}% (${s.doubleHits}/${s.doubleAttempts} pogingen).`:'Je hebt nog geen bruikbare dubbelregistratie; onbekend is niet 0%.';
+  if(topic==='finishing')return Number.isFinite(s.highestFinish)?`Je hoogste geregistreerde 501-finish is ${s.highestFinish}.`:'Ik zie nog geen betrouwbare 501-finish in je gegevens.';
+  if(topic==='consistency')return Number.isFinite(l.legVariation)?`De spreiding van je leggemiddelden is ${fmt(l.legVariation)} over ${s.legs} vergelijkbare legs.`:'Er zijn nog te weinig vergelijkbare legs om je consistentie te meten.';
+  if(!s.legs||!Number.isFinite(s.average))return 'Ik zie nog geen vergelijkbare 501-legs in je profiel.';
+  return `Je geregistreerde 501-gemiddelde is ${fmt(s.average)} over ${s.legs} vergelijkbare legs${Number.isFinite(s.firstNineAverage)?`, first 9: ${fmt(s.firstNineAverage)}`:''}.`;
+}
+function reply(chat,t,report){
+  const respond=(topic,stage,text,game=null)=>({topic,stage,text,game});
+  const angle=has(t,/\b(flights?|achterkant|staart|hoek|hangen|hangt|punt omhoog|punt omlaag)\b/);
+  const landing=has(t,/\b(onder|boven|raak|landen|terecht|vak|triple|t20)\b/);
+  if(has(t,/\b(pijn|geblesseerd|blessure|duizelig)\b/))return respond('general','none','Als gooien pijn doet, pauzeer dan en bespreek aanhoudende klachten met een vertrouwde volwassene of zorgverlener. Ik kan geen blessure beoordelen.');
+  if(has(t,/\b(nieuw onderwerp|ander onderwerp|opnieuw beginnen)\b/))return respond('general','none',welcome);
+  if(has(t,/\b(bedankt|dankje|thanks|thx)\b/) && t.split(' ').length<=3)return respond(chat.topic,chat.stage,'Graag gedaan. Je kunt later verder met dit onderwerp of een nieuwe dartsvraag stellen.');
+  if(has(t,/\b(laag|lage|lager|omlaag|hoog|hoge|hoger)\b/) && !has(t,/\b(gemiddelde|avg|percentage|score|gewicht)\b/) && !angle && !landing)return respond('low','clarify','Bedoel je dat je pijlen onder je doelvak landen, of dat de achterkant (flight) laag hangt terwijl de punt in het bord zit? Dat zijn twee verschillende dingen.');
+  if((chat.topic==='low'&&chat.stage==='clarify'&&(angle||landing))||(angle&&has(t,/\b(laag|hangen|hangt|omlaag|hoek|hoog|omhoog)\b/))){
+    if(angle)return respond('angle','setup','Dus het gaat om de invalshoek in het bord. Shaftlengte, flightvorm, balans en release kunnen allemaal meespelen; zonder vergelijking is de oorzaak onbekend. Welke shafts en flights gebruik je nu, en gebeurt dit met alle drie de pijlen?');
+    return respond('low','frequency','Duidelijk: je bedoelt waar de punt terechtkomt, niet de invalshoek. Gebeurt het elke beurt, vooral bij de derde pijl, of pas later in een sessie? Je kunt ook vertellen of je steeds op dezelfde plek mikt.');
+  }
+  if(!angle&&landing&&has(t,/\b(onder|boven|laag|lager|hoog|hoger)\b/))return respond('low','frequency','Je bedoelt de plaats waar je pijlen landen. Gebeurt dat elke beurt, vooral met één bepaalde pijl, of later in de sessie?');
+  if(chat.topic==='low'&&chat.stage==='frequency'&&has(t,/\b(altijd|steeds|elke|soms|derde|eerste|tweede|later|begin|einde|alle|meestal)\b/))return respond('low','test','Dan is timing en groepering een nuttige eerste vergelijking. Noteer bij een korte serie op één doelvak welke pijlen boven, op of onder het doel landen. Verander nog geen materiaal. Wil je daarna je huidige setup vergelijken of eerst je scoring oefenen?','road122');
+  if(has(t,/\b(materiaal|setup|shaft(s)?|flight(s)?|barrel(s)?|point(s)?|gewicht|gram|k flex)\b/)|| (['gear','angle'].includes(chat.topic)&&chat.stage==='setup')){
+    if(chat.stage==='setup'&&['gear','angle'].includes(chat.topic)&&!has(t,/\b(welke|wat|waarom)\b/))return respond(chat.topic,'test','Noteer deze setup als A. Houd bij B alle onderdelen gelijk behalve één variabele, bijvoorbeeld alleen de shaftlengte. Vergelijk dezelfde doelvakken en aantallen pijlen; een losse goede beurt bewijst niets. Wat wil je vooral meten: landing, groepering of scoring?');
+    return respond('gear','setup','Laten we je materiaal gericht vergelijken. Welke dart (gewicht), shaftlengte en flightvorm gebruik je nu? En welk probleem wil je ermee oplossen: groepering, landing of invalshoek?');
+  }
+  if(['gear','angle'].includes(chat.topic)&&chat.stage==='test'&&has(t,/\b(landing|groepering|scoring|hoek|score)\b/))return respond(chat.topic,'followup','Goed meetdoel. Gebruik een gelijke korte serie per setup, noteer je doelvak en de werkelijke treffers en beoordeel pas daarna het verschil. De coach kan uit een gemiddelde alleen niet bepalen welke shaft geschikt is. Wil je de testresultaten hier later bespreken?');
+  if(has(t,/\b(dubbel(s|en)?|double(s)?|tops|d16|d20|d10|d8)\b/))return respond('doubles','followup',evidence(report,'doubles')+' Mis je vooral specifieke dubbels of lukt het overal minder goed? Bob’s 27 is een bestaande oefening om verschillende dubbels te vergelijken.','bob');
+  if(has(t,/\b(finish(es|ing)?|checkout(s)?|121|uitgooien)\b/))return respond('finishing','followup',evidence(report,'finishing')+' Gaat het om het kiezen van de route, het raken van de setup of de laatste dubbel? De 121 Challenge kan helpen de verschillen te oefenen.','121');
+  if(has(t,/\b(inconsistent|consistentie|wisselend|schommelt|ritme|constant)\b/))return respond('consistency','followup',evidence(report,'consistency')+' Zijn je beurten ook binnen één leg wisselend, of vooral tussen sessies? Een korte terugkerende oefening maakt vergelijken makkelijker.','road122');
+  if(has(t,/\b(avg|average|gemiddelde|statistieken|stats|scoring|score|scores|triple|triple 20)\b/))return respond('scoring','followup',evidence(report,'scoring')+' Wil je vooral meer triples raken, minder lage beurten gooien of je first 9 verbeteren?','score');
+  if(has(t,/\b(training|trainen|train|oefening|oefenen|trainingsplan)\b/)){
+    const focus=report?.coach?.focus;const map={doubles:'bob',scoring:'road122',finishing:'121',variation:'road122',balanced:'road122'};const label={doubles:'dubbels',scoring:'scoring',finishing:'finishing',variation:'consistentie',balanced:'afwisseling'}[focus];
+    return respond('general','followup',(report?.coach?.evidence?.join(' ')||'Er is nog geen betrouwbare analyse beschikbaar.')+` ${label?'De bestaande coach stelt '+label+' voor.':'Kies een focus die bij je doel past.'} Wil je vandaag één specifiek onderdeel oefenen of liever afwisselen?`,map[focus]||null);
+  }
+  if(chat.topic==='doubles'&&chat.stage==='followup'&&has(t,/\b(alle|overal|meestal|soms|links|rechts|\d{1,2})\b/))return respond('doubles','test','Noteer per dubbel het aantal pogingen en treffers, ook missers. Zo kun je zien welke vakken werkelijk lastiger zijn. Wil je met Bob’s 27 beginnen?','bob');
+  if(has(t,/^(hoi|hey|hallo|yo|hi|hello)$/))return respond('general','none',welcome);
+  return respond(chat.topic,chat.stage,'Kun je iets specifieker zijn? Vertel bijvoorbeeld wat je probeert te raken, waar de pijlen landen en wanneer het gebeurt. Ik kan helpen met scoring, dubbels, finishes, materiaal en je geregistreerde statistieken.');
+}
+export function coachTurn(chat,input,report){
+  const current=checked(chat),text=String(input??'').trim();if(!text||text.length>MAX)throw Error('Typ een dartsvraag van 1–500 tekens.');
+  const result=reply(current,norm(text),report);
+  const next={version:VERSION,topic:result.topic,stage:result.stage,messages:[...current.messages,{role:'user',text},{role:'coach',text:result.text}].slice(-LIMIT)};
+  return {chat:checked(next),game:result.game};
+}
