@@ -108,3 +108,24 @@ html body #app #lab #drillActive.focusScreen121:not(.focusOptions121) .drillView
  html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .entrySurface25>p{font-size:11px!important;line-height:1.15!important;padding:0!important;margin:0!important;min-height:0!important}
  html body #app #lab #unifiedPanel #uGame.focusScreen121[data-mode=cricket][data-input=buttons]:not(.focusOptions121) #uMessage{padding:0!important;line-height:1.15!important;min-height:0!important}
 }
+/* Legacy bot matches (Survival/Ghost) also have the new inline bot dock.
+   Keep the full previous-visit board available in Options, never on top
+   of the score controls. Explicit tracks prevent the legacy widgets from
+   auto-placing into the same row as the entry surface. */
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>.botVisual,>#botVisual):has(>.botDock131:not([hidden]))> #botVisual,
+html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>.botVisual,>#botVisual):has(>.botDock131:not([hidden]))> #turnLog{display:none!important}
+@media(min-width:900px),(orientation:landscape) and (min-width:600px){
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>#botVisual:not([hidden])):has(>.botDock131:not([hidden])){
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(max-content,1fr) auto!important;align-items:start!important
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>#botVisual:not([hidden])):has(>.botDock131:not([hidden]))>.entrySurface25{grid-column:2!important;grid-row:2/4!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>#botVisual:not([hidden])):has(>.botDock131:not([hidden]))>.botDock131{grid-column:1!important;grid-row:3!important}
+}
+@media(max-width:899px) and (orientation:portrait){
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>#botVisual:not([hidden])):has(>.botDock131:not([hidden])){
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;align-content:start!important
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>#botVisual:not([hidden])):has(>.botDock131:not([hidden]))>.matchSurface25{grid-column:1!important;grid-row:2!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>#botVisual:not([hidden])):has(>.botDock131:not([hidden]))>.entrySurface25{grid-column:1!important;grid-row:3!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):has(>#botVisual:not([hidden])):has(>.botDock131:not([hidden]))>.botDock131{grid-column:1!important;grid-row:4!important}
+}

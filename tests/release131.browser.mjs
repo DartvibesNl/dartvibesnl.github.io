@@ -109,7 +109,16 @@ try{
      await go.click();await root.getByText('BEURT 1',{exact:true}).waitFor();action='turn';
     }
    }else if(await visible('#gamePanel .enter25')){
-    await page.locator('#score').fill('60');await page.locator('#gamePanel .enter25').click();action='turn';
+    const before=await page.locator('#playerScore').textContent();
+    await page.locator('#score').fill('60');await page.locator('#gamePanel .enter25').click();
+    if(title==='Knockout Survival'){
+     const flight=page.locator('.flight131 button');if(await flight.isVisible())await flight.click();
+     await page.waitForFunction(old=>document.getElementById('playerScore').textContent!==old,before);
+     assert.equal(await page.locator('#botVisual').isVisible(),false);
+     await page.locator('#gamePanel .focusHeader121').getByRole('button',{name:'Opties',exact:true}).click();
+     assert.equal(await page.locator('#botVisual').isVisible(),true);
+    }
+    action='turn';
    }else if(await visible('#calcRun')){
     await page.locator('#calcRun').click();assert.ok((await page.locator('#calcResult').textContent()).trim());action='calculation';
    }
