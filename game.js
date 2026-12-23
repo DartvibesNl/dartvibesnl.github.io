@@ -5941,7 +5941,7 @@ renderLibrary=function(){
  const root=$('gameLibrary'),practice=librarySection52==='practice';
  if(practice){
   const grid=el63('div',undefined,'menuGrid133 menuFocus133');
-  grid.append(menuTile133(menuT133('Scoring','Scoring'),menuT133('60+ en 20/19 drills','60+ and 20/19 drills'),'stats',()=>openLibrary('road122')),menuTile133(menuT133('Dubbels','Doubles'),'Bob’s 27 · Around the Clock','◎',()=>openLibrary('bob')),menuTile133(menuT133('Finishing','Finishing'),'121 · Big Fish 170','play',()=>openLibrary('121')));
+  grid.append(menuTile133(menuT133('Scoring','Scoring'),menuT133('Scoretraining · 10 beurten','Scoring practice · 10 visits'),'stats',()=>openLibrary('score')),menuTile133(menuT133('Dubbels','Doubles'),'Bob’s 27 · Around the Clock','◎',()=>openLibrary('bob')),menuTile133(menuT133('Finishing','Finishing'),'121 · Big Fish 170','play',()=>openLibrary('121')));
   const anchor=root.querySelector('.list122');root.insertBefore(grid,anchor);
  }else{
   const list=root.querySelector('.list122');if(list){
