@@ -1,7 +1,7 @@
 import {breakdown10,table10,pressure10} from './arena10.js';
 import {decathlon} from './mini86.js';
 import {landing} from './flight.js';
-import {levels95,throw95,aim95} from './bot95.js';
+import {levels95,throw95,aim95,route95,visit95} from './bot95.js';
 import {replay as replayFlight} from './flight.js';
 import {activityCalendar} from './score8.js';
 import { installCamera } from './autoscore.js';
@@ -598,8 +598,7 @@ function showFlight(frames,name,avg,current,done=()=>{},panel=$('gamePanel')){
   else done();
 }
 function botRoute(rest,count,preferred=16){
-  if(rest===50&&count>1)return preferred===20?['S10','D20']:['S18','D16'];
-  return checkoutRoute(rest,count)?.map(normalizeHit);
+  return route95(rest,count,{preferred});
 }
 function botVisit() {
   const opening=state.bot;
@@ -610,7 +609,7 @@ function botVisit() {
   const replay=recorded?(recorded.hits?.length===recorded.n?recorded.hits:decomposeScore(recorded.score,recorded.n,recorded.double)):[];
   for(let i=0;i<3;i++){
     const route=botRoute(left,3-i);
-    const target=aim95(left,3-i);
+    const target=aim95(left,3-i,{preferred:Number(settings30.double10)||16});
     const hit=recorded?(replay[i]||'Mis'):throw95(target,level,prefs.botStyle);
     const next=left-hitValue(hit);
     darts.push(hit);used++;
@@ -1189,9 +1188,7 @@ $('drillSubmit').addEventListener('click',()=>{
   if(drill.kind==='fish'){
     drill.score+=n;
     if(drill.rival95){
-      let left=170;
-      for(let i=3;i&&left;i--)left-=hitValue(throw95(aim95(left,i),drill.rival95));
-      if(left===0)drill.bot95++;
+      if(visit95(170,drill.rival95).finish)drill.bot95++;
     }
     done=drill.score>=5||drill.bot95>=5;
   }
@@ -1777,7 +1774,7 @@ function botExtraTarget(g){
   const p=g.players[1],other=g.players[0];
   if(cricketGames.includes(g.kind))return cricketAim23(g.targets,p,other);
   if(g.kind==='shanghai')return 'T'+(g.round+1);
-  if(!p.opened)return 'D20';return normalizeHit(checkoutRoute(p.score,3-p.turn.length)?.[0]||(p.score<=62&&p.score%2?'1':'T20'));
+  return aim95(p.score,3-p.turn.length,{rule:g.kind==='masterout'?'master':'double',opened:p.opened});
 }
 function extraThrow(hit){
   const g=ext.game;if(!g||g.done||g.kind!==activeExtra||g.bot&&g.active===1||$('extraActive').classList.contains('animating131'))return;
@@ -1786,7 +1783,7 @@ function extraThrow(hit){
   if(g.bot&&!g.done&&g.active===1){
     const hits=[],frames=[],p=g.players[1];
     for(let i=0;i<3&&!g.done&&g.active===1;i++){
-      const aim=botExtraTarget(g),h=simulateHit(aim,(5+5*g.level)/100),before=p.score;
+      const aim=botExtraTarget(g),h=cricketGames.includes(g.kind)||xGames.includes(g.kind)?throw95(aim,15+5*g.level):simulateHit(aim,(5+5*g.level)/100),before=p.score;
       hits.push(h);applyExtraHit(g,h);frames.push({hit:h,aim,before,after:p.score});
     }
     g.botTurn=hits;rememberBot(hits);showFlight(frames,p.name,15+5*g.level,()=>ext.game===g&&g.botTurn===hits,()=>{},$('extraActive'));
@@ -2019,7 +2016,6 @@ function uNewGame(bullWinner=null){
   const fresh10=coach22.match;
   if(fresh10.kind==='x01'&&fresh10.bot&&!fresh10.career50&&!fresh10.scenario63){
     fresh10.preferred10=Number(settings30.double10)||16;
-    if(prefs40().form&&fresh10.botStyle!=='consistent'&&!fresh10.botProfile30)fresh10.form10=Math.round(Math.random()*4-2);
     if(fresh10.botStyle==='mirror'){
       fresh10.avg=Math.max(20,Math.min(90,currentRecentAvg()));fresh10.botProfile30=null;
     }
@@ -2123,24 +2119,18 @@ function uCricketTargets(g){const a=g.variant==='custom'&&validRange63(g.cricket
 function uBotTarget(g,p){
   if(g.kind==='clock'){if(p.index===clockCount63(g))return 'Bull';return (g.clock==='all'?'S':g.clock)+((g.order95?.[p.index]??(p.index+(g.clockStart63||1))));}
   if(g.kind==='cricket')return cricketAim23(uCricketTargets(g),p,g.players[0]);
-  if(!p.opened&&g.ruleIn==='double')return 'D20';
-  if(p.rest===50&&p.turn.length<2)return 'S18';
-  if(g.ruleOut==='straight'&&p.rest<=60){const h=uNames().find(h=>h!=='Mis'&&hitValue(h)===p.rest);if(h)return h;}
-  if(g.ruleOut==='master'&&p.rest<=60){const h=uNames().find(h=>xFinish(h,'master')&&hitValue(h)===p.rest);if(h)return h;}
-  return aim30(p.rest,3-p.turn.length,g.ruleOut);
+  return aim95(p.rest,3-p.turn.length,{rule:g.ruleOut,preferred:g.preferred10||16,opened:p.opened||g.ruleIn!=='double'});
 }
 function runUBot(){
   const g=coach22.match;if(!g||g.paused||g.legDone||!g.players[g.active]?.bot)return;
   const frames=[],shots=[],aims=[],p=g.players[g.active],beforePoints=p.points,beforeMarks={...p.marks};
   for(let i=0;i<3&&!g.legDone&&g.players[g.active]?.bot;i++){
     const standard=g.kind==='x01'&&g.ruleOut==='double'&&(p.opened||g.ruleIn!=='double');
-    let target=standard?aim95(p.rest,3-i):uBotTarget(g,p);
-    if(standard&&p.rest===50&&i<2&&g.preferred10===20)target='S10';
-    if(standard&&p.rest>230&&shots.includes('T20')&&Math.random()<.28)target='T19';
-    const route=standard?[target]:null;
-    const base10=g.botProfile30?(isDoubleHit(target)?g.botProfile30.finishing:g.botProfile30.scoring)||g.avg:g.avg;
-    const avg=base10+(g.form10||0);
-    let hit=g.kind==='x01'?throw95(target,avg,g.botStyle):simulateHit(target,botHitChance62(g.level,g.kind,target,g.botStyle));
+    let target=uBotTarget(g,p);
+    if(standard&&p.rest>230&&shots.includes('T20')&&Math.random()<.10)target='T19';
+    const route=g.kind==='x01'?route95(p.rest,3-i,{rule:g.ruleOut,preferred:g.preferred10||16,opened:p.opened||g.ruleIn!=='double'}):null;
+    const avg=g.botProfile30?(isDoubleHit(target)?g.botProfile30.finishing:g.botProfile30.scoring)||g.avg:botForm40(g);
+    let hit=g.kind==='x01'||g.kind==='cricket'?throw95(target,avg,g.botStyle):simulateHit(target,botHitChance62(g.level,g.kind,target,g.botStyle));
     // For Clock, exactly the configured per-dart target chance, including when singles/doubles/triples all count.
     if(g.kind==='clock'&&!uTargetMatches(g,p,target))hit='Mis';
     if(g.kind==='clock'&&hit!==target&&uTargetMatches(g,p,hit))hit='Mis';
@@ -3161,29 +3151,14 @@ function renderTiles30(root,choose){
  root.append(grid);return true;
 }
 function routeValid30(rest,route){return Array.isArray(route)&&route.length>=1&&route.length<=3&&route.every(h=>allHitNames.includes(normalizeHit(h))&&normalizeHit(h)!=='Mis')&&isDoubleHit(normalizeHit(route.at(-1)))&&route.reduce((s,h)=>s+hitValue(normalizeHit(h)),0)===rest;}
-function aim30(rest,count,rule='double'){
- if(rest===50&&count>1)return 'S18';
- const route=checkoutRoute(rest,count);if(rule==='double'&&route)return normalizeHit(route[0]);
- if(rule!=='double'){
-  const legal=allHitNames.filter(h=>h!=='Mis'),finish=legal.filter(h=>xFinish(h,rule));
-  for(let n=1;n<=Math.min(count,3);n++)for(const d of finish){
-   if(n===1&&hitValue(d)===rest)return d;
-   if(n===2){const a=legal.find(h=>hitValue(h)+hitValue(d)===rest);if(a)return a;}
-   if(n===3){for(const a of legal){const b=legal.find(h=>hitValue(h)+hitValue(a)+hitValue(d)===rest);if(b)return a;}}
-  }
- }
- if(rest>230)return 'T20';
- const doubles=preferredDoubles().filter(Boolean).map(normalizeHit).filter(isDoubleHit);
- const rank=allHitNames.filter(h=>h!=='Mis'&&rest-hitValue(h)>1).map(h=>{const left=rest-hitValue(h);const safe=doubles.indexOf(allHitNames.find(x=>isDoubleHit(x)&&hitValue(x)===left));return {h,score:(safe>=0?1000-safe*10:0)+(checkoutRoute(left,3)?100:0)+hitValue(h)+(h.startsWith('S')&&left<=50?15:0)};}).sort((a,b)=>b.score-a.score);
- return rank[0]?.h||'S1';
-}
+function aim30(rest,count,rule='double'){return aim95(rest,count,{rule,preferred:Number(settings30.double10)||16});}
 function selectedBot30(){const id=$('botProfile30')?.value;return settings30.bots.find(b=>b.id===id)||null;}
 function botHit30(target,avg,style,profile,rng=Math.random){if(profile){const a=Number(isDoubleHit(target)?profile.finishing:profile.scoring);avg=Math.max(20,Math.min(110,a||avg));}return throw95(target,avg,style,rng);}
 function trackVisit30(g,p,v){(g.timeline30||(g.timeline30=[])).push({leg:g.legNo,player:g.players.indexOf(p),score:v.score,n:v.n,rest:v.rest,bust:!!v.bust});}
 function points30(n){return n>=2&&n<=170?Math.min(8,Math.max(1,Math.ceil((n-20)/20))):0;}
 function botCheckout30(target,avg,rng=Math.random,profile=null){
  let rest=target,shots=[];
- for(let i=0;i<3;i++){const hit=botHit30(aim30(rest,3-i,'double'),avg,'balanced',profile,rng);shots.push(hit);const next=rest-hitValue(hit);if(next<0||next===1||(next===0&&!isDoubleHit(hit)))return {success:false,shots,rest:target,bust:true};rest=next;if(!rest)return {success:true,shots,rest:0};}
+ for(let i=0;i<3;i++){const hit=botHit30(aim95(rest,3-i),avg,'balanced',profile,rng);shots.push(hit);const next=rest-hitValue(hit);if(next<0||next===1||(next===0&&!isDoubleHit(hit)))return {success:false,shots,rest:target,bust:true};rest=next;if(!rest)return {success:true,shots,rest:0};}
  return {success:false,shots,rest};
 }
 function battleTarget30(range,previous=0,rng=Math.random){
@@ -3567,7 +3542,7 @@ const defaults40={avg:true,first9:true,high:true,finish:true,doubles:true,last:t
 function prefs40(){return {...defaults40,...(settings30.match40||{})};}
 function botForm40(g){
   if(!prefs40().form||g.botStyle==='consistent'||g.botProfile30)return g.avg;
-  if(g.formLeg40!==g.legNo||g.formAvg40==null){g.formLeg40=g.legNo;g.formAvg40=Math.max(20,Math.min(110,g.avg*(0.96+Math.random()*.08)));}
+  if(g.formLeg40!==g.legNo||g.formAvg40==null){const old=g.formLeg40==null&&Number.isFinite(g.form10)?g.form10:null;g.formLeg40=g.legNo;g.formAvg40=Math.max(20,Math.min(110,old===null?g.avg*(0.96+Math.random()*.08):g.avg+old));}
   return g.formAvg40;
 }
 const statsFields40=[['avg','Gemiddelde'],['first9','First 9'],['high','Hoogste score'],['finish','Hoogste finish'],['doubles','Dubbels %'],['last','Laatste score'],['darts','Darts huidige leg'],['matchDarts','Darts wedstrijd'],['best','Beste leg'],['counts','100 / 140 / 180']];

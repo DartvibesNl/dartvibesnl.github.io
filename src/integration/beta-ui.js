@@ -1,3 +1,5 @@
+import {benchmark95} from '../../bot95.js';
+import {rng62} from '../../bot62.js';
 import {liveProfile,liveReport} from './live.js';
 import {createPlan,readPlan,savePlan,markManual,planProgress,taskNames,careerEvidence} from '../analysis/intelligence.js';
 import {drawHeatmap} from '../analysis/camera.js';
@@ -15,12 +17,26 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   const status=el('p',null,'muted');status.setAttribute('role','status');
   const metrics=el('div',null,'dv13-metrics'),trend=el('div',null,'dv13-trend'),coverage=el('p',null,'muted'),camera=el('div',null,'dv13-heatmap'),heatStatus=el('p',null,'muted');
   const tabs=el('nav',null,'dv131-tabs');tabs.setAttribute('aria-label','Performance Lab categorieën');
-  const categories=[['overview','Overzicht'],['scoring','Scoring'],['doubles','Dubbels'],['finishing','Finishing'],['consistency','Consistentie'],['pressure','Pressure'],['compare','Vergelijken'],['records','Records'],['heatmap','Heatmap'],['tactical','Tactical Lab'],['intelligence','Trainingsplan']];
+  const categories=[['overview','Overzicht'],['scoring','Scoring'],['doubles','Dubbels'],['finishing','Finishing'],['consistency','Consistentie'],['pressure','Pressure'],['compare','Vergelijken'],['records','Records'],['heatmap','Heatmap'],['tactical','Tactical Lab'],['intelligence','Trainingsplan'],['bots','Bot Lab']];
   let category='overview';
   const details=el('section'),explain=el('p',null,'dv131-explain'),tactical=el('div',null,'dv13-actions');
   tactical.append(button('Checkout calculator',()=>{if(allowed())openGame('calc');}),button('Setup training',()=>{if(allowed())openGame('setup');}));
   for(const [id,name] of categories){const b=button(name,()=>{category=id;refresh();});b.dataset.category=id;tabs.append(b);}
-  const labPlan=el('div',null,'dv132-plan');labPlan.id='dv132LabPlan';details.append(trend,coverage,heatStatus,camera,explain,tactical,labPlan);
+  const labPlan=el('div',null,'dv132-plan');labPlan.id='dv132LabPlan';const botLab=el('section',null,'dv132-plan');botLab.id='dv132BotLab';botLab.hidden=true;
+  const level=pick(Array.from({length:19},(_,i)=>[20+5*i,(20+5*i)+' AVG']));level.value='60';level.id='dv132BotLevel';
+  const style=pick([['balanced','Gebalanceerd'],['scorer','Scorer'],['finisher','Finisher'],['consistent','Consistent']]);style.id='dv132BotStyle';
+  const botMetrics=el('div',null,'dv13-metrics'),botStatus=el('p',null,'muted');botMetrics.id='dv132BotMetrics';botStatus.setAttribute('role','status');
+  const botRun=button('Meet 150 botlegs',()=>{
+    try{
+      const a=Number(level.value),r=benchmark95(a,{style:style.value,rng:rng62(132+5*a)});
+      fill(botMetrics,[['Doel-AVG',number(r.target,2)],['Gemeten 501 AVG',number(r.average,2)],['Afwijking',number(r.average-r.target,2)],['Dubbeldoel geraakt',pct(r.doubleHits*100/r.doubleAttempts)],['Busts per beurt',pct(r.busts*100/r.visits)],['Beste leg',r.shortest+' darts'],['Langste leg',r.longest+' darts'],['Legspreiding',number(r.variation,2)]]);
+      botStatus.textContent=r.legs+' gesimuleerde 501-legs · '+r.darts+' darts · '+r.doubleAttempts+' geregistreerde dubbeldoelen. Geen invloed op je statistieken, heatmap of carrière.';
+    }catch(e){botStatus.textContent=e.message;botMetrics.replaceChildren();}
+  });
+  const resetBot=()=>{botMetrics.replaceChildren();botStatus.textContent='Meet opnieuw voor deze instelling.';};level.onchange=style.onchange=resetBot;
+  const botControls=el('div',null,'dv13-actions');botControls.append(label('Botniveau',level),label('Speelstijl',style),botRun);
+  botLab.append(el('h3','Botkalibratie'),botControls,botStatus,botMetrics,el('p','Langetermijngemiddelden zijn doelen, geen belofte per leg. Deze vaste steekproef simuleert straight-in / double-out 501 zonder tegenstander of vormcorrectie.','muted'));
+  details.append(trend,coverage,heatStatus,camera,explain,tactical,labPlan,botLab);
   const links=el('div',null,'dv13-actions'),cameraLink=el('a','Camera Lab'),backupLink=el('a','Data Foundation / back-up');
   cameraLink.href='./camera-lab.html';cameraLink.target='_blank';cameraLink.rel='noopener';backupLink.href='./foundation.html';backupLink.target='_blank';backupLink.rel='noopener';
   links.append(button('Personal Coach',openCoach),button('Carrière',openCareer),cameraLink,backupLink);
@@ -81,9 +97,9 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
         compare:[['Huidig AVG',number(s.average,2)],['Vorig AVG',number(r.previous?.average,2)],['Verschil',number(r.delta,2)]],
         records:[all[6],all[7],all[10],['Gewonnen legs',s.wins]],
         heatmap:[],
-        intelligence:[],tactical:[all[7],all[9],['Bekende beurtlogs',s.completeLegs]]
+        intelligence:[],bots:[],tactical:[all[7],all[9],['Bekende beurtlogs',s.completeLegs]]
       };
-      fill(metrics,groups[category]);metrics.hidden=['heatmap','intelligence'].includes(category);labPlan.hidden=category!=='intelligence';
+      fill(metrics,groups[category]);metrics.hidden=['heatmap','intelligence','bots'].includes(category);labPlan.hidden=category!=='intelligence';botLab.hidden=category!=='bots';
       for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.category===category));
       trend.hidden=!['scoring','consistency','compare'].includes(category);
       heatStatus.hidden=camera.hidden=category!=='heatmap';

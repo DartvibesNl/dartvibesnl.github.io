@@ -203,6 +203,23 @@ try{
  }
  await page.reload();await click('#statsNav');await click('[data-category="intelligence"]');
  assert.equal(await page.locator('#dv132LabPlan progress').getAttribute('value'),'2');
+ await click('[data-category="bots"]');
+ const botPanel=page.locator('#dv132BotLab');
+ await botPanel.waitFor({state:'visible'});
+ const storageBefore=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
+ const runBot=async level=>{
+   await page.locator('#dv132BotLevel').selectOption(String(level));
+   await botPanel.getByRole('button',{name:'Meet 150 botlegs'}).click();
+   assert.match(await botPanel.textContent(),/150 gesimuleerde 501-legs/);
+   return Number((await page.locator('#dv132BotMetrics > div').filter({hasText:'Gemeten 501 AVG'}).locator('strong').textContent()).replace(',','.'));
+ };
+ const avg90=await runBot(90),avg110=await runBot(110);
+ assert.ok(avg110>avg90+10);
+ assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort())),storageBefore);
+ for(const [width,height] of viewports){
+   await page.setViewportSize({width,height});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Bot Lab overflow '+width);
+ }
+ console.log('PASS: Bot Lab calibration, custom high levels, no storage writes and nine viewports.');
  console.log('PASS: 13.2 Coach / Lab real Road to 10 completion, manual step, persistence and responsive widths.');
  console.log('PASS: 99 Darts and 100 Darts at 20.');
  console.log('PASS: Bob’s 27, Big Fish, Road to 10 resume, JDC and Scoring.');
