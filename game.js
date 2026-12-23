@@ -5838,10 +5838,11 @@ gear87.onclick=()=>{
 
 // 13.0 Beta 1: shared profile dashboard added to the existing five-tab app.
 import {mountBeta} from './src/integration/beta-ui.js';
+import {buildCoachCatalog} from './src/analysis/coach-games.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
- allowed:()=>!tools51.locked(),gameName:id=>variantName63(id),routeFor:(rest,count)=>checkoutRoute(rest,count),
- openGame:id=>openLibrary(id),openCoach:()=>{if(!tools51.locked()){showLabCard($('coachPanel'));beta13.refresh();}},
+ allowed:()=>!tools51.locked(),gameName:id=>variantName63(id),routeFor:(rest,count)=>checkoutRoute(rest,count),getCatalog:()=>buildCoachCatalog([...library21,...newLibrary22],clubGames,gameFamilies63),
+ openGame:id=>{if(tools51.locked())return;if(id==='world87')world87();else if(id==='online87')online87();else openLibrary(id);},openCoach:()=>{if(!tools51.locked()){showLabCard($('coachPanel'));beta13.refresh();}},
  openCareer:()=>{if(!tools51.locked())career50.open();}
 });
 const oldStats13=stats;stats=function(){oldStats13();beta13.refresh();};

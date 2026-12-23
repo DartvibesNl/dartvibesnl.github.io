@@ -22,3 +22,10 @@
 - Checkout questions invoke the authoritative game checkout calculator (including custom routes) and verify the returned route length, score and final double/bull before showing it. No duplicated route engine.
 - Whitelisted source IDs are stored optionally on coach messages, compatible with earlier chat/tournament saves. No fetched code or source HTML; only static links.
 - Tests cover Dutch questions and common typo, board rules, game mode definitions, custom routes, unknown responses, safe persisted sources and unaffected tournament/coach memory. Browser integration checks real calculator and source links.
+
+## Alpha 1d — Game rulebook and recommendations
+
+- Build 72 searchable game routes/variants and tools from the actual current legacy menu, unified modes, arcade catalog and club games plus verified standalone routes. Coverage test checks every current family ID and both new catalog categories. The obsolete perfect-leg route is excluded, and duplicate legacy clock routes are represented by unified Around the Clock.
+- Added verified rule supplements where older summaries omit details or disagree with the engine, e.g. Bob's 27 includes bull, Pressure Training adjusts the next target, 99 Darts has input variants, and standalone WK currently runs 128 players/seven rounds. Existing games and score logic are unchanged.
+- Coach explains named games, compares two games, recommends existing exercises for a training goal, and provides an expandable searchable/filterable rulebook with direct route buttons. Current custom training parameters still depend on the user's actual settings.
+- Existing checkout, tournament and personal coaching take priority for relevant requests. No new game engine, network service or generative AI.

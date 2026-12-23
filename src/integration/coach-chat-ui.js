@@ -1,3 +1,4 @@
+import {searchCoachGames} from '../analysis/coach-games.js';
 import {knowledgeSources,validSource} from '../analysis/coach-knowledge.js';
 import {localDay} from '../analysis/performance.js';
 import {tournamentPrompt,tournamentGoalLabel} from '../analysis/coach-tournament.js';
@@ -6,7 +7,7 @@ import {chatKey,readChat,saveChat,clearChat,coachTurn,welcome,suggestions} from 
 import {liveProfile,liveReport} from './live.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,action)=>{const b=el('button',text);b.type='button';b.onclick=action;return b;};
-export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,onPlanSaved=()=>{}}){
+export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,getCatalog=()=>[],onPlanSaved=()=>{}}){
   const root=el('section',null,'dv14-chat');root.id='dv14Chat';root.setAttribute('aria-labelledby','dv14ChatTitle');
   const title=el('h3','Coachgesprek');title.id='dv14ChatTitle';
   const heading=el('div',null,'dv14-chat-head');
@@ -24,6 +25,20 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,on
   const send=el('button','Verstuur');send.type='submit';send.id='dv14Send';form.append(input,send);
   const status=el('p',null,'dv14-note');status.id='dv14ChatStatus';status.setAttribute('role','status');
   root.append(heading,note,log,quick,action,form,status);
+  const rulebook=el('details',null,'dv14-rulebook');rulebook.id='dv14Rulebook';
+  const ruleSummary=el('summary','Spelregels & spelzoeker');const search=el('input');search.type='search';search.placeholder='Zoek een spel…';search.setAttribute('aria-label','Zoek spelregels');search.id='dv14GameSearch';
+  const category=el('select');category.id='dv14GameCategory';category.setAttribute('aria-label','Spelcategorie');category.append(new Option('Alle categorieën',''));
+  const rulesList=el('div',null,'dv14-rules-list');rulesList.id='dv14RulesList';const resultCount=el('p',null,'dv14-note');resultCount.setAttribute('role','status');
+  rulebook.append(ruleSummary,search,category,resultCount,rulesList);root.append(rulebook);
+  const catalog=()=>{try{return getCatalog();}catch{return [];}};
+  function renderRulebook(){
+    const games=catalog(),selected=category.value;const groups=[...new Set(games.map(g=>g.category))].sort();category.replaceChildren(new Option('Alle categorieën',''),...groups.map(g=>new Option(g,g)));category.value=groups.includes(selected)?selected:'';
+    const results=searchCoachGames(games,search.value,category.value);resultCount.textContent=results.length+' van '+games.length+' spellen en varianten';
+    rulesList.replaceChildren(...results.map(g=>{const d=el('details',null,'dv14-rule');d.dataset.game=g.id;d.append(el('summary',g.title),el('p',g.rules),el('p','Doel: '+g.focus,'dv14-note'),button('Open '+g.title,()=>{if(allowed())openGame(g.id);}));return d;}));
+    if(!results.length)rulesList.append(el('p','Geen spellen gevonden. Probeer een andere zoekterm.','dv14-note'));
+  }
+  rulebook.addEventListener('toggle',()=>{if(rulebook.open)renderRulebook();});search.addEventListener('input',renderRulebook);category.addEventListener('change',renderRulebook);
+
   let active=null,lastRaw,lastDay,usable=false;
   const eventBox=el('div',null,'dv14-action dv14-event');eventBox.id='dv14Tournament';root.insertBefore(eventBox,form);
   function bubble(role,text,sources=[]){const box=el('div',null,'dv14-message '+(role==='user'?'dv14-user':'dv14-coach'));box.append(el('small',role==='user'?'Jij':'Coach'),el('p',text));if(sources.length){const links=el('div',null,'dv14-sources');for(const id of sources.filter(validSource)){const source=knowledgeSources[id],a=el('a',source.name);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}box.append(links);}return box;}
@@ -75,10 +90,10 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,on
     try{
       const raw=localStorage.getItem(chatKey(profile));const chat=readChat(localStorage,profile);let report=null;
       try{report=liveReport(liveProfile(localStorage,profile),profile,0,'auto');}catch{/* missing stats do not block conversation */}
-      const result=coachTurn(chat,draft,report,localDay(),{routeFor});
+      const result=coachTurn(chat,draft,report,localDay(),{routeFor,catalog:catalog()});
       if(profile!==getProfile()||raw!==localStorage.getItem(chatKey(profile)))throw Error('Gesprek gewijzigd; probeer opnieuw.');
       saveChat(localStorage,profile,result.chat);lastRaw=localStorage.getItem(chatKey(profile));lastDay=localDay();input.value='';render(result.chat);status.textContent='';action.replaceChildren();
-      if(result.game)action.append(button('Open '+gameName(result.game)+' →',()=>{if(allowed()&&getProfile()===profile)openGame(result.game);}));
+      for(const id of [...new Set([...(result.game?[result.game]:[]),...(result.games??[])])])action.append(button('Open '+(catalog().find(g=>g.id===id)?.title||gameName(id))+' →',()=>{if(allowed()&&getProfile()===profile)openGame(id);}));
     }catch(e){status.textContent='Bericht niet opgeslagen: '+e.message;}
   }
   for(const s of suggestions)quick.append(button(s,()=>{input.value=s;submit();}));

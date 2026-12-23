@@ -40,6 +40,13 @@ try{
  const plan=await page.evaluate(k=>localStorage.getItem(k),planKey);assert.equal(JSON.parse(plan).goal,'doubles');assert.match(JSON.parse(plan).evidence[0],/Zelfgerapporteerde/);
  acceptDialog=false;await page.locator('#dv14Tournament').getByRole('button',{name:'Opslaan in Mijn trainingsplan'}).click();assert.equal(await page.evaluate(k=>localStorage.getItem(k),planKey),plan);acceptDialog=true;
  await page.reload();await open();assert.equal(await page.locator('#dv14Tournament').getByRole('button',{name:'Ging slecht'}).count(),0);assert.match(await page.locator('#dv14Tournament').innerText(),/Voorgesteld plan: dubbels/);assert.deepEqual(errors,[]);
+ await page.locator('#dv14Rulebook > summary').click();
+ assert.ok(await page.locator('#dv14RulesList .dv14-rule').count()>=60);
+ await page.locator('#dv14GameSearch').fill('Dartgolf');const golf=page.locator('#dv14RulesList [data-game="golf"]');await golf.locator('summary').click();assert.match(await golf.innerText(),/Negen holes/);await golf.getByRole('button',{name:'Open Dartgolf',exact:true}).click();await page.locator('dialog[open]').getByRole('button',{name:'Start spel'}).waitFor();await page.locator('dialog[open]').getByRole('button',{name:'Sluiten',exact:true}).click();
+ await page.locator('#dv14Rulebook > summary').click();await ask('Wat is het verschil tussen Cricket en Tactics?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Cricket:/);assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Tactics:/);assert.equal(await page.locator('.dv14-action').first().getByRole('button').count(),2);
+ await ask('Welk spel raad je aan voor dubbels?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Dubbelkaart/);assert.equal(await page.locator('.dv14-action').first().getByRole('button').count(),3);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: full live game catalog, search, opening Dartgolf, comparison and training recommendation.');
  console.log('PASS: tournament preparation, next-day follow-up, debrief and confirmed plan persistence.');
  console.log('PASS: coach conversation, persistence, profile isolation, delete, safe rendering, 4 viewport widths, legacy coach.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
