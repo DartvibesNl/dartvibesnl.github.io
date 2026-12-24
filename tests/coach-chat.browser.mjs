@@ -95,6 +95,15 @@ try{
  await page.locator('#dv143Answers').getByRole('button',{name:'Al langer',exact:true}).click();await ask('Weet ik niet');
  assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/nulmeting/);assert.equal(await page.locator('.dv14-action').first().getByRole('button').count(),3);
  await ask('Ging beter');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/jouw terugblik/);
+ await page.locator('#dv143Answers').getByRole('button',{name:'Meer treffers',exact:true}).click();
+ assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/gericht te vergelijken/);
+ await ask('Hoe gooi ik 170 uit?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/T20 → T20 → Bull/);
+ await page.reload();await open();await ask('Waar waren we?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/beide.*langere tijd/);
+ await ask('Nieuw onderwerp');await ask('Ik gooi kut');await ask('tijdens trainning al twee weken en ik mis dubbells');
+ assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Bob’s 27/);
+ await ask('Andere oefening');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Dubbelkaart/);
+ await ask('Ja');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Dubbelkaart/);
+ await ask('Nog steeds slecht');assert.ok(await page.locator('#dv143Answers').getByRole('button',{name:'Even stoppen',exact:true}).isVisible());
  for(const width of [320,390,844,1366]){await page.setViewportSize({width,height:740});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'coach dialogue overflow '+width);}
  await ask('Nieuw onderwerp');assert.ok(await page.locator('#dv143Answers').isHidden());
  assert.deepEqual(errors,[]);

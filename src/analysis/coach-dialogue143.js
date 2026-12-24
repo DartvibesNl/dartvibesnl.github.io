@@ -1,3 +1,4 @@
+import {exerciseFor} from './coach-conversation.js';
 // Explicit, bounded dialogue state for uncertain and compound dart reports.
 // All information in this state is self-reported, not measured match data.
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -5,13 +6,14 @@ const phases=['scope','duration','symptom','review'];
 const scopes=['match','practice','both','unknown'];
 const durations=['today','recent','longer','unknown'];
 const symptoms=['scoring','doubles','finishing','consistency','balanced','unknown'];
+const reviewSteps=['result','change','choice'];
 const pick=(v,list)=>list.includes(v)?v:null;
 export function checkedDialogue(v){
  if(!v||!phases.includes(v.phase))return null;
- return {phase:v.phase,scope:pick(v.scope,scopes),duration:pick(v.duration,durations),symptom:pick(v.symptom,symptoms)};
+ return {phase:v.phase,scope:pick(v.scope,scopes),duration:pick(v.duration,durations),symptom:pick(v.symptom,symptoms),...(v.phase==='review'?{reviewStep:pick(v.reviewStep,reviewSteps)??'result'}:{})};
 }
-const broad=/^(?:(?:ja |nou |eigenlijk |gewoon |letterlijk |echt |bijna |vooral |wel |ook )*(?:alles|allebei|beide|alle drie|alle 3|alle onderdelen|alles eigenlijk|allemaal|van alles|beetje van alles|alles een beetje|het hele spel|alle aspecten)(?: (?:gaat|ging|is|was) (?:slecht|mis|lastig|niet goed))?|(?:alles|allemaal) (?:gaat|ging) (?:slecht|mis)|scoring en dubbels(?: en finishing)?|dubbels en scoring(?: en finishing)?)$/;
-const uncertain=/^(?:(?:ik )?(?:weet (?:het |ik )?niet|weet het echt niet|weet ik veel|geen idee|geen flauw idee|geen clue|ik weet t niet|idk|geen flauw benul)|geen van beide|moeilijk te zeggen|kan ik niet zeggen|niet echt|geen specifieke|maakt niet uit|geen voorkeur|gokje|denk geen idee)(?: (?:eigenlijk|precies|man|hoor))?$/;
+const broad=/^(?:(?:ik denk |ja |nou |eigenlijk |gewoon |letterlijk |echt |bijna |vooral |wel |ook )*(?:alles|allebei|beide|alle drie|alle 3|alle onderdelen|alles eigenlijk|allemaal|van alles|beetje van alles|alles een beetje|het hele spel|alle aspecten)(?: (?:gaat|ging|is|was) (?:slecht|mis|lastig|niet goed))?|(?:alles|allemaal) (?:gaat|ging) (?:slecht|mis)|scoring en dubbels(?: en finishing)?|dubbels en scoring(?: en finishing)?)$/;
+const uncertain=/^(?:(?:ik )?(?:weet (?:het |ik )?niet|weet het echt niet|weet ik veel|geen idee|geen flauw idee|geen clue|ik weet t niet|idk|geen flauw benul|ik weet niet wat er mis gaat|ik weet niet waar het mis gaat|ik weet niet wat er fout gaat|ik weet niet wat ik verkeerd doe|ik heb geen idee)|geen van beide|moeilijk te zeggen|kan ik niet zeggen|niet echt|geen specifieke|maakt niet uit|geen voorkeur|gokje|denk geen idee)(?: (?:eigenlijk|precies|man|hoor))?$/;
 const no=/^(?:nee+|nope|nah|niet echt|nog niet|lukt niet|niet gelukt|nee niet echt|nee hoor|nee eigenlijk niet)$/;
 const yes=/^(?:ja+|jep|yep|yes|zeker|klopt|ja klopt|precies|inderdaad|jazeker|ja hoor|denk het wel)$/;
 const same=/^(?:hetzelfde|nog steeds hetzelfde|niks veranderd|niets veranderd|geen verschil|nog steeds slecht)$/;
@@ -28,16 +30,20 @@ const asScope=t=>{
  const contrast=t.split(/\b(?:maar|alleen|echter)\b/);if(contrast.length>1&&contrast.at(-1).trim())t=contrast.at(-1).trim();
  if(/\bgeen wedstrijd(?:en)?\b|\bniet in wedstrijden\b/.test(t)&&/\b(train(?:en|ing|ingen)?|thuis)\b/.test(t))return 'practice';
  if(/\bgeen training\b|\bniet tijdens training\b/.test(t)&&/\b(wedstrijd(?:en|jes)?|toernooi)\b/.test(t))return 'match';
- if(/\b(allebei|beide|zowel|overal)\b/.test(t)||(/\b(wedstrijd(?:en|jes)?|toernooi(?:en)?|competitie)\b/.test(t)&&/\b(train(?:en|ing|ingen)?|thuis|oefenen)\b/.test(t)))return 'both';
- if(/\b(wedstrijd(?:en|jes)?|toernooi(?:en)?|competitie|onder druk)\b/.test(t))return 'match';
- if(/\b(train(?:en|ing|ingen)?|thuis|oefenen)\b/.test(t))return 'practice';return null;
+ if(/\b(allebei|beide|zowel|overal)\b/.test(t)||(/\b(wedstrijd(?:en|jes)?|toernooi(?:en)?|competitie)\b/.test(t)&&/\b(train(?:en|ing|ingen)?|thuis|oefenen|oefenpotjes)\b/.test(t)))return 'both';
+ if(/\b(wedstrijd(?:en|jes)?|toernooi(?:en)?|competitie|onder druk|op het podium)\b/.test(t))return 'match';
+ if(/\b(train(?:en|ing|ingen)?|thuis|oefenen|oefenpotjes)\b/.test(t))return 'practice';return null;
 };
 const asDuration=t=>{
  if(/\b(vandaag|net|deze sessie|vanmorgen|vanmiddag|vanavond|eerste keer|alleen nu)\b/.test(t))return 'today';
- if(/\b(gisteren|eergisteren|deze week|paar dagen|\d+ dagen|sinds kort|laatste dagen|een week|afgelopen week|vorige week)\b/.test(t))return 'recent';
+ if(/\b(gisteren|eergisteren|deze week|paar dagen|(?:twee|drie|vier|vijf|zes|zeven|\d+) dagen|sinds kort|laatste dagen|een week|afgelopen week|vorige week)\b/.test(t))return 'recent';
  if(/\b(al (?:een tijdje|lang|weken|maanden)|weken|maanden|langer|altijd|langere tijd|hele maand|elke dag)\b/.test(t))return 'longer';return null;
 };
 const asSymptom=t=>{
+ const clauses=t.split(/\b(?:maar|behalve|echter|terwijl)\b/);
+ if(clauses.length>1&&/\b(?:goed|prima|lekker|sterk|gaat wel|lukt wel|beter)\b/.test(clauses.slice(0,-1).join(' '))&&/\b(?:mis|miste|slecht|lastig|moeilijk|lukt niet|probleem|niet goed|bagger|kut)\b/.test(clauses.at(-1))){
+  const k=asSymptom(clauses.at(-1));if(k)return k;
+ }
  const keys=[];
  if(/\b(scoring|scoren|lage (?:scores|beurten)|weinig (?:punten|triples)|niet op (?:een|de) finish|achter(?:stand)?|triples|voor de finish|kom niet op|kom niet aan)\b/.test(t))keys.push('scoring');
  if(/\b(dubbel(?:s|en)?|double(?:s)?|tops|laatste pijl|mis de finish|op (?:een|de) finish|wel op (?:een|de) finish)\b/.test(t))keys.push('doubles');
@@ -46,6 +52,19 @@ const asSymptom=t=>{
  if(/\b(niet op (?:een|de) finish|kom niet op|kom niet aan|voor de finish)\b/.test(t))return 'scoring';
  return keys.length===1?keys[0]:keys.length>1?'balanced':null;
 };
+// Small, dart-specific spelling and slang vocabulary; never fuzzy-match scores.
+function colloquial(t){
+ return t.replace(/\b(?:alles eig|alles eigk|alles eigelijk|alles zowat|alles zowat wel|alles ongeveeer|echt alles)\b/g,'alles')
+ .replace(/\b(?:wss|waarschijnlijk)\b/g,'').replace(/\b(?:gwn|gewoonweg)\b/g,'gewoon')
+ .replace(/\b(?:dubels|dubbells|dubbelss|dubbles|dubbeltjes)\b/g,'dubbels')
+ .replace(/\b(?:scorring|scoreing|skoring|tripels|trippels)\b/g,m=>m.includes('ipel')||m.includes('ippel')?'triples':'scoring')
+ .replace(/\b(?:finisching|finishhing|finising|check outs)\b/g,'finishing')
+ .replace(/\b(?:wedstrijdjes|wedstijden|wedstijd|wedstijden)\b/g,'wedstrijden')
+ .replace(/\b(?:trainig|trainning|traing)\b/g,'training')
+ .replace(/\b(?:kweenie|kweeniet|geen id|geen ide|geen idee joh|weetnie|weet ik veel man|ik weet t echt niet)\b/g,'geen idee')
+ .replace(/\s+/g,' ').trim();
+}
+const broadReport=t=>! /\b(?:niet alles|niks mis|niets mis)\b/.test(t)&&(/\b(?:alles|allemaal)\b/.test(t)&&/\b(?:slecht|mis|waardeloos|bagger|kut|verkeerd|lukt niet|werkt niet|gaat niet|kan niet)\b/.test(t)||/\b(?:niks|niets|nergens)\b/.test(t)&&/\b(?:lukt|raak|raakte|werkt|kan|goed)\b/.test(t));
 const short=t=>t.length<=100&&!/\b(wat|hoe|waarom|welke|hoeveel|wanneer|bereken|regels?|leg uit)\b/.test(t);
 const state=(phase,p={})=>checkedDialogue({...p,phase});
 const say=(phase,p,text,extra={})=>({dialogue:state(phase,p),topic:exercises[p?.symptom]?p.symptom:'general',stage:'followup',text,...extra});
@@ -95,12 +114,16 @@ export function dialogueChoices(chat){
  if(d?.phase==='scope')return ['Wedstrijden','Training','Allebei','Weet ik niet'];
  if(d?.phase==='duration')return ['Vandaag','Een paar dagen','Al langer','Weet ik niet'];
  if(d?.phase==='symptom')return ['Lage scoring','Gemiste dubbels','Finishing routes','Wisselend ritme','Alles','Weet ik niet'];
- if(d?.phase==='review')return ['Ging beter','Nog steeds slecht','Weet ik niet','Andere oefening'];
+ if(d?.phase==='review'){
+  if(d.reviewStep==='change')return ['Meer treffers','Minder lage beurten','Rustiger ritme','Weet ik niet'];
+  if(d.reviewStep==='choice')return ['Andere oefening','Even stoppen','Zelfde oefening'];
+  return ['Ging beter','Nog steeds slecht','Weet ik niet','Andere oefening'];
+ }
  if(previousQuestion(chat)==='focus')return ['Scoring','Dubbels','Finishing','Alles','Weet ik niet'];
  return [];
 }
 export function dialogueTurn(chat,raw,report){
- const rawNorm=norm(raw),t=rawNorm.replace(/^(?:nou|eh|uh|uhm|gwn) +/,'').replace(/ (?:eigenlijk|man|hoor|bro|denk ik|ofzo|of zo)$/,'').trim(),d=checkedDialogue(chat.dialogue),q=previousQuestion(chat);
+ const rawNorm=norm(raw),t=colloquial(rawNorm.replace(/^(?:nou|eh|uh|uhm|gwn) +/,'').replace(/ (?:eigenlijk|man|hoor|bro|denk ik|ofzo|of zo)$/,'').trim()),d=checkedDialogue(chat.dialogue),q=previousQuestion(chat);
  if(/^(?:nieuw onderwerp|ander onderwerp|stop hiermee|laat maar|laat zitten|opnieuw beginnen|ik wil het hier niet meer over hebben)$/.test(t)&&d)return {dialogue:null,topic:'general',stage:'none',text:'Prima, dit onderwerp is afgesloten. Je kunt iets nieuws over darten vragen; je scores blijven ongewijzigd.'};
  if(/^(?:wat bedoel je(?: daarmee)?|ik snap het niet|snap ik niet|ik begrijp je niet|leg het simpeler uit|kan je het simpeler uitleggen|simpeler|hoe bedoel je)$/.test(t)){
   const simplified={scope:'Ik bedoel: gaat het slecht als je thuis oefent, als je een wedstrijd speelt, of allebei?',duration:'Ik bedoel: was alleen vandaag moeilijk, zijn het een paar dagen, of gaat het al weken zo?',symptom:'Ik bedoel: mis je veel grote scores, mis je de afsluitende dubbel, weet je niet welke vakken je moet raken, of wisselt alles?',review:'Ik bedoel: kies één van de voorgestelde oefeningen. Noteer hoe het gaat en vergelijk later dezelfde oefening.'};
@@ -108,42 +131,84 @@ export function dialogueTurn(chat,raw,report){
   const simpler={focus:'Ik bedoel: kom je niet op een finish, of mis je vooral de laatste dubbel? Als je het niet weet, zeg gerust “alles” of “geen idee”.',scope:'Ik bedoel: thuis tijdens training of tijdens een echte wedstrijd?',doubles:'Ik bedoel: zijn alle dubbels moeilijk, of bijvoorbeeld D16 of D20?',finishing:'Ik bedoel: is het de route uitrekenen, het juiste vak raken of de afsluitende dubbel?',landing:'Ik bedoel: raakt de punt het bord te laag, of hangt de achterkant van de dart laag?',frequency:'Ik bedoel: gebeurt het bij elke pijl of vooral bij bijvoorbeeld de derde?',count:'Ik bedoel het aantal pogingen of legs uit dezelfde reeks. Als je het niet weet, is dat prima.'};
   if(simpler[q])return {dialogue:null,topic:chat.topic,stage:chat.stage,text:simpler[q]};
  }
- if(d&&/^(?:waar waren we|wat hebben we afgesproken|wat was het plan|wat hadden we afgesproken|waar ging het over)$/.test(t)){
+ if(d&&/^(?:waar waren we|wat hebben we afgesproken|wat was het plan|wat hadden we afgesproken|waar ging het over|verder met vorige onderwerp|ga verder|we gaan verder|terug naar de training|terug naar ons gesprek)$/.test(t)){
   const parts=[d.scope&&({match:'wedstrijd',practice:'training',both:'beide',unknown:'situatie nog onbekend'})[d.scope],d.duration&&({today:'vandaag',recent:'enkele dagen',longer:'langere tijd',unknown:'duur nog onbekend'})[d.duration],d.symptom&&label[d.symptom]].filter(Boolean);
   return say(d.phase,d,'We bespraken je eigen terugblik op je darts: '+(parts.length?parts.join(' · '):'meerdere onderdelen die lastig gaan')+'. '+({scope:'Gebeurt het tijdens wedstrijden, training of allebei?',duration:'Is dit vandaag begonnen, een paar dagen geleden of al langer?',symptom:'Welke situatie herken je: lage scoring, gemiste dubbels, finishroutes of wisselend ritme?',review:'Kies één van de voorgestelde oefeningen; we vergelijken later dezelfde meting.'})[d.phase]);
  }
  if(d?.phase==='review'&&/^(?:wat moet ik (?:nu )?(?:oefenen|trainen)|wat kan ik (?:nu )?oefenen|welke oefening moet ik doen|hoe kan ik dit verbeteren)$/.test(t))return propose(d,report);
  // Explicit all-round dart-form report, including ordinary colloquial language.
- if(/\b(alles|niks|niets|nergens)\b/.test(t)&&/\b(slecht|lukt niet|gaat mis|gaat niet|waardeloos|lukt|kan niet)\b/.test(t)&&/\b(darten|gooien|training|wedstrijd|pijlen|scoring|dubbels|finishing)\b/.test(t)&&! /\b(wat|hoe|waarom|welke|hoeveel|niet alles)\b/.test(t))return start(report,t);
+ // Extract settings and symptoms from a single natural answer, rather than asking
+ // for information the player already supplied. A contrast is resolved at clause level.
+ if(short(t)){
+  const badForm=/\b(?:ik gooi|ik gooide|ik dart|darten|mijn spel|mijn vorm|het gooien|ik raak|ik mis)\b/.test(t)&&/\b(?:kut|bagger|dramatisch|waardeloos|slecht|niet lekker|geen ritme|uit vorm|niks|niets)\b/.test(t);
+  const scope=asScope(t)??asScope(t.replace(/\b(?:maar|echter|alleen)\b/g,' ')),duration=asDuration(t);
+  const symptom=asSymptom(t),negative=/\b(?:mis|miste|slecht|lastig|moeilijk|lukt niet|probleem|niet goed|bagger|kut)\b/;
+  const clauses=t.split(/\b(?:maar|behalve|echter|terwijl)\b/),weak=clauses.filter(c=>negative.test(c)).map(asSymptom).filter(Boolean);
+  const specific=clauses.length>1&&weak.length===1?weak[0]:symptom;
+  const all=broadReport(t)||broad.test(t);
+  // A new conversation only starts from a dart-specific report, not arbitrary chatter.
+  if(!d&&(badForm||all&&/\b(?:darten|gooien|training|wedstrijd(?:en)?|pijlen|scoring|dubbels|finishing|ik mis|ik raak)\b/.test(t))&&(scope||duration||badForm&&!/\bslecht\b/.test(t))&&!/\d/.test(t.replace(/\b\d+ (?:dagen|weken|maanden)\b/g,''))){
+   const p={scope,duration,symptom:specific??(all?'balanced':null)};
+   if(scope&&duration&&p.symptom)return propose(p,report);
+   if(scope&&duration)return askSymptom(p);
+   if(scope)return askDuration(p,report);
+   if(duration)return say('scope',p,'Je zegt dat het '+({today:'vandaag',recent:'sinds een paar dagen',longer:'al langer'})[duration]+' speelt. Vooral tijdens wedstrijden, training of allebei?');
+   return start(report,t);
+  }
+  if(d&&d.phase!=='review'&&(scope||duration||specific)&&(scope&&duration||duration&&specific||scope&&specific)){
+   const p={...d,scope:scope??d.scope,duration:duration??d.duration,symptom:specific??d.symptom};
+   if(p.scope&&p.duration&&p.symptom)return propose(p,report);
+   if(p.scope&&p.duration)return askSymptom(p);
+   if(p.scope)return askDuration(p,report);
+  }
+  if(!d&&all&&/\b(?:darten|gooien|training|wedstrijd(?:en)?|pijlen|scoring|dubbels|finishing|ik mis|ik raak)\b/.test(t))return start(report,t);
+ }
  if(!short(t)&&!uncertain.test(t))return null;
  if(!d&&/^(?:ik ben uit vorm|ik ben helemaal uit vorm|ik heb een vormdip|het lukt niet meer met darten|ik kan niet meer goed gooien)$/.test(t))return start(report,t);
  if(!d&&asSymptom(t)==='balanced'&&/\b(ik|mijn|me)\b/.test(t)&&/\b(slecht|mis|miste|lastig|moeilijk|lukt niet|probleem)\b/.test(t)&&! /\b(maar|behalve|echter|terwijl|gemiddeld|avg)\b/.test(t)&&! /\d/.test(t))return start(report,t);
  if(d){
   if(d.phase==='scope'){
-   const scope=asScope(t)??(broad.test(t)?'both':uncertain.test(t)||no.test(t)?'unknown':null);
-   if(scope)return askDuration({...d,scope},report);
+   const scope=asScope(t)??((broad.test(t)||broadReport(t))?'both':uncertain.test(t)||no.test(t)?'unknown':null);
+   if(scope)return d.duration?(d.symptom?propose({...d,scope},report):askSymptom({...d,scope})):askDuration({...d,scope},report);
    if(yes.test(t))return say('scope',d,'Bedoel je wedstrijden, training of allebei? Ik wil niet gokken.');
    if(asDuration(t))return askSymptom({...d,scope:'unknown',duration:asDuration(t)});
   }
   if(d.phase==='duration'){
+   if(asScope(t)&&!asDuration(t)&&!asSymptom(t))return askDuration({...d,scope:asScope(t)},report);
    const duration=asDuration(t)??(uncertain.test(t)||no.test(t)||broad.test(t)?'unknown':null);
-   if(duration)return exercises[d.symptom]?propose({...d,duration},report):askSymptom({...d,duration});
+   if(duration)return d.symptom?propose({...d,duration},report):askSymptom({...d,duration});
    if(asSymptom(t))return propose({...d,duration:'unknown',symptom:asSymptom(t)},report);
   }
   if(d.phase==='symptom'){
-   const symptom=asSymptom(t)??(broad.test(t)?'balanced':uncertain.test(t)||no.test(t)?'unknown':null);
+   if(asScope(t)&&!asSymptom(t))return askSymptom({...d,scope:asScope(t)});
+   if(asDuration(t)&&!asSymptom(t))return askSymptom({...d,duration:asDuration(t)});
+   const symptom=asSymptom(t)??((broad.test(t)||broadReport(t))?'balanced':uncertain.test(t)||no.test(t)?'unknown':null);
    if(symptom)return propose({...d,symptom},report);
    if(yes.test(t))return say('symptom',d,'Welke bedoel je precies: lage scoring, dubbels, finishroutes of wisselend ritme? Kies gerust “alles” als meerdere tegelijk lastig zijn.');
   }
   if(d.phase==='review'){
-   if(yes.test(t)&&exercises[d.symptom])return say('review',d,'Open '+exercises[d.symptom].name+' als je wilt oefenen. Noteer '+exercises[d.symptom].measure+'; vertel later hoe het ging.',{game:exercises[d.symptom].game});
-   if(good.test(t))return say('review',d,'Fijn dat je verbetering merkt. Dat is jouw terugblik, geen gemeten resultaat. Wat veranderde er: meer treffers, minder lage beurten of een rustiger ritme? Vergelijk bij een volgende sessie dezelfde oefening.');
-   if(bad.test(t)||same.test(t)||uncertain.test(t)||no.test(t))return say('review',d,'Nog geen duidelijk verschil is ook informatie. Je hoeft niet opnieuw alles te veranderen. Stop gerust als je moe bent. Als je later opnieuw oefent, tel treffers én pogingen onder dezelfde instellingen. Wil je een andere oefening of liever even stoppen?');
-   if(/^(?:andere oefening|iets anders|afwisselend|ja|allebei|alles)$/.test(t)&&!exercises[d.symptom])return say('review',d,'Kies bijvoorbeeld Dubbelkaart, Consistency Challenge of Checkout Ladder als afwisseling. Kies één oefening per keer en vergelijk de resultaten met eerdere gelijk ingestelde rondes.',{games:['map83','consistent60','ladder']});
+   const selected=exerciseFor(d.symptom,chat.exercise);
+   if(yes.test(t)&&exercises[d.symptom]){
+    const x=selected?{name:selected.exercise,measure:selected.measure,game:selected.game}:exercises[d.symptom];
+    return say('review',d,'Open '+x.name+' als je wilt oefenen. Noteer '+x.measure+'; vertel later hoe het ging.',{game:x.game});
+   }
+   if(good.test(t))return say('review',{...d,reviewStep:'change'},'Fijn dat je verbetering merkt. Dat is jouw terugblik, geen gemeten resultaat. Wat veranderde er: meer treffers, minder lage beurten of een rustiger ritme? Vergelijk bij een volgende sessie dezelfde oefening.');
+   if(d.reviewStep==='change'&&(/\b(?:meer treffers|meer triples|meer dubbels|minder lage beurten|rustiger ritme|rustiger|meer raak|meer raakgooien|meer scores|minder missers)\b/.test(t)||uncertain.test(t)||broad.test(t))){
+    return say('review',{...d,reviewStep:'result'},'Dank voor je terugblik. '+(uncertain.test(t)?'We weten nog niet wat veranderde. ': 'Dat is iets om gericht te vergelijken. ')+'Houd het doelvak en de instellingen gelijk en noteer een kleine volgende meting. Dan kun je zien of het verschil terugkomt.');
+   }
+   if(/^(?:even stoppen|stoppen|ik stop|genoeg voor vandaag|klaar voor vandaag|ik ben klaar)$/.test(t))return {dialogue:null,topic:'general',stage:'none',text:'Prima, je hoeft vandaag niets meer te oefenen. Je kunt later een nieuw onderwerp starten of opnieuw naar je trainingsresultaten kijken.'};
+   if(/^(?:zelfde oefening|dezelfde oefening|nog een keer|opnieuw oefenen)$/.test(t))return selected?say('review',{...d,reviewStep:'result'},'Herhaal '+selected.exercise+' onder dezelfde instellingen. Noteer '+selected.measure+'.',{game:selected.game}):propose({...d,reviewStep:'result'},report);
+   if(/^(?:andere oefening|iets anders|afwisseling|die is saai|dat is saai|geen zin in die oefening)$/.test(t)&&exercises[d.symptom]){
+    const ids={scoring:['road122','99','ton60'],doubles:['bob','map83','double60'],finishing:['121','ladder','170'],consistency:['consistent60','cold83','road122']}[d.symptom];
+    const next=ids[(ids.indexOf(chat.exercise)+1)%ids.length],alternative=exerciseFor(d.symptom,next);
+    return say('review',{...d,reviewStep:'result'},'Andere oefening voor '+label[d.symptom]+': '+alternative.exercise+'. Noteer '+alternative.measure+'. Vergelijk alleen dezelfde spelinstellingen.',{game:alternative.game});
+   }
+   if(bad.test(t)||same.test(t)||uncertain.test(t)||no.test(t))return say('review',{...d,reviewStep:'choice'},'Nog geen duidelijk verschil is ook informatie. Je hoeft niet opnieuw alles te veranderen. Stop gerust als je moe bent. Als je later opnieuw oefent, tel treffers én pogingen onder dezelfde instellingen. Wil je een andere oefening of liever even stoppen?');
+   if(/^(?:andere oefening|iets anders|afwisselend|ja|allebei|alles)$/.test(t)&&!exercises[d.symptom])return say('review',{...d,reviewStep:'result'},'Kies bijvoorbeeld Dubbelkaart, Consistency Challenge of Checkout Ladder als afwisseling. Kies één oefening per keer en vergelijk de resultaten met eerdere gelijk ingestelde rondes.',{games:['map83','consistent60','ladder']});
    if(asSymptom(t))return propose({...d,symptom:asSymptom(t)},report);
   }
  }
- if(broad.test(t)||uncertain.test(t)||no.test(t)){
+ if(broad.test(t)||broadReport(t)||uncertain.test(t)||no.test(t)){
   if(q==='training-choice')return propose({symptom:'balanced'},report);
   if(q==='focus'||(chat.messages.length===0&&(broad.test(t)||uncertain.test(t))))return start(report,t);
   if(q==='doubles')return {...say('review',{symptom:'doubles'},'Dus geen enkele specifieke dubbel springt eruit. Vergelijk een paar verschillende dubbels met Bob’s 27 of Dubbelkaart. Noteer treffers én pogingen; zo ontdek je of het probleem echt overal speelt.',{games:['bob','map83']}),topic:'doubles'};

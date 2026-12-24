@@ -52,7 +52,7 @@ test('contextual short replies and old average/reflection paths',()=>{
 });
 test('health, factual routes, unrelated questions and old chat compatibility',()=>{
  let r=turn(emptyChat(),'Alles');r=turn(r.chat,'Ik heb pijn');assert.equal(r.chat.dialogue,null);assert.match(last(r),/pauzeer/);
- r=turn(emptyChat(),'Alles');r=turn(r.chat,'Hoe gooi ik 170 uit?',{routeFor:()=>['T20','T20','Bull']});assert.match(last(r),/170 uitgooien/);assert.equal(r.chat.dialogue,null);
+ r=turn(emptyChat(),'Alles');r=turn(r.chat,'Hoe gooi ik 170 uit?',{routeFor:()=>['T20','T20','Bull']});assert.match(last(r),/170 uitgooien/);assert.equal(r.chat.dialogue.phase,'scope');
  const s=storage(),c=emptyChat();delete c.dialogue;saveChat(s,'default',c);assert.equal(readChat(s,'default').dialogue,null);
  assert.equal(checkedDialogue({phase:'invented',symptom:'scoring'}),null);assert.equal(checkedDialogue({phase:'scope',scope:'secret'}).scope,null);
  clearChat(s,'default');assert.equal(readChat(s,'default').dialogue,null);
@@ -64,4 +64,42 @@ test('clarification, recap, direct plan generation and context after a question'
  r=turn(r.chat,'Waar waren we?');assert.match(last(r),/training.*vandaag.*dubbels/);
  r=turn(r.chat,'Ja');assert.equal(r.game,'bob');assert.equal(r.chat.dialogue.phase,'review');
  r=turn(r.chat,'Maak een trainingsplan',{development:{profile:'default',snapshot:{legs:[],visits:[]}}});assert.equal(r.planGoal,'doubles');
+});
+test('Alpha 2: slang, misspellings and compound answers preserve each stated detail',()=>{
+ for(const word of ['alles eig','ik mis alles','ik raak niks','alles lukt niet','alles eigelijk','alles zowat','kweenie','geen id']){
+  let r=turn(emptyChat(),'Ik gooi echt slecht');r=turn(r.chat,word);
+  assert.equal(r.chat.dialogue?.phase,'scope',word+' '+last(r));
+ }
+ let r=turn(emptyChat(),'Ik gooi kut');assert.equal(r.chat.dialogue.phase,'scope');
+ r=turn(r.chat,'thuis tijdens trainning sinds 2 weken en ik mis dubbells');
+ assert.equal(r.chat.dialogue.phase,'review');assert.equal(r.chat.dialogue.scope,'practice');assert.equal(r.chat.dialogue.duration,'longer');assert.equal(r.game,'bob');
+ r=turn(emptyChat(),'Ik gooi slecht in wedstrijden sinds een week, scoring gaat goed maar ik mis dubbels');
+ assert.equal(r.chat.dialogue?.scope,'match');assert.equal(r.chat.dialogue?.duration,'recent');assert.equal(r.game,'bob');
+});
+test('Alpha 2: a fact detour survives reload, and the previous training can be resumed',()=>{
+ let r=turn(emptyChat(),'Alles');r=turn(r.chat,'training');
+ r=turn(r.chat,'Hoe gooi ik 170 uit?',{routeFor:()=>['T20','T20','Bull']});
+ assert.match(last(r),/170 uitgooien/);assert.equal(r.chat.dialogue.phase,'duration');
+ const s=storage();saveChat(s,'default',r.chat);r=turn(readChat(s,'default'),'Ga verder');
+ assert.match(last(r),/training/);assert.equal(r.chat.dialogue.phase,'duration');
+ r=turn(r.chat,'Vandaag');r=turn(r.chat,'Scoring is goed maar dubbels slecht');
+ assert.equal(r.game,'bob');assert.equal(r.chat.dialogue.symptom,'doubles');
+});
+test('Alpha 2: review responds to the actual answer, varies exercises, and respects stop',()=>{
+ let r=turn(emptyChat(),'Alles');r=turn(r.chat,'training');r=turn(r.chat,'vandaag');r=turn(r.chat,'dubbels');
+ r=turn(r.chat,'andere oefening');assert.equal(r.game,'map83');
+ r=turn(r.chat,'ja');assert.equal(r.game,'map83');
+ r=turn(r.chat,'andere oefening');assert.equal(r.game,'double60');
+ r=turn(r.chat,'Ging beter');assert.ok(dialogueChoices(r.chat).includes('Meer treffers'));
+ r=turn(r.chat,'Meer treffers');assert.match(last(r),/gerichte|gericht|verschil/);assert.equal(r.chat.dialogue.reviewStep,'result');
+ r=turn(r.chat,'Nog steeds slecht');assert.ok(dialogueChoices(r.chat).includes('Even stoppen'));
+ r=turn(r.chat,'Zelfde oefening');assert.equal(r.game,'double60');
+ r=turn(r.chat,'Even stoppen');assert.equal(r.chat.dialogue,null);
+});
+test('Alpha 2: context correction and old persisted review state are safe',()=>{
+ let r=turn(emptyChat(),'Alles');r=turn(r.chat,'Geen idee');r=turn(r.chat,'training');
+ assert.equal(r.chat.dialogue.scope,'practice');assert.equal(r.chat.dialogue.phase,'duration');
+ r=turn(r.chat,'vandaag');r=turn(r.chat,'al twee weken');assert.equal(r.chat.dialogue.duration,'longer');assert.equal(r.chat.dialogue.phase,'symptom');
+ const d=checkedDialogue({phase:'review',symptom:'doubles'});assert.equal(d.reviewStep,'result');
+ assert.equal(checkedDialogue({phase:'review',reviewStep:'unsupported'}).reviewStep,'result');
 });

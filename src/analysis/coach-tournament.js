@@ -83,7 +83,7 @@ export function tournamentTurn(event,raw,t,report,today=localDay()){
    if(/\b(wel op (?:een|de) finish|eerste op (?:een|de) finish|als eerste op|dubbel(?:s|en)? gemist|miste de dubbel)\b/.test(t))return finish(event,'doubles');
   }
   if(focus)return finish(event,focus);
-  if(/\b(alles|allebei|beide|allemaal|alles eigenlijk|weet ik niet|weet het niet|weet niet|geen idee|idk|niets)\b/.test(t))return event.probe?finish(event,'auto'):{event:{...event,probe:true},game:null,text:'Laten we het kleiner maken: kwam je meestal als eerste op een finish, of liep je al achter door lage scores? Als je het niet weet, kunnen we een afwisselend plan maken. Zeg dan “afwisselend”.'};
+  if(/\b(alles|allebei|beide|allemaal|alles eigenlijk|weet ik niet|weet het niet|weet niet|geen idee|geen id|kweenie|weetnie|idk|niets|niks)\b/.test(t))return event.probe?finish(event,'auto'):{event:{...event,probe:true},game:null,text:'Laten we het kleiner maken: kwam je meestal als eerste op een finish, of liep je al achter door lage scores? Als je het niet weet, kunnen we een afwisselend plan maken. Zeg dan “afwisselend”.'};
   if(/\b(afwisselend|alle onderdelen)\b/.test(t))return finish(event,'auto');
  }
  if(active&&event.phase==='scheduled'&&today<=event.day&&focus&&/\b(vooral|oefenen|trainen|vertrouwen|voorbereiding)\b/.test(t))return preparation(event,report,focus);
