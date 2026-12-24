@@ -159,3 +159,62 @@ html body #app #hub60.arcadePlay141:not([hidden])>.card60 button{min-height:44px
  html body #app #lab #extraActive.focusScreen121:not(.focusOptions121)>.entrySurface25{grid-row:6!important}
  html body #app #lab #extraActive.focusScreen121:not(.focusOptions121)>.botDock131{grid-row:7!important}
 }
+/* Compact portrait keypad: don't enlarge both tracks simultaneously; that
+   makes intrinsic controls overflow even when the containing grid fits. */
+@media(max-width:899px) and (orientation:portrait){
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121):not([hidden]){
+  grid-template-rows:auto max-content minmax(max-content,1fr) auto!important;grid-auto-rows:max-content!important;
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.matchSurface25{
+  display:grid!important;align-content:start!important;gap:4px!important;
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121)>.entrySurface25{
+  display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:3px!important;
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .keypadWrap{display:block!important;flex:0 0 auto!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #keypad{
+  display:grid!important;grid-template-rows:repeat(4,clamp(36px,5.4dvh,52px))!important;gap:3px!important;
+ }
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #keypad button{height:clamp(36px,5.4dvh,52px)!important;min-height:0!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #turnLog{display:none!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) :is(#checkoutHelp,.metrics,.challengeMetrics131){margin:0!important;padding:2px!important;min-height:0!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #checkoutHelp{font-size:13px!important}
+}
+@media(min-height:651px) and (max-width:899px) and (orientation:portrait){
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) :is(#turnForm,.inputs){gap:2px!important;margin:0!important;padding:0!important;min-height:0!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) #turnForm :is(#score,#used,#voiceTraining){height:44px!important;min-height:44px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .scoreboard>div{padding:5px!important}
+ html body #app #training #gamePanel.focusScreen121:not(.focusOptions121) .scoreboard strong{font-size:clamp(36px,8dvh,82px)!important}
+}
+@media(max-height:650px){
+ dialog.mini86[open][data-playing141]{padding:6px!important;gap:3px!important}
+ dialog.mini86[open][data-playing141]>:is(h2,p,small){margin:0!important;line-height:1.15!important}
+ dialog.mini86[open][data-playing141]>h2{font-size:20px!important}
+ dialog.mini86[open][data-playing141]>p{font-size:11px!important}
+ dialog.mini86[open][data-playing141] section{gap:3px!important;padding:2px 0!important}
+ dialog.mini86[open][data-playing141] section :is(h3,p,small,table,details,input){margin:0!important;line-height:1.15!important}
+ dialog.mini86[open][data-playing141] section>h3{font-size:17px!important}
+ dialog.mini86[open][data-playing141] section>p{font-size:12px!important}
+ dialog.mini86[open][data-playing141] :is(button,input,select){min-height:34px!important;padding:3px 5px!important;font-size:13px!important}
+ dialog.mini86[open][data-playing141] section button{flex:1 1 60px!important}
+ dialog.mini86[open][data-playing141] :is(td,th){padding:2px!important;font-size:12px!important}
+ dialog.mini86[open][data-playing141] .miniBar86{margin:0!important;padding:0!important;gap:3px!important}
+ html body #app #hub60.arcadePlay141:not([hidden])>.card60{padding:6px!important;gap:3px!important}
+ html body #app #hub60.arcadePlay141:not([hidden]) :is(h2,p,small){margin:0!important}
+ html body #app #hub60.arcadePlay141:not([hidden])>.card60 h2{font-size:clamp(36px,9dvh,76px)!important}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:600px){
+ dialog.mini86[open][data-playing141]{
+  display:grid!important;grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);grid-template-rows:auto auto auto minmax(0,1fr) auto!important;align-content:stretch;align-items:start;
+ }
+ dialog.mini86[open][data-playing141]>section{grid-column:2;grid-row:1/6;align-self:stretch}
+ dialog.mini86[open][data-playing141]>:is(small,h2,p,button,.miniBar86){grid-column:1}
+ dialog.mini86[open][data-playing141] section button{flex-basis:58px!important}
+ dialog.practiceDialog141[open]{padding:5px!important;gap:3px!important}
+ dialog.practiceDialog141[open] :is(h2,p,small){margin:0!important;line-height:1.1}
+ dialog.practiceDialog141[open] h2{font-size:18px!important}
+ dialog.practiceDialog141[open] :is(button,select){min-height:32px!important;padding:3px!important}
+ dialog.mapDialog141[open]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:max-content;align-content:start!important}
+ dialog.mapDialog141[open]>svg.map83{grid-column:1;grid-row:2/8;height:min(75dvh,290px)!important}
+ dialog.mapDialog141[open]>:not(svg){grid-column:2}
+}

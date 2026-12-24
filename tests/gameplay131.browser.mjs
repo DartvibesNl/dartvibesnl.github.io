@@ -83,6 +83,7 @@ try{
      }
      const overflow=range.scrollHeight>range.clientHeight+3;
      console.log(id,width+'×'+height,overflow?'vertical fallback':'fits');
+     if(id==='#gamePanel'&&width>=360&&width<=768&&height>=800)assert.ok(!overflow,id+' portrait keypad overflow '+JSON.stringify(range));
      if(overflow)console.log('LAYOUT',JSON.stringify(await page.locator(id).evaluate(el=>({scroll:el.scrollHeight,available:el.clientHeight,parts:[...el.children].filter(c=>c.getClientRects().length).map(c=>({name:c.id||c.className,h:Math.round(c.getBoundingClientRect().height),y:Math.round(c.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop),children:[...c.children].filter(x=>x.getClientRects().length).map(x=>[x.id||x.className?.baseVal||x.className||x.tagName,Math.round(x.getBoundingClientRect().height)])}))}))));
 
    }
