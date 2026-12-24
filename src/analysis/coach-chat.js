@@ -21,10 +21,10 @@ export function chatKey(profile){
   return 'dartvibesnl-coachchat14-'+profile;
 }
 export function emptyChat(){return {version:VERSION,topic:'general',stage:'none',messages:[],tournament:null,exercise:null,reportedAverage:null,reflection:null,memory:checkedMemory(null),dialogue:null};}
-const valid=m=>m&&['user','coach'].includes(m.role)&&typeof m.text==='string'&&m.text.length>0&&m.text.length<1800&&(m.sources===undefined||(m.role==='coach'&&Array.isArray(m.sources)&&m.sources.length<=6&&m.sources.every(validSource)));
+const valid=m=>m&&['user','coach'].includes(m.role)&&typeof m.text==='string'&&m.text.length>0&&m.text.length<1800&&(m.origin===undefined||(m.role==='coach'&&m.origin==='ai'&&typeof m.localText==='string'&&m.localText.length>0&&m.localText.length<1800))&&(m.sources===undefined||(m.role==='coach'&&Array.isArray(m.sources)&&m.sources.length<=6&&m.sources.every(validSource)));
 function checked(v){
   if(!v||v.version!==VERSION||!topics.includes(v.topic)||!stages.includes(v.stage)||!Array.isArray(v.messages)||v.messages.length>LIMIT||v.messages.length%2||!v.messages.every((m,i)=>valid(m)&&m.role===(i%2?'coach':'user')))throw Error('Coachgesprek is beschadigd of van een onbekende versie.');
-  return {version:VERSION,topic:v.topic,stage:v.stage,messages:v.messages.map(({role,text,sources})=>({role,text,...(sources?.length?{sources:[...new Set(sources)]}:{})})),tournament:checkedTournament(v.tournament),exercise:exerciseFor(v.topic,v.exercise)?.game??null,reportedAverage:checkedReportedAverage(v.reportedAverage),reflection:checkedReflection(v.reflection),memory:checkedMemory(v.memory),dialogue:checkedDialogue(v.dialogue)};
+  return {version:VERSION,topic:v.topic,stage:v.stage,messages:v.messages.map(({role,text,sources,origin,localText})=>({role,text,...(sources?.length?{sources:[...new Set(sources)]}:{}),...(origin==='ai'?{origin,localText}:{})})),tournament:checkedTournament(v.tournament),exercise:exerciseFor(v.topic,v.exercise)?.game??null,reportedAverage:checkedReportedAverage(v.reportedAverage),reflection:checkedReflection(v.reflection),memory:checkedMemory(v.memory),dialogue:checkedDialogue(v.dialogue)};
 }
 export function readChat(storage,profile){const raw=storage.getItem(chatKey(profile));return raw===null?emptyChat():checked(JSON.parse(raw));}
 export function saveChat(storage,profile,chat){storage.setItem(chatKey(profile),JSON.stringify(checked(chat)));}
@@ -72,7 +72,7 @@ function reply(chat,t,report){
   return respond(chat.topic,chat.stage,'Kun je iets specifieker zijn? Vertel bijvoorbeeld wat je probeert te raken, waar de pijlen landen en wanneer het gebeurt. Ik kan helpen met scoring, dubbels, finishes, materiaal en je geregistreerde statistieken.');
 }
 export function coachTurn(chat,input,report,today=localDay(),options={}){
-  const current=checked(chat),text=String(input??'').trim();if(!text||text.length>MAX)throw Error('Typ een dartsvraag van 1–500 tekens.');
+  const stored=checked(chat),current={...stored,messages:stored.messages.map(m=>m.origin==='ai'?{...m,text:m.localText}:m)},text=String(input??'').trim();if(!text||text.length>MAX)throw Error('Typ een dartsvraag van 1–500 tekens.');
   const social=socialAnswer(current,text),query=social?text:stripGreeting(text),t=norm(query);
   const health=/\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t);
   const remembered=health?null:memoryTurn(current,query);
@@ -88,6 +88,15 @@ export function coachTurn(chat,input,report,today=localDay(),options={}){
   const reportedAverage=reflection&&!event?null:reported&&!event?checkedReportedAverage(reported.reportedAverage):facts||result.topic===current.topic?current.reportedAverage:null;
   const rememberedReflection=reflection&&!event&&!dialogue?checkedReflection(reflection.reflection):reported||event?null:facts||result.topic===current.topic?current.reflection:null;
   const savedGoal=!event&&reported&&/\b(ik wil|doel|streven|richting|halen)\b/.test(t)&&/\d/.test(t)&&Number.isFinite(reported.reportedAverage?.target)?reported.reportedAverage.target:null;
-  const next={dialogue:dialogue?checkedDialogue(dialogue.dialogue):(facts||social)&&!event&&!health?current.dialogue:null,memory:remembered?.memory??(savedGoal!==null?{...current.memory,target:savedGoal}:current.memory),exercise,reportedAverage,reflection:rememberedReflection,version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...current.messages,{role:'user',text},{role:'coach',text:result.text,...(result.sources?.length?{sources:result.sources}:{})}].slice(-LIMIT)};
-  return {chat:checked(next),game:result.game,...(result.games?.length?{games:result.games}:{}),...(result.labTab?{labTab:result.labTab}:{}),...(result.noteDraft?{noteDraft:result.noteDraft}:{}),...(result.planGoal?{planGoal:result.planGoal}:{})};
+  const next={dialogue:dialogue?checkedDialogue(dialogue.dialogue):(facts||social)&&!event&&!health?current.dialogue:null,memory:remembered?.memory??(savedGoal!==null?{...current.memory,target:savedGoal}:current.memory),exercise,reportedAverage,reflection:rememberedReflection,version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...stored.messages,{role:'user',text},{role:'coach',text:result.text,...(result.sources?.length?{sources:result.sources}:{})}].slice(-LIMIT)};
+  return {chat:checked(next),generativeEligible:!health&&!facts&&!event&&!reported&&!(reflection&&/\d/.test(query))&&!/\b(?:wis|stop(?:pen)?|laat maar|nieuw onderwerp|ander onderwerp|opnieuw beginnen)\b/.test(t),game:result.game,...(result.games?.length?{games:result.games}:{}),...(result.labTab?{labTab:result.labTab}:{}),...(result.noteDraft?{noteDraft:result.noteDraft}:{}),...(result.planGoal?{planGoal:result.planGoal}:{})};
+}
+
+// Model output only replaces the visible prose. Trusted rule state/actions and local
+// previous-question classification remain independent of model output.
+export function withGeneratedAnswer(result,answer){
+ const next=checked(result.chat),last=next.messages.at(-1);
+ if(!result.generativeEligible||!last||last.role!=='coach'||typeof answer!=='string'||!answer.trim()||answer.length>1700)return result;
+ next.messages[next.messages.length-1]={...last,origin:'ai',localText:last.text,text:answer.trim()};
+ return {...result,chat:checked(next)};
 }

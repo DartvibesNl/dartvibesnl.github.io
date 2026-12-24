@@ -106,6 +106,20 @@ try{
  await ask('Nog steeds slecht');assert.ok(await page.locator('#dv143Answers').getByRole('button',{name:'Even stoppen',exact:true}).isVisible());
  for(const width of [320,390,844,1366]){await page.setViewportSize({width,height:740});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'coach dialogue overflow '+width);}
  await ask('Nieuw onderwerp');assert.ok(await page.locator('#dv143Answers').isHidden());
+ // Alpha 3: intercepted backend (synthetic response; never calls an external model).
+ let aiRequests=0,failAI=false,aiBody;
+ await page.route('**/api/dart-coach/status',route=>route.fulfill({json:{available:true}}));
+ await page.route('**/api/dart-coach',async route=>{
+  aiRequests++;aiBody=route.request().postDataJSON();
+  await route.fulfill(failAI?{status:503,json:{error:'test outage'}}:{json:{answer:'Ik snap het. Merk je vooral lage scores of gemiste dubbels?'}});
+ });
+ await page.locator('#dv143AIToggle').click();await page.locator('#dv143AIMode').filter({hasText:'Online AI-modus'}).waitFor();
+ await ask('Ik gooi echt slecht');await page.locator('#dv14Messages .dv14-coach').last().filter({hasText:'Ik snap het'}).waitFor();
+ assert.equal(aiRequests,1);assert.equal(aiBody.question,'Ik gooi echt slecht');assert.equal(aiBody.profile,undefined);
+ await ask('Hoe gooi ik 170 uit?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/T20 → T20 → Bull/);assert.equal(aiRequests,1);
+ failAI=true;await ask('Alles');await page.locator('#dv14ChatStatus').filter({hasText:'lokaal antwoord gebruikt'}).waitFor();assert.equal(aiRequests,2);
+ await page.locator('#dv143AIToggle').click();assert.match(await page.locator('#dv143AIMode').innerText(),/Lokale coach actief/);
+ await page.reload();await open();assert.match(await page.locator('#dv143AIMode').innerText(),/Lokale coach actief/);assert.equal(aiRequests,2);
  assert.deepEqual(errors,[]);
  console.log('PASS: full live game catalog, search, opening Dartgolf, comparison and training recommendation.');
  console.log('PASS: tournament preparation, next-day follow-up, debrief and confirmed plan persistence.');

@@ -17,3 +17,10 @@
 - Preserve the assessment when a factual query or other explicit read-only action interrupts the dialogue; resume explicitly using “Waar waren we?” or “Ga verder”.
 - Distinguish feedback about progress from feedback about the reason, then offer a different exercise, repeat the selected exercise, or stop. Existing optional review state is backwards compatible; no match data or training plan is automatically written.
 - New regression and browser coverage. Still a local rule-based coach, not an unrestricted language model.
+
+## Alpha 3 — optional language model connection (not live)
+- Separate server-only Responses API adapter, bounded chat history, trusted local game/score actions, input/output moderation, timeout, global preview quotas and fail-closed mode. No tools or score/plan writes are available to the model.
+- Online mode explicitly opt-in per session and profile; visible status, pending feedback, validated reply, cancellation and offline fallback. Deterministic calculations, factual routes, numeric reports, tournament state and explicit mutations remain local. AI-written prose is labelled; rule state is retained independently.
+- Public GitHub Pages remains offline: the production backend address is intentionally unset. The local preview binds exclusively to loopback; model access defaults to disabled. Do not expose this preview as a public proxy.
+- No real model credentials or actual user conversations were sent while developing/testing. Provider and browser integration tests use synthetic responses.
+- Production activation is a separate task: an adult-operated, authenticated server with per-user quotas, reviewed teen safety/privacy and consent requirements, appropriate retention controls and cost limits must be ready before enabling. The existing public site cannot safely run the model directly, and no secret may appear in the JavaScript or Git history. Turning off response storage alone does not establish zero data retention. Safety filters are defense in depth, not a guarantee.
