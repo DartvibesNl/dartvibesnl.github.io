@@ -20,3 +20,8 @@
 ## Alpha 6 — Verbinding met carrière en Performance Lab
 - Player DNA toont herkomst van geregistreerde carrière-uitkomsten over alle saves, met navigatie naar Career Mode en Personal Coach; de coach kan uitleggen welke gegevens wel/niet meetellen.
 - Geen nieuwe of dubbele carrièremotor, geen wijzigingen aan carrière-saves of ratings op basis van simulaties.
+
+## Alpha 7 — Uitgebreid coachgeheugen en gesprek
+- Vier gestructureerde, lokaal opgeslagen, zelfgemelde voorkeuren (doelgemiddelde, favoriete dubbel, dartgewicht en shaftlengte), zichtbaar en apart wisbaar. Oude chats krijgen lege velden; geen externe verwerking. Notebook en bestaande toernooireflectie blijven behouden.
+- Extra herkenning van gewone begroetingen, algemene verbeterdoelen, links/rechts afwijkende worpen, veel lage beurten en frustratie bij sport. Verduidelijkt in plaats van een technische oorzaak te verzinnen.
+- Coachplan, carrièredatabronnen en bestaande kennisbank in dezelfde conversatierouter; gezondheidsroute en bestaande spelregelfuncties blijven prioritair. Offline regelgebaseerd, geen LLM.

@@ -57,3 +57,23 @@ test('good and mixed results, specific scoring, finishing, pressure, and unknown
  }
  let r=coachTurn(emptyChat(),'Ik heb vandaag een toernooi',report,day);r=coachTurn(r.chat,'Ging goed',report,day+1);assert.match(last(r),/Wat werkte het beste/);r=coachTurn(r.chat,'Weet niet',report,day+1);assert.match(last(r),/eerste op een finish/);assert.equal(r.chat.tournament.phase,'debrief');
 });
+test('typed sports preferences persist across unrelated turns and are independently erasable',()=>{
+ const s=storage();let r=coachTurn(emptyChat(),'Mijn favoriete dubbel is D16',report,day);
+ r=coachTurn(r.chat,'Mijn doelgemiddelde is 60',report,day);
+ r=coachTurn(r.chat,'Ik gooi met 24 gram',report,day);
+ r=coachTurn(r.chat,'Ik gebruik intermediate shafts',report,day);
+ r=coachTurn(r.chat,'Wat is de afstand van bull tot oche?',report,day);
+ saveChat(s,'default',r.chat);assert.deepEqual(readChat(s,'default').memory,{favorite:16,target:60,weight:24,shaft:'intermediate'});
+ assert.equal(readChat(s,'other').memory.favorite,null);
+ r=coachTurn(readChat(s,'default'),'Wat weet je over mijn darten?',report,day);assert.match(last(r),/D16/);assert.match(last(r),/24 g/);
+ r=coachTurn(r.chat,'Mijn favoriete dubbel is D99',report,day);assert.equal(r.chat.memory.favorite,16);
+ r=coachTurn(r.chat,'Hoe kan ik beter worden?',report,day);assert.match(last(r),/60 gemiddeld/);
+ r=coachTurn(r.chat,'Wis coachgeheugen',report,day);assert.equal(r.chat.memory.favorite,null);assert.ok(r.chat.messages.length>2);
+});
+test('new informal coaching language, health prioritization and older conversations',()=>{
+ let r=coachTurn(emptyChat(),'Haai',report,day);assert.match(last(r),/Hallo!/);
+ r=coachTurn(r.chat,'Mijn darts gaan steeds links',report,day);assert.match(last(r),/naast je doelvak/);
+ r=coachTurn(r.chat,'Ik gooi steeds 26',report,day);assert.match(last(r),/lage beurten/i);
+ r=coachTurn(r.chat,'Ik heb pijn en wil een trainingsplan',report,day,{development:{profile:'default',snapshot:{}}});assert.match(last(r),/pauzeer/);assert.equal(r.planGoal,undefined);
+ const s=storage();s.setItem(chatKey('default'),JSON.stringify({version:1,topic:'general',stage:'none',messages:[]}));assert.equal(readChat(s,'default').memory.weight,null);
+});

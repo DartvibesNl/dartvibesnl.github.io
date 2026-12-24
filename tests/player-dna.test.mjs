@@ -77,3 +77,12 @@ test('style and card settings do not invent evidence or break old preferences',a
  assert.match(dnaStyle(partial).detail,/Voorlopig/);assert.equal(dnaStyle(partial).label,'Power Scorer');
  partial.skills.doubles.rating=80;assert.equal(dnaStyle(partial).label,'Meerdere sterke onderdelen');
 });
+test('plan proposals use shared plan and do not write data; career count stays separate',()=>{
+ const snapshot={...sample,careerResults:[{profileId:'default',origin:'career-digital',record:{a:'P'}},{profileId:'default',origin:'career-physical-entry',record:{b:'P'}},{profileId:'other',origin:'career-digital',record:{a:'P'}}]};
+ const options={development:{snapshot,profile:'default'}},before=JSON.stringify(snapshot);
+ let r=coachTurn(emptyChat(),'Maak een trainingsplan voor dubbels',null,today,options);
+ assert.equal(r.planGoal,'doubles');assert.deepEqual(r.games,['bob','121','solo']);assert.match(r.chat.messages.at(-1).text,/niet vanzelf vervangen/);
+ r=coachTurn(r.chat,'Heeft carrière simulatie invloed op mijn DNA rating?',null,today,options);
+ assert.match(r.chat.messages.at(-1).text,/1 digitale resultaten/);assert.match(r.chat.messages.at(-1).text,/5 vergelijkbare 501-legs/);
+ assert.equal(JSON.stringify(snapshot),before);
+});

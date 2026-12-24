@@ -1,3 +1,4 @@
+import {memorySummary} from '../analysis/coach-memory142.js';
 import {readNotebook} from '../analysis/coach-development.js';
 import {mountCoachDevelopment} from './coach-development-ui.js';
 import {searchCoachGames} from '../analysis/coach-games.js';
@@ -15,18 +16,19 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   const heading=el('div',null,'dv14-chat-head');
   const reset=button('Wis gesprek',()=>{
     const p=getProfile();if(!p||p!==active||!allowed())return;
-    if(!confirm('Dit coachgesprek en het onthouden toernooi wissen? Scores, opgeslagen trainingsplannen, Notebook en carrière blijven behouden.'))return;
+    if(!confirm('Dit coachgesprek, coachvoorkeuren en het onthouden toernooi wissen? Scores, opgeslagen trainingsplannen, Notebook en carrière blijven behouden.'))return;
     try{clearChat(localStorage,p);lastRaw=undefined;input.value='';refresh();}catch(e){status.textContent='Wissen mislukt: '+e.message;}
   });
   heading.append(title,reset);
-  const note=el('p','Lokale coach · begrijpt ondersteunde vervolgvragen en gebruikt opgeslagen dartstatistieken. Werkt offline met vaste kennis en gespreksregels, geen generatieve AI. De laatste 12 vraag-antwoordparen en één toernooi blijven in dit profiel op dit apparaat en kunnen in een gegevensback-up zitten. Terugblik verschijnt bij het openen van de coach; er wordt geen melding verstuurd.','dv14-note');
+  const note=el('p','Lokale coach · begrijpt ondersteunde vervolgvragen en gebruikt opgeslagen dartstatistieken. Werkt offline met vaste kennis en gespreksregels, geen generatieve AI. De laatste 12 vraag-antwoordparen en één toernooi plus expliciet gemelde dartvoorkeuren blijven in dit profiel op dit apparaat en kunnen in een gegevensback-up zitten. Terugblik verschijnt bij het openen van de coach; er wordt geen melding verstuurd.','dv14-note');
   const log=el('div',null,'dv14-log');log.id='dv14Messages';log.setAttribute('role','log');log.setAttribute('aria-label','Coachgesprek');log.setAttribute('aria-live','polite');
   const quick=el('div',null,'dv14-quick');
   const action=el('div',null,'dv14-action');
   const form=el('form',null,'dv14-compose');const input=el('textarea');input.id='dv14Input';input.rows=2;input.maxLength=500;input.placeholder='Typ je dartsvraag…';input.setAttribute('aria-label','Typ je dartsvraag');
   const send=el('button','Verstuur');send.type='submit';send.id='dv14Send';form.append(input,send);
   const status=el('p',null,'dv14-note');status.id='dv14ChatStatus';status.setAttribute('role','status');
-  root.append(heading,note,log,quick,action,form,status);
+  const memory=el('details',null,'dv14-rulebook');memory.id='dv147Memory';const memoryList=el('p',null,'dv14-note');memory.append(el('summary','Mijn coachgeheugen'),memoryList,button('Wis coachvoorkeuren',()=>{input.value='Wis coachgeheugen';submit();}));
+  root.append(heading,note,memory,log,quick,action,form,status);
   const rulebook=el('details',null,'dv14-rulebook');rulebook.id='dv14Rulebook';
   const ruleSummary=el('summary','Spelregels & spelzoeker');const search=el('input');search.type='search';search.placeholder='Zoek een spel…';search.setAttribute('aria-label','Zoek spelregels');search.id='dv14GameSearch';
   const category=el('select');category.id='dv14GameCategory';category.setAttribute('aria-label','Spelcategorie');category.append(new Option('Alle categorieën',''));
@@ -50,6 +52,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
     log.replaceChildren(bubble('coach',welcome),...chat.messages.map(m=>bubble(m.role,m.text,m.sources)));
     if(prompt&&prompt!==last)log.append(bubble('coach',prompt));
     quick.hidden=chat.messages.length>0;log.scrollTop=log.scrollHeight;
+    memoryList.textContent=memorySummary(chat.memory).join(' · ')||'Nog geen dartvoorkeuren. Meld bijvoorbeeld je favoriete dubbel of doelgemiddelde.';
     renderEvent(chat);
   }
   function renderEvent(chat){

@@ -25,6 +25,7 @@ try{
  assert.match(await dna.innerText(),/6\/6 vaardigheden/);assert.match(await dna.locator('.dv142-ovr strong').textContent(),/^\d+$/);
  const raw=await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22'));
  await dna.locator('#dv142Period').selectOption('week');
+ await dna.locator('#dv144Theme').selectOption('blue');assert.equal(await dna.locator('.dv142-card').first().evaluate(e=>e.style.getPropertyValue('--dna-accent')),'#85c9ff');assert.match(await dna.locator('#dv146Career').innerText(),/Simulaties tellen niet mee/);
  assert.equal(await dna.locator('.dv143-barline').count(),6);await dna.locator('#dv143Metric').selectOption('scoring');assert.match(await dna.locator('.dv143-barline').last().innerText(),/5 legs/);assert.ok(await dna.locator('#dv143Insights button').first().isVisible());
  await dna.locator('#dv142Compare').check();assert.equal(await dna.locator('.dv142-card').count(),2);assert.equal(await dna.locator('.dv143-delta').count(),7);
  await dna.getByRole('button',{name:'‹ Vorige'}).click();assert.equal(await dna.locator('.dv142-ovr strong').first().textContent(),'—');
@@ -35,7 +36,7 @@ try{
  for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]]){
   await page.setViewportSize({width,height});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'DNA horizontal overflow '+width);
  }
- await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'week');assert.equal(await dna.locator('#dv142Compare').isChecked(),true);assert.equal(await dna.locator('#dv143Metric').inputValue(),'scoring');
+ await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'week');assert.equal(await dna.locator('#dv142Compare').isChecked(),true);assert.equal(await dna.locator('#dv143Metric').inputValue(),'scoring');assert.equal(await dna.locator('#dv144Theme').inputValue(),'blue');
  assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22')),raw);
  await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('other')));await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'month');assert.equal(await dna.locator('.dv142-ovr strong').textContent(),'—');
  assert.deepEqual(errors,[]);console.log('PASS: Player DNA evidence, period/history/filter, comparison, export, six viewports, persistence/isolation and no score writes.');
