@@ -189,3 +189,23 @@ html body #app #hub60.arcadePlay141:not([hidden])>.card60 button{min-height:44px
  dialog.mapDialog141[open]>svg.map83{grid-column:1;grid-row:2/8;height:min(75dvh,290px)!important}
  dialog.mapDialog141[open]>:not(svg){grid-column:2}
 }
+/* Arcade: the heading and back control have their own column on wide/short
+   screens, leaving the full height of the other column to the live card. */
+@media(min-width:900px),(orientation:landscape) and (min-width:600px){
+ html body #app #hub60.arcadePlay141:not([hidden]){
+  display:grid!important;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)!important;
+  grid-template-rows:auto auto auto minmax(0,1fr)!important;align-items:start!important;align-content:stretch!important;
+ }
+ html body #app #hub60.arcadePlay141:not([hidden])>:not(.card60){grid-column:1!important;min-width:0!important}
+ html body #app #hub60.arcadePlay141:not([hidden])>.card60{
+  grid-column:2!important;grid-row:1/5!important;align-self:stretch!important;min-height:0!important;min-width:0!important;
+  grid-auto-rows:minmax(min-content,auto)!important;align-content:stretch!important;
+ }
+}
+@media(orientation:landscape) and (max-height:500px){
+ html body #app #hub60.arcadePlay141:not([hidden]){padding:5px!important;gap:4px!important}
+ html body #app #hub60.arcadePlay141:not([hidden])>.card60{padding:5px!important;gap:3px!important}
+ html body #app #hub60.arcadePlay141:not([hidden])>.card60 h2{font-size:clamp(34px,10dvh,60px)!important;line-height:1!important}
+ html body #app #hub60.arcadePlay141:not([hidden])>.card60 :is(button,input,select){min-height:36px!important;padding:3px!important}
+ html body #app #hub60.arcadePlay141:not([hidden])>:is(h2,p,small){font-size:clamp(14px,3.8dvh,21px)!important;line-height:1.15!important}
+}

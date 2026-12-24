@@ -128,10 +128,11 @@ try{
    if(await active.count()&&await active.isVisible()){
     for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]]){
      await page.setViewportSize({width,height});
-     const m=await active.evaluate(el=>{const r=el.getBoundingClientRect();const controls=[...el.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(x=>x.getClientRects().length);return {w:r.width,h:r.height,scroll:el.scrollHeight,client:el.clientHeight,x:el.scrollWidth,cx:el.clientWidth,controls:controls.length};});
+     const m=await active.evaluate(el=>{const r=el.getBoundingClientRect();const controls=[...el.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(x=>x.getClientRects().length);return {w:r.width,h:r.height,scroll:el.scrollHeight,client:el.clientHeight,x:el.scrollWidth,cx:el.clientWidth,controls:controls.length,arcade:el.id==='hub60'};});
      assert.ok(m.w>=width-4&&m.h>=height-4,title+' fullscreen shell '+JSON.stringify(m));
      assert.ok(m.x<=m.cx+4,title+' horizontal overflow '+JSON.stringify(m));
      assert.ok(m.controls>0,title+' no playable controls');
+     if(m.arcade&&width>=600)assert.ok(m.scroll<=m.client+4,title+' arcade overflow '+width+'x'+height+' '+JSON.stringify(m));
      console.log('MODE LAYOUT',title,width+'x'+height,m.scroll<=m.client+4?'fits':'vertical fallback');
     }
    }
