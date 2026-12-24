@@ -1,3 +1,4 @@
+import {checkedReflection,reportedReflectionTurn} from './coach-reflection.js';
 import {checkedReportedAverage,reportedAverageTurn} from './coach-reported.js';
 import {contextualFact,conversationalAnswer,personalStatAnswer,exerciseFor} from './coach-conversation.js';
 import {developmentAnswer} from './coach-development.js';
@@ -15,11 +16,11 @@ export function chatKey(profile){
   if(typeof profile!=='string'||!/^[A-Za-z0-9_-]+$/.test(profile))throw Error('Ongeldig profiel.');
   return 'dartvibesnl-coachchat14-'+profile;
 }
-export function emptyChat(){return {version:VERSION,topic:'general',stage:'none',messages:[],tournament:null,exercise:null,reportedAverage:null};}
+export function emptyChat(){return {version:VERSION,topic:'general',stage:'none',messages:[],tournament:null,exercise:null,reportedAverage:null,reflection:null};}
 const valid=m=>m&&['user','coach'].includes(m.role)&&typeof m.text==='string'&&m.text.length>0&&m.text.length<1800&&(m.sources===undefined||(m.role==='coach'&&Array.isArray(m.sources)&&m.sources.length<=6&&m.sources.every(validSource)));
 function checked(v){
   if(!v||v.version!==VERSION||!topics.includes(v.topic)||!stages.includes(v.stage)||!Array.isArray(v.messages)||v.messages.length>LIMIT||v.messages.length%2||!v.messages.every((m,i)=>valid(m)&&m.role===(i%2?'coach':'user')))throw Error('Coachgesprek is beschadigd of van een onbekende versie.');
-  return {version:VERSION,topic:v.topic,stage:v.stage,messages:v.messages.map(({role,text,sources})=>({role,text,...(sources?.length?{sources:[...new Set(sources)]}:{})})),tournament:checkedTournament(v.tournament),exercise:exerciseFor(v.topic,v.exercise)?.game??null,reportedAverage:checkedReportedAverage(v.reportedAverage)};
+  return {version:VERSION,topic:v.topic,stage:v.stage,messages:v.messages.map(({role,text,sources})=>({role,text,...(sources?.length?{sources:[...new Set(sources)]}:{})})),tournament:checkedTournament(v.tournament),exercise:exerciseFor(v.topic,v.exercise)?.game??null,reportedAverage:checkedReportedAverage(v.reportedAverage),reflection:checkedReflection(v.reflection)};
 }
 export function readChat(storage,profile){const raw=storage.getItem(chatKey(profile));return raw===null?emptyChat():checked(JSON.parse(raw));}
 export function saveChat(storage,profile,chat){storage.setItem(chatKey(profile),JSON.stringify(checked(chat)));}
@@ -71,12 +72,15 @@ export function coachTurn(chat,input,report,today=localDay(),options={}){
   const t=norm(text);
   const health=/\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t);
   const explicit=health?null:developmentAnswer(text,options.development)||personalStatAnswer(text,report)||contextualFact(current,text,options);
-  const reported=health||explicit?null:reportedAverageTurn(current,text,report);
-  const facts=explicit||(health||reported?null:coachGameAnswer(text,options.catalog)||knowledgeAnswer(text,options));
-  const event=health||facts?null:tournamentTurn(current.tournament,text,t,report,today);
-  const result=facts?{...facts,topic:current.topic,stage:current.stage}:event?{...event,topic:'general',stage:'followup'}:reported||(!health&&conversationalAnswer(current,text,report,options))||reply(current,t,report);
+  const reflection=health||explicit?null:reportedReflectionTurn(current,text);
+  const reported=health||explicit||reflection?null:reportedAverageTurn(current,text,report);
+  const facts=explicit||(health||reported||reflection?null:coachGameAnswer(text,options.catalog)||knowledgeAnswer(text,options));
+  const futureMatch=reflection?.reflection?.kind==='match'&&current.tournament?.phase==='scheduled'&&current.tournament.day>today;
+  const event=health||facts||futureMatch?null:tournamentTurn(current.tournament,text,t,report,today);
+  const result=facts?{...facts,topic:current.topic,stage:current.stage}:event?{...event,topic:'general',stage:'followup'}:reflection||reported||(!health&&conversationalAnswer(current,text,report,options))||reply(current,t,report);
   const exercise=facts?current.exercise:exerciseFor(result.topic,result.game)?.game??(result.topic===current.topic?current.exercise:null);
-  const reportedAverage=reported&&!event?checkedReportedAverage(reported.reportedAverage):facts||result.topic===current.topic?current.reportedAverage:null;
-  const next={exercise,reportedAverage,version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...current.messages,{role:'user',text},{role:'coach',text:result.text,...(result.sources?.length?{sources:result.sources}:{})}].slice(-LIMIT)};
+  const reportedAverage=reflection&&!event?null:reported&&!event?checkedReportedAverage(reported.reportedAverage):facts||result.topic===current.topic?current.reportedAverage:null;
+  const rememberedReflection=reflection&&!event?checkedReflection(reflection.reflection):reported||event?null:facts||result.topic===current.topic?current.reflection:null;
+  const next={exercise,reportedAverage,reflection:rememberedReflection,version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...current.messages,{role:'user',text},{role:'coach',text:result.text,...(result.sources?.length?{sources:result.sources}:{})}].slice(-LIMIT)};
   return {chat:checked(next),game:result.game,...(result.games?.length?{games:result.games}:{}),...(result.labTab?{labTab:result.labTab}:{}),...(result.noteDraft?{noteDraft:result.noteDraft}:{})};
 }

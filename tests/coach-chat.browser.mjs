@@ -61,6 +61,11 @@ try{
  await page.reload();await open();await ask('8');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/8 legs/);
  await ask('Ik wil naar 60');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/5 punten verschil/);
  await ask('Dubbels');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Bob’s 27/);
+ await ask('Ik heb 3-2 verloren');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/3–2/);
+ await ask('Dubbels');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Bob’s 27/);
+ await ask('Ik miste 15 dubbels');await page.reload();await open();await ask('3 geraakt');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/16,7%/);
+ await ask('Ik heb 124 uitgegooid');await ask('3 pijlen');await ask('T20 T16 D8');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/route klopt/);
+ await ask('Ik gooide vandaag 2 180’s');await ask('5 legs');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/2 keer 180 over 5 legs/);
  await ask('Onthoud dat ik vaker D16 wil raken');await page.locator('.dv14-action').first().getByRole('button',{name:'Open Coach Lab →',exact:true}).click();
  const lab=page.locator('#dv14Development'),note=lab.getByRole('textbox',{name:'Dartnotitie',exact:true});
  await note.waitFor();assert.match(await note.inputValue(),/D16/);await lab.getByRole('button',{name:'Bewaar notitie',exact:true}).click();

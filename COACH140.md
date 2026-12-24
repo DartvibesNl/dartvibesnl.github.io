@@ -65,3 +65,9 @@
 - Stores optional validated report context with the existing profile-scoped chat; it never creates or modifies actual score records. Old chats remain readable. Distinguishes recorded stats from what a player tells the coach.
 - Can ask the player's focus and recommend actual existing exercises. Generic statistical definitions, checkout calculations, health guard and tournament handling retain priority.
 - Four new unit tests plus browser integration for the exact reported problem and reload. 95 local tests pass. No generative model or unrestricted conversation.
+
+## 14.1 Alpha 2 — Everyday coaching reports
+- Recognizes natural match outcomes, self-reported doubles (misses, hit/attempt counts and percentages), finishes, scored 180s and good/bad sessions. Asks focused questions and offers existing drills.
+- Stores validated, optional reflection context in the existing player-scoped chat. No live match records or existing career saves are changed. Old chats remain readable.
+- Checks explicit one-to-three-dart double-out routes; distinguishes personal reports from recorded data. Future scheduled tournaments do not get replaced by unrelated match outcomes.
+- Adds five regression tests and browser interactions including reload. Offline pattern-based system, not an unrestricted language model.
