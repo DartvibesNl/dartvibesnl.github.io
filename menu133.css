@@ -52,3 +52,42 @@ html body #app .matchMenu133 button.row122{background:var(--panel)!important;bor
 .camera133 .cameraPane133 select{max-width:100%;min-width:0}
 .camera133 .cameraPane133 output{color:var(--lime63,#e5c478);font-weight:650}
 @media(max-width:600px){.camera133 .cameraWorkspace133{grid-template-columns:1fr}.camera133 .cameraPane133{padding:9px}.camera133 .cameraViewport{max-height:38dvh}}
+
+/* 14.0 — compact home dashboard and category-filtered training library. */
+html body #app #homePanel:not([hidden]),html body #app #modes.cleanMenu122{max-width:1060px!important}
+#app .clean122{gap:12px}
+#app .profile122{padding:14px 16px!important;background:var(--panel);border:1px solid var(--line)!important;border-radius:16px}
+#app .profile122 .avg122 strong{color:var(--lime63)}
+#app .dv14-dashboard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;margin:0 0 14px}
+#app .dv14-hero{margin:0;min-height:180px;padding:24px;align-content:center;background:linear-gradient(125deg,#d4ad5b28,transparent 72%),var(--panel);border:1px solid #d4ad5b70}
+#app .dv14-hero h2{margin:0 0 8px;line-height:1.04;font-size:clamp(28px,4vw,46px)}
+#app .dv14-hero p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.4}
+#app .dv14-hero button{width:auto;padding-inline:20px!important}
+#app .dv14-home-records{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel);display:grid;align-content:center;min-width:0}
+#app .dv14-home-records h2{font-size:15px;margin:0 0 10px}
+#app .dv14-home-records .homeMetrics133{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:8px}
+#app .dv14-home-records .homeMetrics133>div{background:var(--input,var(--panel));padding:10px;gap:4px}
+#app .dv14-home-menu>.menuGrid133{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html body #app .dv14-home-menu button.menuTile133,html body #app .dv14-play-menu button.menuTile133{min-height:116px;justify-content:center;align-items:flex-start!important;position:relative;overflow:hidden;padding:15px!important;border-radius:14px!important}
+#app .dv14-home-menu .menuTile133 .icon122,#app .dv14-play-menu .menuTile133 .icon122{height:30px;width:36px;font-size:23px}
+#app .dv14-home-menu .menuTile133 strong,#app .dv14-play-menu .menuTile133 strong{font-size:16px;text-align:left}
+#app .dv14-training{gap:10px!important}
+#app .dv14-training-head{display:grid;gap:9px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#app .dv14-training-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+html body #app .dv14-training-tabs button{min-width:0;min-height:42px;padding:7px 3px!important;font-size:13px;border-radius:8px!important;white-space:normal}
+html body #app .dv14-training-tabs button[aria-selected=true]{background:var(--lime63)!important;color:#16140f!important;border-color:transparent!important}
+#app .dv14-training-head input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--input,var(--panel));color:var(--text)}
+#app .dv14-training-count{font-size:12px;color:var(--muted);margin:0}
+#app .dv14-training-heading{margin:2px 0;font-size:15px;font-weight:650}
+#app .dv14-training-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:transparent;border:0;overflow:visible}
+html body #app .dv14-training-grid button.row122{min-height:76px;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important;padding:11px!important;grid-template-columns:34px minmax(0,1fr) 12px;grid-template-rows:auto auto;gap:3px 8px}
+#app .dv14-training-grid .row122 .icon122{grid-row:1/span 2;color:var(--lime63);font-size:20px}
+#app .dv14-training-grid .row122 strong{grid-column:2;grid-row:1;font-size:14px}
+#app .dv14-training-grid .row122 .arrow122{grid-column:3;grid-row:1/span 2;font-size:18px}
+#app .dv14-training-grid .dv14-training-tag{grid-column:2;grid-row:2;color:var(--muted);font-weight:500;line-height:1.2;font-size:11px}
+html body #app .dv14-training [hidden]{display:none!important}
+#app .dv14-training .more122{margin-top:0}
+#app .dv14-training .more122 summary{font-size:15px;font-weight:650;color:var(--text)}
+#app .dv14-training .dv13-shortcut{min-height:48px;border-radius:12px!important}
+@media(max-width:700px){#app .dv14-dashboard{grid-template-columns:1fr;gap:10px}#app .dv14-hero{min-height:130px;padding:16px}#app .dv14-home-records{padding:12px}#app .dv14-home-records h2{margin-bottom:7px}#app .dv14-home-menu>.menuGrid133,#app .dv14-training-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){#app .dv14-training-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#app .dv14-training-head{padding:9px}#app .dv14-training-grid{grid-template-columns:1fr}#app .dv14-home-menu button.menuTile133 strong{font-size:14px}}

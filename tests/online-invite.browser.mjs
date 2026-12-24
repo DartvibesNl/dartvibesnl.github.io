@@ -36,7 +36,7 @@ try{
  });
  const errors=[],url='http://127.0.0.1:'+server.address().port+'/index.html';
  const page=async()=>{const p=await ctx.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.locator('#dv13Performance').waitFor({state:'attached'});return p;};
- const open=async p=>{await p.locator('#trainNav').click();await p.getByRole('button',{name:'Online spelen',exact:true}).click();return p.locator('dialog.live87[open]');};
+ const open=async p=>{await p.locator('#trainNav').click();await p.locator('#homePanel button.menuTile133').filter({hasText:'Online spelen'}).click();return p.locator('dialog.live87[open]');};
  const host=await page(),guest=await page();let h=await open(host),g=await open(guest);
  await g.getByText('Ik heb een uitnodiging',{exact:true}).click();await g.getByRole('textbox',{name:'Uitnodigingslink'}).fill('https://invalid.example/#duel=bad');await g.getByRole('button',{name:'Deelnemen met uitnodiging'}).click();assert.match(await g.innerText(),/Geen geldige DartVibesNL/);
  await h.getByRole('textbox',{name:'Bijnaam'}).fill('Host');await h.getByRole('combobox',{name:'Startscore'}).selectOption('301');await h.getByRole('combobox',{name:'Gewonnen legs per set'}).selectOption('1');await h.getByRole('button',{name:'Uitnodiging maken'}).click();

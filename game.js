@@ -5808,7 +5808,7 @@ renderLibrary=function(){
  $('libraryHeading52').textContent=play?tr23('Lokaal spelen','Play local'):tr23('Trainingsgames','Training games');
  root.append(button30(tr23('‹ Spelen','‹ Play'),()=>navigate('playLanding122'),'back122'));
  const family=id=>gameFamilies63.find(f=>f[0]===id);
- const game=(id,icon,title)=>row122(title||variantName63(id),icon,()=>openLibrary(id));
+ const game=(id,icon,title)=>{const b=row122(title||variantName63(id),icon,()=>openLibrary(id));b.dataset.game=id;return b;};
  if(play){
   root.append(list122([game('x01','501','X01'),game('cricket22','×','Cricket / Tactics'),game('clock22','20','Around the Clock'),
    row122(tr23('Groepsspellen','Group games'),'♟',()=>{const f=family('party8');familyOpen63([...f.slice(0,5),[...f[5],...family('party63')[5]]]);}),
@@ -5965,15 +5965,23 @@ function updateMenuMetrics133(){
 }
 const menuProfile133=cleanProfile122;cleanProfile122=function(){menuProfile133();updateMenuMetrics133();};
 landing122=function(){
- cleanProfile122();main122.replaceChildren(el63('h1',menuPage133==='home'?menuT133('Home','Home'):menuT133('Spelen','Play')));
+ cleanProfile122();main122.classList.toggle('dv14-home-menu',menuPage133==='home');main122.classList.toggle('dv14-play-menu',menuPage133!=='home');
+ main122.replaceChildren(el63('h1',menuPage133==='home'?menuT133('Home','Home'):menuT133('Spelen','Play')));
  if(menuPage133==='home'){
-  const hero=el63('section',undefined,'menuHero133');
-  const copy=el63('div');copy.append(el63('small',menuT133('Snel spelen','Quick play')),el63('h2',menuT133('Een potje 501?','Ready for 501?')),button30(menuT133('Start wedstrijd →','Start match →'),()=>openLibrary('501'),'primary'));
-  hero.append(copy);main122.append(hero,homeMetrics133,el63('h2',menuT133('Direct naar','Go to'),'menuHeading133'));
-  menuGrid133(main122,[menuTile133(menuT133('Training','Practice'),menuT133('Scoring, dubbels en finishing','Scoring, doubles and finishing'),'train',()=>navigate('practice52')),menuTile133('Performance Lab',menuT133('Analyseer je spel','Analyse your game'),'stats',()=>navigate('stats')),menuTile133('Camera AutoScore',menuT133('Cameratest en kalibratie','Camera test and calibration'),'◎',menuCamera133),menuTile133(menuT133('Carrière','Career'),menuT133('Toernooien en ranking','Tournaments and ranking'),'cup',()=>{if(!tools51.locked())career50.open();})]);
-  main122.append(row122('Personal Coach','train',coach90));return;
+  const hero=el63('section',undefined,'menuHero133 dv14-hero');
+  const copy=el63('div');copy.append(el63('h2',menuT133('Snel potje 501','Quick 501')),el63('p',menuT133('Start een wedstrijd met je eigen instellingen.','Start a match with your own settings.')),button30(menuT133('Start wedstrijd →','Start match →'),()=>openLibrary('501'),'primary'));
+  hero.append(copy);const metrics=el63('section',undefined,'dv14-home-records');metrics.append(el63('h2',menuT133('Mijn records','My records')),homeMetrics133);
+  const dashboard=el63('div',undefined,'dv14-dashboard');dashboard.append(hero,metrics);main122.append(dashboard);
+  menuGrid133(main122,[
+   menuTile133(menuT133('Training','Practice'),menuT133('Kies een training per categorie','Choose a practice category'),'train',()=>navigate('practice52')),
+   menuTile133(menuT133('Online spelen','Play online'),menuT133('Privékamer · link of code','Private room · link or code'),'↗',()=>online87()),
+   menuTile133('Personal Coach',menuT133('Gesprek en persoonlijk trainingsplan','Conversation and training plan'),'train',coach90),
+   menuTile133('Performance Lab',menuT133('Scoring, dubbels en voortgang','Scoring, doubles and progress'),'stats',()=>navigate('stats')),
+   menuTile133(menuT133('Carrière','Career'),menuT133('Toernooien en ranking','Tournaments and ranking'),'cup',()=>{if(!tools51.locked())career50.open();}),
+   menuTile133('Camera AutoScore',menuT133('Cameratest en kalibratie','Camera test and calibration'),'◎',menuCamera133)
+  ]);return;
  }
- menuGrid133(main122,[menuTile133(menuT133('Lokaal spelen','Play local'),menuT133('X01, Cricket en Tactics','X01, Cricket and Tactics'),'play',()=>navigate('play52'),true),menuTile133(menuT133('Trainingsgames','Training games'),menuT133('Alle trainingen','All practice games'),'train',()=>navigate('practice52')),menuTile133('Camera AutoScore',menuT133('Test je camera apart','Test your camera separately'),'◎',menuCamera133),menuTile133(menuT133('Online spelen','Play online'),menuT133('Privékamer · link of code','Private room · link or code'),'↗',()=>online87())]);
+ menuGrid133(main122,[menuTile133(menuT133('Lokaal spelen','Play local'),menuT133('X01, Cricket en Tactics','X01, Cricket and Tactics'),'play',()=>navigate('play52'),true),menuTile133(menuT133('Online spelen','Play online'),menuT133('Privékamer · link of code','Private room · link or code'),'↗',()=>online87()),menuTile133(menuT133('Trainingsgames','Training games'),menuT133('Scoring, dubbels en finishing','Scoring, doubles and finishing'),'train',()=>navigate('practice52')),menuTile133('Camera AutoScore',menuT133('Test je camera apart','Test your camera separately'),'◎',menuCamera133)]);
  section122(main122,menuT133('Competitie','Competition'),[row122(menuT133('Carrière','Career'),'cup',()=>career50.open()),row122(menuT133('Toernooien','Tournaments'),'cup',()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63'))),row122(menuT133('WK spelen','World championship'),'cup',world87)]);
  const more=el63('details',undefined,'more122');
  more.append(el63('summary',menuT133('Meer opties','More options')),list122([
@@ -5991,12 +5999,44 @@ landing122();
 const libraryMenu133=renderLibrary;
 renderLibrary=function(){
  libraryMenu133();
+ $('gameLibrary').classList.remove('dv14-training');
  if(!$('modes').classList.contains('cleanMenu122'))return;
  const root=$('gameLibrary'),practice=librarySection52==='practice';
  if(practice){
-  const grid=el63('div',undefined,'menuGrid133 menuFocus133');
-  grid.append(menuTile133(menuT133('Scoring','Scoring'),menuT133('Scoretraining · 10 beurten','Scoring practice · 10 visits'),'stats',()=>openLibrary('score')),menuTile133(menuT133('Dubbels','Doubles'),'Bob’s 27 · Around the Clock','◎',()=>openLibrary('bob')),menuTile133(menuT133('Finishing','Finishing'),'121 · Big Fish 170','play',()=>openLibrary('121')));
-  const anchor=root.querySelector('.list122');root.insertBefore(grid,anchor);
+  const quick=root.querySelector(':scope > .list122'),more=root.querySelector(':scope > .more122'),remaining=more?.querySelector('.list122');
+  if(!quick||!more||!remaining)return;
+  root.classList.add('dv14-training');
+  const cats=[['all',menuT133('Alles','All')],['score',menuT133('Scoring','Scoring')],['double',menuT133('Dubbels','Doubles')],['checkout',menuT133('Finishing','Finishing')],['learn',menuT133('Academy','Academy')]];
+  const category=id=>id==='road122'?'score':gameFamilies63.find(f=>f[1]!=='play'&&f[5].includes(id))?.[1]||'learn';
+  const all=[...quick.querySelectorAll('[data-game]'),...remaining.querySelectorAll('[data-game]')];
+  const info=el63('div',undefined,'dv14-training-head'),bar=el63('div',undefined,'dv14-training-tabs');
+  bar.setAttribute('role','tablist');bar.setAttribute('aria-label',menuT133('Trainingscategorie','Practice category'));
+  const search=el63('input');search.type='search';search.placeholder=menuT133('Zoek training…','Search practice…');search.setAttribute('aria-label',menuT133('Zoek training','Search practice'));
+  const heading=el63('h3',menuT133('Snel starten','Quick start'),'dv14-training-heading');
+  const no=el63('p',menuT133('Geen trainingen gevonden.','No practice games found.'),'dv14-training-empty');no.hidden=true;
+  const count=el63('p',undefined,'dv14-training-count');count.setAttribute('role','status');
+  info.append(bar,search,count);
+  const tabs=cats.map(([key,title])=>{
+   const b=button30(title,()=>{menuCategory63=key;apply();});
+   b.setAttribute('role','tab');b.dataset.category=key;bar.append(b);return b;
+  });
+  const clean=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  function apply(){
+   const key=cats.some(x=>x[0]===menuCategory63)?menuCategory63:'all',q=clean(search.value);
+   for(const b of tabs)b.setAttribute('aria-selected',String(b.dataset.category===key));
+   for(const row of all){const id=row.dataset.game,title=row.querySelector('strong')?.textContent||'';row.hidden=(key!=='all'&&category(id)!==key)||(q&&!clean(title+' '+id).includes(q));}
+   const shown=all.filter(b=>!b.hidden).length,quickVisible=[...quick.children].some(b=>!b.hidden),remainingVisible=[...remaining.children].some(b=>!b.hidden);
+   quick.hidden=!quickVisible;heading.hidden=!quickVisible;more.hidden=!remainingVisible;
+   if(key!=='all'||q)more.open=remainingVisible;else more.open=false;
+   heading.textContent=key==='all'&&!q?menuT133('Snel starten','Quick start'):menuT133('Direct openen','Open directly');
+   no.hidden=shown!==0;count.textContent=shown+' '+menuT133('trainingen','practice games');
+  }
+  bar.addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].focus();tabs[n].click();});
+  search.addEventListener('input',apply);
+  quick.classList.add('dv14-training-grid');remaining.classList.add('dv14-training-grid');
+  for(const row of all){const id=row.dataset.game;const meta=el63('small',cats.find(x=>x[0]===category(id))?.[1]||'Academy','dv14-training-tag');meta.setAttribute('aria-hidden','true');row.append(meta);}
+  root.insertBefore(info,quick);root.insertBefore(heading,quick);root.insertBefore(no,more);apply();
+
  }else{
   const list=root.querySelector('.list122');if(list){
    list.classList.add('matchMenu133');

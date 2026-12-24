@@ -27,6 +27,24 @@ try{
  await page.goto(url);await page.locator('#dv13Performance').waitFor({state:'attached'});
  const click=selector=>page.locator(selector).click();
  await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
+ await click('#practiceNav52');
+ const training=page.locator('#gameLibrary.dv14-training');
+ await training.getByRole('tab',{name:'Dubbels',exact:true}).click();
+ assert.equal(await training.locator('[data-game="bob"]:visible').count(),1);
+ assert.equal(await training.locator('[data-game="121"]:visible').count(),0);
+ await training.getByRole('tab',{name:'Scoring',exact:true}).click();
+ assert.equal(await training.locator('[data-game="road122"]:visible').count(),1);
+ await training.getByRole('searchbox',{name:'Zoek training'}).fill('99');
+ assert.equal(await training.locator('[data-game="99"]:visible').count(),1);
+ assert.equal(await training.locator('[data-game="score"]:visible').count(),0);
+ await training.getByRole('searchbox',{name:'Zoek training'}).fill('geen bestaand spel');
+ assert.match(await training.innerText(),/Geen trainingen gevonden/);
+ await training.getByRole('searchbox',{name:'Zoek training'}).fill('');
+ await training.getByRole('tab',{name:'Alles',exact:true}).click();
+ for(const width of [320,390,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'training overflow '+width);}
+ await click('#homeNav');
+ await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
+
  for(const width of [320,390,768,1366,1920]){
   await page.setViewportSize({width,height:800});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'menu overflow '+width);
