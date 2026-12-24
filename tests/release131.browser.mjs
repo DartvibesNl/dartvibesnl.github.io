@@ -122,6 +122,19 @@ try{
    }else if(await visible('#calcRun')){
     await page.locator('#calcRun').click();assert.ok((await page.locator('#calcResult').textContent()).trim());action='calculation';
    }
+   // Resize each playable route after exercising its input. Measure real control
+   // extent on both desktop and smaller screens; log safe vertical fallback.
+   const active=page.locator('dialog[open]:is(.mini86,.road122,.practiceDialog141),.focusScreen121:not(.focusOptions121):visible,#hub60.arcadePlay141:visible').last();
+   if(await active.count()&&await active.isVisible()){
+    for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]]){
+     await page.setViewportSize({width,height});
+     const m=await active.evaluate(el=>{const r=el.getBoundingClientRect();const controls=[...el.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(x=>x.getClientRects().length);return {w:r.width,h:r.height,scroll:el.scrollHeight,client:el.clientHeight,x:el.scrollWidth,cx:el.clientWidth,controls:controls.length};});
+     assert.ok(m.w>=width-4&&m.h>=height-4,title+' fullscreen shell '+JSON.stringify(m));
+     assert.ok(m.x<=m.cx+4,title+' horizontal overflow '+JSON.stringify(m));
+     assert.ok(m.controls>0,title+' no playable controls');
+     console.log('MODE LAYOUT',title,width+'x'+height,m.scroll<=m.client+4?'fits':'vertical fallback');
+    }
+   }
    assert.deepEqual(errors,[]);
    results.push({title,action});console.log('MODE PASS',title,action);
   }catch(e){failures.push({title,error:e.message});console.log('MODE FAIL',title,e.message);}

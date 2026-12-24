@@ -11,7 +11,7 @@ export function miniSession(id,ctx,panel,area,read,restore,draw,start){
  });
  let stack=[],run='',ended=false;
  const save=()=>{undo.disabled=!stack.length;put('',ended?null:{run,state:read(),stack:stack.slice(-16)});};
- const begin=()=>{stack=[];run=Date.now().toString(36);ended=false;area.removeEventListener('click',capture,true);area.addEventListener('click',capture,true);save();};
+ const begin=()=>{panel.dataset.playing141='true';stack=[];run=Date.now().toString(36);ended=false;area.removeEventListener('click',capture,true);area.addEventListener('click',capture,true);save();};
  function capture(e){
    if(ended||!e.target.closest('button'))return;
    const before=JSON.stringify(read());
@@ -39,7 +39,7 @@ export function miniSession(id,ctx,panel,area,read,restore,draw,start){
  }
  historyView();bar.append(undo,hist,notice);panel.insertBefore(bar,area.nextSibling);
  if(saved?.state){
-   const resume=B('Verder spelen',()=>{run=saved.run;stack=saved.stack;restore(saved.state);area.addEventListener('click',capture,true);draw();save();resume.remove();},'primary');
+   const resume=B('Verder spelen',()=>{panel.dataset.playing141='true';run=saved.run;stack=saved.stack;restore(saved.state);area.addEventListener('click',capture,true);draw();save();resume.remove();},'primary');
    panel.insertBefore(resume,area);
    area.addEventListener('click',()=>resume.remove(),{once:true});
  }

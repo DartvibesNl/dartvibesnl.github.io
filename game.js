@@ -4223,7 +4223,7 @@ $('uKeys').addEventListener('click',e=>{if(settings30.vibration64&&e.target.clos
 const btn83=button30, text83=s=>el63('p',s);
 function close83(d){d.append(btn83('Sluiten',()=>d.close()));d.showModal();}
 function cold83(){
-  const d=dialog63('Koude start','Drie pijlen per ronde. Kies je opdracht en de pauze tussen de rondes.');
+  const d=dialog63('Koude start','Drie pijlen per ronde. Kies je opdracht en de pauze tussen de rondes.');d.classList.add('practiceDialog141');
   const task=el63('select'),pause=el63('select'),status=text83(''),actions=el63('div',undefined,'actions');
   for(const name of ['Gooi 60 of meer','Finish 64','Finish 40','Finish 32','Finish 100'])task.add(new Option(name));
   for(const n of [30,60,120,300])pause.add(new Option(n<60?'30 seconden':n/60+' minuten',n));
@@ -4255,7 +4255,7 @@ function cold83(){
   d.append(label30('Opdracht',task),label30('Pauze',pause),status,actions,stats);close83(d);
 }
 function map83(){
-  const d=dialog63('Dubbelkaart','Groen = vaker raak. Grijs = geen pogingen. Tik op een dubbel om te trainen.');
+  const d=dialog63('Dubbelkaart','Groen = vaker raak. Grijs = geen pogingen. Tik op een dubbel om te trainen.');d.classList.add('practiceDialog141','mapDialog141');
   const data=readLocal(storageKey()+'-doubles83',{}),board=makeBoard(),info=text83(''),actions=el63('div',undefined,'actions');
   const keys=boardOrder.map(n=>'D'+n).concat('Bull');
   const totals=Object.fromEntries(keys.map(k=>[k,{hits:0,n:0,...data[k]}]));
@@ -5235,7 +5235,7 @@ renderLab=function(){
  if(drill?.kind==='99')$('drillProgress').textContent=drill.score+' punten · '+(3*drill.turns)+' / '+(drill.short?45:99)+' pijlen';
 };
 function quiz95(){
- const d=dialog63('Checkout IQ'),q=el63('h3'),timer=el63('progress'),answers=el63('div',undefined,'fields95'),result=el63('p');
+ const d=dialog63('Checkout IQ'),q=el63('h3'),timer=el63('progress'),answers=el63('div',undefined,'fields95'),result=el63('p');d.classList.add('practiceDialog141');
  let round=0,score=0,interval;timer.max=5000;
  const next=button30('Volgende',ask,'primary');
  function ask(){

@@ -72,6 +72,15 @@ try{
      assert.ok(range.scrollWidth<=range.clientWidth+3,id+' horizontal overflow '+width+' '+JSON.stringify(range));
      await page.locator(control).first().scrollIntoViewIfNeeded();
      assert.ok(await page.locator(control).first().isVisible(),id+' control must remain reachable');
+     // The actual score/input surfaces have to occupy the screen, not just their shell.
+     if(['#extraActive','#drillActive','#uGame','#gamePanel'].includes(id)&&width>=900&&height>=650){
+       const geometry=await page.locator(id).evaluate(el=>{const entry=el.querySelector(':scope>.entrySurface25'),box=el.getBoundingClientRect(),eb=entry.getBoundingClientRect();return {height:eb.height, bottom:box.bottom-eb.bottom, available:box.height, top:eb.top-box.top};});
+       assert.ok(geometry.height>=height*.48,id+' entry too small '+JSON.stringify(geometry));
+       assert.ok(geometry.bottom<=height*.22,id+' unused space beneath input '+JSON.stringify(geometry));
+     }
+     if(id==='#extraActive'&&((width>=900&&height>=650)||(width>=390&&height>=800&&width<600))){
+       assert.ok(range.scrollHeight<=range.clientHeight+5,id+' extra game overflow '+JSON.stringify(range));
+     }
      const overflow=range.scrollHeight>range.clientHeight+3;
      console.log(id,width+'×'+height,overflow?'vertical fallback':'fits');
      if(overflow)console.log('LAYOUT',JSON.stringify(await page.locator(id).evaluate(el=>({scroll:el.scrollHeight,available:el.clientHeight,parts:[...el.children].filter(c=>c.getClientRects().length).map(c=>({name:c.id||c.className,h:Math.round(c.getBoundingClientRect().height),y:Math.round(c.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop),children:[...c.children].filter(x=>x.getClientRects().length).map(x=>[x.id||x.className?.baseVal||x.className||x.tagName,Math.round(x.getBoundingClientRect().height)])}))}))));
@@ -142,6 +151,11 @@ try{
  await click('#extraMiss');await click('#extraMiss');
  assert.match(await page.locator('#extraScore').textContent(),/80/);
  await checkLayout('#extraActive','#extraMiss');
+ await page.locator('#extraActive .full131').click();
+ await page.waitForTimeout(100);
+ assert.ok(await page.locator('#extraActive').evaluate(el=>el.getBoundingClientRect().height>=innerHeight-4));
+ if(await page.evaluate(()=>!!document.fullscreenElement))await page.locator('#extraActive .full131').click();
+
  await page.locator('#extraActive .back131').click();
  await click('#trainNav');await page.getByRole('button',{name:'Lokaal spelen'}).click();
  await page.getByRole('button',{name:/501 X01/}).click();
