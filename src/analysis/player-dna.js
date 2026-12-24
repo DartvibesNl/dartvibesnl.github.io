@@ -1,0 +1,68 @@
+// Player DNA is an internal, versioned sporting scale, not an official ranking.
+import {comparableLegs,calculateStatistics} from '../statistics/engine.js';
+import {dayOf,localDay} from './performance.js';
+const DAY=86400000,asDate=d=>new Date(d*DAY);
+const utc=(y,m,d)=>Date.UTC(y,m,d)/DAY;
+const clamp=n=>Math.max(0,Math.min(100,Math.round(n)));
+export const skills=[['scoring','Scoring'],['doubles','Dubbels'],['finishing','Finishing'],['consistency','Consistentie'],['pressure','Wedstrijddruk'],['setup','Setup play']];
+export const defaultDNA={period:'month',offset:0,filter:'all',from:'',to:'',compare:false};
+export function checkedDNA(v){
+ const d={...defaultDNA,...v};
+ return {period:['week','month','year','all','custom'].includes(d.period)?d.period:'month',offset:Number.isInteger(d.offset)&&d.offset>=0&&d.offset<=520?d.offset:0,filter:['all','match','training'].includes(d.filter)?d.filter:'all',from:dayOf(d.from)!==null?d.from:'',to:dayOf(d.to)!==null?d.to:'',compare:d.compare===true};
+}
+export function dnaRange(settings,today=localDay()){
+ const p=checkedDNA(settings),date=asDate(today),y=date.getUTCFullYear(),m=date.getUTCMonth();
+ if(p.period==='all')return {from:null,to:null};
+ if(p.period==='custom'){const from=dayOf(p.from),to=dayOf(p.to);if(from===null||to===null||from>to||to>today)throw Error('Kies een geldige periode tot en met vandaag.');return {from,to};}
+ if(p.period==='week'){const from=today-(date.getUTCDay()+6)%7-p.offset*7;return {from,to:Math.min(today,from+6)};}
+ if(p.period==='month'){const from=utc(y,m-p.offset,1);return {from,to:Math.min(today,utc(y,m-p.offset+1,1)-1)};}
+ const from=utc(y-p.offset,0,1);return {from,to:Math.min(today,utc(y-p.offset+1,0,1)-1)};
+}
+export function previousDNA(settings,today=localDay()){
+ const p=checkedDNA(settings);if(p.period==='all')return null;
+ if(p.period!=='custom')return {...p,offset:p.offset+1};
+ const {from,to}=dnaRange(p,today),span=to-from+1;
+ return {...p,from:asDate(from-span).toISOString().slice(0,10),to:asDate(from-1).toISOString().slice(0,10)};
+}
+const curve=(value,points)=>{if(value==null)return null;if(value<=points[0][0])return points[0][1];for(let i=1;i<points.length;i++){const [x,y]=points[i],[a,b]=points[i-1];if(value<=x)return clamp(b+(y-b)*(value-a)/(x-a));}return points.at(-1)[1];};
+const scoreCurve=[[0,0],[30,30],[40,45],[50,60],[60,70],[70,80],[80,87],[90,94],[100,100]];
+const doubleCurve=[[0,0],[10,30],[20,50],[30,65],[40,80],[50,90],[65,100]];
+const bogeys=new Set([159,162,163,165,166,168,169]);
+const canFinish=n=>n>=2&&n<=170&&!bogeys.has(n);
+const stat=(rating,count,min,detail)=>({rating:count>=min&&Number.isFinite(rating)?clamp(rating):null,count,min,detail});
+const rate=(a,b)=>b?100*a/b:0;
+export function playerDNA(snapshot,profile,settings={},today=localDay()){
+ const p=checkedDNA(settings),range=dnaRange(p,today),all=comparableLegs(snapshot,profile).legs;
+ const inRange=l=>{const d=dayOf(l.date);return range.from===null?(d===null||d<=today):d!==null&&d>=range.from&&d<=range.to;};
+ const relevant=all.filter(({leg})=>inRange(leg)),rows=relevant.filter(({leg})=>p.filter==='all'||leg.gameType===p.filter);
+ const ids=new Set(rows.map(({leg})=>leg.id));
+ const s=calculateStatistics({...snapshot,legs:rows.map(x=>x.leg)},profile);
+ let finishAttempts=0,finishes=0,finishSum=0,setupAttempts=0,setupHits=0,deciders=0,deciderWins=0,mean=0,m2=0,n=0;
+ for(const {leg,sequence} of rows){
+  const avg=3*leg.points/leg.darts;n++;const delta=avg-mean;mean+=delta/n;m2+=delta*(avg-mean);
+  if(leg.decider===true&&typeof leg.win==='boolean'){deciders++;deciderWins+=Number(leg.win);}
+  if(!sequence)continue;let rest=501;
+  for(const v of sequence){
+   const after=rest-v.score;
+   if(canFinish(rest)){finishAttempts++;if(after===0&&leg.win===true){finishes++;finishSum+=rest;}}
+   if(rest>170&&rest<=350&&v.dartCount===3){setupAttempts++;if(canFinish(after))setupHits++;}
+   rest=after;
+  }
+ }
+ const variation=n?Math.sqrt(m2/n):null;
+ const score=s.firstNineLegs>=5?.7*s.average+.3*s.firstNineAverage:s.average;
+ const value={
+ scoring:stat(curve(score,scoreCurve),s.legs,5,'501 AVG'+(s.firstNineLegs>=5?' (70%) + First 9 (30%)':' · First 9 nog onvoldoende')+' · '+(s.average?.toFixed(1)??'—')),
+ doubles:stat(curve(s.doubleRate,doubleCurve),s.doubleAttempts,20,s.doubleHits+'/'+s.doubleAttempts+' geregistreerde dubbelpogingen'),
+ finishing:stat(clamp(.7*curve(rate(finishes,finishAttempts),doubleCurve)+.3*(finishes?100*(finishSum/finishes)/170:0)),finishAttempts,10,finishes+'/'+finishAttempts+' beurten vanaf een haalbare finish; geen dubbelpogingen'),
+ consistency:stat(variation===null?null:clamp(100-variation*3),n,5,'Spreiding leggemiddelde: '+(variation?.toFixed(1)??'—')+' · geen snelheidsmeting'),
+ pressure:stat(rate(deciderWins,deciders),deciders,5,deciderWins+'/'+deciders+' beslissende legs gewonnen · tegenstanderniveau niet gecorrigeerd'),
+ setup:stat(rate(setupHits,setupAttempts),setupAttempts,10,setupHits+'/'+setupAttempts+' beurten vanaf 171–350 eindigen op een haalbare finish')
+ };
+ const ready=Object.entries(value).filter(([,v])=>v.rating!==null);
+ // Only a fixed six-dimension overall is comparable across periods.
+ const overall=ready.length===skills.length?clamp(ready.reduce((a,[,v])=>a+v.rating,0)/skills.length):null;
+ const order=ready.slice().sort((a,b)=>b[1].rating-a[1].rating);
+ const style=overall===null?'Nog onvoldoende gegevens':order[0][1].rating-order.at(-1)[1].rating<=12?'All-Rounder':({scoring:'Power Scorer',doubles:'Double Specialist',finishing:'Clinical Finisher',consistency:'Consistent Player',pressure:'Decider Specialist',setup:'Setup Specialist'})[order[0][0]];
+ return {version:1,profile,range,filter:p.filter,legs:ids.size,undated:all.filter(x=>dayOf(x.leg.date)===null).length,unclassified:relevant.filter(x=>!x.leg.gameType).length,overall,style,skills:value,known:ready.length};
+}

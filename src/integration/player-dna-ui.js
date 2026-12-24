@@ -1,0 +1,56 @@
+import {checkedDNA,defaultDNA,playerDNA,previousDNA,skills} from '../analysis/player-dna.js';
+import {localDay} from '../analysis/performance.js';
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+const btn=(text,action)=>{const b=el('button',text);b.type='button';b.onclick=action;return b;};
+const label=(t,e)=>{const l=el('label',t);l.append(e);return l;};
+const select=(items)=>{const s=el('select');for(const [v,t] of items)s.add(new Option(t,v));return s;};
+const fmtDate=d=>new Date(d*86400000).toLocaleDateString('nl-NL',{timeZone:'UTC'});
+const rangeText=r=>r.from===null?'Alle geregistreerde datums':fmtDate(r.from)+' – '+fmtDate(r.to);
+const key=id=>'dartvibesnl-dna142-'+id;
+export function mountPlayerDNA(){
+ const root=el('section',null,'dv142-dna');root.id='dv142DNA';root.hidden=true;
+ const period=select([['week','Week'],['month','Maand'],['year','Jaar'],['all','Altijd'],['custom','Eigen periode']]);period.id='dv142Period';
+ const filter=select([['all','Wedstrijden & training'],['match','Wedstrijden'],['training','Training (solo 501)']]);filter.id='dv142Filter';
+ const from=el('input'),to=el('input');from.type=to.type='date';from.id='dv142From';to.id='dv142To';
+ const compare=el('input');compare.type='checkbox';compare.id='dv142Compare';
+ const nav=el('div',null,'dv142-nav'),date=el('strong'),prev=btn('‹ Vorige',()=>change({offset:settings.offset+1})),next=btn('Volgende ›',()=>change({offset:Math.max(0,settings.offset-1)}));
+ const custom=el('div',null,'dv142-controls'),controls=el('div',null,'dv142-controls'),cards=el('div',null,'dv142-cards'),status=el('p',null,'muted');
+ status.setAttribute('role','status');nav.append(prev,date,next);custom.append(label('Van',from),label('Tot',to));
+ controls.append(label('Periode',period),label('Type 501',filter),label('Vergelijk vorige periode',compare));
+ const method=el('details');method.append(el('summary','Hoe worden ratings berekend?'),el('p','Interne DartVibesNL-schaal v1 (0–100), geen officiële ranglijst. Scoring volgt de AVG-schaal (50 AVG = 60; 60 AVG = 70), met voldoende First 9-data 70% leg-AVG en 30% First 9. Dubbels volgen een schaal van geregistreerde treffers; finishing combineert succes per finishbeurt en de gemiddelde succesvolle restscore. Consistentie meet alleen spreiding tussen leggemiddelden; druk alleen beslissende legs; setup alleen haalbare reststanden. Minimaal vijf legs, twintig dubbelpogingen, tien finishbeurten, vijf beslissende legs of tien setupbeurten afhankelijk van vaardigheid. Overall is het gemiddelde van alle zes ratings, alleen als alle zes bekend zijn. Geen bewijs voor mentale of technische oorzaken. Bot-tegenstanders zijn toegestaan wanneer jij zelf scoort; bot- en carrièresimulaties worden uitgesloten.'));
+ const exportBtn=btn('Download spelerskaart (PNG)',()=>download());
+ root.append(el('h3','Player DNA'),controls,custom,nav,cards,status,exportBtn,method);
+ let profile=null,snapshot=null,settings={...defaultDNA},last=null,name='Speler';
+ function change(patch){settings=checkedDNA({...settings,...patch});try{localStorage.setItem(key(profile),JSON.stringify(settings));}catch{}render();}
+ period.onchange=()=>change({period:period.value,offset:0});filter.onchange=()=>change({filter:filter.value});from.onchange=()=>change({from:from.value});to.onchange=()=>change({to:to.value});compare.onchange=()=>change({compare:compare.checked});
+ function card(r,title){
+  const d=el('article',null,'dv142-card'),top=el('header'),info=el('div'),ovr=el('div',null,'dv142-ovr');
+  info.append(el('small',title+' · PLAYER DNA'),el('h3',name),el('p',r.style),el('small',rangeText(r.range)+' · '+r.legs+' legs'));
+  ovr.append(el('strong',r.overall??'—'),el('small','OVR'));top.append(info,ovr);d.append(top);
+  for(const [id,title] of skills){const v=r.skills[id],line=el('div',null,'dv142-skill'),track=el('div',null,'dv142-track'),bar=el('div');bar.style.width=(v.rating??0)+'%';track.append(bar);const rating=el('strong',v.rating??'—');line.append(el('span',title),track,rating);d.append(line,el('small',v.detail+(v.rating===null?' · '+v.count+'/'+v.min+' vereist':''),'dv142-evidence'));}
+  d.append(el('small',r.known+'/6 vaardigheden meetbaar · 501 straight-in / double-out','dv142-evidence'));return d;
+ }
+ function render(){
+  period.value=settings.period;filter.value=settings.filter;from.value=settings.from;to.value=settings.to;compare.checked=settings.compare;
+  custom.hidden=settings.period!=='custom';prev.hidden=next.hidden=['custom','all'].includes(settings.period);prev.disabled=settings.offset>=519;next.disabled=settings.offset===0;
+  compare.disabled=settings.period==='all';cards.replaceChildren();last=null;exportBtn.disabled=true;
+  try{
+   if(!snapshot||!profile)throw Error('Geen gegevens beschikbaar.');
+   const now=localDay(),r=playerDNA(snapshot,profile,settings,now);last=r;date.textContent=rangeText(r.range);
+   cards.append(card(r,'Geselecteerd'));
+   const old=settings.compare?previousDNA(settings,now):null;if(old)cards.append(card(playerDNA(snapshot,profile,old,now),'Vorige periode'));
+   status.textContent=r.legs+' vergelijkbare 501-legs. '+r.undated+' legs zonder datum (alleen zichtbaar bij Altijd). '+(settings.filter!=='all'?r.unclassified+' legs zonder bekend wedstrijdtype uitgesloten. ':'')+(r.overall===null?'OVR verschijnt pas als alle zes vaardigheden meetbaar zijn.':'');
+   exportBtn.disabled=false;
+  }catch(e){date.textContent='';status.textContent=e.message;}
+ }
+ function download(){
+  if(!last)return;const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');if(!g)return;
+  g.fillStyle='#171816';g.fillRect(0,0,1080,1350);g.fillStyle='#d5bc72';g.font='bold 34px sans-serif';g.fillText('DARTVIBESNL · PLAYER DNA',72,100);
+  g.fillStyle='#fff';g.font='bold 58px sans-serif';g.fillText(name.slice(0,40),72,185,900);g.font='28px sans-serif';g.fillText(rangeText(last.range),72,235);g.fillText(last.style,72,280,920);
+  g.fillStyle='#d5bc72';g.font='bold 70px sans-serif';g.fillText('OVR '+(last.overall??'—'),72,385);
+  for(const [i,[id,t]] of skills.entries()){const y=475+i*120,v=last.skills[id];g.fillStyle='#fff';g.font='34px sans-serif';g.fillText(t,72,y);g.fillStyle='#333';g.fillRect(72,y+23,830,18);g.fillStyle='#d5bc72';g.fillRect(72,y+23,830*(v.rating??0)/100,18);g.font='bold 38px sans-serif';g.fillText(String(v.rating??'—'),922,y+39); }
+  g.font='24px sans-serif';g.fillStyle='#bbb';g.fillText(last.legs+' legs · '+last.known+'/6 vaardigheden · interne ratings v1',72,1250);
+  c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='DartVibesNL-Player-DNA.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
+ }
+ return {root,refresh(data,id){snapshot=data;if(profile!==id){profile=id;try{settings=checkedDNA(JSON.parse(localStorage.getItem(key(id))));}catch{settings={...defaultDNA};}}name=data?.profiles?.find(p=>p.id===id)?.name||'Speler';render();}};
+}

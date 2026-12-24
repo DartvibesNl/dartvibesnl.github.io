@@ -3,12 +3,13 @@ on:
   push:
     branches:
       - dev/14.0-coach-alpha-1
+      - dev/14.2-player-dna
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/dev/14.0-coach-alpha-1'
+    if: github.ref == 'refs/heads/dev/14.0-coach-alpha-1' || github.ref == 'refs/heads/dev/14.2-player-dna'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -32,3 +33,4 @@ jobs:
       - run: node tests/gameplay131.browser.mjs
       - run: node tests/release131.browser.mjs
       - run: node tests/coach-chat.browser.mjs
+      - run: node tests/player-dna.browser.mjs

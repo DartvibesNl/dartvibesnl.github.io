@@ -17,7 +17,7 @@ try{
  await page.evaluate(()=>{localStorage.setItem('dartvibesnl-language',JSON.stringify('nl'));localStorage.setItem('dv63-profiles',JSON.stringify([{id:'other',name:'Test'}]));});await page.reload();
  const open=async()=>{await page.locator('#statsNav').click();await page.locator('#dv13Performance').getByRole('button',{name:'Personal Coach',exact:true}).click();await page.locator('#dv14Input').waitFor();};
  const ask=async text=>{await page.locator('#dv14Input').fill(text);await page.locator('#dv14Send').click();};
- await open();await ask('Mijn pijlen gaan laag in het bord');assert.match(await page.locator('#dv14Messages').innerText(),/achterkant/);
+ await open();await ask('Hallo!');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Hallo!/);await ask('Mijn pijlen gaan laag in het bord');assert.match(await page.locator('#dv14Messages').innerText(),/achterkant/);
  await page.reload();await open();await ask('Onder de triple 20');assert.match(await page.locator('#dv14Messages').innerText(),/derde/);await ask('Vooral de derde pijl');assert.match(await page.locator('#dv14Messages').innerText(),/Verander nog geen materiaal/);
  for(const width of [320,360,768,1366]){await page.setViewportSize({width,height:740});assert.ok(await page.evaluate(()=>{const e=document.querySelector('#dv14Chat');return e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1;}),'overflow '+width);}
  await ask('Wat is de aftand naar de bull naar de oche?');const facts=page.locator('#dv14Messages .dv14-coach').last();assert.match(await facts.innerText(),/2,93 m/);assert.match(await facts.innerText(),/2,37 m/);assert.ok(await facts.locator('a[href^="https://"]').count());

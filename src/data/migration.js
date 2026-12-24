@@ -178,7 +178,9 @@ export function buildProjection(input) {
       date:value('date'),timestamp:value('timestamp'),finish:value('finish'),firstNine:value('firstNine'),
       doubleAttempts:badDoubles?null:attempts,
       doubleHits:badDoubles?null:hits,
-      origin:'legacy-local',input:best.input,matchId:value('matchId'),ruleIn:value('ruleIn'),ruleOut:value('ruleOut'),team:value('team')};
+      origin:'legacy-local',input:best.input,matchId:value('matchId'),ruleIn:value('ruleIn'),ruleOut:value('ruleOut'),team:value('team'),
+      gameType:detail&&Array.isArray(detail.row.players)&&detail.row.players.length===1?'training':detail&&Array.isArray(detail.row.players)&&detail.row.players.length>=2?'match':best.mode==='solo'?'training':null,
+      decider:detail?.row.pressure30===true&&detail.row.players?.length===2?true:null};
     out.legs.push(leg);
     if(leg.matchId){
       const mid=identity(leg.profileId,leg.matchId);

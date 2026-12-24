@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,dirname,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+const engineName=process.env.BROWSER_ENGINE||'chromium',engine=createRequire(import.meta.url)('playwright')[engineName];
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const server=createServer(async(req,res)=>{try{const p=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(root+sep))throw Error();res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[extname(p)]||'application/octet-stream'});res.end(await readFile(p));}catch{res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+try{
+ browser=await engine.launch({headless:true,...(engineName==='chromium'?{args:['--no-sandbox']}: {})});
+ const page=await browser.newPage({viewport:{width:1366,height:768},acceptDownloads:true});page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');await page.locator('#dv13Performance').waitFor({state:'attached'});
+ await page.evaluate(()=>{
+  localStorage.setItem('dartvibesnl-language',JSON.stringify('nl'));
+  localStorage.setItem('dv63-profiles',JSON.stringify([{id:'other',name:'Test'}]));
+  const date=new Date().toLocaleDateString('nl-NL');
+  const logs=Array.from({length:5},(_,i)=>({id:'dna-'+i,kind:'x01',start:501,date,score:501,darts:18,win:true,checkout:41,ruleIn:'straight',ruleOut:'double',players:[{name:'Test',start:501},{name:'Bot',start:501}],pressure30:true,doubleAttempts:4,doubleHits:1,visits:[140,60,60,100,100,41].map(score=>({score,n:3}))}));
+  localStorage.setItem('dartvibesnl-history-coach22',JSON.stringify({logs}));
+ });
+ await page.reload();
+ const open=async()=>{await page.locator('#statsNav').click();await page.locator('[data-category="dna"]').click();await page.locator('#dv142DNA').waitFor({state:'visible'});};
+ await open();const dna=page.locator('#dv142DNA');
+ assert.match(await dna.innerText(),/6\/6 vaardigheden/);assert.match(await dna.locator('.dv142-ovr strong').textContent(),/^\d+$/);
+ const raw=await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22'));
+ await dna.locator('#dv142Period').selectOption('week');
+ await dna.locator('#dv142Compare').check();assert.equal(await dna.locator('.dv142-card').count(),2);
+ await dna.getByRole('button',{name:'‹ Vorige'}).click();assert.equal(await dna.locator('.dv142-ovr strong').first().textContent(),'—');
+ await dna.getByRole('button',{name:'Volgende ›'}).click();assert.match(await dna.locator('.dv142-ovr strong').first().textContent(),/^\d+$/);
+ await dna.locator('#dv142Filter').selectOption('training');assert.equal(await dna.locator('.dv142-ovr strong').first().textContent(),'—');
+ await dna.locator('#dv142Filter').selectOption('all');
+ const download=page.waitForEvent('download');await dna.getByRole('button',{name:/Download spelerskaart/}).click();assert.equal((await download).suggestedFilename(),'DartVibesNL-Player-DNA.png');
+ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]]){
+  await page.setViewportSize({width,height});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'DNA horizontal overflow '+width);
+ }
+ await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'week');assert.equal(await dna.locator('#dv142Compare').isChecked(),true);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22')),raw);
+ await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('other')));await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'month');assert.equal(await dna.locator('.dv142-ovr strong').textContent(),'—');
+ assert.deepEqual(errors,[]);console.log('PASS: Player DNA evidence, period/history/filter, comparison, export, six viewports, persistence/isolation and no score writes.');
+}finally{await browser?.close();await new Promise(r=>server.close(r));}

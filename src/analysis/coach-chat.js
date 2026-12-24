@@ -1,3 +1,4 @@
+import {socialAnswer,stripGreeting,dnaAnswer} from './coach-social142.js';
 import {checkedReflection,reportedReflectionTurn} from './coach-reflection.js';
 import {checkedReportedAverage,reportedAverageTurn} from './coach-reported.js';
 import {contextualFact,conversationalAnswer,personalStatAnswer,exerciseFor} from './coach-conversation.js';
@@ -69,15 +70,15 @@ function reply(chat,t,report){
 }
 export function coachTurn(chat,input,report,today=localDay(),options={}){
   const current=checked(chat),text=String(input??'').trim();if(!text||text.length>MAX)throw Error('Typ een dartsvraag van 1–500 tekens.');
-  const t=norm(text);
+  const social=socialAnswer(current,text),query=social?text:stripGreeting(text),t=norm(query);
   const health=/\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t);
-  const explicit=health?null:developmentAnswer(text,options.development)||personalStatAnswer(text,report)||contextualFact(current,text,options);
-  const reflection=health||explicit?null:reportedReflectionTurn(current,text);
-  const reported=health||explicit||reflection?null:reportedAverageTurn(current,text,report);
-  const facts=explicit||(health||reported||reflection?null:coachGameAnswer(text,options.catalog)||knowledgeAnswer(text,options));
+  const explicit=health?null:dnaAnswer(query,options,today)||developmentAnswer(query,options.development)||personalStatAnswer(query,report)||contextualFact(current,query,options);
+  const reflection=health||explicit||social?null:reportedReflectionTurn(current,query);
+  const reported=health||explicit||reflection||social?null:reportedAverageTurn(current,query,report);
+  const facts=explicit||(health||reported||reflection||social?null:coachGameAnswer(query,options.catalog)||knowledgeAnswer(query,options));
   const futureMatch=reflection?.reflection?.kind==='match'&&current.tournament?.phase==='scheduled'&&current.tournament.day>today;
-  const event=health||facts||futureMatch?null:tournamentTurn(current.tournament,text,t,report,today);
-  const result=facts?{...facts,topic:current.topic,stage:current.stage}:event?{...event,topic:'general',stage:'followup'}:reflection||reported||(!health&&conversationalAnswer(current,text,report,options))||reply(current,t,report);
+  const event=health||facts||futureMatch?null:tournamentTurn(current.tournament,query,t,report,today);
+  const result=facts?{...facts,topic:current.topic,stage:current.stage}:event?{...event,topic:'general',stage:'followup'}:reflection||reported||social||(!health&&conversationalAnswer(current,query,report,options))||reply(current,t,report);
   const exercise=facts?current.exercise:exerciseFor(result.topic,result.game)?.game??(result.topic===current.topic?current.exercise:null);
   const reportedAverage=reflection&&!event?null:reported&&!event?checkedReportedAverage(reported.reportedAverage):facts||result.topic===current.topic?current.reportedAverage:null;
   const rememberedReflection=reflection&&!event?checkedReflection(reflection.reflection):reported||event?null:facts||result.topic===current.topic?current.reflection:null;
