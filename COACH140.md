@@ -59,3 +59,9 @@
 - Recognizes self-reported repeated misses in 1/5, asks whether 20 was the intended target and suggests an existing drill without diagnosing technique.
 - Adds an optional validated exercise ID to the existing profile-scoped chat save. Old saves load without migration; alternatives, follow-up explanations and time-budget prompts keep the current exercise. New topic clears unrelated drill context. Alternatives cycle through actual existing routes only.
 - Adds direct regression cases for the five issues discovered in the exploratory 32-question audit, including reload and incomplete statistics; 88 local tests pass. Browser tests extended, pending CI.
+
+## 14.1 Alpha 1 — Self-reported averages and conversational practice
+- Handles natural statements such as "Ik gooi 55 gemiddeld", Dutch decimals and short follow-up answers (match/training, number of legs, desired average). Explains reported change without inferring a trend or cause.
+- Stores optional validated report context with the existing profile-scoped chat; it never creates or modifies actual score records. Old chats remain readable. Distinguishes recorded stats from what a player tells the coach.
+- Can ask the player's focus and recommend actual existing exercises. Generic statistical definitions, checkout calculations, health guard and tournament handling retain priority.
+- Four new unit tests plus browser integration for the exact reported problem and reload. 95 local tests pass. No generative model or unrestricted conversation.
