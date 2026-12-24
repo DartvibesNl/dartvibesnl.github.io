@@ -67,3 +67,13 @@ test('training focus and coach questions use recorded ratings and existing games
  const change=coachTurn(emptyChat(),'Is mijn Player DNA beter dan vorige week?',null,today,opts);
  assert.match(change.chat.messages.at(-1).text,/Nog geen vergelijkbare ratings/);
 });
+test('style and card settings do not invent evidence or break old preferences',async()=>{
+ const {dnaStyle}=await import('../src/analysis/player-dna.js');
+ assert.equal(dnaStyle(playerDNA({},'default',{},today)).label,'Stijl nog onbekend');
+ const report=playerDNA(sample,'default',{period:'week'},today);
+ assert.equal(dnaStyle(report).known,6);
+ assert.equal(checkedDNA({cardTheme:'blue'}).cardTheme,'blue');assert.equal(checkedDNA({cardTheme:'bad'}).cardTheme,'auto');
+ const partial={skills:{scoring:{rating:80},doubles:{rating:50},finishing:{rating:30}}};
+ assert.match(dnaStyle(partial).detail,/Voorlopig/);assert.equal(dnaStyle(partial).label,'Power Scorer');
+ partial.skills.doubles.rating=80;assert.equal(dnaStyle(partial).label,'Meerdere sterke onderdelen');
+});

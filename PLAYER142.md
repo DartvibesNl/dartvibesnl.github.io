@@ -8,3 +8,7 @@
 - Six historical calendar cards or same-length custom ranges, selected skill or overall, no fabricated points for missing data. All-time view uses last six calendar months. Each bar opens its period.
 - Comparison shows signed changes for matching profile/filter/same scoring basis, including unknown when one period lacks measurements. Overall comparison only when every dimension matches. Current and previous can have different sample sizes.
 - Training focus uses highest/lowest measured rating only, offers existing game routes with a concrete measurement; no causal claims. Coach recognizes Player DNA advice and change questions without modifying scores or creating plans automatically.
+
+## Alpha 4 — Speelstijl en kaartontwerp
+- Voorlopige relatieve speelstijl vanaf drie meetbare vaardigheden; gelijke topwaardes en kleine spreiding krijgen geen kunstmatige winnaar. OVR-drempel blijft ongewijzigd.
+- Automatische stijlkleuren of vier handmatige kleuren, per profiel, ook in de PNG-export.

@@ -32,3 +32,6 @@
 .dv143-delta[data-direction=down] strong{color:#d7a260}
 
 .dv143-barline strong{grid-column:3}
+.dv142-card{border-color:var(--dna-accent,#957b40)}
+.dv142-card .dv142-ovr,.dv142-card .dv142-skill strong{color:var(--dna-accent,#e3c36c)}
+.dv142-card .dv142-track div{background:var(--dna-accent,#c9ae5d)}

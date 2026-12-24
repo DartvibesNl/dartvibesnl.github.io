@@ -5,10 +5,10 @@ const DAY=86400000,asDate=d=>new Date(d*DAY);
 const utc=(y,m,d)=>Date.UTC(y,m,d)/DAY;
 const clamp=n=>Math.max(0,Math.min(100,Math.round(n)));
 export const skills=[['scoring','Scoring'],['doubles','Dubbels'],['finishing','Finishing'],['consistency','Consistentie'],['pressure','Wedstrijddruk'],['setup','Setup play']];
-export const defaultDNA={period:'month',offset:0,filter:'all',from:'',to:'',compare:false,trendMetric:'overall'};
+export const defaultDNA={period:'month',offset:0,filter:'all',from:'',to:'',compare:false,trendMetric:'overall',cardTheme:'auto'};
 export function checkedDNA(v){
  const d={...defaultDNA,...v};
- return {period:['week','month','year','all','custom'].includes(d.period)?d.period:'month',offset:Number.isInteger(d.offset)&&d.offset>=0&&d.offset<=520?d.offset:0,filter:['all','match','training'].includes(d.filter)?d.filter:'all',from:dayOf(d.from)!==null?d.from:'',to:dayOf(d.to)!==null?d.to:'',compare:d.compare===true,trendMetric:['overall',...skills.map(([id])=>id)].includes(d.trendMetric)?d.trendMetric:'overall'};
+ return {period:['week','month','year','all','custom'].includes(d.period)?d.period:'month',offset:Number.isInteger(d.offset)&&d.offset>=0&&d.offset<=520?d.offset:0,filter:['all','match','training'].includes(d.filter)?d.filter:'all',from:dayOf(d.from)!==null?d.from:'',to:dayOf(d.to)!==null?d.to:'',compare:d.compare===true,trendMetric:['overall',...skills.map(([id])=>id)].includes(d.trendMetric)?d.trendMetric:'overall',cardTheme:['auto','gold','blue','green','purple'].includes(d.cardTheme)?d.cardTheme:'auto'};
 }
 export function dnaRange(settings,today=localDay()){
  const p=checkedDNA(settings),date=asDate(today),y=date.getUTCFullYear(),m=date.getUTCMonth();
@@ -106,4 +106,15 @@ export function dnaFocus(report){
  if(ordered[0].rating===ordered.at(-1).rating)return null;
  const low=ordered[0],high=ordered.at(-1);
  return {low,high,known:measured.length,...adviceBySkill[low.id]};
+}
+
+const styleNames={scoring:'Power Scorer',doubles:'Double Specialist',finishing:'Clinical Finisher',consistency:'Consistent Player',pressure:'Decider Specialist',setup:'Setup Specialist'};
+const styleThemes={scoring:'gold',doubles:'blue',finishing:'purple',consistency:'green',pressure:'purple',setup:'blue'};
+export const cardColors={gold:'#e3c36c',blue:'#85c9ff',green:'#a8df92',purple:'#d8b8ff'};
+// A relative sporting profile, not a personality assessment or official grade.
+export function dnaStyle(report){
+ const measured=skills.filter(([id])=>report?.skills?.[id]?.rating!=null).map(([id,title])=>({id,title,rating:report.skills[id].rating})).sort((a,b)=>b.rating-a.rating);
+ if(measured.length<3)return {label:'Stijl nog onbekend',theme:'gold',detail:'Minimaal drie meetbare vaardigheden nodig.',known:measured.length};
+ const lead=measured[0],last=measured.at(-1),balanced=lead.rating-last.rating<=12,tied=lead.rating===measured[1].rating;
+ return {label:balanced?'Gebalanceerd profiel':tied?'Meerdere sterke onderdelen':styleNames[lead.id],theme:balanced||tied?'gold':styleThemes[lead.id],detail:(measured.length<6?'Voorlopig · ':'')+measured.length+'/6 vaardigheden · '+(balanced?'klein verschil tussen gemeten ratings':tied?'hoogste rating gedeeld':lead.title+' relatief hoogste rating ('+lead.rating+')')+'.',known:measured.length};
 }
