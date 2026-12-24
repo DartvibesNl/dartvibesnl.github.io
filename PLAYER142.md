@@ -30,3 +30,8 @@
 - Compactere DNA-kaarten met optionele meetdetails, ontbrekende waarden blijven expliciet zichtbaar. Responsive filtergrid, grotere bedieningselementen, flexibele kaartacties en leesbare chat.
 - Voorbeeldvragen blijven beschikbaar na een gesprek. Coach bewaart expliciet opgegeven doelgemiddelde ook via de bestaande gemiddeldeconversatie; doelvergelijking vermeldt opgeslagen metingen en eigen meldingen afzonderlijk. Losse coachvoorkeuren kunnen worden vergeten.
 - Alpha 7: alle 111 unit-/regressietests en volledige Chromium / Firefox / WebKit-matrix geslaagd (run 51593520050). Beta wordt apart getest. Geen publicatie op main.
+
+## 14.2 Release Candidate 1
+- Beta 1: Chromium en Firefox geslaagd; WebKit vond horizontale overflow bij Player DNA op 320 px (run 51597901398). De release werd tegengehouden.
+- Smalle layout gebruikt eenvoudige volle-breedte filters, flex-navigatie met datum op eigen regel, expliciete begrenzing van kaartacties en krimpbare gridkolommen. Geen globale overflow-maskering.
+- Browsertest geeft bij regressie nu ook de overlopende DNA-elementen en documentbreedte. Publicatie uitsluitend na geslaagde drie-engine-matrix.

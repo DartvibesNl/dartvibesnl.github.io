@@ -36,7 +36,9 @@ try{
  await dna.locator('#dv142Filter').selectOption('all');
  const download=page.waitForEvent('download');await dna.getByRole('button',{name:/Download spelerskaart/}).click();assert.equal((await download).suggestedFilename(),'DartVibesNL-Player-DNA.png');
  for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1366,768],[1920,1080]]){
-  await page.setViewportSize({width,height});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'DNA horizontal overflow '+width);
+  await page.setViewportSize({width,height});
+  const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('#dv142DNA *')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().right>innerWidth+2).slice(0,15).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className),right:Math.round(e.getBoundingClientRect().right)}))}));
+  assert.ok(layout.scroll<=width+2,'DNA horizontal overflow '+width+' '+JSON.stringify(layout));assert.deepEqual(layout.overflow,[],'DNA elements beyond viewport '+width);
  }
  await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'week');assert.equal(await dna.locator('#dv142Compare').isChecked(),true);assert.equal(await dna.locator('#dv143Metric').inputValue(),'scoring');assert.equal(await dna.locator('#dv144Theme').inputValue(),'blue');
  assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22')),raw);

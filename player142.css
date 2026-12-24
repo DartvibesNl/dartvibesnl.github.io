@@ -71,3 +71,24 @@
  .dv14-log{height:clamp(210px,42dvh,410px)}
  .dv14-compose button{min-width:70px}
 }
+
+/* Release candidate: avoid intrinsic grid/select sizing overflow on small WebKit viewports. */
+.dv142-dna,.dv142-dna>*{min-width:0;max-width:100%;box-sizing:border-box}
+.dv142-dna :is(button,input,select,article,section,details){box-sizing:border-box;min-width:0;max-width:100%}
+.dv142-controls label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.dv142-card header>div:first-child{flex:1 1 0}
+.dv142-card header small,.dv142-card header p,.dv142-card header h3{overflow-wrap:anywhere}
+.dv142-card-actions>*{min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:480px){
+ .dv142-nav{display:flex;flex-wrap:wrap;justify-content:space-between}
+ .dv142-nav strong{order:-1;flex:0 0 100%;max-width:100%}
+ .dv142-nav button{flex:1 1 0;min-width:0;width:auto;max-width:100%}
+ .dv142-controls{display:flex;flex-wrap:wrap;gap:8px}
+ .dv142-controls label{flex:1 1 100%;width:100%;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:stretch}
+ .dv142-controls label:has(input[type="checkbox"]){flex-direction:row;align-items:center}
+ .dv142-controls :is(input:not([type="checkbox"]),select){width:100%;min-width:0;max-width:100%}
+ .dv142-card-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .dv143-insights button,.dv142-card-actions button{white-space:normal;overflow-wrap:anywhere}
+ .dv143-barline{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 32px}
+ .dv142-skill{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}
+}
