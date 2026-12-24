@@ -1,3 +1,4 @@
+import {careerEvidence} from '../analysis/intelligence.js';
 import {planGoalFor} from '../analysis/coach-plan142.js';
 import {checkedDNA,defaultDNA,playerDNA,previousDNA,skills,compareDNA,dnaHistory,dnaFocus,dnaStyle,cardColors} from '../analysis/player-dna.js';
 import {localDay} from '../analysis/performance.js';
@@ -8,7 +9,7 @@ const select=(items)=>{const s=el('select');for(const [v,t] of items)s.add(new O
 const fmtDate=d=>new Date(d*86400000).toLocaleDateString('nl-NL',{timeZone:'UTC'});
 const rangeText=r=>r.from===null?'Alle geregistreerde datums':fmtDate(r.from)+' – '+fmtDate(r.to);
 const key=id=>'dartvibesnl-dna142-'+id;
-export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}}={}){
+export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{},openCareer=()=>{},openCoach=()=>{}}={}){
  const root=el('section',null,'dv142-dna');root.id='dv142DNA';root.hidden=true;
  const period=select([['week','Week'],['month','Maand'],['year','Jaar'],['all','Altijd'],['custom','Eigen periode']]);period.id='dv142Period';
  const filter=select([['all','Wedstrijden & training'],['match','Wedstrijden'],['training','Training (solo 501)']]);filter.id='dv142Filter';
@@ -25,8 +26,9 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}
  history.append(el('h3','Ratingontwikkeling'),label('Vaardigheid',trend),historyNote,historyRows);
  const insights=el('section',null,'dv143-insights');insights.id='dv143Insights';
  const changes=el('section',null,'dv143-changes');changes.id='dv143Changes';
+ const career=el('section',null,'dv143-insights');career.id='dv146Career';
  const exportBtn=btn('Download spelerskaart (PNG)',()=>download());
- root.append(el('h3','Player DNA'),controls,custom,nav,cards,status,changes,insights,history,exportBtn,method);
+ root.append(el('h3','Player DNA'),controls,custom,nav,cards,status,changes,insights,history,career,exportBtn,method);
  let profile=null,snapshot=null,settings={...defaultDNA},last=null,name='Speler';
  function change(patch){settings=checkedDNA({...settings,...patch});try{localStorage.setItem(key(profile),JSON.stringify(settings));}catch{}render();}
  period.onchange=()=>change({period:period.value,offset:0});filter.onchange=()=>change({filter:filter.value});from.onchange=()=>change({from:from.value});to.onchange=()=>change({to:to.value});compare.onchange=()=>change({compare:compare.checked});trend.onchange=()=>change({trendMetric:trend.value});theme.onchange=()=>change({cardTheme:theme.value});
@@ -73,13 +75,15 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}
  function render(){
   period.value=settings.period;filter.value=settings.filter;from.value=settings.from;to.value=settings.to;compare.checked=settings.compare;theme.value=settings.cardTheme;
   custom.hidden=settings.period!=='custom';prev.hidden=next.hidden=['custom','all'].includes(settings.period);prev.disabled=settings.offset>=519;next.disabled=settings.offset===0;
-  compare.disabled=settings.period==='all';cards.replaceChildren();historyRows.replaceChildren();insights.replaceChildren();changes.replaceChildren();changes.hidden=true;last=null;exportBtn.disabled=true;
+  compare.disabled=settings.period==='all';cards.replaceChildren();historyRows.replaceChildren();insights.replaceChildren();changes.replaceChildren();changes.hidden=true;career.replaceChildren();last=null;exportBtn.disabled=true;
   try{
    if(!snapshot||!profile)throw Error('Geen gegevens beschikbaar.');
    const now=localDay(),r=playerDNA(snapshot,profile,settings,now);last=r;date.textContent=rangeText(r.range);
    cards.append(card(r,'Geselecteerd'));
    const old=settings.compare?previousDNA(settings,now):null,previous=old?playerDNA(snapshot,profile,old,now):null;if(previous)cards.append(card(previous,'Vorige periode'));
    renderInsights(r,previous);renderTrend(now);
+   const c=careerEvidence(snapshot,profile);
+   career.append(el('h3','Carrière & Player DNA'),el('p',c.physical+' echte score-invoer · '+c.digital+' digitaal · '+c.unknown+' onbekend'),el('p','Carrière-uitkomsten over alle saves, los van de gekozen 501-periode. Simulaties tellen niet mee voor je DNA.', 'muted'),btn('Naar carrière',()=>{if(allowed())openCareer();}),btn('Bespreek met Personal Coach',()=>{if(allowed())openCoach();}));
    status.textContent=r.legs+' vergelijkbare 501-legs. '+r.undated+' legs zonder datum (alleen zichtbaar bij Altijd). '+(settings.filter!=='all'?r.unclassified+' legs zonder bekend wedstrijdtype uitgesloten. ':'')+(r.overall===null?'OVR verschijnt pas als alle zes vaardigheden meetbaar zijn.':'');
    exportBtn.disabled=false;
   }catch(e){date.textContent='';status.textContent=e.message;}

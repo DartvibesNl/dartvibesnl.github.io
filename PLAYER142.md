@@ -16,3 +16,7 @@
 ## Alpha 5 — Persoonlijke plannen
 - Coach maakt een gericht planvoorstel uit bestaande statistieken, expliciete trainingsfocus of laagste beschikbare DNA-rating. Opslaan is een bewuste actie, met bevestiging bij vervangen; dezelfde bestaande planopslag en voortgang.
 - Player DNA kan de gekozen focus doorgeven aan de bestaande Trainingsplan-categorie. Geen tweede planning, geen automatisch trainingsschema of verplichte sessies.
+
+## Alpha 6 — Verbinding met carrière en Performance Lab
+- Player DNA toont herkomst van geregistreerde carrière-uitkomsten over alle saves, met navigatie naar Career Mode en Personal Coach; de coach kan uitleggen welke gegevens wel/niet meetellen.
+- Geen nieuwe of dubbele carrièremotor, geen wijzigingen aan carrière-saves of ratings op basis van simulaties.

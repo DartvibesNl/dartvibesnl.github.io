@@ -38,7 +38,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   const resetBot=()=>{botMetrics.replaceChildren();botStatus.textContent='Meet opnieuw voor deze instelling.';};level.onchange=style.onchange=resetBot;
   const botControls=el('div',null,'dv13-actions');botControls.append(label('Botniveau',level),label('Speelstijl',style),botRun);
   botLab.append(el('h3','Botkalibratie'),botControls,botStatus,botMetrics,el('p','Langetermijngemiddelden zijn doelen, geen belofte per leg. Deze vaste steekproef simuleert straight-in / double-out 501 zonder tegenstander of vormcorrectie.','muted'));
-  const dna=mountPlayerDNA({allowed,openGame,openPlan:focus=>{goal.value=focus;category='intelligence';refresh();}});details.append(dna.root,trend,coverage,heatStatus,camera,explain,tactical,labPlan,botLab);
+  const dna=mountPlayerDNA({allowed,openGame,openCareer,openCoach,openPlan:focus=>{goal.value=focus;category='intelligence';refresh();}});details.append(dna.root,trend,coverage,heatStatus,camera,explain,tactical,labPlan,botLab);
   const links=el('div',null,'dv13-actions'),cameraLink=el('a','Camera Lab'),backupLink=el('a','Data Foundation / back-up');
   cameraLink.href='./camera-lab.html';cameraLink.target='_blank';cameraLink.rel='noopener';backupLink.href='./foundation.html';backupLink.target='_blank';backupLink.rel='noopener';
   links.append(button('Personal Coach',openCoach),button('Carrière',openCareer),cameraLink,backupLink);
