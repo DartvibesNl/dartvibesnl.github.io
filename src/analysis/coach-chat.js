@@ -1,3 +1,4 @@
+import {planAnswer} from './coach-plan142.js';
 import {socialAnswer,stripGreeting,dnaAnswer} from './coach-social142.js';
 import {checkedReflection,reportedReflectionTurn} from './coach-reflection.js';
 import {checkedReportedAverage,reportedAverageTurn} from './coach-reported.js';
@@ -72,7 +73,7 @@ export function coachTurn(chat,input,report,today=localDay(),options={}){
   const current=checked(chat),text=String(input??'').trim();if(!text||text.length>MAX)throw Error('Typ een dartsvraag van 1–500 tekens.');
   const social=socialAnswer(current,text),query=social?text:stripGreeting(text),t=norm(query);
   const health=/\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t);
-  const explicit=health?null:dnaAnswer(query,options,today)||developmentAnswer(query,options.development)||personalStatAnswer(query,report)||contextualFact(current,query,options);
+  const explicit=health?null:planAnswer(query,options,today)||dnaAnswer(query,options,today)||developmentAnswer(query,options.development)||personalStatAnswer(query,report)||contextualFact(current,query,options);
   const reflection=health||explicit||social?null:reportedReflectionTurn(current,query);
   const reported=health||explicit||reflection||social?null:reportedAverageTurn(current,query,report);
   const facts=explicit||(health||reported||reflection||social?null:coachGameAnswer(query,options.catalog)||knowledgeAnswer(query,options));
@@ -83,5 +84,5 @@ export function coachTurn(chat,input,report,today=localDay(),options={}){
   const reportedAverage=reflection&&!event?null:reported&&!event?checkedReportedAverage(reported.reportedAverage):facts||result.topic===current.topic?current.reportedAverage:null;
   const rememberedReflection=reflection&&!event?checkedReflection(reflection.reflection):reported||event?null:facts||result.topic===current.topic?current.reflection:null;
   const next={exercise,reportedAverage,reflection:rememberedReflection,version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...current.messages,{role:'user',text},{role:'coach',text:result.text,...(result.sources?.length?{sources:result.sources}:{})}].slice(-LIMIT)};
-  return {chat:checked(next),game:result.game,...(result.games?.length?{games:result.games}:{}),...(result.labTab?{labTab:result.labTab}:{}),...(result.noteDraft?{noteDraft:result.noteDraft}:{})};
+  return {chat:checked(next),game:result.game,...(result.games?.length?{games:result.games}:{}),...(result.labTab?{labTab:result.labTab}:{}),...(result.noteDraft?{noteDraft:result.noteDraft}:{}),...(result.planGoal?{planGoal:result.planGoal}:{})};
 }

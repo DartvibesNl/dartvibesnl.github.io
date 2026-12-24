@@ -97,6 +97,12 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
       const result=coachTurn(chat,draft,report,localDay(),{routeFor,catalog:catalog(),development:{profile,snapshot,notebook,today:localDay()}});
       if(profile!==getProfile()||raw!==localStorage.getItem(chatKey(profile)))throw Error('Gesprek gewijzigd; probeer opnieuw.');
       saveChat(localStorage,profile,result.chat);lastRaw=localStorage.getItem(chatKey(profile));lastDay=localDay();input.value='';render(result.chat);status.textContent='';action.replaceChildren();
+      if(result.planGoal)action.append(button('Voorstel opslaan in Mijn trainingsplan',()=>{
+        if(!allowed()||profile!==getProfile())return;
+        try{const old=readPlan(localStorage,profile);if(old&&!confirm('Huidig trainingsplan vervangen? Scores blijven behouden.'))return;
+          savePlan(localStorage,profile,createPlan(liveProfile(localStorage,profile),profile,result.planGoal));onPlanSaved();status.textContent='Trainingsplan opgeslagen.';
+        }catch(e){status.textContent='Plan niet opgeslagen: '+e.message;}
+      }));
       if(result.labTab)action.append(button('Open Coach Lab →',()=>{if(allowed()&&getProfile()===profile)development.open(result.labTab,result.noteDraft);}));
       for(const id of [...new Set([...(result.game?[result.game]:[]),...(result.games??[])])])action.append(button('Open '+(catalog().find(g=>g.id===id)?.title||gameName(id))+' →',()=>{if(allowed()&&getProfile()===profile)openGame(id);}));
     }catch(e){status.textContent='Bericht niet opgeslagen: '+e.message;}

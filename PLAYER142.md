@@ -12,3 +12,7 @@
 ## Alpha 4 — Speelstijl en kaartontwerp
 - Voorlopige relatieve speelstijl vanaf drie meetbare vaardigheden; gelijke topwaardes en kleine spreiding krijgen geen kunstmatige winnaar. OVR-drempel blijft ongewijzigd.
 - Automatische stijlkleuren of vier handmatige kleuren, per profiel, ook in de PNG-export.
+
+## Alpha 5 — Persoonlijke plannen
+- Coach maakt een gericht planvoorstel uit bestaande statistieken, expliciete trainingsfocus of laagste beschikbare DNA-rating. Opslaan is een bewuste actie, met bevestiging bij vervangen; dezelfde bestaande planopslag en voortgang.
+- Player DNA kan de gekozen focus doorgeven aan de bestaande Trainingsplan-categorie. Geen tweede planning, geen automatisch trainingsschema of verplichte sessies.

@@ -1,3 +1,4 @@
+import {planGoalFor} from '../analysis/coach-plan142.js';
 import {checkedDNA,defaultDNA,playerDNA,previousDNA,skills,compareDNA,dnaHistory,dnaFocus,dnaStyle,cardColors} from '../analysis/player-dna.js';
 import {localDay} from '../analysis/performance.js';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -7,7 +8,7 @@ const select=(items)=>{const s=el('select');for(const [v,t] of items)s.add(new O
 const fmtDate=d=>new Date(d*86400000).toLocaleDateString('nl-NL',{timeZone:'UTC'});
 const rangeText=r=>r.from===null?'Alle geregistreerde datums':fmtDate(r.from)+' – '+fmtDate(r.to);
 const key=id=>'dartvibesnl-dna142-'+id;
-export function mountPlayerDNA({allowed=()=>true,openGame=()=>{}}={}){
+export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}}={}){
  const root=el('section',null,'dv142-dna');root.id='dv142DNA';root.hidden=true;
  const period=select([['week','Week'],['month','Maand'],['year','Jaar'],['all','Altijd'],['custom','Eigen periode']]);period.id='dv142Period';
  const filter=select([['all','Wedstrijden & training'],['match','Wedstrijden'],['training','Training (solo 501)']]);filter.id='dv142Filter';
@@ -54,7 +55,7 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{}}={}){
   const focus=dnaFocus(r);
   if(!focus)insights.append(el('p','Nog geen duidelijk verschil tussen meetbare vaardigheden. Kies een gevarieerde oefening of verzamel meer gegevens.','muted'));
   else{
-   insights.append(el('p','Hoogste gemeten rating: '+focus.high.title+' '+focus.high.rating+'. Laagste gemeten rating: '+focus.low.title+' '+focus.low.rating+'.'),el('p','Voorstel: '+focus.exercise+'. Meet: '+focus.measure+'. Dit is een aanwijzing binnen de '+focus.known+' gemeten onderdelen, geen diagnose.','muted'),btn('Open '+focus.exercise,()=>{if(allowed())openGame(focus.game);}));
+   insights.append(el('p','Hoogste gemeten rating: '+focus.high.title+' '+focus.high.rating+'. Laagste gemeten rating: '+focus.low.title+' '+focus.low.rating+'.'),el('p','Voorstel: '+focus.exercise+'. Meet: '+focus.measure+'. Dit is een aanwijzing binnen de '+focus.known+' gemeten onderdelen, geen diagnose.','muted'),btn('Open '+focus.exercise,()=>{if(allowed())openGame(focus.game);}),btn('Maak trainingsplan met deze focus',()=>{if(allowed())openPlan(planGoalFor(focus.low.id));}));
   }
   changes.replaceChildren();changes.hidden=!previous;
   if(!previous)return;

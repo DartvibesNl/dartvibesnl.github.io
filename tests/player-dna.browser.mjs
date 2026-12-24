@@ -25,7 +25,7 @@ try{
  assert.match(await dna.innerText(),/6\/6 vaardigheden/);assert.match(await dna.locator('.dv142-ovr strong').textContent(),/^\d+$/);
  const raw=await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22'));
  await dna.locator('#dv142Period').selectOption('week');
- assert.equal(await dna.locator('.dv143-barline').count(),6);await dna.locator('#dv143Metric').selectOption('scoring');assert.match(await dna.locator('.dv143-barline').last().innerText(),/5 legs/);assert.ok(await dna.locator('#dv143Insights button').isVisible());
+ assert.equal(await dna.locator('.dv143-barline').count(),6);await dna.locator('#dv143Metric').selectOption('scoring');assert.match(await dna.locator('.dv143-barline').last().innerText(),/5 legs/);assert.ok(await dna.locator('#dv143Insights button').first().isVisible());
  await dna.locator('#dv142Compare').check();assert.equal(await dna.locator('.dv142-card').count(),2);assert.equal(await dna.locator('.dv143-delta').count(),7);
  await dna.getByRole('button',{name:'‹ Vorige'}).click();assert.equal(await dna.locator('.dv142-ovr strong').first().textContent(),'—');
  await dna.getByRole('button',{name:'Volgende ›'}).click();assert.match(await dna.locator('.dv142-ovr strong').first().textContent(),/^\d+$/);
