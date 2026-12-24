@@ -1,3 +1,4 @@
+import {inviteUrl,parseInvite,nickname as onlineNickname,validRoom,validOnlineState,joinRequest} from './src/integration/online-invite.js';
 import {breakdown10,table10,pressure10} from './arena10.js';
 import {decathlon} from './mini86.js';
 import {landing} from './flight.js';
@@ -4707,10 +4708,20 @@ gear87.setAttribute('aria-label','Meer en instellingen');
 document.querySelector('.top').append(gear87);
 
 function online87(room=''){
- const d=dialog63('Online 1 tegen 1 · bèta','Speel met iemand die je kent. Deel de link privé. PeerJS Cloud helpt bij het verbinden. Je IP-adres kan zichtbaar zijn voor de andere speler. Houd deze pagina open.');
+ if(room&&!validRoom(room))return;
+ const d=dialog63(room?'Uitnodiging ontvangen':'Online spelen · privékamer','Speel uitsluitend met iemand die je kent. Deel uitnodigingen privé. PeerJS Cloud helpt bij verbinden; de andere speler kan je IP-adres zien. Houd beide pagina’s open.');
+ d.setAttribute('aria-label','Online privékamer');
  d.classList.add('live87');
  const name=el63('input'),form=el63('div'),page=el63('section'),message=el63('p'),guest=!!room;
- name.maxLength=20;name.placeholder='Bijnaam';form.append(label30('Bijnaam',name));
+ name.maxLength=20;name.placeholder='Bijnaam';name.autocomplete='off';form.className='dv14-online-form';page.className='dv14-online-page';message.className='dv14-online-status';message.setAttribute('role','status');
+ form.append(label30('Bijnaam',name));
+ const lobby=el63('div',undefined,'dv14-online-lobby'),approval=el63('div',undefined,'dv14-online-approval');approval.hidden=true;
+ if(!guest){
+  const join=el63('details');join.append(el63('summary','Ik heb een uitnodiging'));
+  const field=el63('input');field.placeholder='Plak privélink of kamercode';field.setAttribute('aria-label','Uitnodigingslink');field.autocomplete='off';
+  const notice=el63('p');notice.setAttribute('role','status');
+  join.append(field,button30('Deelnemen met uitnodiging',()=>{const parsed=parseInvite(field.value,location.href);if(!parsed){notice.textContent='Geen geldige DartVibesNL-uitnodiging. Controleer de link of code.';return;}d.close();online87(parsed);},'primary'),notice);form.append(join);
+ }else lobby.append(el63('p','Vraag de organisator om je aanvraag te accepteren. Je hoeft geen account te maken.'));
  function select(title,options,initial){
   const field=el63('select');for(const n of options)field.add(new Option(n,n));field.value=initial;
   if(!guest)form.append(label30(title,field));return field;
@@ -4731,14 +4742,15 @@ function online87(room=''){
  }
  const id=room||crypto.randomUUID(),me=Number(guest),key90='dv90-join-'+id;
  let token=crypto.randomUUID();
- if(guest)try{token=sessionStorage.getItem(key90)||token;sessionStorage.setItem(key90,token);}catch{}
- let peer,conn,other,game,connecting=false,again,timer;
- function reset(rev=0){return {rev,start:+start.value,legs:+legs.value,sets:+sets.value,names:[name.value.trim(),''],left:[+start.value,+start.value],wins:[0,0],won:[0,0],turn:0,round:0,total:[0,0],darts:[0,0],ready:[false,false],winner:null,last:''};}
+ if(guest)try{const saved=sessionStorage.getItem(key90);if(validRoom(saved))token=saved;sessionStorage.setItem(key90,token);}catch{}
+ let peer,conn,other,game,connecting=false,again,timer,deadline,stopped=false,rejected=false,inviteReady=false;
+ const active=()=>d.open&&!stopped;
+ function reset(rev=0){return {rev,start:+start.value,legs:+legs.value,sets:+sets.value,names:[onlineNickname(name.value),''],left:[+start.value,+start.value],wins:[0,0],won:[0,0],turn:0,round:0,total:[0,0],darts:[0,0],ready:[false,false],winner:null,last:''};}
  const send=data=>{if(conn?.open)conn.send(data);};
  function apply(i,a){
-  if(!a)return;if(a.rev!==game.rev&&a.type!=='ready'){send({state:game});return;}
+  if(!a||!game)return;if(a.rev!==game.rev){send({state:game});return;}
   if(a.type==='ready'){
-   game.ready[i]=true;
+   if(game.ready[i])return;game.ready[i]=true;
    if(game.winner!==null&&game.ready.every(Boolean)){game={...reset(game.rev),names:game.names,ready:[true,true]};}
   }else{
    if(!game.ready.every(Boolean)||game.winner!==null||game.turn!==i||a.type!=='score')return;
@@ -4766,19 +4778,19 @@ function online87(room=''){
  }
  function act(a){if(!conn?.open){message.textContent='Wacht tot de verbinding is hersteld.';return;}a.rev=game.rev;if(guest)send(a);else apply(0,a);}
  function draw(){
-  watch.hidden=guest||!game.ready.every(Boolean)&&game.winner===null;page.replaceChildren();message.textContent='';
+  watch.hidden=guest||!game.ready.every(Boolean)&&game.winner===null;page.replaceChildren();lobby.hidden=true;approval.hidden=true;message.textContent=conn?.open?'Verbonden · privéwedstrijd':'Verbinding verbroken';
   const cards=el63('div',undefined,'scores87');
   game.names.forEach((v,i)=>{
-   const card=el63('article');card.append(el63('span',String(v).slice(0,20)),el63('strong',String(game.left[i])),el63('span',game.wins[i]+' legs · '+game.won[i]+' sets'),el63('p','Gem. '+(3*game.total[i]/(game.darts[i]||1)).toFixed(1)));cards.append(card);
+   const card=el63('article');card.classList.toggle('dv14-online-turn',game.ready.every(Boolean)&&game.winner===null&&game.turn===i);card.append(el63('span',String(v).slice(0,20)),el63('strong',String(game.left[i])),el63('span',game.wins[i]+' legs · '+game.won[i]+' sets'),el63('p','Gem. '+(3*game.total[i]/(game.darts[i]||1)).toFixed(1)));if(!game.ready.every(Boolean)&&game.winner===null)card.append(el63('small',v+' · '+(game.ready[i]?'klaar':'niet klaar')));cards.append(card);
   });
-  page.append(cards,el63('p','Tot '+game.legs+' legs · '+game.sets+' sets · Double Out'),el63('small',game.last));
+  page.append(cards,el63('p','Tot '+game.legs+' legs · '+game.sets+' sets · Double Out'),el63('small',game.last));if(!conn?.open){page.append(el63('p','Wedstrijd gepauzeerd tot de verbinding terug is.'));return;}
   if(game.winner!==null)page.append(el63('h3',game.names[game.winner]+' wint!'));
   if(!game.ready.every(Boolean)){
    if(!game.ready[me])page.append(button30(game.winner===null?'Klaar':'Revanche',()=>act({type:'ready'}),'primary'));
    else page.append(el63('p','Wachten op je tegenstander…'));return;
   }
   if(game.turn!==me){page.append(el63('p',game.names[1-me]+' is aan de beurt'));return;}
-  const input=el63('input');input.inputMode='numeric';input.maxLength=3;input.placeholder='0 – 180';
+  const input=el63('input');input.inputMode='numeric';input.maxLength=3;input.placeholder='0 – 180';input.setAttribute('aria-label','Score invoeren');
   const finish=el63('div');
   function score(){
    const n=Number(input.value);finish.replaceChildren();
@@ -4791,55 +4803,96 @@ function online87(room=''){
   }
   input.oninput=()=>{finish.replaceChildren();message.textContent='';};
   input.onkeydown=e=>{if(e.key==='Enter')score();};
-  page.append(label30('Jij bent aan de beurt',input),button30('Score invullen',score,'primary'),button30('Bust',()=>act({type:'score',score:0,bust:true})),finish);
+  const keys=el63('div',undefined,'dv14-online-keys');
+ for(const n of [0,26,41,45,60,81,85,100,140,180])keys.append(button30(String(n),()=>{input.value=String(n);input.dispatchEvent(new Event('input'));}));
+ page.append(label30('Jij bent aan de beurt',input),keys,button30('Score invullen',score,'primary'),button30('Bust',()=>act({type:'score',score:0,bust:true})),finish);
  }
  function wire(c){
+  if(!active()||rejected){c.close();return;}
   if(conn&&conn!==c&&!guest&&other&&c.peer==='dv87-'+other){const old=conn;conn=null;old.close();}
-  if(conn&&conn!==c){c.on('open',()=>c.close());return;}
-  conn=c;let verified=false;const timeout=setTimeout(()=>{if(!verified&&conn===c&&d.open){conn=null;retry.hidden=!guest;message.textContent='Geen directe verbinding. Probeer een ander netwerk of maak een nieuwe link.';c.close();}},15000);
-  c.on('open',()=>{if(guest)send({join:token,name:name.value.trim()});});
+  if(conn&&conn!==c){c.on('open',()=>{c.send({reject:'Deze privékamer is bezet.'});setTimeout(()=>c.close(),300);});return;}
+  conn=c;let verified=false,request=null,timeout;
+  const clearWait=()=>clearTimeout(timeout);
+  function arm(ms){clearWait();timeout=setTimeout(()=>{if(!verified&&conn===c&&active()){conn=null;approval.hidden=true;approval.replaceChildren();retry.hidden=false;message.textContent='De uitnodiging is niet bevestigd. Probeer opnieuw of controleer of de ander de kamer open heeft.';c.close();}},ms);}
+  arm(20000);
+  function decline(reason){
+   if(conn!==c)return;clearWait();approval.hidden=true;approval.replaceChildren();
+   if(c.open)c.send({reject:reason});conn=null;retry.hidden=false;message.textContent='Aanvraag geweigerd. Je kunt opnieuw iemand uitnodigen.';setTimeout(()=>c.close(),400);
+  }
+  function approve(){
+   if(!active()||conn!==c||!c.open||!request)return;
+   verified=true;retry.hidden=true;clearWait();other=request.token;if(!request.reconnect)game.names[1]=request.name;approval.hidden=true;approval.replaceChildren();send({state:game});draw();
+  }
+  c.on('open',()=>{if(guest){send({join:token,name:onlineNickname(name.value)});message.textContent='Wachten op de organisator…';}});
   c.on('data',a=>{
-   if(conn!==c||!a)return;
+   if(conn!==c||!active()||!a||typeof a!=='object')return;
    if(guest){
-    if(a.state&&['names','total','darts','wins','won','ready','left'].every(k=>Array.isArray(a.state[k])&&a.state[k].length===2)&&a.state.names.every(n=>typeof n==='string')&&[0,1].includes(a.state.turn)&&Number.isSafeInteger(a.state.rev)&&a.state.rev>=game.rev){verified=true;retry.hidden=true;clearTimeout(timeout);game=a.state;draw();}
-   }else if(a.join){
-    if(c.peer!=='dv87-'+a.join||other&&other!==a.join||typeof a.join!=='string'||typeof a.name!=='string'||!a.name.trim()){c.close();return;}
-    if(league.checked&&a.name.trim().slice(0,20)===game.names[0]){message.textContent='Kies twee verschillende bijnamen voor de competitie.';c.close();return;}
-    verified=true;retry.hidden=true;clearTimeout(timeout);other=a.join;game.names[1]=a.name.trim().slice(0,20);send({state:game});draw();
+    if(typeof a.reject==='string'){
+     rejected=true;clearWait();clearTimeout(again);conn=null;retry.hidden=false;message.textContent=a.reject.slice(0,100);page.replaceChildren();c.close();return;
+    }
+    if(a.pending===true&&!verified){arm(60000);message.textContent='Aanvraag verstuurd. De organisator moet je eerst accepteren.';return;}
+    if(validOnlineState(a.state,game.rev)){verified=true;retry.hidden=true;clearWait();game=a.state;draw();}
+   }else if(a.join&&!verified&&!request){
+    const checked=joinRequest(a,c.peer,other,game.names[0],league.checked);
+    if(!checked.ok){decline(checked.reason);return;}
+    request=checked;
+    if(checked.reconnect){approve();return;}
+    arm(60000);send({pending:true});approval.hidden=false;
+    approval.replaceChildren(el63('h3','Nieuwe deelnameaanvraag'),el63('p',checked.name+' wil meedoen. Accepteer alleen als je deze persoon kent.'),button30('Accepteren',approve,'primary'),button30('Weigeren',()=>decline('De organisator heeft de aanvraag geweigerd.')));
+    message.textContent='Wachten op jouw toestemming.';
    }else if(verified&&c.open)apply(1,a);
   });
-  function lost(){clearTimeout(timeout);if(conn!==c||!d.open)return;conn=null;retry.hidden=false;message.textContent='Verbinding weg. Wachten op herstel…';if(guest)again=setTimeout(connect,3000);}
+  function lost(){
+   clearWait();if(conn!==c||!active())return;conn=null;approval.hidden=true;approval.replaceChildren();retry.hidden=false;
+   if(game?.names.every(Boolean))draw();
+   message.textContent='Verbinding weg. De wedstrijd wacht op herstel.';
+   if(guest&&!rejected)again=setTimeout(connect,3000);
+  }
   c.on('close',lost);c.on('error',lost);
  }
  const retry=button30('Opnieuw verbinden',()=>{
-   clearTimeout(again);
+   clearTimeout(again);rejected=false;
    if(!peer||peer.destroyed){connecting=false;begin();return;}
    if(peer.disconnected){peer.reconnect();return;}
    if(guest){const old=conn;conn=null;old?.close();connect();}
+   else{retry.hidden=true;message.textContent=other?'Wachten op je tegenstander…':'Deel de privélink met een bekende.';}
  });
  retry.hidden=true;
- function connect(){if(d.open&&guest&&peer.open&&!conn)wire(peer.connect('dv87-'+id,{reliable:true}));}
+ function connect(){if(active()&&guest&&!rejected&&peer?.open&&!conn){message.textContent='Verbinding maken…';wire(peer.connect('dv87-'+id,{reliable:true}));}}
+ function renderInvite(){
+  if(inviteReady)return;inviteReady=true;lobby.hidden=false;lobby.replaceChildren();const link=inviteUrl(location.href,id);
+  const title=el63('h3','Je privékamer is klaar'),field=el63('input');field.readOnly=true;field.value=link;field.setAttribute('aria-label','Privé-uitnodigingslink');
+  const code=el63('input');code.readOnly=true;code.value=id;code.setAttribute('aria-label','Kamercode');
+  const copy=async(value,field)=>{try{await navigator.clipboard.writeText(value);message.textContent='Gekopieerd. Deel dit alleen met een bekende.';}catch{field.focus();field.select();message.textContent='Link of code geselecteerd. Kopieer deze handmatig.';}};
+  lobby.append(title,el63('p','Wachten op een deelnameaanvraag…'),label30('Privélink',field),button30('Link kopiëren',()=>copy(link,field),'primary'),label30('Kamercode',code),button30('Code kopiëren',()=>copy(id,code)));
+  if(typeof navigator.share==='function')lobby.append(button30('Uitnodiging delen',async()=>{try{await navigator.share({title:'DartVibesNL privéwedstrijd',text:'Speel mee in mijn privékamer.',url:link});}catch(e){if(e.name!=='AbortError')message.textContent='Delen lukt niet. Gebruik Link kopiëren.';}}));
+  lobby.append(button30('QR-code tonen',async e=>{const btn=e.currentTarget;btn.disabled=true;try{const {qrcode}=await import('./qr87.js');const qr=qrcode(0,'M');qr.addData(link);qr.make();const img=new Image();img.alt='QR-code voor privéwedstrijd';img.style.maxWidth='100%';img.src=qr.createDataURL(5,20);if(active())btn.replaceWith(img);}catch{btn.disabled=false;message.textContent='QR-code niet beschikbaar. Gebruik de link.';}}));
+ }
  async function begin(){
-  if(!name.value.trim()){message.textContent='Vul je bijnaam in.';return;}
-  if(connecting)return;connecting=true;message.textContent='Verbinden…';
+  if(!onlineNickname(name.value)){message.textContent='Vul je bijnaam in.';return;}
+  if(connecting||!active())return;connecting=true;rejected=false;message.textContent='Verbinden…';clearTimeout(deadline);
   try{
    if(!window.Peer)await import('./peer87.js');
-   if(!d.open)return;
-   form.hidden=true;game??=reset();
+   if(!active())return;
+   form.hidden=true;if(!game||!other&&!guest)game=reset();
    peer=new window.Peer(guest?'dv87-'+token:'dv87-'+id,{debug:0});
+   const current=peer;
+   deadline=setTimeout(()=>{if(active()&&peer===current&&!current.open){current.destroy();connecting=false;form.hidden=false;retry.hidden=false;message.textContent='Verbinding duurt te lang. Controleer je internet en probeer opnieuw.';}},20000);
    peer.on('open',()=>{
+    if(!active()||peer!==current)return;clearTimeout(deadline);retry.hidden=true;
     if(guest){connect();return;}
-    if(other){message.textContent='Wachten op de andere speler…';return;}page.replaceChildren();
-    const link=new URL(location.pathname,location.origin);link.hash='duel='+id;
-    const field=el63('input');field.readOnly=true;field.value=link.href;
-    page.append(field,button30('Link kopiëren',async()=>{try{await navigator.clipboard.writeText(link.href);message.textContent='Link gekopieerd';}catch{field.select();}}));
-    message.textContent='Deel deze link met één vriend.';
-    page.append(button30('QR-code tonen',async e=>{const btn=e.currentTarget;try{const {qrcode}=await import('./qr87.js');const qr=qrcode(0,'M');qr.addData(link.href);qr.make();const img=new Image();img.alt='Uitnodiging voor privéwedstrijd';img.style.maxWidth='100%';img.src=qr.createDataURL(5,20);btn.replaceWith(img);}catch{btn.textContent='Gebruik de link hierboven';}}));
+    if(other){message.textContent='Wachten op de andere speler…';return;}
+    renderInvite();message.textContent='Deel deze privélink met één bekende.';
    });
-   peer.on('connection',c=>{if(guest)c.close();else wire(c);});
-   peer.on('disconnected',()=>{if(d.open&&!peer.destroyed)timer=setTimeout(()=>{if(!peer.destroyed)peer.reconnect();},2500);});
-   peer.on('error',e=>{retry.hidden=!guest&&!peer.destroyed;message.textContent='Verbinding niet gelukt. Controleer of de ander de wedstrijd open heeft.';if(e.type==='peer-unavailable'&&guest){conn=null;clearTimeout(again);again=setTimeout(connect,5000);}});
-  }catch{message.textContent='Online spelen is hier niet beschikbaar.';form.hidden=false;connecting=false;}
+   peer.on('connection',c=>{if(guest||!active()||peer!==current)c.close();else wire(c);});
+   peer.on('disconnected',()=>{if(active()&&peer===current&&!current.destroyed){message.textContent='Verbinding met de verbindingsdienst herstellen…';retry.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{if(active()&&!current.destroyed&&current.disconnected)current.reconnect();},2500);}});
+   peer.on('error',e=>{
+    if(!active()||peer!==current)return;
+    clearTimeout(deadline);retry.hidden=false;message.textContent=e.type==='peer-unavailable'?'Kamer niet bereikbaar. Controleer of de organisator deze open heeft.':'Verbinding niet gelukt. Controleer je netwerk en probeer opnieuw.';
+    if(e.type==='peer-unavailable'&&guest){const old=conn;conn=null;old?.close();clearTimeout(again);again=setTimeout(connect,5000);}
+    if(current.destroyed||!current.open&&e.type!=='peer-unavailable'){connecting=false;form.hidden=false;current.destroy();}
+   });
+  }catch{message.textContent='Online spelen is hier niet beschikbaar.';form.hidden=false;connecting=false;retry.hidden=false;}
  }
  let stopWatch10;
  const watch=button30('Kijklink maken',()=>{
@@ -4854,13 +4907,13 @@ function online87(room=''){
  });
  watch.hidden=true;d.append(watch);d.addEventListener('close',()=>stopWatch10?.());
  form.append(button30(guest?'Meedoen':'Uitnodiging maken',begin,'primary'));
- d.append(form,page,message,retry,button30('Sluiten',()=>d.close()));
- d.addEventListener('close',()=>{clearTimeout(timer);clearTimeout(again);peer?.destroy();});
+ d.append(form,lobby,approval,page,message,retry,button30('Sluiten',()=>d.close()));
+ d.addEventListener('close',()=>{stopped=true;clearTimeout(timer);clearTimeout(again);clearTimeout(deadline);conn?.close();peer?.destroy();});
  d.showModal();
 }
-const invite87=location.hash.match(/^#duel=([0-9a-f-]{36})$/);
+const invite87=parseInvite(location.hash,location.href);
 if(invite87){
- const join=()=>online87(invite87[1]);
+ const join=()=>online87(invite87);
  if($('welcome23')?.open)$('welcome23').addEventListener('close',join,{once:true});else join();
 }
 
@@ -5920,7 +5973,7 @@ landing122=function(){
   menuGrid133(main122,[menuTile133(menuT133('Training','Practice'),menuT133('Scoring, dubbels en finishing','Scoring, doubles and finishing'),'train',()=>navigate('practice52')),menuTile133('Performance Lab',menuT133('Analyseer je spel','Analyse your game'),'stats',()=>navigate('stats')),menuTile133('Camera AutoScore',menuT133('Cameratest en kalibratie','Camera test and calibration'),'◎',menuCamera133),menuTile133(menuT133('Carrière','Career'),menuT133('Toernooien en ranking','Tournaments and ranking'),'cup',()=>{if(!tools51.locked())career50.open();})]);
   main122.append(row122('Personal Coach','train',coach90));return;
  }
- menuGrid133(main122,[menuTile133(menuT133('Lokaal spelen','Play local'),menuT133('X01, Cricket en Tactics','X01, Cricket and Tactics'),'play',()=>navigate('play52'),true),menuTile133(menuT133('Trainingsgames','Training games'),menuT133('Alle trainingen','All practice games'),'train',()=>navigate('practice52')),menuTile133('Camera AutoScore',menuT133('Test je camera apart','Test your camera separately'),'◎',menuCamera133),menuTile133(menuT133('Online spelen','Play online'),menuT133('Bestaande lokale verbinding','Existing peer connection'),'↗',()=>online87())]);
+ menuGrid133(main122,[menuTile133(menuT133('Lokaal spelen','Play local'),menuT133('X01, Cricket en Tactics','X01, Cricket and Tactics'),'play',()=>navigate('play52'),true),menuTile133(menuT133('Trainingsgames','Training games'),menuT133('Alle trainingen','All practice games'),'train',()=>navigate('practice52')),menuTile133('Camera AutoScore',menuT133('Test je camera apart','Test your camera separately'),'◎',menuCamera133),menuTile133(menuT133('Online spelen','Play online'),menuT133('Privékamer · link of code','Private room · link or code'),'↗',()=>online87())]);
  section122(main122,menuT133('Competitie','Competition'),[row122(menuT133('Carrière','Career'),'cup',()=>career50.open()),row122(menuT133('Toernooien','Tournaments'),'cup',()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63'))),row122(menuT133('WK spelen','World championship'),'cup',world87)]);
  const more=el63('details',undefined,'more122');
  more.append(el63('summary',menuT133('Meer opties','More options')),list122([

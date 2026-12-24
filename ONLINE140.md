@@ -1,0 +1,8 @@
+# DartVibesNL 14.0 Alpha 5 — private online lobby
+
+- Existing 301/501/701, legs/sets, double-out, local friends-league tracking and trusted-device scoreboard remain in the original host-authoritative X01 engine.
+- Private UUID invitation link, full room code, QR and optional native sharing. Join by pasting a same-origin link/code or opening the invitation. No accounts, public rooms or matchmaking.
+- Host must explicitly approve a first-time participant; guest sees pending/declined status. Only the approved session token can reconnect; room remains limited to one participant. Invite should be shared solely with a known person. Nicknames are capped and rendered as text.
+- Connection timeout, explicit retry, disconnect pause, host/guest ready states and turn highlighting. Score input includes shortcuts; existing validation remains and duplicate stale actions are rejected.
+- Guest validates scoreboard structure and revision before rendering. Connection is PeerJS WebRTC; exposes IP to peer, requires both pages to stay open, and may fail on restrictive networks (no TURN relay provided). A host reload/close ends the live match; approved guest can reconnect while host stays open. Older live-client versions may not understand the pending approval UI; both players should use the current build.
+- Unit suite verifies link parsing, validation, approved-token isolation and existing regressions (91 tests). Browser integration uses a test-only BroadcastChannel transport across real browser pages to test the invitation and scoring flow without relying on third-party signaling. Local Chromium executable is unavailable; branch CI runs Chromium, Firefox, WebKit. Real PeerJS connections between two different internet networks remain unverified.
