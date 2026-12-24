@@ -92,3 +92,9 @@
  .dv143-barline{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 32px}
  .dv142-skill{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}
 }
+
+/* Contextual answer buttons stay separate from exercise actions and fit small screens. */
+.dv143-answers{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.dv143-answers[hidden]{display:none!important}
+.dv143-answers button{min-height:44px;max-width:100%;width:auto;white-space:normal;overflow-wrap:anywhere;font-size:.85rem;border-color:var(--line,#6e5932)}
+@media(max-width:480px){.dv143-answers button{flex:1 1 43%;min-width:0}}

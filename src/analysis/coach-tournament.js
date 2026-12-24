@@ -18,7 +18,7 @@ export function checkedTournament(value){
  if(value==null)return null; // older Alpha 1 saves have no tournament field
  if(!value||!PHASES.includes(value.phase)||!Number.isInteger(value.day)||value.day<0||value.day>2932896||typeof value.confirmed!=='boolean'||!OUTCOMES.includes(value.outcome)||!(value.goal===null||GOALS.includes(value.goal)))throw Error('Toernooigeheugen is beschadigd.');
  if((value.phase==='complete')!==(value.goal!==null))throw Error('Ongeldig toernooiplan.');
- return {phase:value.phase,day:value.day,confirmed:value.confirmed,outcome:value.outcome,goal:value.goal};
+ return {phase:value.phase,day:value.day,confirmed:value.confirmed,outcome:value.outcome,goal:value.goal,...(value.phase==='debrief'&&value.probe===true?{probe:true}:{})};
 }
 const format=day=>new Date(day*DAY).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function parseDay(raw,t,today){
@@ -41,7 +41,7 @@ function focusOf(t){
  const found=groups.filter(([,r])=>r.test(preferred));return found.length===1?found[0][0]:found.length>1?'auto':null;
 }
 function outcomeOf(t){
- if(/\b(niet goed|niet zo goed|niet zo lekker|ging slecht|slecht|verschrikkelijk|waardeloos|verloren|tegenvallend|tegengevallen)\b/.test(t))return 'bad';
+ if(/\b(niet goed|niet zo goed|niet zo lekker|ging slecht|slecht|verschrikkelijk|waardeloos|bagger|dramatisch|verloren|tegenvallend|tegengevallen)\b/.test(t))return 'bad';
  if(/\b(wisselend|matig|ging wel|redelijk|gemengd|kon beter)\b/.test(t))return 'mixed';
  if(/\b(goed|gewonnen|prima|lekker|top|super)\b/.test(t))return 'good';return null;
 }
@@ -59,7 +59,7 @@ function finish(event,goal){return {event:{...event,phase:'complete',goal},game:
 export function tournamentTurn(event,raw,t,report,today=localDay()){
  const mention=/\b(toernooi|toernooien|tournooi|tournament|kampioenschap)\b/.test(t);
  const date=parseDay(raw,t,today),focus=focusOf(t),outcome=outcomeOf(t);
- const postpone=/\b(nog niet|uitgesteld|verplaatst|gaat niet door|afgelast|geannuleerd)\b/.test(t);
+ const postpone=/\b(uitgesteld|verplaatst|gaat niet door|afgelast|geannuleerd|nog niet gespeeld)\b/.test(t)||event?.phase==='scheduled'&&/^(?:nog niet|nog niet geweest)$/.test(t);
  const explicitResult=/\b(ging|was|gegaan|gespeeld|verloren|gewonnen|uitgeschakeld|resultaat|afgelopen)\b/.test(t)&&!!outcome;
  const active=event&&['scheduled','debrief'].includes(event.phase);
  if(/\b(geen toernooi|niet naar (het|een) toernooi)\b/.test(t)&&!active)return null;
@@ -78,8 +78,12 @@ export function tournamentTurn(event,raw,t,report,today=localDay()){
   return {event:next,game:null,text:outcome==='good'?'Mooi dat het goed ging. Wat werkte het beste — scoring, dubbels, finishing of je wedstrijdroutine? En wat wil je nog verbeteren?':outcome==='mixed'?'Welke onderdelen gingen goed en waar verloor je kansen: scoring, dubbels, finishing of spanning?':'Jammer dat het niet liep zoals je hoopte. Waar ging het vooral mis: scoring, dubbels, finishing of spanning tijdens de wedstrijd? Was het de hele dag of vooral bepaalde legs?'};
  }
  if(active&&event.phase==='debrief'){
+  if(event.probe){
+   if(/\b(niet op (?:een|de) finish|kwam niet op|geen finish|liep achter|al achter|lage scores|te weinig punten)\b/.test(t))return finish(event,'scoring');
+   if(/\b(wel op (?:een|de) finish|eerste op (?:een|de) finish|als eerste op|dubbel(?:s|en)? gemist|miste de dubbel)\b/.test(t))return finish(event,'doubles');
+  }
   if(focus)return finish(event,focus);
-  if(/\b(alles|weet niet|geen idee|niets)\b/.test(t))return {event,game:null,text:'Laten we het kleiner maken: kwam je meestal als eerste op een finish, of liep je al achter door lage scores? Als je het niet weet, kunnen we een afwisselend plan maken. Zeg dan “afwisselend”.'};
+  if(/\b(alles|allebei|beide|allemaal|alles eigenlijk|weet ik niet|weet het niet|weet niet|geen idee|idk|niets)\b/.test(t))return event.probe?finish(event,'auto'):{event:{...event,probe:true},game:null,text:'Laten we het kleiner maken: kwam je meestal als eerste op een finish, of liep je al achter door lage scores? Als je het niet weet, kunnen we een afwisselend plan maken. Zeg dan “afwisselend”.'};
   if(/\b(afwisselend|alle onderdelen)\b/.test(t))return finish(event,'auto');
  }
  if(active&&event.phase==='scheduled'&&today<=event.day&&focus&&/\b(vooral|oefenen|trainen|vertrouwen|voorbereiding)\b/.test(t))return preparation(event,report,focus);

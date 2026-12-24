@@ -1,0 +1,12 @@
+# DartVibesNL 14.3 — Coach Dialogue Alpha 1
+## What changed
+- A bounded, typed context state (scope, duration, symptom, review) coexists with the existing tournament, reported-average, reflection, memory, knowledge and game engines. Old chat version 1 loads without migration; optional state is checked and isolated by profile. Scores, career and plans are not written by the dialogue.
+- Answers like everything, both, no idea, none, yes/no, informal phrasing and multiple problem areas can be resolved against the actual previous question. A general form problem advances through four stages, including an explicit unknown choice; a repeated uncertain answer does not repeat the same question indefinitely.
+- Distinguish whether the issue occurs at practice or matches, recent vs longer, low scoring vs reaching a finish but missing doubles vs route choice vs rhythm. Suggest a short existing exercise, not a diagnosis. If uncertain, offer a choice of existing scoring/double/finish tests.
+- Rephrase the active question, recap the agreed focus, suggest a different exercise, or use that focus for an explicitly requested existing training plan. A new topic clears the assessment. Health-related messages take precedence. No automated plan save, notifications or external data.
+- Tournament debrief has one additional clarifying probe: if the user still cannot identify a focus, give an explicit balanced proposal; if they tell whether they reached a finish, route to scoring or doubles. Preserve scheduling, cancellation, and existing confirmation.
+- Contextual answer buttons under the chat; typing still works. Updated cache version and regression workflow. No changes to gameplay mechanics or stored scores.
+## Verification
+- 119 local unit/regression test cases passed, including multiple multi-turn scenarios, spelling/colloquial variants, tournament ambiguity, explicit stats and maths, reload, profile isolation, safety, and plan focus.
+- Browser suite additionally checks typed and clicked answers, reload, no infinite repetition, 4 viewport widths, and direct exercise links.
+- Offline deterministic system. It cannot understand every arbitrary sentence or give generative model answers. No remote model, API keys, or network transmission. Main remains unchanged until tested and approved for release.

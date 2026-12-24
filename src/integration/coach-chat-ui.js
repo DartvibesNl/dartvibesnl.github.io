@@ -1,3 +1,4 @@
+import {dialogueChoices} from '../analysis/coach-dialogue143.js';
 import {memorySummary} from '../analysis/coach-memory142.js';
 import {readNotebook} from '../analysis/coach-development.js';
 import {mountCoachDevelopment} from './coach-development-ui.js';
@@ -24,11 +25,12 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   const log=el('div',null,'dv14-log');log.id='dv14Messages';log.setAttribute('role','log');log.setAttribute('aria-label','Coachgesprek');log.setAttribute('aria-live','polite');
   const quick=el('div',null,'dv14-quick');const questions=el('details',null,'dv14-questions');questions.id='dv14Questions';questions.append(el('summary','Voorbeeldvragen'),quick);
   const action=el('div',null,'dv14-action');
+  const answers=el('div',null,'dv143-answers');answers.id='dv143Answers';answers.hidden=true;answers.setAttribute('aria-label','Mogelijke antwoorden');
   const form=el('form',null,'dv14-compose');const input=el('textarea');input.id='dv14Input';input.rows=2;input.maxLength=500;input.placeholder='Typ je dartsvraag…';input.setAttribute('aria-label','Typ je dartsvraag');
   const send=el('button','Verstuur');send.type='submit';send.id='dv14Send';form.append(input,send);
   const status=el('p',null,'dv14-note');status.id='dv14ChatStatus';status.setAttribute('role','status');
   const memory=el('details',null,'dv14-rulebook');memory.id='dv147Memory';const memoryList=el('p',null,'dv14-note');memory.append(el('summary','Mijn coachgeheugen'),memoryList,button('Wis coachvoorkeuren',()=>{input.value='Wis coachgeheugen';submit();}));
-  root.append(heading,note,memory,log,action,form,questions,status);
+  root.append(heading,note,memory,log,answers,action,form,questions,status);
   const rulebook=el('details',null,'dv14-rulebook');rulebook.id='dv14Rulebook';
   const ruleSummary=el('summary','Spelregels & spelzoeker');const search=el('input');search.type='search';search.placeholder='Zoek een spel…';search.setAttribute('aria-label','Zoek spelregels');search.id='dv14GameSearch';
   const category=el('select');category.id='dv14GameCategory';category.setAttribute('aria-label','Spelcategorie');category.append(new Option('Alle categorieën',''));
@@ -53,6 +55,8 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
     if(prompt&&prompt!==last)log.append(bubble('coach',prompt));
     if(!chat.messages.length)questions.open=true;log.scrollTop=log.scrollHeight;
     memoryList.textContent=memorySummary(chat.memory).join(' · ')||'Nog geen dartvoorkeuren. Meld bijvoorbeeld je favoriete dubbel of doelgemiddelde.';
+    const choices=chat.tournament?.phase==='debrief'||(chat.tournament?.phase==='scheduled'&&prompt)?[]:dialogueChoices(chat);
+    answers.replaceChildren(...choices.map(text=>button(text,()=>{input.value=text;submit();})));answers.hidden=!choices.length;
     renderEvent(chat);
   }
   function renderEvent(chat){
@@ -63,7 +67,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
       const prompt=tournamentPrompt(e);if(prompt){eventBox.append(el('p',prompt,'dv14-followup'));for(const text of ['Ging goed','Ging slecht','Ging wisselend','Nog niet gespeeld'])eventBox.append(button(text,()=>{input.value=text;submit();}));}
       eventBox.append(button('Terugblik overslaan',()=>{input.value='Sla over';submit();}));
     }else if(e.phase==='debrief'){
-      for(const text of ['Scoring','Dubbels','Finishing','Wedstrijdspanning','Afwisselend'])eventBox.append(button(text,()=>{input.value=text;submit();}));
+      for(const text of ['Scoring','Dubbels','Finishing','Wedstrijdspanning','Alles','Weet ik niet','Afwisselend'])eventBox.append(button(text,()=>{input.value=text;submit();}));
     }else if(e.phase==='complete'){
       eventBox.append(el('p','Voorgesteld plan: '+tournamentGoalLabel(e.goal)+(e.goal==='auto'?' · bij opslaan kiest de bestaande coach een focus op basis van statistieken.':''),'dv14-note'));
       eventBox.append(button('Opslaan in Mijn trainingsplan',()=>{
@@ -80,15 +84,15 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
       }));
     }
   }
-  function setEnabled(on){usable=on;input.disabled=send.disabled=!on;for(const b of quick.children)b.disabled=!on;reset.disabled=!active;}
+  function setEnabled(on){usable=on;input.disabled=send.disabled=!on;for(const b of [...quick.children,...answers.children])b.disabled=!on;reset.disabled=!active;}
   function refresh(){
-    development.refresh();const profile=getProfile();if(profile!==active){active=profile;lastRaw=undefined;lastDay=undefined;input.value='';action.replaceChildren();eventBox.replaceChildren();log.replaceChildren();status.textContent='';}
+    development.refresh();const profile=getProfile();if(profile!==active){active=profile;lastRaw=undefined;lastDay=undefined;input.value='';action.replaceChildren();eventBox.replaceChildren();answers.replaceChildren();answers.hidden=true;log.replaceChildren();status.textContent='';}
     if(!profile){setEnabled(false);status.textContent='Open een lokaal profiel om te chatten.';return;}
     try{
       const raw=localStorage.getItem(chatKey(profile));
       const today=localDay();if(raw!==lastRaw||!usable||today!==lastDay){const chat=readChat(localStorage,profile);render(chat);action.replaceChildren();lastRaw=raw;lastDay=today;}
       setEnabled(true);status.textContent='';
-    }catch{setEnabled(false);log.replaceChildren();action.replaceChildren();eventBox.replaceChildren();status.textContent='Gesprek kan niet worden gelezen. Wis het alleen als je opnieuw wilt beginnen.';}
+    }catch{setEnabled(false);log.replaceChildren();action.replaceChildren();eventBox.replaceChildren();answers.replaceChildren();answers.hidden=true;status.textContent='Gesprek kan niet worden gelezen. Wis het alleen als je opnieuw wilt beginnen.';}
   }
   function submit(){
     const profile=getProfile();if(!usable||!allowed()||profile!==active||!profile)return;
@@ -110,7 +114,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
       for(const id of [...new Set([...(result.game?[result.game]:[]),...(result.games??[])])])action.append(button('Open '+(catalog().find(g=>g.id===id)?.title||gameName(id))+' →',()=>{if(allowed()&&getProfile()===profile)openGame(id);}));
     }catch(e){status.textContent='Bericht niet opgeslagen: '+e.message;}
   }
-  for(const s of [...suggestions,'Ik gooi 55 gemiddeld','Hoe ver ben ik van mijn doel?','Maak een trainingsplan voor dubbels','Wat is mijn Player DNA?'])quick.append(button(s,()=>{input.value=s;submit();}));
+  for(const s of [...suggestions,'Ik gooi 55 gemiddeld','Hoe ver ben ik van mijn doel?','Maak een trainingsplan voor dubbels','Wat is mijn Player DNA?','Alles gaat slecht met darten','Gisteren gooide ik beter'])quick.append(button(s,()=>{input.value=s;submit();}));
   form.addEventListener('submit',e=>{e.preventDefault();submit();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit();}});
   window.addEventListener('storage',e=>{if(active&&(e.key===null||e.key===chatKey(active)))refresh();});

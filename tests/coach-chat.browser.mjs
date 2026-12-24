@@ -87,6 +87,16 @@ try{
  await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('other')));await page.reload();await open();await lab.locator('summary').click();await lab.getByRole('button',{name:'Notebook',exact:true}).click();assert.doesNotMatch(await lab.innerText(),/vaker D16/);assert.equal(await page.evaluate(k=>localStorage.getItem(k),notebookKey),notebook);
  console.log('PASS: Coach Lab notebook, archive, A/B tests, quiz, empty-data guards and profile isolation.');
  if(!await page.locator('#dv14Questions').evaluate(e=>e.open))await page.locator('#dv14Questions > summary').click();assert.ok(await page.locator('#dv14Questions').getByRole('button',{name:'Hoe ver ben ik van mijn doel?'}).isVisible());await page.locator('#dv14Questions > summary').click();await ask('Mijn favoriete dubbel is D16');await ask('Mijn doelgemiddelde is 60');await ask('Hoe ver ben ik van mijn doel?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/60/);await page.reload();await open();await ask('Wat weet je over mijn darten?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/D16/);await page.locator('#dv147Memory > summary').click();assert.match(await page.locator('#dv147Memory').innerText(),/60/);await page.locator('#dv147Memory').getByRole('button',{name:'Wis coachvoorkeuren'}).click();assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/gewist/);await ask('Maak een trainingsplan voor scoring');await page.getByRole('button',{name:'Voorstel opslaan in Mijn trainingsplan'}).click();assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-p-other-intelligence132'))).goal,'scoring');
+ await ask('Ik gooi echt slecht');assert.ok(await page.locator('#dv143Answers').getByRole('button',{name:'Alles',exact:true}).isVisible());
+ await page.locator('#dv143Answers').getByRole('button',{name:'Alles',exact:true}).click();
+ assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/wedstrijden.*training.*allebei/);
+ await page.locator('#dv143Answers').getByRole('button',{name:'Allebei',exact:true}).click();
+ await page.reload();await open();assert.ok(await page.locator('#dv143Answers').getByRole('button',{name:'Al langer',exact:true}).isVisible());
+ await page.locator('#dv143Answers').getByRole('button',{name:'Al langer',exact:true}).click();await ask('Weet ik niet');
+ assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/nulmeting/);assert.equal(await page.locator('.dv14-action').first().getByRole('button').count(),3);
+ await ask('Ging beter');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/jouw terugblik/);
+ for(const width of [320,390,844,1366]){await page.setViewportSize({width,height:740});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'coach dialogue overflow '+width);}
+ await ask('Nieuw onderwerp');assert.ok(await page.locator('#dv143Answers').isHidden());
  assert.deepEqual(errors,[]);
  console.log('PASS: full live game catalog, search, opening Dartgolf, comparison and training recommendation.');
  console.log('PASS: tournament preparation, next-day follow-up, debrief and confirmed plan persistence.');

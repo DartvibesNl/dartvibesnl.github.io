@@ -69,7 +69,7 @@ export function reportedAverageTurn(chat,raw,report){
  if(/\b(wat|welke|hoe)\b/.test(t)&&/\b(oefenen|trainen|training|verbeteren|beter worden)\b/.test(t)&&current.value!==null){
   return response(current,'Om vanaf jouw gemelde '+reported(current)+' gericht verder te komen, helpt het om eerst scoring en dubbels apart te meten. Kies Road to 10 op 20/19 voor scoring of Bob’s 27 voor dubbels. Waar merk jij dat je de meeste kansen laat liggen?',{games:['road122','bob']});
  }
- if(/^(?:beide|allebei|zowel training als wedstrijden)[.!]?$/.test(t)&&current.value!==null)return response(current,'Prima, dan is het nuttig wedstrijden en training apart te vergelijken. Is '+reported(current)+' gebaseerd op beide samen of op één van de twee?');
+ if(/^(?:beide|allebei|alles|allemaal|zowel training als wedstrijden|zowel wedstrijden als training)[.!]?$/.test(t)&&current.value!==null)return response(current,'Prima, dan is het nuttig wedstrijden en training apart te vergelijken. Is '+reported(current)+' gebaseerd op beide samen of op één van de twee?');
  const b=basis(t),l=legs(t)??(/Over ongeveer hoeveel legs/.test(last)&&/^\d{1,4}$/.test(t)&&Number(t)>0?Number(t):null);
  if((b!=='unknown'||l!==null)&&t.length<=100&&!/\b(wat|hoe|waarom|welke|regel|finish|materiaal|pijlen laag)\b/.test(t)&&current.value!==null){
   const v={...current,basis:b==='unknown'?current.basis:b,legs:l??current.legs};

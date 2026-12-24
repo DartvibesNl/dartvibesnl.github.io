@@ -15,6 +15,7 @@ export function planAnswer(raw,options,today){
  let goal=/\b(dubbel(?:s|en)?|double(?:s)?)\b/.test(t)?'doubles':/\b(finishing|finish(?:es|en)?|checkout(?:s)?|setup)\b/.test(t)?'finishing':/\b(scoring|scoren|triples?)\b/.test(t)?'scoring':/\b(consistentie|ritme|wedstrijdspanning)\b/.test(t)?'variation':'auto';
  const dna=playerDNA(snapshot,profile,{period:'month'},today),focus=dnaFocus(dna);
  if(goal==='auto'&&/\b(dna|spelerskaart)\b/.test(t)&&focus)goal=planGoalFor(focus.low.id);
+ else if(goal==='auto'&&options?.assessment?.phase==='review')goal=planGoalFor(options.assessment.symptom);
  const plan=proposedPlan(snapshot,profile,goal);
  return {text:'Voorstel: '+labels[plan.focus]+'. '+plan.evidence.join(' ')+' Kies één van deze oefeningen per keer: '+plan.steps.map(id=>taskNames[id]).join(' · ')+'. Neem pauze als je moe wordt en vergelijk dezelfde instellingen. Je kunt dit voorstel opslaan in Mijn trainingsplan; je huidige plan wordt niet vanzelf vervangen.',games:plan.steps,planGoal:goal};
 }
