@@ -54,7 +54,7 @@ try{
  // Disconnect and reconnect the same approved guest; host score is retained.
  await guest.evaluate(()=>{for(const c of window.__fakePeer.channels.values())c.close();});
  await h.getByText('Wedstrijd gepauzeerd tot de verbinding terug is.').waitFor();await h.getByRole('textbox',{name:'Score invoeren'}).waitFor();assert.deepEqual(await h.locator('.scores87 strong').allTextContents(),['201','241']);
- for(const width of [320,360,768,1366]){await host.setViewportSize({width,height:740});assert.ok(await h.evaluate(e=>e.scrollWidth<=e.clientWidth+2),'online dialog overflow at '+width);}
+ for(const width of [320,360,768,1366]){await host.setViewportSize({width,height:740});const bounds=await h.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth,over:[...e.querySelectorAll('*')].filter(n=>n.getClientRects().length&&n.getBoundingClientRect().right>e.getBoundingClientRect().right+1).map(n=>({tag:n.tagName,cls:n.className,text:n.textContent.slice(0,35)})).slice(0,8)}));assert.ok(bounds.scroll<=bounds.client+2,'online dialog overflow at '+width+' '+JSON.stringify(bounds));}
  await h.getByRole('button',{name:'Sluiten',exact:true}).click();assert.deepEqual(errors,[]);
  console.log('PASS: private code/link, rejection, approval, QR, ready, synced scoring, reconnect, responsive layouts (simulated transport).');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
