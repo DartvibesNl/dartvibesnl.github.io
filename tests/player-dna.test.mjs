@@ -44,3 +44,26 @@ test('greetings and compound input, DNA questions, tournament and health preserv
  r=coachTurn(r.chat,'Wat is mijn Player DNA deze week?',null,today,{development:{profile:'default',snapshot:sample}});assert.match(r.chat.messages.at(-1).text,/5 vergelijkbare 501-legs/);
  r=coachTurn(emptyChat(),'Hallo, ik heb pijn tijdens het darten',null,today);assert.match(r.chat.messages.at(-1).text,/pauzeer/);
 });
+test('history and comparisons never interpret missing data or another scoring basis as zero',async()=>{
+ const {compareDNA,dnaHistory}=await import('../src/analysis/player-dna.js');
+ const current=playerDNA(sample,'default',{period:'week'},today),previous=playerDNA(sample,'default',{period:'week',offset:1},today);
+ assert.equal(compareDNA(current,previous).overall,null);assert.equal(compareDNA(current,previous).skills.scoring.difference,null);
+ const same=compareDNA(current,current);assert.equal(same.overall,0);assert.equal(same.skills.scoring.difference,0);
+ const otherBasis={...current,skills:{...current.skills,scoring:{...current.skills.scoring,basis:'avg'}}};
+ assert.equal(compareDNA(current,otherBasis).skills.scoring.reason,'Andere meetbasis');
+ assert.equal(compareDNA(current,otherBasis).overall,null);
+ assert.equal(compareDNA(current,{...current,filter:'training'}),null);
+ const series=dnaHistory(sample,'default',{period:'week'},today);
+ assert.equal(series.length,6);assert.equal(series[0].report.overall,null);assert.equal(series.at(-1).report.overall,current.overall);
+ assert.equal(dnaHistory(sample,'default',{period:'all'},today).at(-1).settings.period,'month');
+});
+test('training focus and coach questions use recorded ratings and existing games',async()=>{
+ const {dnaFocus}=await import('../src/analysis/player-dna.js');
+ const r=playerDNA(sample,'default',{period:'week'},today),f=dnaFocus(r);
+ assert.ok(f.low.rating<f.high.rating);assert.ok(f.game);assert.equal(dnaFocus(playerDNA({},'default',{},today)),null);
+ const opts={development:{profile:'default',snapshot:sample}};
+ const advice=coachTurn(emptyChat(),'Wat moet ik trainen volgens mijn Player DNA?',null,today,opts);
+ assert.match(advice.chat.messages.at(-1).text,/meetbare DNA-vaardigheden/);assert.equal(advice.game,f.game);
+ const change=coachTurn(emptyChat(),'Is mijn Player DNA beter dan vorige week?',null,today,opts);
+ assert.match(change.chat.messages.at(-1).text,/Nog geen vergelijkbare ratings/);
+});

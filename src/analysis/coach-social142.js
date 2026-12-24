@@ -1,4 +1,4 @@
-import {playerDNA,skills} from './player-dna.js';
+import {playerDNA,skills,dnaFocus,compareDNA,previousDNA} from './player-dna.js';
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const greet='(?:hallo+|halo|hoi+|hey+|heey+|hi+|hello|yo+|goeiedag|goedemorgen|goeiemorgen|goedemiddag|goedenavond|goeieavond)';
 export function stripGreeting(raw){return String(raw).replace(new RegExp('^'+greet+'(?:\\s+coach)?[\\s,!.:]+','i'),'').trim()||String(raw);}
@@ -17,10 +17,22 @@ export function dnaAnswer(raw,options,today){
  const t=norm(raw);if(!/\b(player dna|spelerskaart|dna rating|overall rating|ovr)\b/.test(t))return null;
  const {snapshot,profile}=options?.development??{};
  if(!snapshot||!profile)return {text:'Je Player DNA is niet beschikbaar. Open het Performance Lab om de geregistreerde gegevens te controleren.'};
- const period=/\bweek\b/.test(t)?'week':/\bmaand\b/.test(t)?'month':/\bjaar\b/.test(t)?'year':'all';
- const settings={period,offset:/\b(vorige|afgelopen)\b/.test(t)&&period!=='all'?1:0,filter:/\btraining(?:en)?\b/.test(t)?'training':/\bwedstrijden\b/.test(t)?'match':'all'};
+ const isChange=/\b(verschil|verandering|verbeterd|verbetering|progressie|ontwikkeling|beter|slechter|gestegen|gedaald|vergelijk)\b/.test(t)&&!/\b(waar|wat) (?:kan|moet) ik\b/.test(t);
+ const advice=/\b(oefen(?:en)?|train(?:en)?|trainingsplan|zwakste|sterkste|verbeteren|trainingsfocus)\b/.test(t);
+ const period=/\bweek\b/.test(t)?'week':/\bmaand\b/.test(t)?'month':/\bjaar\b/.test(t)?'year':isChange?'month':'all';
+ const settings={period,offset:!isChange&&/\b(vorige|afgelopen)\b/.test(t)&&period!=='all'?1:0,filter:/\btraining(?:en)?\b/.test(t)?'training':/\bwedstrijden\b/.test(t)?'match':'all'};
  try{
   const r=playerDNA(snapshot,profile,settings,today),known=skills.filter(([id])=>r.skills[id].rating!==null).map(([id,name])=>name+' '+r.skills[id].rating);
+  if(advice){
+   const f=dnaFocus(r);
+   if(!f)return {text:'Er zijn te weinig verschillende meetbare DNA-ratings om één zwakte te kiezen. Verzamel vergelijkbare 501-legs en kies intussen een afwisselende training.'};
+   return {text:'Van je '+f.known+' meetbare DNA-vaardigheden is '+f.high.title+' ('+f.high.rating+') het hoogst en '+f.low.title+' ('+f.low.rating+') het laagst. Als je gericht wilt oefenen, probeer '+f.exercise+'. Meet '+f.measure.toLowerCase()+'. Dit is geen bewijs voor een specifieke oorzaak. Wil je deze oefening openen?',game:f.game};
+  }
+  if(isChange){
+   const prev=previousDNA(settings,today),d=prev&&compareDNA(r,playerDNA(snapshot,profile,prev,today));
+   const parts=d?Object.values(d.skills).filter(v=>v.difference!==null).map(v=>v.title+' '+(v.difference>0?'+':'')+v.difference):[];
+   return {text:'Vergelijking met de vorige '+({week:'week',month:'maand',year:'kalenderjaar'})[period]+': '+(parts.length?parts.join(' · ')+'. ':'Nog geen vergelijkbare ratings in beide periodes. ')+(d?.overall!=null?'OVR '+(d.overall>0?'+':'')+d.overall+'. ':'OVR-verschil onbekend. ')+'Dit zijn ratingpunten uit geregistreerde steekproeven, geen voorspelling van je volgende wedstrijd.'};
+  }
   return {text:'Je Player DNA voor '+({week:'de gekozen week',month:'de gekozen maand',year:'het gekozen jaar',all:'alle datums'})[period]+' gebruikt '+r.legs+' vergelijkbare 501-legs. '+(known.length?known.join(' · ')+'. ':'Nog geen meetbare vaardigheden. ')+(r.overall===null?'OVR is onbekend totdat alle zes vaardigheden voldoende gegevens hebben.':'OVR '+r.overall+' · '+r.style+'.')+' Bekijk de onderbouwing in Performance Lab → Player DNA.'};
  }catch{return {text:'Je Player DNA kon niet betrouwbaar worden berekend. Ververs Performance Lab.'};}
 }

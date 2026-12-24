@@ -3,3 +3,8 @@
 - Alpha 2: two cards for selected and previous period, per-profile preferences, local PNG export, six evidence lines; overall only when all six known. No inferred pressure, target or simulated human scores. Pressure and setup are limited indicators, not causal measurements.
 - Coach Alpha 2: recognizes greetings, compound greeting + dart statement, acknowledgement and Player DNA queries; keeps tournament and health checks, offline only. A truly generative coach requires a separately secured service; no API secrets or external data transfer were added.
 - Browser tests cover all existing modes plus DNA period selection, filter, previous comparison, PNG, no history writes, reload, profile isolation, six screen widths, greeting. Main stays untouched until explicit release.
+
+## Alpha 3 — Progress and targeted coaching
+- Six historical calendar cards or same-length custom ranges, selected skill or overall, no fabricated points for missing data. All-time view uses last six calendar months. Each bar opens its period.
+- Comparison shows signed changes for matching profile/filter/same scoring basis, including unknown when one period lacks measurements. Overall comparison only when every dimension matches. Current and previous can have different sample sizes.
+- Training focus uses highest/lowest measured rating only, offers existing game routes with a concrete measurement; no causal claims. Coach recognizes Player DNA advice and change questions without modifying scores or creating plans automatically.

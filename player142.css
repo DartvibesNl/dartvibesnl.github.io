@@ -17,3 +17,18 @@
 .dv142-track{height:8px;background:#43433d;border-radius:8px;overflow:hidden}
 .dv142-track div{height:100%;background:#c9ae5d;border-radius:8px}
 .dv142-evidence{color:#c3bfb3;font-size:11px;overflow-wrap:anywhere}
+.dv143-history,.dv143-insights,.dv143-changes{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;display:grid;gap:8px}
+.dv143-history label{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dv143-history select{max-width:100%}
+.dv143-bars{display:grid;gap:8px;min-width:0}
+.dv143-barline{display:grid;grid-template-columns:minmax(104px,1.3fr) minmax(32px,1fr) 36px;align-items:center;gap:4px 8px;min-width:0}
+.dv143-barline small{grid-column:1/-1;color:var(--muted)}
+.dv143-barline strong{text-align:right;font-variant-numeric:tabular-nums}
+.dv143-barline .dv143-period-button{white-space:normal!important;text-align:left;overflow-wrap:anywhere;min-width:0;font-size:12px;padding:6px;min-height:40px}
+.dv143-deltas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:7px}
+.dv143-delta{display:grid;gap:3px;border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+.dv143-delta strong{font-size:24px;font-variant-numeric:tabular-nums}
+.dv143-delta[data-direction=up] strong{color:#8fbd60}
+.dv143-delta[data-direction=down] strong{color:#d7a260}
+
+.dv143-barline strong{grid-column:3}
