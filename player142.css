@@ -35,3 +35,39 @@
 .dv142-card{border-color:var(--dna-accent,#957b40)}
 .dv142-card .dv142-ovr,.dv142-card .dv142-skill strong{color:var(--dna-accent,#e3c36c)}
 .dv142-card .dv142-track div{background:var(--dna-accent,#c9ae5d)}
+
+/* 14.2 Beta: mobile-first readable DNA toolbar, card and coaching controls. */
+.dv142-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:stretch}
+.dv142-controls label{display:grid;align-content:start;gap:5px;font-weight:600;font-size:.83rem}
+.dv142-controls label:has(input[type="checkbox"]){display:flex;align-items:center;gap:10px;min-height:44px}
+.dv142-controls :is(input:not([type="checkbox"]),select){width:100%;min-height:44px;box-sizing:border-box}
+.dv142-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center}
+.dv142-nav strong{text-align:center;overflow-wrap:anywhere;line-height:1.3}
+.dv142-nav:has(button[hidden]) strong{grid-column:1/-1}
+.dv142-nav button{min-height:44px;padding:8px;white-space:normal}
+.dv142-card{background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--dna-accent,#e3c36c) 12%,transparent),transparent 65%),#151716;gap:10px}
+.dv142-card header small{display:block;color:#c3bfb3;font-size:.76rem;line-height:1.45}
+.dv142-card header p{color:var(--dna-accent,#e3c36c);font-weight:700}
+.dv142-card .dv142-ovr{background:#242521;border:1px solid var(--dna-accent,#e3c36c)}
+.dv142-skill strong{grid-column:3}
+.dv142-dna:not(.dv142-show-evidence) .dv142-measure:not(.dv142-missing){display:none}
+.dv142-card-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.dv142-evidence-toggle{display:flex;align-items:center;gap:8px;min-height:44px}
+.dv142-card-actions button,.dv143-insights button{min-height:44px;white-space:normal}
+.dv14-questions{border:1px solid var(--line,#6e5932);border-radius:10px;padding:8px;min-width:0}
+.dv14-questions summary{cursor:pointer;font-weight:700;padding:8px}
+.dv14-questions .dv14-quick{margin-top:8px}
+.dv14-questions button{min-height:44px}
+.dv14-log{background:color-mix(in srgb,var(--panel,#191714) 92%,#000);scrollbar-width:thin}
+.dv14-message{max-width:min(90%,720px);line-height:1.5}
+@media(max-width:480px){
+ .dv142-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .dv142-controls label:has(input[type="checkbox"]){grid-column:1/-1}
+ .dv142-nav strong{font-size:.77rem}
+ .dv142-card-actions{align-items:stretch;flex-direction:column}
+ .dv142-card-actions button,.dv143-insights button{width:100%}
+ .dv142-card{padding:10px}
+ .dv14-message{max-width:96%}
+ .dv14-log{height:clamp(210px,42dvh,410px)}
+ .dv14-compose button{min-width:70px}
+}

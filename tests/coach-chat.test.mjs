@@ -77,3 +77,13 @@ test('new informal coaching language, health prioritization and older conversati
  r=coachTurn(r.chat,'Ik heb pijn en wil een trainingsplan',report,day,{development:{profile:'default',snapshot:{}}});assert.match(last(r),/pauzeer/);assert.equal(r.planGoal,undefined);
  const s=storage();s.setItem(chatKey('default'),JSON.stringify({version:1,topic:'general',stage:'none',messages:[]}));assert.equal(readChat(s,'default').memory.weight,null);
 });
+test('beta goal comparison uses saved measured sample separately and supports targeted deletion',()=>{
+ let r=coachTurn(emptyChat(),'Ik wil 60 gemiddeld',report,day);assert.equal(r.chat.memory.target,60);
+ r=coachTurn(r.chat,'Ik gooi 55 gemiddeld',report,day);assert.equal(r.chat.memory.target,60);
+ r=coachTurn(r.chat,'Hoe ver ben ik van mijn doel?',report,day);
+ assert.match(last(r),/60/);assert.match(last(r),/opgeslagen 501-gemiddelde/);assert.match(last(r),/zelfgemelde gemiddelde.*55/);
+ r=coachTurn(r.chat,'Hoe ver ben ik van mijn doel?',null,day);assert.match(last(r),/geen betrouwbare opgeslagen 501-legs/);
+ r=coachTurn(r.chat,'Mijn favoriete dubbel is D16',report,day);
+ r=coachTurn(r.chat,'Vergeet mijn doelgemiddelde',report,day);assert.equal(r.chat.memory.target,null);assert.equal(r.chat.memory.favorite,16);
+ r=coachTurn(r.chat,'Hoe ver ben ik van mijn doel?',report,day);assert.match(last(r),/nog geen doelgemiddelde/);
+});

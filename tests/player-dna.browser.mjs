@@ -23,6 +23,8 @@ try{
  const open=async()=>{await page.locator('#statsNav').click();await page.locator('[data-category="dna"]').click();await page.locator('#dv142DNA').waitFor({state:'visible'});};
  await open();const dna=page.locator('#dv142DNA');
  assert.match(await dna.innerText(),/6\/6 vaardigheden/);assert.match(await dna.locator('.dv142-ovr strong').textContent(),/^\d+$/);
+ assert.equal(await dna.locator('.dv142-measure:not(.dv142-missing)').first().isVisible(),false);
+ await dna.locator('#dv142Evidence').check();assert.equal(await dna.locator('.dv142-measure:not(.dv142-missing)').first().isVisible(),true);await dna.locator('#dv142Evidence').uncheck();
  const raw=await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22'));
  await dna.locator('#dv142Period').selectOption('week');
  await dna.locator('#dv144Theme').selectOption('blue');assert.equal(await dna.locator('.dv142-card').first().evaluate(e=>e.style.getPropertyValue('--dna-accent')),'#85c9ff');assert.match(await dna.locator('#dv146Career').innerText(),/Simulaties tellen niet mee/);
@@ -38,6 +40,6 @@ try{
  }
  await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'week');assert.equal(await dna.locator('#dv142Compare').isChecked(),true);assert.equal(await dna.locator('#dv143Metric').inputValue(),'scoring');assert.equal(await dna.locator('#dv144Theme').inputValue(),'blue');
  assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22')),raw);
- await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('other')));await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'month');assert.equal(await dna.locator('.dv142-ovr strong').textContent(),'—');
+ await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('other')));await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'month');assert.equal(await dna.locator('.dv142-ovr strong').textContent(),'—');assert.ok(await dna.locator('.dv142-missing').first().isVisible());
  assert.deepEqual(errors,[]);console.log('PASS: Player DNA evidence, period/history/filter, comparison, export, six viewports, persistence/isolation and no score writes.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

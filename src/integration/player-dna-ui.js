@@ -27,8 +27,12 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}
  const insights=el('section',null,'dv143-insights');insights.id='dv143Insights';
  const changes=el('section',null,'dv143-changes');changes.id='dv143Changes';
  const career=el('section',null,'dv143-insights');career.id='dv146Career';
+ const evidenceToggle=el('input');evidenceToggle.type='checkbox';evidenceToggle.id='dv142Evidence';
+ const evidenceLabel=label('Toon meetdetails',evidenceToggle);evidenceLabel.className='dv142-evidence-toggle';
+ evidenceToggle.onchange=()=>{root.classList.toggle('dv142-show-evidence',evidenceToggle.checked);};
  const exportBtn=btn('Download spelerskaart (PNG)',()=>download());
- root.append(el('h3','Player DNA'),controls,custom,nav,cards,status,changes,insights,history,career,exportBtn,method);
+ const cardActions=el('div',null,'dv142-card-actions');cardActions.append(evidenceLabel,exportBtn);
+ root.append(el('h3','Player DNA'),controls,custom,nav,cards,cardActions,status,changes,insights,history,career,method);
  let profile=null,snapshot=null,settings={...defaultDNA},last=null,name='Speler';
  function change(patch){settings=checkedDNA({...settings,...patch});try{localStorage.setItem(key(profile),JSON.stringify(settings));}catch{}render();}
  period.onchange=()=>change({period:period.value,offset:0});filter.onchange=()=>change({filter:filter.value});from.onchange=()=>change({from:from.value});to.onchange=()=>change({to:to.value});compare.onchange=()=>change({compare:compare.checked});trend.onchange=()=>change({trendMetric:trend.value});theme.onchange=()=>change({cardTheme:theme.value});
@@ -37,7 +41,7 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}
   const style=dnaStyle(r);d.style.setProperty('--dna-accent',cardColors[settings.cardTheme==='auto'?style.theme:settings.cardTheme]);
   info.append(el('small',title+' · PLAYER DNA'),el('h3',name),el('p',style.label),el('small',style.detail),el('small',rangeText(r.range)+' · '+r.legs+' legs'));
   ovr.append(el('strong',r.overall??'—'),el('small','OVR'));top.append(info,ovr);d.append(top);
-  for(const [id,title] of skills){const v=r.skills[id],line=el('div',null,'dv142-skill'),track=el('div',null,'dv142-track'),bar=el('div');bar.style.width=(v.rating??0)+'%';track.append(bar);const rating=el('strong',v.rating??'—');line.append(el('span',title),track,rating);d.append(line,el('small',v.detail+(v.rating===null?' · '+v.count+'/'+v.min+' vereist':''),'dv142-evidence'));}
+  for(const [id,title] of skills){const v=r.skills[id],line=el('div',null,'dv142-skill'),track=el('div',null,'dv142-track'),bar=el('div');bar.style.width=(v.rating??0)+'%';track.append(bar);const rating=el('strong',v.rating??'—');line.append(el('span',title),track,rating);track.hidden=v.rating===null;rating.setAttribute('aria-label',v.rating===null?'Onvoldoende gegevens':title+' '+v.rating);const detail=el('small',v.detail+(v.rating===null?' · '+v.count+'/'+v.min+' vereist':''),'dv142-evidence dv142-measure');if(v.rating===null)detail.classList.add('dv142-missing');d.append(line,detail);}
   d.append(el('small',r.known+'/6 vaardigheden meetbaar · 501 straight-in / double-out','dv142-evidence'));return d;
  }
  function renderTrend(now){
@@ -97,5 +101,5 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}
   g.font='24px sans-serif';g.fillStyle='#bbb';g.fillText(last.legs+' legs · '+last.known+'/6 vaardigheden · interne ratings v1',72,1250);
   c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='DartVibesNL-Player-DNA.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');
  }
- return {root,refresh(data,id){snapshot=data;if(profile!==id){profile=id;try{settings=checkedDNA(JSON.parse(localStorage.getItem(key(id))));}catch{settings={...defaultDNA};}}name=data?.profiles?.find(p=>p.id===id)?.name||'Speler';render();}};
+ return {root,refresh(data,id){snapshot=data;if(profile!==id){profile=id;evidenceToggle.checked=false;root.classList.remove('dv142-show-evidence');try{settings=checkedDNA(JSON.parse(localStorage.getItem(key(id))));}catch{settings={...defaultDNA};}}name=data?.profiles?.find(p=>p.id===id)?.name||'Speler';render();}};
 }

@@ -1,6 +1,6 @@
 import {playerDNA,skills,dnaFocus,compareDNA,previousDNA} from './player-dna.js';
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const greet='(?:hallo+|halo|hoi+|hey+|heey+|hi+|hello|yo+|goeiedag|goedemorgen|goeiemorgen|goedemiddag|goedenavond|goeieavond)';
+const greet='(?:hallo+|halo|hoi+|hey+|heey+|hi+|hello|yo+|goeiedag|goedemorgen|goeiemorgen|goedemiddag|goedenavond|goeieavond|goeie morgen|goeie middag|goeie avond|haai)';
 export function stripGreeting(raw){return String(raw).replace(new RegExp('^'+greet+'(?:\\s+coach)?[\\s,!.:]+','i'),'').trim()||String(raw);}
 export function socialAnswer(chat,raw){
  const t=norm(raw),g=new RegExp('^'+greet+'(?: coach)?(?: hoe gaat het| alles goed)?$');

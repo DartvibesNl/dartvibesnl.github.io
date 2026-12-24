@@ -21,6 +21,8 @@ export function memoryTurn(chat,raw){
  if(/^(?:wat weet je (?:nog )?(?:over mijn darten|van mijn darten|over mijn dartprofiel)|wat heb je onthouden|toon mijn coachgeheugen|wat is mijn coachgeheugen)[?! .]*$/.test(t)){
   const fields=memorySummary(m);return res(fields.length?'Zelf gemeld en onthouden: '+fields.join(' · ')+'. Dit zijn voorkeuren en doelen, geen gemeten statistieken.':'Er zijn nog geen opgeslagen dartvoorkeuren. Je kunt bijvoorbeeld zeggen: mijn favoriete dubbel is D16.');
  }
+ const forget=t.match(/^(?:vergeet|wis|verwijder) mijn (doelgemiddelde|favoriete dubbel|dartgewicht|shaftlengte)[.!]?$/);
+ if(forget){const key=({'doelgemiddelde':'target','favoriete dubbel':'favorite','dartgewicht':'weight','shaftlengte':'shaft'})[forget[1]];return res('Je opgeslagen '+forget[1]+' is gewist. De andere coachvoorkeuren, gesprek en scores blijven bewaard.',{...m,[key]:null});}
  const target=t.match(/^(?:onthoud(?: dat)? )?(?:mijn (?:doelgemiddelde|doel gemiddeld) is|mijn doel is)\s+(\d{1,3}(?:[.,]\d{1,2})?)(?:\s*gemiddeld)?[.!]?$/);
  const favorite=t.match(/^(?:onthoud(?: dat)? )?(?:mijn favoriete dubbel is|ik gooi het liefst op)\s*(?:d|dubbel )?(\d{1,2})[.!]?$/);
  const weight=t.match(/^(?:onthoud(?: dat)? )?(?:ik gooi met|mijn darts wegen)\s+(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:g|gram)(?: darts?)?[.!]?$/);
@@ -33,6 +35,19 @@ export function memoryTurn(chat,raw){
  if(/^(?:wat is mijn|wat was mijn) doelgemiddelde[?! .]*$/.test(t))return res(m.target!==null?'Je zelfgekozen doelgemiddelde is '+fmt(m.target)+'.':'Je hebt nog geen doelgemiddelde hier opgeslagen.');
  if(/^(?:wat is mijn setup|welke darts gebruik ik|welk gewicht gebruik ik)[?! .]*$/.test(t))return res(m.weight!==null||m.shaft?'Je gemelde setup: '+[m.weight!==null?fmt(m.weight)+' gram':null,m.shaft?m.shaft+' shafts':null].filter(Boolean).join(' met ')+'. De overige onderdelen zijn onbekend.':'Je hebt nog geen dartgewicht of shaftlengte hier opgegeven.');
  return null;
+}
+// Use the typed goal across sessions, while keeping self-report separate from observed data.
+export function progressAnswer(chat,raw,report){
+ const t=clean(raw).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ if(!/^(?:hoe (?:ver|dichtbij|dicht) ben ik (?:van|bij) mijn doel(?:gemiddelde)?|hoeveel (?:punten )?moet ik nog (?:voor|tot) mijn doel(?:gemiddelde)?|(?:heb|haal) ik mijn doel(?:gemiddelde)?(?: al)?|hoe staat het met mijn doel(?:gemiddelde)?)$/.test(t))return null;
+ const memory=checkedMemory(chat.memory),target=memory.target;
+ if(target===null)return {text:'Je hebt nog geen doelgemiddelde opgeslagen. Zeg bijvoorbeeld: ik wil 60 gemiddeld.'};
+ const stats=report?.lab?.stats,measured=stats?.legs>0&&validAvg(stats.average),reported=chat.reportedAverage?.value;
+ const difference=average=>{const delta=target-average;return Math.abs(delta)<.005?'precies op je doel':fmt(Math.abs(delta))+' punten '+(delta>0?'onder':'boven')+' je doel';};
+ let text='Je zelfgekozen doelgemiddelde is '+fmt(target)+'. ';
+ text+=measured?'Je opgeslagen 501-gemiddelde is '+fmt(stats.average)+' over '+stats.legs+' legs: '+difference(stats.average)+'. '+(stats.legs<5?'Kleine steekproef; kijk ook naar volgende sessies. ':''):'Er zijn nog geen betrouwbare opgeslagen 501-legs om je doel te vergelijken. ';
+ if(validAvg(reported))text+='Je laatste zelfgemelde gemiddelde in dit gesprek is '+fmt(reported)+', los van de opgeslagen meting. ';
+ return {text:text+'Vergelijk dezelfde 501-spelregels en vergelijkbare periodes. Een gemiddelde op zichzelf vertelt niet welke technische verandering nodig is.'};
 }
 export function extendedAnswer(chat,raw,report){
  const t=clean(raw).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();

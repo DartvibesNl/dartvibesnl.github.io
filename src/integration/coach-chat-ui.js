@@ -22,13 +22,13 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   heading.append(title,reset);
   const note=el('p','Lokale coach · begrijpt ondersteunde vervolgvragen en gebruikt opgeslagen dartstatistieken. Werkt offline met vaste kennis en gespreksregels, geen generatieve AI. De laatste 12 vraag-antwoordparen en één toernooi plus expliciet gemelde dartvoorkeuren blijven in dit profiel op dit apparaat en kunnen in een gegevensback-up zitten. Terugblik verschijnt bij het openen van de coach; er wordt geen melding verstuurd.','dv14-note');
   const log=el('div',null,'dv14-log');log.id='dv14Messages';log.setAttribute('role','log');log.setAttribute('aria-label','Coachgesprek');log.setAttribute('aria-live','polite');
-  const quick=el('div',null,'dv14-quick');
+  const quick=el('div',null,'dv14-quick');const questions=el('details',null,'dv14-questions');questions.id='dv14Questions';questions.append(el('summary','Voorbeeldvragen'),quick);
   const action=el('div',null,'dv14-action');
   const form=el('form',null,'dv14-compose');const input=el('textarea');input.id='dv14Input';input.rows=2;input.maxLength=500;input.placeholder='Typ je dartsvraag…';input.setAttribute('aria-label','Typ je dartsvraag');
   const send=el('button','Verstuur');send.type='submit';send.id='dv14Send';form.append(input,send);
   const status=el('p',null,'dv14-note');status.id='dv14ChatStatus';status.setAttribute('role','status');
   const memory=el('details',null,'dv14-rulebook');memory.id='dv147Memory';const memoryList=el('p',null,'dv14-note');memory.append(el('summary','Mijn coachgeheugen'),memoryList,button('Wis coachvoorkeuren',()=>{input.value='Wis coachgeheugen';submit();}));
-  root.append(heading,note,memory,log,quick,action,form,status);
+  root.append(heading,note,memory,log,action,form,questions,status);
   const rulebook=el('details',null,'dv14-rulebook');rulebook.id='dv14Rulebook';
   const ruleSummary=el('summary','Spelregels & spelzoeker');const search=el('input');search.type='search';search.placeholder='Zoek een spel…';search.setAttribute('aria-label','Zoek spelregels');search.id='dv14GameSearch';
   const category=el('select');category.id='dv14GameCategory';category.setAttribute('aria-label','Spelcategorie');category.append(new Option('Alle categorieën',''));
@@ -51,7 +51,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
     const prompt=tournamentPrompt(chat.tournament);const last=chat.messages.at(-1)?.text;
     log.replaceChildren(bubble('coach',welcome),...chat.messages.map(m=>bubble(m.role,m.text,m.sources)));
     if(prompt&&prompt!==last)log.append(bubble('coach',prompt));
-    quick.hidden=chat.messages.length>0;log.scrollTop=log.scrollHeight;
+    if(!chat.messages.length)questions.open=true;log.scrollTop=log.scrollHeight;
     memoryList.textContent=memorySummary(chat.memory).join(' · ')||'Nog geen dartvoorkeuren. Meld bijvoorbeeld je favoriete dubbel of doelgemiddelde.';
     renderEvent(chat);
   }
@@ -110,7 +110,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
       for(const id of [...new Set([...(result.game?[result.game]:[]),...(result.games??[])])])action.append(button('Open '+(catalog().find(g=>g.id===id)?.title||gameName(id))+' →',()=>{if(allowed()&&getProfile()===profile)openGame(id);}));
     }catch(e){status.textContent='Bericht niet opgeslagen: '+e.message;}
   }
-  for(const s of suggestions)quick.append(button(s,()=>{input.value=s;submit();}));
+  for(const s of [...suggestions,'Ik gooi 55 gemiddeld','Hoe ver ben ik van mijn doel?','Maak een trainingsplan voor dubbels','Wat is mijn Player DNA?'])quick.append(button(s,()=>{input.value=s;submit();}));
   form.addEventListener('submit',e=>{e.preventDefault();submit();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit();}});
   window.addEventListener('storage',e=>{if(active&&(e.key===null||e.key===chatKey(active)))refresh();});

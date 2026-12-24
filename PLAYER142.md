@@ -25,3 +25,8 @@
 - Vier gestructureerde, lokaal opgeslagen, zelfgemelde voorkeuren (doelgemiddelde, favoriete dubbel, dartgewicht en shaftlengte), zichtbaar en apart wisbaar. Oude chats krijgen lege velden; geen externe verwerking. Notebook en bestaande toernooireflectie blijven behouden.
 - Extra herkenning van gewone begroetingen, algemene verbeterdoelen, links/rechts afwijkende worpen, veel lage beurten en frustratie bij sport. Verduidelijkt in plaats van een technische oorzaak te verzinnen.
 - Coachplan, carrièredatabronnen en bestaande kennisbank in dezelfde conversatierouter; gezondheidsroute en bestaande spelregelfuncties blijven prioritair. Offline regelgebaseerd, geen LLM.
+
+## 14.2 Beta 1
+- Compactere DNA-kaarten met optionele meetdetails, ontbrekende waarden blijven expliciet zichtbaar. Responsive filtergrid, grotere bedieningselementen, flexibele kaartacties en leesbare chat.
+- Voorbeeldvragen blijven beschikbaar na een gesprek. Coach bewaart expliciet opgegeven doelgemiddelde ook via de bestaande gemiddeldeconversatie; doelvergelijking vermeldt opgeslagen metingen en eigen meldingen afzonderlijk. Losse coachvoorkeuren kunnen worden vergeten.
+- Alpha 7: alle 111 unit-/regressietests en volledige Chromium / Firefox / WebKit-matrix geslaagd (run 51593520050). Beta wordt apart getest. Geen publicatie op main.
