@@ -1,0 +1,41 @@
+# DartVibesNL 14.3 Alpha 3 — Conversation audit
+
+Subject: Alpha 3 code (local 8dc9cba, GitHub 87c44435f2ca73beb742208a2f96330d20875b73).
+Run: `node tests/coach-conversation-audit.mjs`. Prints a JSON report, including semantic failures, rather than suppressing them or pretending they are passing regressions. For expected baseline regressions run `node --test tests/*.test.mjs *.mjs`.
+
+## Results
+| Check | Passed | Total |
+|---|---:|---:|
+| Compound dialogues (8 broad replies × 6 settings × 6 durations × 8 symptoms) | 1920 | 2304 |
+| Independent natural-language scenarios | 40 | 53 |
+| Input/state/profile/history invariant combinations | 126 | 126 |
+| Mocked language-model integration checks | 11 | 11 |
+| Existing automated tests | 129 | 129 |
+
+The exploratory audit made 10,996 coach-turn attempts, including intentionally invalid inputs. No unexpected exception occurred. 384 failed matrix combinations share **one** routing defect: the phrase “thuis en op toernooien” starts a tournament instead of answering the active assessment. The 13 failed targeted scenarios are not necessarily 13 independent root causes. Audit tests are not part of the green regression command until they are addressed.
+
+## Findings (prioritized)
+| Priority | Example | Observed |
+|---|---|---|
+| P1 | “Thuis en op toernooien” in a scope question | Starts a new tournament, loses the assessment (384 matrix combinations) |
+| P1 | “Wat kun je doen als je zenuwachtig bent tijdens toernooien?” | Starts a tournament instead of answering general advice |
+| P1 | “Ik gooi -5 gemiddeld” | Incorrectly treats negative input as positive 5 |
+| P1 | “Ik gooi 55 gemiddeld en wil naar 60” | Remembers the current average but misses the stated goal |
+| P1 | “Nee ik bedoel 54” after a 55-average report | Does not apply the correction |
+| P1 | “Beide samen” as the answer to whether average is combined | Does not recognize combined basis; current typed state lacks a combined option |
+| P1 | “Ik ben moe na het trainen” | Offers more training instead of acknowledging fatigue and suggesting a pause |
+| P2 | Long account of declining consistency and missed 20s | Returns definition of a leg, not coaching advice |
+| P2 | “Ik wil beter worden in dubbels” | Generic focus question instead of using explicitly stated focus |
+| P2 | “Ik wil constanter worden” | Generic fallback |
+| P2 | “Ging echt kut” following planned tournament | Does not classify the result as negative |
+| P2 | “Waarom?” after reporting a loss | Generic fallback instead of a contextual question based on missing evidence |
+| P3 | “halloow” / “goedemorge” | Unrecognized greetings (two scenarios) |
+
+## Passing areas and scope
+- Many variations of “alles”, uncertainty, training/match context, time period, scoring/doubles/finishing/rhythm, context resumption, drills and short follow-ups.
+- Typical decimal averages, standalone goals, known numerical facts and valid checkout routes, tournament scheduling/cancellation, rule definitions, equipment, stored preferences, stopping and pain-priority handling.
+- Input-length bounds, malformed text ingestion (not execution), profile isolation, history preservation, save/reload round trips; local fixture data only.
+- Simulated model transport, disabled-by-default setup, moderation routing with mocks, outage handling, quota, oversized/malformed output, context and prevention of overriding authoritative arithmetic.
+
+## Limitations
+No finite matrix covers arbitrary natural language. The mock provider does not demonstrate the quality, actual safety behavior or availability of a live GPT model. Alpha 3 is still disconnected from a production AI server; no production conversations or credentials were used. All three GitHub browser jobs for the unchanged Alpha 3 runtime completed successfully in workflow 51690181315. This audit adds only test and documentation files; no runtime modifications and no publication to main.
