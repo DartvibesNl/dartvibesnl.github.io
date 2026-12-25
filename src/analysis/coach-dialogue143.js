@@ -2,7 +2,7 @@ import {exerciseFor} from './coach-conversation.js';
 // Explicit, bounded dialogue state for uncertain and compound dart reports.
 // All information in this state is self-reported, not measured match data.
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const phases=['scope','duration','symptom','review'];
+const phases=['focus','scope','duration','symptom','review'];
 const scopes=['match','practice','both','unknown'];
 const durations=['today','recent','longer','unknown'];
 const symptoms=['scoring','doubles','finishing','consistency','balanced','unknown'];
@@ -111,6 +111,7 @@ function previousQuestion(chat){
 }
 export function dialogueChoices(chat){
  const d=checkedDialogue(chat.dialogue);
+ if(d?.phase==='focus')return ['Scoring','Dubbels','Finishing','Alles','Weet ik niet'];
  if(d?.phase==='scope')return ['Wedstrijden','Training','Allebei','Weet ik niet'];
  if(d?.phase==='duration')return ['Vandaag','Een paar dagen','Al langer','Weet ik niet'];
  if(d?.phase==='symptom')return ['Lage scoring','Gemiste dubbels','Finishing routes','Wisselend ritme','Alles','Weet ik niet'];
@@ -126,14 +127,14 @@ export function dialogueTurn(chat,raw,report){
  const rawNorm=norm(raw),t=colloquial(rawNorm.replace(/^(?:nou|eh|uh|uhm|gwn) +/,'').replace(/ (?:eigenlijk|man|hoor|bro|denk ik|ofzo|of zo)$/,'').trim()),d=checkedDialogue(chat.dialogue),q=previousQuestion(chat);
  if(/^(?:nieuw onderwerp|ander onderwerp|stop hiermee|laat maar|laat zitten|opnieuw beginnen|ik wil het hier niet meer over hebben)$/.test(t)&&d)return {dialogue:null,topic:'general',stage:'none',text:'Prima, dit onderwerp is afgesloten. Je kunt iets nieuws over darten vragen; je scores blijven ongewijzigd.'};
  if(/^(?:wat bedoel je(?: daarmee)?|ik snap het niet|snap ik niet|ik begrijp je niet|leg het simpeler uit|kan je het simpeler uitleggen|simpeler|hoe bedoel je)$/.test(t)){
-  const simplified={scope:'Ik bedoel: gaat het slecht als je thuis oefent, als je een wedstrijd speelt, of allebei?',duration:'Ik bedoel: was alleen vandaag moeilijk, zijn het een paar dagen, of gaat het al weken zo?',symptom:'Ik bedoel: mis je veel grote scores, mis je de afsluitende dubbel, weet je niet welke vakken je moet raken, of wisselt alles?',review:'Ik bedoel: kies één van de voorgestelde oefeningen. Noteer hoe het gaat en vergelijk later dezelfde oefening.'};
+  const simplified={focus:'Ik bedoel: gaat het om lage scoring, gemiste dubbels, finishroutes of wisselend ritme? Je mag ook alles of geen idee zeggen.',scope:'Ik bedoel: gaat het slecht als je thuis oefent, als je een wedstrijd speelt, of allebei?',duration:'Ik bedoel: was alleen vandaag moeilijk, zijn het een paar dagen, of gaat het al weken zo?',symptom:'Ik bedoel: mis je veel grote scores, mis je de afsluitende dubbel, weet je niet welke vakken je moet raken, of wisselt alles?',review:'Ik bedoel: kies één van de voorgestelde oefeningen. Noteer hoe het gaat en vergelijk later dezelfde oefening.'};
   if(d)return say(d.phase,d,simplified[d.phase]);
   const simpler={focus:'Ik bedoel: kom je niet op een finish, of mis je vooral de laatste dubbel? Als je het niet weet, zeg gerust “alles” of “geen idee”.',scope:'Ik bedoel: thuis tijdens training of tijdens een echte wedstrijd?',doubles:'Ik bedoel: zijn alle dubbels moeilijk, of bijvoorbeeld D16 of D20?',finishing:'Ik bedoel: is het de route uitrekenen, het juiste vak raken of de afsluitende dubbel?',landing:'Ik bedoel: raakt de punt het bord te laag, of hangt de achterkant van de dart laag?',frequency:'Ik bedoel: gebeurt het bij elke pijl of vooral bij bijvoorbeeld de derde?',count:'Ik bedoel het aantal pogingen of legs uit dezelfde reeks. Als je het niet weet, is dat prima.'};
   if(simpler[q])return {dialogue:null,topic:chat.topic,stage:chat.stage,text:simpler[q]};
  }
  if(d&&/^(?:waar waren we|wat hebben we afgesproken|wat was het plan|wat hadden we afgesproken|waar ging het over|verder met vorige onderwerp|ga verder|we gaan verder|terug naar de training|terug naar ons gesprek)$/.test(t)){
   const parts=[d.scope&&({match:'wedstrijd',practice:'training',both:'beide',unknown:'situatie nog onbekend'})[d.scope],d.duration&&({today:'vandaag',recent:'enkele dagen',longer:'langere tijd',unknown:'duur nog onbekend'})[d.duration],d.symptom&&label[d.symptom]].filter(Boolean);
-  return say(d.phase,d,'We bespraken je eigen terugblik op je darts: '+(parts.length?parts.join(' · '):'meerdere onderdelen die lastig gaan')+'. '+({scope:'Gebeurt het tijdens wedstrijden, training of allebei?',duration:'Is dit vandaag begonnen, een paar dagen geleden of al langer?',symptom:'Welke situatie herken je: lage scoring, gemiste dubbels, finishroutes of wisselend ritme?',review:'Kies één van de voorgestelde oefeningen; we vergelijken later dezelfde meting.'})[d.phase]);
+  return say(d.phase,d,'We bespraken je eigen terugblik op je darts: '+(parts.length?parts.join(' · '):'meerdere onderdelen die lastig gaan')+'. '+({focus:'Wat ging vooral mis: scoring, dubbels, finishing of ritme?',scope:'Gebeurt het tijdens wedstrijden, training of allebei?',duration:'Is dit vandaag begonnen, een paar dagen geleden of al langer?',symptom:'Welke situatie herken je: lage scoring, gemiste dubbels, finishroutes of wisselend ritme?',review:'Kies één van de voorgestelde oefeningen; we vergelijken later dezelfde meting.'})[d.phase]);
  }
  if(d?.phase==='review'&&/^(?:wat moet ik (?:nu )?(?:oefenen|trainen)|wat kan ik (?:nu )?oefenen|welke oefening moet ik doen|hoe kan ik dit verbeteren)$/.test(t))return propose(d,report);
  // Explicit all-round dart-form report, including ordinary colloquial language.
@@ -167,6 +168,16 @@ export function dialogueTurn(chat,raw,report){
  if(!d&&/^(?:ik ben uit vorm|ik ben helemaal uit vorm|ik heb een vormdip|het lukt niet meer met darten|ik kan niet meer goed gooien)$/.test(t))return start(report,t);
  if(!d&&asSymptom(t)==='balanced'&&/\b(ik|mijn|me)\b/.test(t)&&/\b(slecht|mis|miste|lastig|moeilijk|lukt niet|probleem)\b/.test(t)&&! /\b(maar|behalve|echter|terwijl|gemiddeld|avg)\b/.test(t)&&! /\d/.test(t))return start(report,t);
  if(d){
+  // The initial form question is explicitly persisted, not inferred from the
+  // most recent visible answer (which may be an intervening factual checkout).
+  if(d.phase==='focus'){
+   if(broad.test(t)||broadReport(t)||uncertain.test(t)||no.test(t))return start(report,t);
+   const symptom=asSymptom(t),scope=asScope(t),duration=asDuration(t);
+   if(symptom)return propose({...d,symptom,scope:scope??d.scope,duration:duration??d.duration},report);
+   if(scope)return askDuration({...d,scope},report);
+   if(duration)return say('scope',{...d,duration},'Gebeurt het tijdens wedstrijden, training of allebei?');
+   if(yes.test(t))return say('focus',d,'Wat ging vooral mis: scoring, dubbels, finishing of ritme? Je mag ook alles of geen idee zeggen.');
+  }
   if(d.phase==='scope'){
    const scope=asScope(t)??((broad.test(t)||broadReport(t))?'both':uncertain.test(t)||no.test(t)?'unknown':null);
    if(scope)return d.duration?(d.symptom?propose({...d,scope},report):askSymptom({...d,scope})):askDuration({...d,scope},report);

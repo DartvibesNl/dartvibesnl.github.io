@@ -69,3 +69,20 @@ test('browser adapter rejects malformed responses and handles outages',async()=>
  await assert.rejects(askRemoteCoach(endpoint,payload,{fetcher:async()=>({ok:false})}));
  await assert.rejects(askRemoteCoach(endpoint,payload,{fetcher:async()=>({ok:true,json:async()=>({answer:'x'.repeat(1701)})})}));
 });
+test('initial AI focus survives a factual detour, save/reload and local fallback',()=>{
+ const opts={routeFor:()=>['T20','T20','Bull']};
+ const initial=coachTurn(emptyChat(),'Ik gooi echt slecht',report,day,opts);
+ assert.equal(initial.chat.dialogue.phase,'focus');
+ const ai=withGeneratedAnswer(initial,'Wat ging vooral mis: scoring, dubbels of ritme?');
+ const detour=coachTurn(ai.chat,'Hoe gooi ik 170 uit?',report,day,opts);
+ assert.equal(detour.generativeEligible,false);assert.equal(detour.chat.dialogue.phase,'focus');
+ const m=new Map(),storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};
+ saveChat(storage,'a',detour.chat);
+ for(const q of ['Alles','geen idee','bijna alles']){
+  const next=coachTurn(readChat(storage,'a'),q,report,day,opts);
+  assert.equal(next.chat.dialogue.phase,'scope');assert.match(next.chat.messages.at(-1).text,/wedstrijden.*training.*allebei/);
+ }
+ const specific=coachTurn(readChat(storage,'a'),'Dubbels',report,day,opts);
+ assert.equal(specific.game,'bob');assert.equal(specific.chat.dialogue.phase,'review');
+ const stop=coachTurn(readChat(storage,'a'),'Nieuw onderwerp',report,day,opts);assert.equal(stop.chat.dialogue,null);
+});

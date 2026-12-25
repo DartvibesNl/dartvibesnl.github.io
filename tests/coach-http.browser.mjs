@@ -34,6 +34,7 @@ try{
  await ask('Ik gooi echt slecht');await last.filter({hasText:'Testantwoord:'}).waitFor();assert.match(await last.innerText(),/AI Coach · online/);assert.equal(calls,1);
  assert.ok(await page.locator('#dv143Answers').getByRole('button',{name:'Alles',exact:true}).isVisible());
  await ask('Hoe gooi ik 170 uit?');await last.filter({hasText:'T20 → T20 → Bull'}).waitFor();assert.equal(calls,1);
+ assert.ok(await page.locator('#dv143Answers').getByRole('button',{name:'Alles',exact:true}).isVisible());
  fail=true;await ask('Alles');await page.locator('#dv14ChatStatus').filter({hasText:'lokaal antwoord gebruikt'}).waitFor();
  assert.equal(calls,2);assert.match(await last.innerText(),/wedstrijden.*training.*allebei/);
  assert.equal(seen[1].messages.at(-2).text,'Hoe gooi ik 170 uit?');assert.equal(seen[1].profile,undefined);
