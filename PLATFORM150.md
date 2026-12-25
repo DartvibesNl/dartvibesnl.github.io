@@ -10,6 +10,8 @@ All work is based on tested 14.3 Alpha 5. Main stays untouched. Keep one entry p
 | A4 Tournament Center | private local round robin 2–16 players, board/wave schedule, manual valid results and standings, correction | implemented local slice; existing tournament games are linked, not replaced. Knockout phase, live shared input/QR, exports and multi-organizer access later |
 | A5 Match Stats Live | weighted average, first nine, recorded doubles, highest finish, cumulative visit bands, current legs/sets; existing match reports retained | implemented X01 local slice; complete historic coverage varies |
 | A6 Multi-Screen | build on current same-device TV and invite-based peer TV; show summary stats | implemented optional metrics on existing display transport; real two-device/network and camera validation still needed; no public stream or new chat |
-| A7 World Ranking | local standings from manually entered tournament only; no cash, prizes, purchases or online matchmaking | local prototype; global verified rankings not available; needs authenticated backend, privacy review, anti-cheat and moderation |
+| Later: World Ranking | Deferred at the owner’s request until there is an active player community | Excluded from the 15.0 Alpha menu. Local tournament standings remain in Tournament Center. |
 
 No save migration required. New key `dartvibesnl-platform15-<profile>` is included in existing raw Foundation backup; existing scores/coach/career stay unchanged. Product data is user-entered and may be incomplete. Unknown is not zero. No real GPT enabled. Original 14.3 coach remains.
+
+Alpha follow-up: removed the redundant ranking tab; distinct CSS class for Live Stats so the camera button remains uniquely selectable; new browser regression checks the local standings without a global ranking tab. No data migration.

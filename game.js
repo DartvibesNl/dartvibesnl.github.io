@@ -6085,6 +6085,6 @@ const landingBefore15=landing122;
 landing122=function(){landingBefore15();const more=el63('details',undefined,'more122');more.append(el63('summary','Meer darttools'),list122([row122('Materiaal vergelijken','gear',()=>platform15('equipment')),row122('Wedstrijdanalyse','stats',()=>platform15('intelligence')),row122('Toernooi Center','cup',()=>platform15('tournament')),row122('Live stats & TV','stats',()=>platform15('live'))]));main122.append(more);};
 landing122();
 const menuBefore15=gear87.onclick;gear87.onclick=()=>{menuBefore15();const d=document.querySelector('dialog.cleanMore122[open]');const list=d?.querySelector('.list122');if(list)list.append(row122('DartVibes Lab','stats',()=>{d.close();platform15();}));};
-const stats15=button30('Live stats',liveStats15,'matchCam133');$('matchBar26').append(stats15);
+const stats15=button30('Live stats',liveStats15,'matchStats15');$('matchBar26').append(stats15);
 const renderBefore15=renderU;renderU=function(){renderBefore15();stats15.hidden=coach22.match?.kind!=='x01'||$('uGame').hidden;};
 stats15.hidden=coach22.match?.kind!=='x01'||$('uGame').hidden;
