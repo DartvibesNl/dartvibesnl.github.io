@@ -38,7 +38,7 @@ const patterns={
  doubles:/\b(dubbel(?:s|en)?|double(?:s)?|tops|d(?:20|1[0-9]|[1-9]))\b/,
  scoring:/\b(scoring|score(?:s|n)?|gemiddelde|avg|triple(?:s)?|treble(?:s)?|lage beurten|first 9)\b/,
  finishing:/\b(finish(?:es|en|ing)?|checkout(?:s)?|uitgooien|uitchecken|reststanden)\b/,
- consistency:/\b(consistentie|wisselend|schommel(?:t|en)|ritme|wedstrijdspanning|zenuwen|concentratie|routine)\b/
+ consistency:/\b(consistentie|consistent|constant|constanter|wisselend|schommel(?:t|en)|ritme|wedstrijdspanning|zenuwen|concentratie|routine)\b/
 };
 const find=t=>Object.keys(patterns).filter(k=>patterns[k].test(t));
 const negative=/\b(mis(?:te|sen|s)?|minder|slecht|lastig|moeilijk|zwak|niet goed|lukt niet|probleem|te laag|gaat niet|faal|tegenvalt|moeite)\b/;
@@ -82,6 +82,11 @@ export function conversationalAnswer(chat,raw,report,options={}){
   const matches=find(clean(note.text));if(matches.length!==1)return reply(chat,'Je meest recente doel is opgeslagen, maar ik kan daar niet betrouwbaar één trainingsfocus uit afleiden. Kies scoring, dubbels, finishing of consistentie.',{labTab:'notebook'});
   const k=matches[0],x=goals[k];return reply(chat,'Je opgeslagen dartdoel wijst op '+x.label+'. '+statLine(report,k)+' Probeer '+x.exercise+' en registreer '+x.measure+'. Wil je dit doel verder bespreken?',{topic:k,stage:'followup',game:x.game,labTab:'progress'});
  }
+ if(/^(?:waarom|hoe kan dat|waar lag het aan)$/.test(t)&&chat.reflection?.kind==='match'&&chat.reflection.outcome==='loss')return reply(chat,'Zonder de scores en dubbelpogingen kan ik niet vaststellen waarom je verloor. Kwam je meestal wel op een finish, of liep je al achter door lage scoring?',{topic:'general',stage:'followup'});
+ if(/\b(?:niet meer constant|niet constant|constanter|consistentie|wisselvallig)\b/.test(t)&&/\b(?:ik|mijn)\b/.test(t)&&/\b(?:wil|merk|veranderen|beter|worden|gaat|gooi)\b/.test(t)){
+  const direction=/\b(?:1 en 5|5 en 1|1 of 5|5 of 1)\b/.test(t);
+  return reply(chat,'Je wilt constanter gooien. '+(direction?'Je noemt ook de 1 en 5 naast de 20. Vergelijk op één doelvak waar je pijlen landen, zowel aan het begin als later in een sessie. ':'Vergelijk je eigen beurten bij dezelfde voorbereiding en hetzelfde doelvak. ')+statLine(report,'consistency')+' Probeer een korte Consistency Challenge. Verander niet alles tegelijk en neem pauze wanneer nodig.',{topic:'consistency',stage:'followup',game:'consistent60'});
+ }
  // Contrast recognition: prefer a stated problem over the area described as going well.
  const clauses=t.split(/\b(?:maar|alleen|echter|terwijl|behalve)\b/);
  if(clauses.length>1){
@@ -90,7 +95,7 @@ export function conversationalAnswer(chat,raw,report,options={}){
   if(weak.length===1&&strong.length){const k=weak[0],x=goals[k];return reply(chat,'Je zegt dat '+strong.map(s=>goals[s].label).join(' en ')+' beter loopt, maar '+x.label+' lastig is. '+statLine(report,k)+' Begin met '+x.exercise+'. Meet '+x.measure+'. Is dat vooral in wedstrijden of ook tijdens training?',{topic:k,stage:'followup',game:x.game});}
   if(weak.length>1)return reply(chat,'Je noemt '+weak.map(k=>goals[k].label).join(' en ')+' als lastig. Welke beperkt je nu het meest? Dan kiezen we één meetbaar aandachtspunt.');
  }
- if(/\b(zenuwachtig|zenuwen|wedstrijdspanning|druk|gespannen)\b/.test(t)&&/\b(wedstrijd|wedstrijdjes|darten|gooien|toernooi|leg|dubbels)\b/.test(t)){
+ if(/\b(zenuwachtig|zenuwen|wedstrijdspanning|druk|gespannen)\b/.test(t)&&/\b(wedstrijd(?:en)?|wedstrijdjes|darten|gooien|toernooi(?:en)?|leg|dubbels)\b/.test(t)){
   return reply(chat,'Klinkt alsof wedstrijdspanning je routine kan verstoren. Probeer dezelfde rustige voorbereiding per beurt in een korte 501-leg. Merk je het vooral bij een beslissende dubbel of al tijdens scoring?',{topic:'consistency',stage:'followup',game:'road122'});
  }
  if(/\b(26|41|45)\b/.test(t)&&/\b(steeds|alleen maar|telkens|vaak)\b/.test(t)&&/\b(gooi|gooien|scoor)\b/.test(t)&&!/\b(uit|over|rest|finish)\b/.test(t)){
@@ -110,6 +115,9 @@ export function conversationalAnswer(chat,raw,report,options={}){
   const n=t.match(/\b(\d{1,2}) min(?:uten)?\b/);const budget=n?Number(n[1]):null;
   if(budget===0)return reply(chat,'Dan hoef je nu niets te oefenen. Pak de training later weer op.');
   return reply(chat,(budget!==null?'Met '+budget+' minuten beschikbaar: ':'Als je weinig tijd hebt: ')+'kies alleen '+selected.exercise+'. Stop wanneer je tijd op is; je hoeft geen ronde af te maken. Noteer '+selected.measure+' als dat lukt.',{topic:focus,stage:'followup',game:selected.game});
+ }
+ if(find(t).length===1&&/\b(?:ik wil|beter worden|liever|eigenlijk|doel)\b/.test(t)&&!/\b(?:hoeveel|waarom)\b/.test(t)){
+  const k=find(t)[0],x=goals[k];return reply(chat,'Duidelijk, je kiest '+x.label+'. '+statLine(report,k)+' Probeer '+x.exercise+'. Meet '+x.measure+'. Waar loop je daarbij tegenaan?',{topic:k,stage:'followup',game:x.game});
  }
  if(g&&goalOf(chat)&&/\b(oefen|oefening|bob|road to 10|121|treffers|pogingen|training|doelvak|dubbelkaart|99 darts|big fish)\b/i.test(last)&&/^(waarom|waarom dat|waarom deze oefening|waarom juist die|waarom raad je dat aan|wat meet ik dan|hoe meet ik dat|hoe weet ik of het werkt)$/.test(t)){
   return reply(chat,'Bij '+selected.exercise+' kun je '+selected.measure+' volgen. '+statLine(report,focus)+' Vergelijk meerdere rondes met gelijke instellingen; één ronde zegt nog weinig.',{topic:focus,stage:'followup',game:selected.game});

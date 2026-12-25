@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: '24'
       - run: node --test tests/*.test.mjs *.mjs
+      - name: Strict conversation audit
+        if: github.ref == 'refs/heads/dev/14.3-coach-dialogue'
+        run: node tests/coach-conversation-audit.mjs --strict
       - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node tests/online-invite.browser.mjs

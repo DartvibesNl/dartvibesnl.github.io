@@ -98,6 +98,8 @@ export function knowledgeAnswer(raw,{routeFor=null}={}){
   }
  }
  if(!q)return null;
+ // Personal narrative ending in a request for advice is not a request for a glossary definition.
+ if(/\b(?:ik|mijn|me)\b/.test(t)&&/\b(?:wat (?:zou|moet|kan) ik|hoe (?:kan|moet) ik)\b/.test(t)&&/\b(?:veranderen|beter|verbeteren|constanter|training|oefenen)\b/.test(t)&&!/\b(?:wat is|wat betekent|bereken)\b/.test(t))return null;
  // Personal stats and requests for coaching should not be answered with generic definitions.
  if(/\b(mijn|ik|me|mij)\b/.test(t)&&/\b(gemiddelde|avg|percentage|statistieken|problemen|missen|mis|oefenen|trainen|verbeteren|pijlen gaan)\b/.test(t)&&!/\b(bereken|berekenen|betekent|wat is een)\b/.test(t))return null;
  // Prefer specific gear terms and special statistics over broad terms.

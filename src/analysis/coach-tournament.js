@@ -41,7 +41,7 @@ function focusOf(t){
  const found=groups.filter(([,r])=>r.test(preferred));return found.length===1?found[0][0]:found.length>1?'auto':null;
 }
 function outcomeOf(t){
- if(/\b(niet goed|niet zo goed|niet zo lekker|ging slecht|slecht|verschrikkelijk|waardeloos|bagger|dramatisch|verloren|tegenvallend|tegengevallen)\b/.test(t))return 'bad';
+ if(/\b(niet goed|niet zo goed|niet zo lekker|ging slecht|slecht|verschrikkelijk|waardeloos|bagger|kut|dramatisch|verloren|tegenvallend|tegengevallen)\b/.test(t))return 'bad';
  if(/\b(wisselend|matig|ging wel|redelijk|gemengd|kon beter)\b/.test(t))return 'mixed';
  if(/\b(goed|gewonnen|prima|lekker|top|super)\b/.test(t))return 'good';return null;
 }
@@ -69,10 +69,14 @@ export function tournamentTurn(event,raw,t,report,today=localDay()){
   return {event:{...event,phase:'cancelled',goal:null},text:'Ik sluit deze terugblik af. Je bestaande trainingsplan blijft staan.',game:null};
  }
  if(event?.phase==='complete'&&/\b(toernooiplan|trainingsplan voor (het |mijn )?toernooi)\b/.test(t))return finish(event,event.goal);
- const scheduling=mention||(!event?.confirmed&&date!==null)||/\b(datum|plaatsgevonden|is op|is pas|staat op|het is|toernooi is)\b/.test(t)||/^(vandaag|morgen|overmorgen|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|volgende (maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)|\d{1,4} \d{1,2}( \d{1,4})?)$/.test(t);
+ // A general question or answer about tournaments is not an event scheduling instruction.
+ const singular=/\b(?:toernooi|tournooi|tournament|kampioenschap)\b/.test(t);
+ const eventObject=/\b(?:ik heb|ik speel|ik doe mee(?: aan)?|ik ga naar|ik moet naar|ik start)\s+(?:(?:een|het|mijn|dit|volgend|volgende|eerste|nieuw|nieuwe|ander|andere|morgen|vandaag|overmorgen|zaterdag|zondag|maandag|dinsdag|woensdag|donderdag|vrijdag|op|de|\d{1,4}|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\s+){0,8}(?:toernooi|tournooi|tournament|kampioenschap)\b/.test(t);
+ const newEvent=singular&&(eventObject||/\bmijn (?:volgende|eerste|nieuwe) toernooi\b/.test(t)||/^(?:een |mijn |het |volgend |nieuw |ander )?(?:toernooi|tournooi|tournament|kampioenschap)(?: (?:morgen|vandaag|overmorgen|zaterdag|zondag|maandag|dinsdag|woensdag|donderdag|vrijdag|op|is|staat|voorbereiding|plannen|\d).*)?$/.test(t));
+ const scheduling=newEvent||/\b(datum|plaatsgevonden|is op|is pas|staat op|het is|toernooi is)\b/.test(t)||/^(vandaag|morgen|overmorgen|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|volgende (maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)|\d{1,4} \d{1,2}( \d{1,4})?)$/.test(t);
  if(active&&event.phase==='scheduled'&&scheduling&&date!==null&&!explicitResult&&date>=today){return preparation({...event,day:date,confirmed:true},report,focus);}
- if(mention&&(!active||/\b(nieuw|volgend|ander)\b/.test(t))&&!explicitResult){return preparation({phase:'scheduled',day:date??today,confirmed:date!==null,outcome:'unknown',goal:null},report,focus);}
- if((mention&&explicitResult&&!active)||(active&&event.phase==='scheduled'&&(explicitResult||(today>event.day&&outcome)))){
+ if(newEvent&&(!active||/\b(nieuw|volgend|ander)\b/.test(t))&&!explicitResult){return preparation({phase:'scheduled',day:date??today,confirmed:date!==null,outcome:'unknown',goal:null},report,focus);}
+ if((mention&&explicitResult&&!active&&/\b(?:ik|mijn|ons|het)\b/.test(t))||(active&&event.phase==='scheduled'&&(explicitResult||(today>event.day&&outcome)))){
   const next={phase:'debrief',day:event?.phase==='scheduled'?event.day:(date??today),confirmed:true,outcome:outcome??'unknown',goal:null};
   if(focus&&outcome!=='good')return finish(next,focus);
   return {event:next,game:null,text:outcome==='good'?'Mooi dat het goed ging. Wat werkte het beste — scoring, dubbels, finishing of je wedstrijdroutine? En wat wil je nog verbeteren?':outcome==='mixed'?'Welke onderdelen gingen goed en waar verloor je kansen: scoring, dubbels, finishing of spanning?':'Jammer dat het niet liep zoals je hoopte. Waar ging het vooral mis: scoring, dubbels, finishing of spanning tijdens de wedstrijd? Was het de hele dag of vooral bepaalde legs?'};

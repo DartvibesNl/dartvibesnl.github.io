@@ -87,7 +87,7 @@ scenario('Taalcorrectie bij dubbeldoel',[['Ik wil beter worden in dubbels',r=>!f
 scenario('Trainingsgesprek met onderbreking door groet',[['Alles',phase('scope')],['training',phase('duration')],['Hoi',phase('duration')],['vandaag',phase('symptom')]]);
 scenario('Wedstrijd zonder context niet gokken',[['Ik heb gisteren verloren',r=>r.chat.reflection?.outcome==='loss'],['waarom?',r=>!fallback(r)&&/niet|zonder|scoring|dubbels|finishing/i.test(last(r))]]);
 scenario('Niet automatisch een toernooi plannen bij algemene spelvraag',[['Wat kun je doen als je zenuwachtig bent tijdens toernooien?',r=>!r.chat.tournament&&/spanning|zenuwen|routine/i.test(last(r))]]);
-scenario('Een verschil in training en wedstrijden',[['Thuis gooi ik 60 gemiddeld maar op wedstrijden maar 40',r=>r.chat.reportedAverage?.value!=null&&/training|wedstrijd/i.test(last(r))]]);
+scenario('Een verschil in training en wedstrijden',[['Thuis gooi ik 60 gemiddeld maar op wedstrijden maar 40',r=>r.chat.reportedAverage?.comparison?.practice===60&&r.chat.reportedAverage?.comparison?.match===40&&r.chat.reportedAverage?.basis==='match'&&/training.*wedstrijden/i.test(last(r))]]);
 scenario('Ongeldige gemiste dubbel aantallen',[['Ik raakte 25 van de 20 dubbels',r=>!r.chat.reflection&&/meer|kan niet|klopt|controleer|ongeldig/i.test(last(r))]]);
 scenario('Nieuwe vraag: veilige pauze bij vermoeidheid',[['Ik ben moe na het trainen',r=>/pauze|rust|stop|later/i.test(last(r))&&!r.game]]);
 // Invariant matrix: varied messages must not throw, change historical match data, or cross profiles.
@@ -121,3 +121,5 @@ await mockCase('malformed provider response',async()=>{try{await askRemoteCoach(
 await mockCase('calculation cannot be overwritten',async()=>{const r=ask(emptyChat(),'Hoe gooi ik 170 uit?');return !r.generativeEligible&&withGeneratedAnswer(r,'fout').chat.messages.at(-1).text===last(r);});
 await mockCase('bounded context and local state',async()=>{const r=ask(emptyChat(),'Ik gooi echt slecht'),a=withGeneratedAnswer(r,'Dat klinkt lastig. Is het scoring, dubbels of ritme?');const next=ask(read(a),'Alles');const p=coachPayload(a.chat,'Alles',last(next),report);return next.chat.dialogue?.phase==='scope'&&p.messages.length===2&&p.messages[1].text.startsWith('Dat klinkt');});
 console.log(JSON.stringify({matrix:{total:matrixTotal,pass:matrixPass,issues:[...matrixIssues.values()]},targeted:{total:targeted.length,pass:targeted.filter(x=>x.ok).length,failed:targeted.filter(x=>!x.ok)},invariants:{total:invariants,pass:invariants-invariantFailures},mock:{total:mockTotal,pass:mockPass},turns,exceptions,failures},null,2));
+
+if(process.argv.includes('--strict')&&(matrixPass!==matrixTotal||targeted.some(x=>!x.ok)||invariantFailures||mockPass!==mockTotal||exceptions))process.exitCode=1;

@@ -45,6 +45,7 @@ function reply(chat,t,report){
   const angle=has(t,/\b(flights?|achterkant|staart|hoek|hangen|hangt|punt omhoog|punt omlaag)\b/);
   const landing=has(t,/\b(onder|boven|raak|landen|terecht|vak|triple|t20)\b/);
   if(has(t,/\b(pijn|geblesseerd|blessure|duizelig)\b/))return respond('general','none','Als gooien pijn doet, pauzeer dan en bespreek aanhoudende klachten met een vertrouwde volwassene of zorgverlener. Ik kan geen blessure beoordelen.');
+  if(/\b(?:ik ben (?:heel |erg |echt |zo |een beetje )?(?:moe|uitgeput|vermoeid)|ik word moe|ik voel me (?:moe|vermoeid)|ik heb weinig energie)\b/.test(t))return respond('general','none','Neem gerust een pauze of stop voor vandaag. Je hoeft geen extra training af te maken als je moe bent. Als je later verder wilt, kunnen we kijken naar je dartgegevens.');
   if(has(t,/\b(nieuw onderwerp|ander onderwerp|opnieuw beginnen)\b/))return respond('general','none',welcome);
   if(has(t,/\b(bedankt|dankje|thanks|thx)\b/) && t.split(' ').length<=3)return respond(chat.topic,chat.stage,'Graag gedaan. Je kunt later verder met dit onderwerp of een nieuwe dartsvraag stellen.');
   if(has(t,/\b(laag|lage|lager|omlaag|hoog|hoge|hoger)\b/) && !has(t,/\b(gemiddelde|avg|percentage|score|gewicht)\b/) && !angle && !landing)return respond('low','clarify','Bedoel je dat je pijlen onder je doelvak landen, of dat de achterkant (flight) laag hangt terwijl de punt in het bord zit? Dat zijn twee verschillende dingen.');
@@ -74,7 +75,7 @@ function reply(chat,t,report){
 export function coachTurn(chat,input,report,today=localDay(),options={}){
   const stored=checked(chat),current={...stored,messages:stored.messages.map(m=>m.origin==='ai'?{...m,text:m.localText}:m)},text=String(input??'').trim();if(!text||text.length>MAX)throw Error('Typ een dartsvraag van 1–500 tekens.');
   const social=socialAnswer(current,text),query=social?text:stripGreeting(text),t=norm(query);
-  const health=/\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t);
+  const health=/\b(pijn|geblesseerd|blessure|duizelig)\b/.test(t)||/\b(?:ik ben (?:heel |erg |echt |zo |een beetje )?(?:moe|uitgeput|vermoeid)|ik word moe|ik voel me (?:moe|vermoeid)|ik heb weinig energie)\b/.test(t);
   const remembered=health?null:memoryTurn(current,query);
   const explicit=health?null:remembered||progressAnswer(current,query,report)||careerAnswer(query,options,today)||planAnswer(query,{...options,assessment:current.dialogue},today)||dnaAnswer(query,options,today)||developmentAnswer(query,options.development)||personalStatAnswer(query,report)||contextualFact(current,query,options);
   const reflection=health||explicit||social?null:reportedReflectionTurn(current,query);
@@ -87,7 +88,7 @@ export function coachTurn(chat,input,report,today=localDay(),options={}){
   const exercise=facts?current.exercise:exerciseFor(result.topic,result.game)?.game??(result.topic===current.topic?current.exercise:null);
   const reportedAverage=reflection&&!event?null:reported&&!event?checkedReportedAverage(reported.reportedAverage):facts||result.topic===current.topic?current.reportedAverage:null;
   const rememberedReflection=reflection&&!event&&!dialogue?checkedReflection(reflection.reflection):reported||event?null:facts||result.topic===current.topic?current.reflection:null;
-  const savedGoal=!event&&reported&&/\b(ik wil|doel|streven|richting|halen)\b/.test(t)&&/\d/.test(t)&&Number.isFinite(reported.reportedAverage?.target)?reported.reportedAverage.target:null;
+  const savedGoal=!event&&reported&&/\b(ik wil|wil naar|doel|streven|richting|halen)\b/.test(t)&&/\d/.test(t)&&Number.isFinite(reported.reportedAverage?.target)?reported.reportedAverage.target:null;
   const next={dialogue:dialogue?checkedDialogue(dialogue.dialogue):(facts||social)&&!event&&!health?current.dialogue:null,memory:remembered?.memory??(savedGoal!==null?{...current.memory,target:savedGoal}:current.memory),exercise,reportedAverage,reflection:rememberedReflection,version:VERSION,topic:result.topic,stage:result.stage,tournament:event?event.event:current.tournament,messages:[...stored.messages,{role:'user',text},{role:'coach',text:result.text,...(result.sources?.length?{sources:result.sources}:{})}].slice(-LIMIT)};
   return {chat:checked(next),generativeEligible:!health&&!facts&&!event&&!reported&&!(reflection&&/\d/.test(query))&&!/\b(?:wis|stop(?:pen)?|laat maar|nieuw onderwerp|ander onderwerp|opnieuw beginnen)\b/.test(t),game:result.game,...(result.games?.length?{games:result.games}:{}),...(result.labTab?{labTab:result.labTab}:{}),...(result.noteDraft?{noteDraft:result.noteDraft}:{}),...(result.planGoal?{planGoal:result.planGoal}:{})};
 }

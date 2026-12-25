@@ -198,7 +198,7 @@ export function dialogueTurn(chat,raw,report){
    }
    if(/^(?:even stoppen|stoppen|ik stop|genoeg voor vandaag|klaar voor vandaag|ik ben klaar)$/.test(t))return {dialogue:null,topic:'general',stage:'none',text:'Prima, je hoeft vandaag niets meer te oefenen. Je kunt later een nieuw onderwerp starten of opnieuw naar je trainingsresultaten kijken.'};
    if(/^(?:zelfde oefening|dezelfde oefening|nog een keer|opnieuw oefenen)$/.test(t))return selected?say('review',{...d,reviewStep:'result'},'Herhaal '+selected.exercise+' onder dezelfde instellingen. Noteer '+selected.measure+'.',{game:selected.game}):propose({...d,reviewStep:'result'},report);
-   if(/^(?:andere oefening|iets anders|afwisseling|die is saai|dat is saai|geen zin in die oefening)$/.test(t)&&exercises[d.symptom]){
+   if(/^(?:(?:nog een )?andere oefening|iets anders|afwisseling|die is saai|dat is saai|geen zin in die oefening)$/.test(t)&&exercises[d.symptom]){
     const ids={scoring:['road122','99','ton60'],doubles:['bob','map83','double60'],finishing:['121','ladder','170'],consistency:['consistent60','cold83','road122']}[d.symptom];
     const next=ids[(ids.indexOf(chat.exercise)+1)%ids.length],alternative=exerciseFor(d.symptom,next);
     return say('review',{...d,reviewStep:'result'},'Andere oefening voor '+label[d.symptom]+': '+alternative.exercise+'. Noteer '+alternative.measure+'. Vergelijk alleen dezelfde spelinstellingen.',{game:alternative.game});

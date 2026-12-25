@@ -5,12 +5,12 @@ const avg='(?:gemiddeld(?:e)?|gemideld(?:e)?|gem\\.?|avg|average)';
 const numeric=s=>Number(String(s).replace(',','.'));
 const validAvg=v=>Number.isFinite(v)&&v>=0&&v<=180;
 const fmt=v=>v.toLocaleString('nl-NL',{maximumFractionDigits:2});
-const validBasis=v=>['unknown','match','practice'].includes(v);
+const validBasis=v=>['unknown','match','practice','both'].includes(v);
 export function checkedReportedAverage(v){
  if(!v||typeof v!=='object')return null;
  const value=validAvg(v.value)?v.value:null,target=validAvg(v.target)?v.target:null,previous=validAvg(v.previous)?v.previous:null;
  if(value===null&&target===null)return null;
- return {value,target,previous,basis:validBasis(v.basis)?v.basis:'unknown',legs:Number.isInteger(v.legs)&&v.legs>=1&&v.legs<=10000?v.legs:null};
+ return {value,target,previous,basis:validBasis(v.basis)?v.basis:'unknown',legs:Number.isInteger(v.legs)&&v.legs>=1&&v.legs<=10000?v.legs:null,...(validAvg(v.comparison?.match)&&validAvg(v.comparison?.practice)?{comparison:{match:v.comparison.match,practice:v.comparison.practice}}:{})};
 }
 const blank=()=>({value:null,target:null,previous:null,basis:'unknown',legs:null});
 function tagged(t){
@@ -19,11 +19,11 @@ function tagged(t){
 }
 function basis(t){
  const match=/\b(wedstrijd(?:en|jes)?|toernooi(?:en)?|competitie)\b/.test(t),practice=/\b(training(?:en)?|trainen|thuis|oefenen)\b/.test(t);
- return match===practice?'unknown':match?'match':'practice';
+ return match&&practice||/^(?:beide samen|allebei samen|samen|gecombineerd)[.!]?$/.test(t)?'both':match?'match':practice?'practice':'unknown';
 }
 function legs(t){const m=t.match(/\b(\d{1,5})\s+legs?\b/);return m&&Number(m[1])>=1&&Number(m[1])<=10000?Number(m[1]):null;}
 const reported=v=>v?.value!==null&&v?.value!==undefined?fmt(v.value)+' gemiddeld':null;
-const scope=v=>v.basis==='match'?'in wedstrijden':v.basis==='practice'?'tijdens training':'';
+const scope=v=>v.basis==='match'?'in wedstrijden':v.basis==='practice'?'tijdens training':v.basis==='both'?'over training en wedstrijden samen':'';
 function ask(v){
  if(v.basis==='unknown')return 'Is dat meestal in wedstrijden of tijdens het trainen?';
  if(v.legs===null)return 'Over ongeveer hoeveel legs is dit gemiddelde gemeten?';
@@ -35,14 +35,39 @@ export function reportedAverageTurn(chat,raw,report){
  const t=normalize(raw),old=checkedReportedAverage(chat.reportedAverage),current=old&&chat.topic==='scoring'?old:null,last=chat.messages.at(-1)?.text??'';
  // Do not steal explicit tournament scheduling, mathematical or distinct stat/route requests.
  if(/\b(toernooi|tournooi|tournament|kampioenschap|als ik|stel dat|bereken(?:en)?|first ?9|first nine|eerste negen|dubbelpercentage|checkoutpercentage|restscore|uitgooien|checken)\b/.test(t)||/\b(501|301|701)\b.*\b(in|met)\s+\d+\s+(?:darts?|pijl(?:en)?)\b/.test(t))return null;
+ // The sign is meaningful; never silently turn a negative into a positive score.
+ const invalid=()=>({topic:'scoring',stage:'followup',reportedAverage:current,text:'Bedoel je een 3-dart average tussen 0 en 180? Controleer het getal even.'});
+ if(new RegExp('-\\s*\\d+(?:[.,]\\d+)?\\s*'+avg+'\\b|'+avg+'\\s*(?:(?:is|van|rond|ongeveer|op)\\s+)?[:=]?\\s*-\\s*\\d+','i').test(t))return invalid();
+ if(current&&current.value!==null){
+  const correction=t.match(new RegExp('^(?:nee[ ,]+)?(?:ik bedoel|bedoel|correctie|het is|moest zijn)\\s+(-?\\d+(?:[.,]\\d+)?)\\s*(?:'+avg+')?[.!?]?$','i'));
+  if(correction){const v=numeric(correction[1]);if(!validAvg(v))return invalid();const {comparison,...base}=current;const next={...base,value:v};return response(next,'Duidelijk, ik corrigeer je gemelde gemiddelde naar '+fmt(v)+'. '+ask(next));}
+ }
+ // Do not collapse two explicitly different averages into a combined average.
+ const split=t.split(/\bmaar\b/),first=split[0],rest=split.slice(1).join(' maar ');
+ if(split.length>1&&new RegExp(avg,'i').test(t)&&['match','practice'].includes(basis(first))&&['match','practice'].includes(basis(rest))&&basis(first)!==basis(rest)){
+  const readPart=part=>{const values=part.match(/-?\d+(?:[.,]\d+)?/g);return tagged(part)??(values?.length===1?numeric(values[0]):null);};
+  const a=readPart(first),b=readPart(rest);
+  if(a!==null&&b!==null){
+   if(!validAvg(a)||!validAvg(b))return invalid();
+   const comparison={ [basis(first)]:a,[basis(rest)]:b };
+   const v={...blank(),value:comparison.match,target:current?.target??null,basis:'match',comparison};
+   return response(v,'Je meldt '+fmt(comparison.practice)+' gemiddeld tijdens training en '+fmt(comparison.match)+' in wedstrijden. Ik houd die apart, zonder ze als één gemiddelde te behandelen. Over ongeveer hoeveel legs is dit wedstrijdgemiddelde gemeten?');
+  }
+ }
  const taggedValue=tagged(t);
+ const requestedTarget=t.match(/\b(?:en )?(?:(?:ik )?wil(?: graag)? (?:naar|richting)|doel(?:gemiddelde)? (?:is|van)|streven naar)\s+(-?\d+(?:[.,]\d+)?)/i);
+ if(taggedValue!==null&&requestedTarget&&/\b(?:ik gooi|ik gooide|ik scoor|mijn gemiddelde is)\b/.test(t)&&requestedTarget.index>0){
+  const target=numeric(requestedTarget[1]);if(!validAvg(taggedValue)||!validAvg(target))return invalid();
+  const v={...blank(),value:taggedValue,target,previous:current?.value??null,basis:basis(t),legs:legs(t)};
+  return response(v,'Je meldt '+reported(v)+' en je doel is '+fmt(target)+' gemiddeld. '+ask(v),{game:'road122'});
+ }
  const contrast=t.match(new RegExp('\\b(?:normaal|meestal|eerst|vorige week)\\s*(?:gooi ik|gooide ik|was het)?\\s*'+n+'(?:\\s*'+avg+')?\\s*(?:,|maar|en|alleen)?\\s*(?:vandaag|nu|deze week)\\s*(?:gooi ik|gooide ik|was het)?\\s*'+n+'(?:\\s*'+avg+')?','i'));
  if(contrast&&(current||taggedValue!==null||/\b(ik|gooi|gooide|darten)\b/.test(t))){
   const before=numeric(contrast[1]),now=numeric(contrast[2]);if(!validAvg(before)||!validAvg(now))return null;
   const v={...blank(),value:now,previous:before,target:current?.target??null,basis:basis(t),legs:legs(t)};
   const delta=now-before;return response(v,'Je zegt dat je normaal '+fmt(before)+' gemiddeld gooit en nu '+fmt(now)+'. Dat is '+(delta===0?'hetzelfde gemiddelde':fmt(Math.abs(delta))+' punten '+(delta<0?'lager':'hoger'))+'. Een korte periode hoeft nog geen trend te zijn. '+ask(v));
  }
- const goal=/\b(ik wil|doel|streven|richting|naar .* gemiddeld|halen)\b/.test(t);
+ const goal=/\b(ik wil|wil naar|doel|streven|richting|naar .* gemiddeld|halen)\b/.test(t);
  let value=taggedValue;
  if(value===null&&current&&current.value===null&&/Wat gooi je op dit moment ongeveer/.test(last)&&new RegExp('^'+n+'$').test(t))value=numeric(t);
  if(goal&&value===null&&current){const m=t.match(new RegExp('\\b(?:naar|richting|doel(?: is)?|ik wil)\\s*'+n+'\\b'));if(m)value=numeric(m[1]);}
@@ -69,10 +94,10 @@ export function reportedAverageTurn(chat,raw,report){
  if(/\b(wat|welke|hoe)\b/.test(t)&&/\b(oefenen|trainen|training|verbeteren|beter worden)\b/.test(t)&&current.value!==null){
   return response(current,'Om vanaf jouw gemelde '+reported(current)+' gericht verder te komen, helpt het om eerst scoring en dubbels apart te meten. Kies Road to 10 op 20/19 voor scoring of Bob’s 27 voor dubbels. Waar merk jij dat je de meeste kansen laat liggen?',{games:['road122','bob']});
  }
- if(/^(?:beide|allebei|alles|allemaal|zowel training als wedstrijden|zowel wedstrijden als training)[.!]?$/.test(t)&&current.value!==null)return response(current,'Prima, dan is het nuttig wedstrijden en training apart te vergelijken. Is '+reported(current)+' gebaseerd op beide samen of op één van de twee?');
- const b=basis(t),l=legs(t)??(/Over ongeveer hoeveel legs/.test(last)&&/^\d{1,4}$/.test(t)&&Number(t)>0?Number(t):null);
+ if(/^(?:beide|allebei|alles|allemaal|zowel training als wedstrijden|zowel wedstrijden als training)[.!]?$/.test(t)&&current.value!==null&&!/beide samen of op één/.test(last))return response(current,'Prima, dan is het nuttig wedstrijden en training apart te vergelijken. Is '+reported(current)+' gebaseerd op beide samen of op één van de twee?');
+ const b=/beide samen of op één/.test(last)&&/^(?:beide|allebei|beide samen|allebei samen|samen)[.!]?$/.test(t)?'both':basis(t),l=legs(t)??(/Over ongeveer hoeveel legs/.test(last)&&/^\d{1,4}$/.test(t)&&Number(t)>0?Number(t):null);
  if((b!=='unknown'||l!==null)&&t.length<=100&&!/\b(wat|hoe|waarom|welke|regel|finish|materiaal|pijlen laag)\b/.test(t)&&current.value!==null){
-  const v={...current,basis:b==='unknown'?current.basis:b,legs:l??current.legs};
+  const chosen=b==='unknown'?current.basis:b;const compared=current.comparison?.[chosen];const v={...current,value:validAvg(compared)?compared:current.value,basis:chosen,legs:l??(chosen===current.basis?current.legs:null)};
   return response(v,'Dus '+reported(v)+(scope(v)?' '+scope(v):'')+(v.legs!==null?' over '+v.legs+' legs':'')+'. '+ask(v));
  }
  if(/^(?:vooral )?(?:scoring|scoren|lage beurten|veel lage scores|dubbels|finishing|checkouts|gemiste dubbels)[.!?]?$/.test(t)&&current.value!==null){
