@@ -4937,6 +4937,7 @@ function tv87(d){
    const col=el63('article',p.name,(g.legDone?g.winner:g.active)===i?'active':'');
    const visit=p.visits.at(-1),route=p.rest&&g.ruleOut==='double'?(p.bot?botRoute(p.rest,3,g.preferred10):checkoutRoute(p.rest,3)):null;
    col.append(el63('strong',String(p.rest)),el63('span',Array.isArray(route)?route.join(' '):route||'—'),el63('small',p.legWins+' legs · '+p.sets+' sets'),el63('small','Laatste beurt · '+(visit?.hits?.join(' ')||visit?.score||'—')));
+   const st=liveMatchStats(matchLegs30(g),i);col.append(el63('small','AVG '+(st.avg==null?'—':st.avg.toFixed(1))+' · First 9 '+(st.firstNine==null?'—':st.firstNine.toFixed(1))+' · Dubbels '+(st.doubles==null?'—':st.doubles.toFixed(1)+'%')));
    row.append(col);
   }
   root.replaceChildren(el63('header','DARTVIBESNL  /  '+(g.done?'EINDSTAND':'LEG '+g.legNo)),row);
@@ -5098,7 +5099,7 @@ function share90(menu){
  const end=display90({...displayTools90,host:true,code:crypto.randomUUID(),read:()=>{
   const g=coach22.match;
   if(g?.id!==game.id){stopTV90=null;return null;}
-  return {leg:g.legNo,turn:g.players[g.active].name,done:g.done,players:g.players.map(p=>({name:p.name,rest:p.rest,legs:p.legWins,sets:p.sets,route:g.ruleOut==='double'?(p.bot?botRoute(p.rest,3,g.preferred10):checkoutRoute(p.rest,3))?.join(' ')||'—':'—',last:p.visits.at(-1)?.score??'—'}))};
+  return {leg:g.legNo,turn:g.players[g.active].name,done:g.done,players:g.players.map(p=>({name:p.name,rest:p.rest,legs:p.legWins,sets:p.sets,route:g.ruleOut==='double'?(p.bot?botRoute(p.rest,3,g.preferred10):checkoutRoute(p.rest,3))?.join(' ')||'—':'—',last:p.visits.at(-1)?.score??'—',stats:liveMatchStats(matchLegs30(g),g.players.indexOf(p))}))};
  }});
  const modal=document.querySelector('dialog.tv90[open]');
  modal.addEventListener('close',()=>{if(modal.returnValue!=='keep')stopTV90=null;});
@@ -6059,3 +6060,31 @@ renderU=function(){
  cameraRender133();const g=coach22.match;
  matchCam133.hidden=!g||g.kind!=='x01'||g.input!=='number'||g.done;
 };
+
+// 15.0 Alpha — one discoverable hub; existing engines and score entry remain authoritative.
+import {openPlatform15} from './src/integration/platform15-ui.js';
+import {liveMatchStats} from './src/analysis/platform15.js';
+import {liveProfile as platformProfile15} from './src/integration/live.js';
+const platformProfileId15=()=>ready&&!user?profileId63:null;
+function liveStats15(){
+ const g=coach22.match;if(!g||g.kind!=='x01'){alert('Start eerst een X01-wedstrijd.');return;}
+ const d=dialog63('Live wedstrijdstatistieken','— = nog geen betrouwbare registratie.');
+ d.id='liveMatch15';const grid=el63('div',undefined,'p15-live');d.append(grid,button30('Sluiten',()=>d.close()));
+ const fmt=v=>v==null?'—':Number(v).toLocaleString('nl-NL',{maximumFractionDigits:1});
+ function draw(){if(coach22.match?.id!==g.id){d.close();return;}const current=coach22.match,rows=matchLegs30(current);
+  grid.replaceChildren(...current.players.map((p,i)=>{const s=liveMatchStats(rows,i),card=el63('article');card.append(el63('h3',p.name),el63('p',p.legWins+' legs · '+p.sets+' sets'),el63('p','AVG '+fmt(s.avg)+' · First 9 '+fmt(s.firstNine)),el63('p','Dubbels '+(s.doubles==null?'—':fmt(s.doubles)+'%')+' · Hoogste finish '+fmt(s.highest)),el63('p','60+ / 100+ / 140+ / 180: '+(s.bands?.join(' / ')??'—')));return card;}));
+ }
+ draw();const timer=setInterval(draw,500);d.addEventListener('close',()=>clearInterval(timer),{once:true});d.showModal();
+}
+function platform15(initial='equipment'){
+ if(tools51.locked())return;const profile=platformProfileId15();if(!profile){alert('Open eerst een lokaal profiel.');return;}
+ openPlatform15({profile,getProfile:platformProfileId15,snapshot:()=>platformProfile15(localStorage,profile),initial,
+  openTournament:()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63')),openMatch:liveStats15,openCoach:coach90,openStats:()=>navigate('stats'),openPlay:()=>navigate('play52')});
+}
+const landingBefore15=landing122;
+landing122=function(){landingBefore15();const more=el63('details',undefined,'more122');more.append(el63('summary','Meer darttools'),list122([row122('Materiaal vergelijken','gear',()=>platform15('equipment')),row122('Wedstrijdanalyse','stats',()=>platform15('intelligence')),row122('Toernooi Center','cup',()=>platform15('tournament')),row122('Live stats & TV','stats',()=>platform15('live'))]));main122.append(more);};
+landing122();
+const menuBefore15=gear87.onclick;gear87.onclick=()=>{menuBefore15();const d=document.querySelector('dialog.cleanMore122[open]');const list=d?.querySelector('.list122');if(list)list.append(row122('DartVibes Lab','stats',()=>{d.close();platform15();}));};
+const stats15=button30('Live stats',liveStats15,'matchCam133');$('matchBar26').append(stats15);
+const renderBefore15=renderU;renderU=function(){renderBefore15();stats15.hidden=coach22.match?.kind!=='x01'||$('uGame').hidden;};
+stats15.hidden=coach22.match?.kind!=='x01'||$('uGame').hidden;

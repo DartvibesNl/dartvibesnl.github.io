@@ -20,6 +20,8 @@ export function display90({dialog,button,element,read,host,code}){
    if(!p||!Number.isInteger(p.rest))return;
    const col=element('article');
    col.append(element('h3',String(p.name).slice(0,40)),element('strong',String(p.rest)),element('h3',String(p.route).slice(0,22)),element('p',p.legs+' legs · '+p.sets+' sets'),element('p','Laatste beurt · '+String(p.last).slice(0,25)));
+   const st=p.stats,fmt=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=180?v.toFixed(1):'—';
+   if(st)col.append(element('p','AVG '+fmt(st.avg)+' · First 9 '+fmt(st.firstNine)+' · Dubbels '+fmt(st.doubles)+(Number.isFinite(st.doubles)?'%':'')));
    cards.append(col);
   }
   status.textContent=s.done?'Eindstand':'Leg '+s.leg+' · '+String(s.turn).slice(0,40);

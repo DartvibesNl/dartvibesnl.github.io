@@ -5,12 +5,13 @@ on:
       - dev/14.0-coach-alpha-1
       - dev/14.2-player-dna
       - dev/14.3-coach-dialogue
+      - dev/15.0-simple-platform
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/dev/14.0-coach-alpha-1' || github.ref == 'refs/heads/dev/14.2-player-dna' || github.ref == 'refs/heads/dev/14.3-coach-dialogue'
+    if: github.ref == 'refs/heads/dev/14.0-coach-alpha-1' || github.ref == 'refs/heads/dev/14.2-player-dna' || github.ref == 'refs/heads/dev/14.3-coach-dialogue' || github.ref == 'refs/heads/dev/15.0-simple-platform'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -28,10 +29,12 @@ jobs:
           node-version: '24'
       - run: node --test tests/*.test.mjs *.mjs
       - name: Strict conversation audit
-        if: github.ref == 'refs/heads/dev/14.3-coach-dialogue'
+        if: github.ref == 'refs/heads/dev/14.3-coach-dialogue' || github.ref == 'refs/heads/dev/15.0-simple-platform'
         run: node tests/coach-conversation-audit.mjs --strict
       - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/platform15.browser.mjs
+        if: github.ref == 'refs/heads/dev/15.0-simple-platform'
       - run: node tests/coach-http.browser.mjs
       - run: node tests/online-invite.browser.mjs
       - run: node tests/foundation.browser.mjs

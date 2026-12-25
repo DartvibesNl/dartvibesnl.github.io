@@ -23,7 +23,10 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   let category='overview';
   const details=el('section'),explain=el('p',null,'dv131-explain'),tactical=el('div',null,'dv13-actions');
   tactical.append(button('Checkout calculator',()=>{if(allowed())openGame('calc');}),button('Setup training',()=>{if(allowed())openGame('setup');}));
+  const extra=el('details',null,'dv15-lab-more'),extraTabs=el('div',null,'dv131-tabs');extra.append(el('summary','Meer analyses'),extraTabs);
   for(const [id,name] of categories){const b=button(name,()=>{category=id;refresh();});b.dataset.category=id;tabs.append(b);}
+  // The familiar category locations remain usable; visually group advanced options.
+  for(const b of [...tabs.children])if(!['overview','dna','scoring','doubles','finishing'].includes(b.dataset.category))extraTabs.append(b);
   const labPlan=el('div',null,'dv132-plan');labPlan.id='dv132LabPlan';const botLab=el('section',null,'dv132-plan');botLab.id='dv132BotLab';botLab.hidden=true;
   const level=pick(Array.from({length:19},(_,i)=>[20+5*i,(20+5*i)+' AVG']));level.value='60';level.id='dv132BotLevel';
   const style=pick([['balanced','Gebalanceerd'],['scorer','Scorer'],['finisher','Finisher'],['consistent','Consistent']]);style.id='dv132BotStyle';
@@ -42,7 +45,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   const links=el('div',null,'dv13-actions'),cameraLink=el('a','Camera Lab'),backupLink=el('a','Data Foundation / back-up');
   cameraLink.href='./camera-lab.html';cameraLink.target='_blank';cameraLink.rel='noopener';backupLink.href='./foundation.html';backupLink.target='_blank';backupLink.rel='noopener';
   links.append(button('Personal Coach',openCoach),button('Carrière',openCareer),cameraLink,backupLink);
-  heading.append(title,label('Periode',period),button('Ververs',()=>refresh()));root.append(heading,tabs,status,metrics,details,links);
+  heading.append(title,label('Periode',period),button('Ververs',()=>refresh()));tabs.append(extra);root.append(heading,tabs,status,metrics,details,links);
   // One new panel; legacy statistics stay available through their existing tabs.
   const anchor=stats.querySelector('.sectionhead');if(anchor)anchor.after(root);else stats.prepend(root);
   const cp=el('section',null,'dv13-panel');cp.id='dv13Coach';const goal=pick([['auto','Automatisch'],['doubles','Dubbels'],['scoring','Scoring'],['finishing','Finishing'],['variation','Consistentie']]);goal.id='dv13Goal';
@@ -103,7 +106,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
         intelligence:[],bots:[],tactical:[all[7],all[9],['Bekende beurtlogs',s.completeLegs]]
       };
       fill(metrics,groups[category]);metrics.hidden=['heatmap','intelligence','bots','dna'].includes(category);dna.root.hidden=category!=='dna';coverage.hidden=category==='dna';status.hidden=category==='dna';period.parentElement.hidden=category==='dna';if(category==='dna')dna.refresh(snapshot,profile);labPlan.hidden=category!=='intelligence';botLab.hidden=category!=='bots';
-      for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.category===category));
+      for(const b of [...tabs.querySelectorAll('button[data-category]')])b.setAttribute('aria-pressed',String(b.dataset.category===category));
       trend.hidden=!['scoring','consistency','compare'].includes(category);
       heatStatus.hidden=camera.hidden=category!=='heatmap';
       tactical.hidden=category!=='tactical';

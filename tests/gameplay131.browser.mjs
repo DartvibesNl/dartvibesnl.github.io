@@ -25,7 +25,7 @@ try{
  await page.addInitScript(()=>{localStorage.setItem('dartvibesnl-language',JSON.stringify('nl'));localStorage.setItem('dartvibesnl-botspeed','1667');});
  const url='http://127.0.0.1:'+server.address().port+'/index.html';
  await page.goto(url);await page.locator('#dv13Performance').waitFor({state:'attached'});
- const click=selector=>page.locator(selector).click();
+ const click=async selector=>{const target=page.locator(selector);if(selector.startsWith('[data-category=')&&await target.count()&&await target.evaluate(e=>!!e.closest('.dv15-lab-more:not([open])')))await page.locator('.dv15-lab-more > summary').click();await target.click();};
  await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
  await click('#practiceNav52');
  const training=page.locator('#gameLibrary.dv14-training');
