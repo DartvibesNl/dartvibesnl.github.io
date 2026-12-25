@@ -63,7 +63,7 @@ export async function handleCoachRequest(req,res,service,{origin}={}){
  if(req.url==='/api/dart-coach/status'&&req.method==='GET')return json(200,{available:service.available});
  if(req.url!=='/api/dart-coach'||req.method!=='POST')return json(404,{error:'Niet gevonden'});
  // The local preview is same-origin only; no wildcard CORS and no open public proxy.
- if(!origin||req.headers.origin!==origin||!String(req.headers['content-type']??'').startsWith('application/json'))return json(403,{error:'Niet toegestaan'});
+ if(!origin||req.headers.origin!==origin||String(req.headers['content-type']??'').split(';')[0].trim().toLowerCase()!=='application/json')return json(403,{error:'Niet toegestaan'});
  let bytes=0;const chunks=[];
  try{
   for await(const chunk of req){bytes+=chunk.length;if(bytes>LIMIT)return json(413,{error:'Bericht te groot'});chunks.push(chunk);}
