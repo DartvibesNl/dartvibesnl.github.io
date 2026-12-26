@@ -28,7 +28,7 @@ try{
  const click=async selector=>{const target=page.locator(selector);if(selector.startsWith('[data-category=')&&await target.count()&&await target.evaluate(e=>!!e.closest('.dv15-lab-more:not([open])')))await page.locator('.dv15-lab-more > summary').click();await target.click();};
  await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
  await click('#moreNav121');
- await page.locator('dialog.cleanMore122[open]').getByRole('button',{name:'Wedstrijdinstellingen',exact:true}).click();
+ await page.locator('dialog.cleanMore122[open]').getByRole('button',{name:/^Wedstrijdinstellingen/}).click();
  const matchFold15=page.locator('#profile .simpleFold15').filter({hasText:'Meer wedstrijdinstellingen'});
  await matchFold15.waitFor({state:'visible'});
  assert.equal(await matchFold15.evaluate(e=>e.open),false);
