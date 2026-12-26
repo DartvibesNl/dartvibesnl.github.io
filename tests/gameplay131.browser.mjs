@@ -27,6 +27,14 @@ try{
  await page.goto(url);await page.locator('#dv13Performance').waitFor({state:'attached'});
  const click=async selector=>{const target=page.locator(selector);if(selector.startsWith('[data-category=')&&await target.count()&&await target.evaluate(e=>!!e.closest('.dv15-lab-more:not([open])')))await page.locator('.dv15-lab-more > summary').click();await target.click();};
  await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
+ await click('#moreNav121');
+ await page.locator('dialog.cleanMore122[open]').getByRole('button',{name:'Wedstrijdinstellingen',exact:true}).click();
+ const matchFold15=page.locator('#profile .simpleFold15').filter({hasText:'Meer wedstrijdinstellingen'});
+ await matchFold15.waitFor({state:'visible'});
+ assert.equal(await matchFold15.evaluate(e=>e.open),false);
+ await matchFold15.locator('summary').click();
+ assert.ok(await matchFold15.getByText('Wedstrijdknoppen',{exact:true}).isVisible());
+ await click('#homeNav');
  await click('#practiceNav52');
  const training=page.locator('#gameLibrary.dv14-training');
  await training.getByRole('tab',{name:'Dubbels',exact:true}).click();
@@ -160,11 +168,26 @@ try{
  await page.locator('#extraActive .back131').click();
  await click('#trainNav');await page.getByRole('button',{name:'Lokaal spelen'}).click();
  await page.getByRole('button',{name:/501 X01/}).click();
+ assert.equal(await page.locator('#unifiedSettings .extras11').evaluate(el=>el.open),false);
+ assert.equal(await page.locator('#uInput').evaluate(el=>!!el.closest('.rules11')),true);
+ await page.locator('#unifiedSettings .extras11 > summary').click();
+ assert.equal(await page.locator('#uIn').evaluate(el=>!!el.closest('details[open]')),true);
+ await page.locator('#unifiedSettings .extras11 > summary').click();
  await page.locator('#uOpp').evaluate(el=>{el.value='solo';el.dispatchEvent(new Event('change',{bubbles:true}));});
  await page.locator('#uStart').evaluate(el=>{el.value='501';el.dispatchEvent(new Event('change',{bubbles:true}));});
  page.once('dialog',d=>d.accept());await click('#uStartGame');
  await page.getByRole('button',{name:'Game on! →'}).click();
- await page.locator('#uTotal').fill('60');await click('#uSubmitTotal');
+ const keypad15=page.locator('#uKeys');
+ await keypad15.getByRole('button',{name:'1',exact:true}).click();
+ await keypad15.getByRole('button',{name:'2',exact:true}).click();
+ await keypad15.getByRole('button',{name:'Wis laatste cijfer',exact:true}).click();
+ assert.equal(await page.locator('#uTotal').inputValue(),'1');
+ await keypad15.getByRole('button',{name:'Wis score',exact:true}).click();
+ assert.equal(await page.locator('#uTotal').inputValue(),'');
+ await keypad15.getByRole('button',{name:'6',exact:true}).click();
+ await keypad15.getByRole('button',{name:'0',exact:true}).click();
+ assert.equal(await page.locator('#uTotal').inputValue(),'60');
+ await click('#uSubmitTotal');
  assert.match(await page.locator('#uScores').textContent(),/441/);
  if(browserName==='chromium'){
   await page.evaluate(()=>{

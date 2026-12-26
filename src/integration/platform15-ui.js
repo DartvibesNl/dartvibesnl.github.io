@@ -4,6 +4,7 @@ const btn=(text,action)=>{const b=el('button',text);b.type='button';b.onclick=ac
 const select=(options)=>{const s=el('select');for(const [v,t] of options)s.add(new Option(t,v));return s;};
 const label=(name,input)=>{const l=el('label');l.append(el('span',name),input);return l;};
 const field=(type='text',value='')=>{const i=el('input');i.type=type;i.value=value??'';return i;};
+const fold=(title,content)=>{const d=el('details',null,'simpleFold15'),b=el('div',null,'simpleFoldBody15');b.append(content);d.append(el('summary',title),b);return d;};
 const fmt=v=>v==null?'—':Number(v).toLocaleString('nl-NL',{maximumFractionDigits:1});
 const lists=[['catalog','Catalogus'],['owned','Mijn darts'],['test','Testlijst'],['wishlist','Verlanglijst'],['tested','Getest']];
 const position=[['unknown','Onbekend'],['front','Voor'],['middle','Midden'],['rear','Achter'],['all','Hele barrel']];
@@ -29,8 +30,8 @@ export function openPlatform15({profile,getProfile,snapshot,openTournament,openM
   }filter();comparison();
   if(editing){const form=el('form',null,'p15-item'),inputs={};form.append(el('h3','Set bewerken'));
    const labels={brand:'Merk',model:'Model',weight:'Gewicht (g)',grip:'Eigen grip (1–5)',price:'Prijs (€)',length:'Barrellengte (mm)',diameter:'Diameter (mm)',tungsten:'Tungsten (%)',shape:'Barrelvorm',gripType:'Griptype',shaft:'Shaft',flight:'Flight',point:'Punt',source:'Bron / notitie',priceDate:'Prijsdatum'};
-   const grid=el('div',null,'p15-grid');for(const [key,name] of Object.entries(labels)){const i=field(['weight','grip','price','length','diameter','tungsten'].includes(key)?'number':key==='priceDate'?'date':'text',editing[key]);i.step='any';if(['brand','model'].includes(key))i.required=true;inputs[key]=i;grid.append(label(name,i));}
-   inputs.list=select(lists);inputs.list.value=editing.list||'owned';inputs.position=select(position);inputs.position.value=editing.position||'unknown';inputs.type=select([['unknown','Onbekend'],['steel','Steeltip'],['soft','Softtip']]);inputs.type.value=editing.type||'unknown';grid.append(label('Lijst',inputs.list),label('Grippositie',inputs.position),label('Type',inputs.type));form.append(grid);
+   const grid=el('div',null,'p15-grid'),advanced=el('div',null,'p15-grid');for(const [key,name] of Object.entries(labels)){const i=field(['weight','grip','price','length','diameter','tungsten'].includes(key)?'number':key==='priceDate'?'date':'text',editing[key]);i.step='any';if(['brand','model'].includes(key))i.required=true;inputs[key]=i;(['brand','model','weight','grip','price'].includes(key)?grid:advanced).append(label(name,i));}
+   inputs.list=select(lists);inputs.list.value=editing.list||'owned';inputs.position=select(position);inputs.position.value=editing.position||'unknown';inputs.type=select([['unknown','Onbekend'],['steel','Steeltip'],['soft','Softtip']]);inputs.type.value=editing.type||'unknown';grid.append(label('Lijst',inputs.list));advanced.append(label('Grippositie',inputs.position),label('Type',inputs.type));form.append(grid,fold('Meer specificaties',advanced));
    const submit=el('button','Opslaan');submit.type='submit';form.append(submit,btn('Annuleren',()=>{editing=null;draw();}));if(state.equipment.some(x=>x.id===editing.id))form.append(btn('Verwijder set',safe(()=>{if(!confirm('Alleen deze materiaalset verwijderen?'))return;update({...state,equipment:state.equipment.filter(x=>x.id!==editing.id)});compared.delete(editing.id);editing=null;draw();})));
    form.onsubmit=e=>{e.preventDefault();safe(()=>{const row=equipmentEntry({id:editing.id,...Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value]))});update({...state,equipment:[...state.equipment.filter(x=>x.id!==row.id),row]});editing=null;draw();})();};body.prepend(form);}
  }

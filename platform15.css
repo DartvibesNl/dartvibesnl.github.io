@@ -4,3 +4,14 @@
 .dv15-lab-more{grid-column:1/-1}
 
 #app .matchStats15{min-width:0;min-height:36px;font-size:12px;padding:4px 8px!important}#app .matchStats15[hidden]{display:none!important}@media(max-height:500px){#app .matchStats15{min-height:30px!important;padding:2px 6px!important;font-size:11px}}
+
+/* Simple platform: preserve the proven fullscreen grid dimensions. */
+#app :is(#uKeys,#keypad) button.simpleKeyAction15{font-size:clamp(14px,2.4dvh,22px)!important;font-weight:650;letter-spacing:0}
+#app :is(#uKeys,#keypad) button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+#app #uSubmitTotal{font-weight:800}
+#app #profile .simpleFold15,.platform15 .simpleFold15{border:1px solid var(--line,#444);border-radius:12px;padding:0;min-width:0;margin-block:8px}
+#app #profile .simpleFold15>summary,.platform15 .simpleFold15>summary{cursor:pointer;padding:14px;font-weight:700;min-height:44px}
+#app #profile .simpleFoldBody15,.platform15 .simpleFoldBody15{display:grid;gap:8px;padding:0 12px 12px;min-width:0}
+#app #profile .simpleFoldBody15>*{min-width:0;max-width:100%}
+#app #profile .profileTabs63 button{white-space:normal;min-height:44px}
+.platform15 .p15-grid>label{min-width:0}

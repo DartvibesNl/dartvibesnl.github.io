@@ -15,3 +15,10 @@ All work is based on tested 14.3 Alpha 5. Main stays untouched. Keep one entry p
 No save migration required. New key `dartvibesnl-platform15-<profile>` is included in existing raw Foundation backup; existing scores/coach/career stay unchanged. Product data is user-entered and may be incomplete. Unknown is not zero. No real GPT enabled. Original 14.3 coach remains.
 
 Alpha follow-up: removed the redundant ranking tab; distinct CSS class for Live Stats so the camera button remains uniquely selectable; new browser regression checks the local standings without a global ranking tab. No data migration.
+
+## Alpha 3 — Simple controls
+- Numeric keypad: clear and backspace have distinct accessible labels; identical score-entry logic, including hold-to-remainder, remains intact.
+- Match preparation: input method is in the basic game settings; advanced controls remain available under More settings.
+- Profile: specialist match settings and appearance editors are grouped in collapsed sections. Controls retain their identities, handlers and stored values.
+- Equipment: optional specifications are grouped separately; brand, model, weight, grip, price and list remain visible.
+- Regression tests cover the keypad, disclosure and material form; native browser testing remains required. No main publication.

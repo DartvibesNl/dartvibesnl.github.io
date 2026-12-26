@@ -6088,3 +6088,42 @@ const menuBefore15=gear87.onclick;gear87.onclick=()=>{menuBefore15();const d=doc
 const stats15=button30('Live stats',liveStats15,'matchStats15');$('matchBar26').append(stats15);
 const renderBefore15=renderU;renderU=function(){renderBefore15();stats15.hidden=coach22.match?.kind!=='x01'||$('uGame').hidden;};
 stats15.hidden=coach22.match?.kind!=='x01'||$('uGame').hidden;
+
+// 15.0 Alpha 3: progressive disclosure, using the existing controls and handlers.
+function simpleFold15(parent,title,nodes){
+ const items=nodes.filter(n=>n&&n.parentElement===parent);
+ if(!items.length)return;
+ const d=el63('details',undefined,'simpleFold15');
+ d.append(el63('summary',title));parent.insertBefore(d,items[0]);
+ const inside=el63('div',undefined,'simpleFoldBody15');inside.append(...items);d.append(inside);
+ return d;
+}
+function simpleKey15(button,kind){
+ if(!button)return;
+ button.classList.add('simpleKeyAction15');
+ button.setAttribute('aria-label',kind==='clear'?tr23('Wis score','Clear score'):tr23('Wis laatste cijfer','Delete last digit'));
+ button.title=button.getAttribute('aria-label');
+ if(kind==='clear')button.textContent=tr23('Wis','Clear');
+}
+const uKeyButtons15=[...$('uKeys').querySelectorAll('button')];
+simpleKey15(uKeyButtons15.find(b=>b.textContent==='C'),'clear');
+simpleKey15(uKeyButtons15.find(b=>b.textContent==='⌫'),'back');
+simpleKey15($('keypad').querySelector('[data-key=clear]'),'clear');
+simpleKey15($('keypad').querySelector('[data-key=back]'),'back');
+$('uTotal').setAttribute('aria-label',tr23('Beurtscore','Visit score'));
+$('uKeys').setAttribute('aria-label',tr23('Scoretoetsenbord','Score keypad'));
+$('keypad').setAttribute('aria-label',tr23('Scoretoetsenbord','Score keypad'));
+// Input choice is a basic match setting, not an expert option.
+const inputChoice15=$('uInput').closest('label');
+game11.append(inputChoice15);
+extra11.querySelector('summary').textContent=tr23('Meer instellingen','More settings');
+extra11.open=false;
+// Keep daily-use toggles visible; put specialist customisation behind one disclosure.
+simpleFold15(playPage63,tr23('Meer wedstrijdinstellingen','More match settings'),[pref63,control40,profile30]);
+control40.querySelector('h3').textContent=tr23('Wedstrijdknoppen','Match controls');
+profile30.querySelector('h3').textContent=tr23('Scorebord en wedstrijdvoorkeuren','Scoreboard and match preferences');
+matchExperience63.querySelector('h3').textContent=tr23('Tijdens het spelen','During play');
+simpleFold15(lookPage63,tr23('Scorebord en uiterlijk','Scoreboard and appearance'),[design10,board63,$('dashOptions23')]);
+const navSimple15=['Profiel','Wedstrijd','Geluid & beeld','App & data'];
+const navSimpleEn15=['Profile','Match','Sound & display','App & data'];
+[...profileNav63.children].forEach((b,i)=>b.textContent=tr23(navSimple15[i],navSimpleEn15[i]));
