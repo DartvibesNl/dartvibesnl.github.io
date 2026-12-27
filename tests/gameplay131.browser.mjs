@@ -27,6 +27,15 @@ try{
  await page.goto(url);await page.locator('#dv13Performance').waitFor({state:'attached'});
  const click=async selector=>{const target=page.locator(selector);if(selector.startsWith('[data-category=')&&await target.count()&&await target.evaluate(e=>!!e.closest('.dv15-lab-more:not([open])')))await page.locator('.dv15-lab-more > summary').click();await target.click();};
  await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
+ await page.locator('#trainNav').click();
+ await page.getByRole('button',{name:'Lokaal spelen'}).click();
+ const localSearch=page.getByRole('searchbox',{name:'Zoek lokaal spel'});
+ await localSearch.fill('tactics');
+ assert.equal(await page.locator('#gameLibrary').getByRole('button',{name:/Cricket \/ Tactics/}).filter({visible:true}).count(),1);
+ await localSearch.fill('geen bestaand spel');
+ assert.ok(await page.getByText('Geen spellen gevonden.',{exact:true}).isVisible());
+ await click('#homeNav');
+
  await click('#moreNav121');
  await page.locator('dialog.cleanMore122[open]').getByRole('button',{name:/^Wedstrijdinstellingen/}).click();
  const matchFold15=page.locator('#profile .simpleFold15').filter({hasText:'Meer wedstrijdinstellingen'});
@@ -49,6 +58,15 @@ try{
  assert.match(await training.innerText(),/Geen trainingen gevonden/);
  await training.getByRole('searchbox',{name:'Zoek training'}).fill('');
  await training.getByRole('tab',{name:'Alles',exact:true}).click();
+ await training.getByRole('searchbox',{name:'Zoek training'}).fill('rond de klok');
+ assert.equal(await training.locator('[data-game="clock22"]:visible').count(),1);
+ await training.getByRole('button',{name:'Wis filters',exact:true}).click();
+ assert.equal(await training.getByRole('searchbox',{name:'Zoek training'}).inputValue(),'');
+ await training.getByRole('tab',{name:'Alles',exact:true}).focus();
+ await training.getByRole('tab',{name:'Alles',exact:true}).press('ArrowRight');
+ assert.equal(await training.getByRole('tab',{name:'Scoring',exact:true}).getAttribute('aria-selected'),'true');
+ await training.getByRole('button',{name:'Wis filters',exact:true}).click();
+
  for(const width of [320,390,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'training overflow '+width);}
  await click('#homeNav');
  await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});

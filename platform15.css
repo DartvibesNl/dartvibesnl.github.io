@@ -44,3 +44,11 @@
 .viewToggle15{min-height:44px;width:100%;margin-block:8px;white-space:normal}
 
 #throwLab15 video{width:100%;max-height:42dvh;background:#101010;object-fit:contain;display:block;border-radius:8px}#throwLab15 video[hidden]{display:none}#throwLab15 input,#throwLab15 select{max-width:100%;min-width:0}#personalRoutes15{margin-block:8px}
+
+/* 15.1: simple search controls, accessible touch targets and narrow-screen layout. */
+#app .practiceSearchRow151{display:flex;align-items:stretch;gap:8px;min-width:0}
+#app .practiceSearchRow151 input{flex:1;min-width:0}
+#app .practiceClear151{min-height:44px;white-space:normal;flex:0 0 auto}
+#app .playSearch151{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
+#app #gameLibrary [hidden]{display:none!important}
+@media(max-width:360px){#app .practiceSearchRow151{flex-wrap:wrap}#app .practiceSearchRow151 input{flex-basis:100%}}
