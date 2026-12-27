@@ -81,3 +81,14 @@ export function careerEvidence(snapshot,profile,careerId){
  const rows=(snapshot.careerResults??[]).filter(r=>r.profileId===profile&&(!careerId||r.careerId===careerId)&&(r.record?.a==='P'||r.record?.b==='P'));
  return {physical:rows.filter(r=>r.origin==='career-physical-entry').length,digital:rows.filter(r=>r.origin==='career-digital').length,unknown:rows.filter(r=>!['career-physical-entry','career-digital'].includes(r.origin)).length};
 }
+
+// A suggestion, never a new score or evidence of accuracy. Use valid completed sessions only.
+export function adaptiveTraining(snapshot,profile,now=Date.now()){
+ const recent=trainingRecords(snapshot,profile,now-30*86400000,now),road=recent.filter(t=>t.kind==='road122'&&t.record.goal===10&&[19,20].includes(t.record.number));
+ const roadRows=[20,19].map(number=>{const rows=road.filter(t=>t.record.number===number);return {number,sessions:rows.length,average:rows.length?rows.reduce((sum,t)=>sum+t.record.darts,0)/rows.length:null};});
+ const enough=roadRows.every(r=>r.sessions>=3),selected=enough?[...roadRows].sort((a,b)=>b.average-a.average||b.number-a.number)[0]:[...roadRows].sort((a,b)=>a.sessions-b.sessions||b.number-a.number)[0];
+ const finish=new Map(),bogeys=new Set([159,162,163,165,166,168,169]);
+ for(const r of recent.filter(t=>t.kind==='121').flatMap(t=>t.record.rounds)){if(bogeys.has(r.target))continue;const x=finish.get(r.target)??{target:r.target,attempts:0,wins:0};x.attempts++;x.wins+=Number(r.win);finish.set(r.target,x);}
+ const weakest=[...finish.values()].filter(r=>r.attempts>=5&&r.wins/r.attempts<.7).sort((a,b)=>a.wins/a.attempts-b.wins/b.attempts||b.attempts-a.attempts||a.target-b.target)[0]??null;
+ return {road:{number:selected.number,goal:10,rows:roadRows,enough},checkout:weakest};
+}

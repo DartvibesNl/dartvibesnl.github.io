@@ -72,3 +72,17 @@ export function personalCoach(lab,goal='auto'){
   };
   return {focus,evidence,drills:plans[focus],note:'Kies één of meer oefeningen naar behoefte; pauzeren of stoppen mag. Advies op basis van beperkte gegevens, geen voorspelling.'};
 }
+
+// Dated personal record progression. Group by day rather than inventing times for legacy records.
+export function recordTimeline(snapshot,profile,today=localDay()){
+ const buckets=new Map();let unknown=0;
+ for(const {leg,sequence} of comparableLegs(snapshot,profile).legs){const day=dayOf(leg.date);if(day===null||day>today){unknown++;continue;}const rows=buckets.get(day)??[];rows.push({leg,sequence});buckets.set(day,rows);}
+ let best=null,highest=null,maxes=0;const events=[],thresholds=[1,5,10,20,50,100,200,500,1000];
+ for(const [day,rows] of [...buckets].sort((a,b)=>a[0]-b[0])){
+  const stats=calculateStatistics({legs:rows.map(r=>r.leg),visits:rows.flatMap(r=>r.sequence??[])},profile);
+  if(stats.bestLeg!==null&&(best===null||stats.bestLeg<best)){best=stats.bestLeg;events.push({day,kind:'leg',value:best});}
+  if(stats.highestFinish!==null&&(highest===null||stats.highestFinish>highest)){highest=stats.highestFinish;events.push({day,kind:'finish',value:highest});}
+  const before=maxes;maxes+=stats.maxes??0;for(const value of thresholds)if(before<value&&maxes>=value)events.push({day,kind:'180',value});
+ }
+ return {events:events.reverse(),unknown,datedLegs:[...buckets.values()].reduce((s,r)=>s+r.length,0)};
+}

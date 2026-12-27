@@ -5840,9 +5840,10 @@ const avatarRefresh122=avatarRefresh40;avatarRefresh40=function(){avatarRefresh1
 landing122();
 const roadOpen122=openLibrary;
 openLibrary=function(id){if(id==='road122'){if(!tools51.locked())roadDialog122();return;}return roadOpen122(id);};
-function roadDialog122(){
+function roadDialog122(preset=null){
  const key=storageKey()+'-road122',stored=readLocal(key,{});
  let data={settings:roadSettings(stored?.settings),active:stored?.active||null,results:Array.isArray(stored?.results)?stored.results:[]};
+ if(preset&&!data.active)data.settings=roadSettings({...data.settings,number:preset.number,goal:preset.goal});
  const d=dialog63('Road to 10');
  d.classList.add('road122');const area=el63('div');d.append(area);
  const save=()=>{if(!writeLocal(key,data))notice12(tr23('Opslaan mislukt','Unable to save'));};
@@ -5895,7 +5896,7 @@ import {mountBeta} from './src/integration/beta-ui.js';
 import {buildCoachCatalog} from './src/analysis/coach-games.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
- allowed:()=>!tools51.locked(),gameName:id=>variantName63(id),routeFor:(rest,count)=>checkoutRoute(rest,count),getCatalog:()=>buildCoachCatalog([...library21,...newLibrary22],clubGames,gameFamilies63),
+ allowed:()=>!tools51.locked(),openAdaptive:preset=>{if(!tools51.locked())roadDialog122(preset);},gameName:id=>variantName63(id),routeFor:(rest,count)=>checkoutRoute(rest,count),getCatalog:()=>buildCoachCatalog([...library21,...newLibrary22],clubGames,gameFamilies63),
  openGame:id=>{if(tools51.locked())return;if(id==='world87')world87();else if(id==='online87')online87();else openLibrary(id);},openCoach:()=>{if(!tools51.locked()){showLabCard($('coachPanel'));beta13.refresh();}},
  openCareer:()=>{if(!tools51.locked())career50.open();}
 });

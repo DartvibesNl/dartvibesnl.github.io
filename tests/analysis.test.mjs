@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dayOf,periodReport,performanceLab,personalCoach} from '../src/analysis/performance.js';
+import {dayOf,periodReport,performanceLab,personalCoach,recordTimeline} from '../src/analysis/performance.js';
 import {cameraKey,confirmedCapture,cameraRows,normalizedPosition} from '../src/analysis/camera.js';
 import {careerOverview,previewCareer} from '../src/analysis/career.js';
 import {createCareer} from '../career-engine.js';
@@ -35,4 +35,9 @@ test('career overview uses existing career engine and never modifies a save',()=
 });
 test('invalid career is quarantined rather than repaired',()=>{
  const s={careerSaves:[{id:'a',profileId:'default',sourceKey:'bad'}],raw:[{key:'bad',value:'{}'}]};assert.ok(careerOverview(s,'default')[0].error);
+});
+
+test('record timeline groups legacy days, excludes undated and other-profile legs',()=>{
+ const rows=[{...l('a','2026-12-20'),darts:30,finish:40},{...l('b','2026-12-21'),darts:24,finish:80},{...l('c','2026-12-21'),darts:21,finish:100},{...l('d','2026-12-22'),darts:30,finish:40},{...l('unknown','?'),darts:9,finish:170},{...l('other','2026-12-23'),profileId:'other',darts:9,finish:170}];
+ const r=recordTimeline({legs:rows.map(r=>({...r,win:true,points:501}))},'default',dayOf('2026-12-24'));assert.equal(r.unknown,1);assert.equal(r.datedLegs,4);assert.deepEqual(r.events.filter(e=>e.kind==='leg').map(e=>e.value),[21,30]);assert.deepEqual(r.events.filter(e=>e.kind==='finish').map(e=>e.value),[100,40]);
 });

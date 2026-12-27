@@ -236,6 +236,7 @@ try{
  for(const name of ['scoring','doubles','finishing','consistency','pressure','compare','records','heatmap','tactical']){
    await click('[data-category="'+name+'"]');
    assert.equal(await page.locator('[data-category="'+name+'"]').getAttribute('aria-pressed'),'true');
+   if(name==='records')assert.ok(await page.locator('#dv15RecordTimeline').isVisible());
  }
  await click('[data-category="heatmap"]');
  assert.match(await page.locator('#dv13Performance').textContent(),/Geen bot-, simulatie- of handmatig afgeleide posities/);

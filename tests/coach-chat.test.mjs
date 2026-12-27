@@ -31,7 +31,7 @@ test('bounded memory, input validation, user text not interpreted as instruction
  const r=coachTurn(c,'<script>alert(1)</script>');assert.equal(r.chat.messages.at(-2).text,'<script>alert(1)</script>');assert.match(last(r),/specifieker/);
 });
 
-import {tournamentPrompt} from '../src/analysis/coach-tournament.js';
+import {tournamentPrompt,tournamentSchedule} from '../src/analysis/coach-tournament.js';
 import {dayOf} from '../src/analysis/performance.js';
 const day=dayOf('2026-12-23');
 test('tournament preparation uses stats, survives reload and follows up next day',()=>{
@@ -86,4 +86,11 @@ test('beta goal comparison uses saved measured sample separately and supports ta
  r=coachTurn(r.chat,'Mijn favoriete dubbel is D16',report,day);
  r=coachTurn(r.chat,'Vergeet mijn doelgemiddelde',report,day);assert.equal(r.chat.memory.target,null);assert.equal(r.chat.memory.favorite,16);
  r=coachTurn(r.chat,'Hoe ver ben ik van mijn doel?',report,day);assert.match(last(r),/nog geen doelgemiddelde/);
+});
+
+test('optional tournament calendar follows the existing scheduled event, focus and date',()=>{
+ const r=coachTurn(emptyChat(),'Ik heb morgen een toernooi, vooral dubbels',report,day);
+ const event=r.chat.tournament;assert.equal(event.prepFocus,'doubles');assert.equal(tournamentSchedule(event,day).length,2);assert.equal(tournamentSchedule(event,day)[1].title,'Toernooidag');assert.deepEqual(tournamentSchedule(event,day+2),[]);
+ const longer={...event,day:day+30};const rows=tournamentSchedule(longer,day);assert.equal(rows.length,7);assert.equal(rows[0].day,day+24);assert.equal(rows.find(x=>x.game==='bob').game,'bob');assert.equal(rows.filter(x=>x.game===null).length,4);
+ const s=storage();saveChat(s,'default',r.chat);assert.equal(readChat(s,'default').tournament.prepFocus,'doubles');
 });

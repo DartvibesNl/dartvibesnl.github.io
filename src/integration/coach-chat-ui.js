@@ -5,14 +5,14 @@ import {mountCoachDevelopment} from './coach-development-ui.js';
 import {searchCoachGames} from '../analysis/coach-games.js';
 import {knowledgeSources,validSource} from '../analysis/coach-knowledge.js';
 import {localDay} from '../analysis/performance.js';
-import {tournamentPrompt,tournamentGoalLabel} from '../analysis/coach-tournament.js';
+import {tournamentPrompt,tournamentGoalLabel,tournamentSchedule} from '../analysis/coach-tournament.js';
 import {createPlan,readPlan,savePlan} from '../analysis/intelligence.js';
 import {chatKey,readChat,saveChat,clearChat,coachTurn,withGeneratedAnswer,welcome,suggestions} from '../analysis/coach-chat.js';
 import {liveProfile,liveReport} from './live.js';
 import {coachEndpoint,coachPayload,askRemoteCoach,coachAvailable} from '../analysis/coach-ai.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,action)=>{const b=el('button',text);b.type='button';b.onclick=action;return b;};
-export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,getCatalog=()=>[],onPlanSaved=()=>{}}){
+export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,getCatalog=()=>[],onPlanSaved=()=>{},openAdaptive}){
   const root=el('section',null,'dv14-chat');root.id='dv14Chat';root.setAttribute('aria-labelledby','dv14ChatTitle');
   const title=el('h3','Coachgesprek');title.id='dv14ChatTitle';
   const heading=el('div',null,'dv14-chat-head');
@@ -50,7 +50,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   }
   rulebook.addEventListener('toggle',()=>{if(rulebook.open)renderRulebook();});search.addEventListener('input',renderRulebook);category.addEventListener('change',renderRulebook);
 
-  const development=mountCoachDevelopment({getProfile,allowed,openGame,gameName:id=>catalog().find(g=>g.id===id)?.title||gameName(id),onPlanSaved});root.append(development.root);
+  const development=mountCoachDevelopment({getProfile,allowed,openGame,gameName:id=>catalog().find(g=>g.id===id)?.title||gameName(id),onPlanSaved,openAdaptive});root.append(development.root);
   let active=null,lastRaw,lastDay,usable=false,aiEnabled=false,pending=null,modeCheck=false;
   function cancelPending(){if(pending){pending.abort();pending=null;} }
   function showMode(){aiModeStatus.textContent=aiEnabled?'Online AI-modus · gewone gespreksvragen gaan naar het taalmodel; rekenwerk en acties blijven lokaal.':aiEndpoint?'Lokale coach actief · online AI is optioneel.':'Lokale coach actief · echte AI-verbinding nog niet ingesteld.';aiToggle.textContent=aiEnabled?'Terug naar lokale coach':'AI-modus inschakelen';}
@@ -83,6 +83,14 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
       const date=new Date(e.day*86400000).toLocaleDateString('nl-NL',{day:'numeric',month:'long',timeZone:'UTC'});
       eventBox.append(el('p',e.confirmed?'Toernooi · '+date+' · terugblik vanaf de volgende dag':'Toernooi · datum nog niet bevestigd','dv14-note'));
       const prompt=tournamentPrompt(e);if(prompt){eventBox.append(el('p',prompt,'dv14-followup'));for(const text of ['Ging goed','Ging slecht','Ging wisselend','Nog niet gespeeld'])eventBox.append(button(text,()=>{input.value=text;submit();}));}
+      const schedule=tournamentSchedule(e);
+      if(schedule.length){
+        const calendar=el('details',null,'dv15-tournament-prep');calendar.append(el('summary','Voorbereidingskalender'),el('p','Laatste week · kies zelf welke dagen en oefeningen bij je passen. Rustdagen zijn prima.','dv14-note'));
+        for(const row of schedule){const item=el('article',null,'dv14-devcard');item.append(el('strong',new Date(row.day*86400000).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+' · '+row.title),el('p',row.detail));
+          if(row.game)item.append(button('Open '+gameName(row.game),()=>{if(allowed()&&getProfile()===p)openGame(row.game);}));calendar.append(item);}
+        const actions=el('div',null,'dv13-actions');for(const [title,query] of [['Scoring','Vooral scoring oefenen'],['Dubbels','Vooral dubbels oefenen'],['Finishing','Vooral finishing oefenen']])actions.append(button(title,()=>{input.value=query;submit();}));
+        calendar.append(el('p','Verander trainingsfocus', 'dv14-note'),actions);eventBox.append(calendar);
+      }
       eventBox.append(button('Terugblik overslaan',()=>{input.value='Sla over';submit();}));
     }else if(e.phase==='debrief'){
       for(const text of ['Scoring','Dubbels','Finishing','Wedstrijdspanning','Alles','Weet ik niet','Afwisselend'])eventBox.append(button(text,()=>{input.value=text;submit();}));

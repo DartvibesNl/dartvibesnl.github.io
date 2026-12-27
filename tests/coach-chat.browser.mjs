@@ -30,6 +30,7 @@ try{
  await page.locator('#dv13Goal').selectOption('doubles');assert.equal(await page.locator('#dv13Coach .dv13-game-list button').count(),3);assert.deepEqual(errors,[]);
  await ask('Ik heb vandaag een toernooi, wat kan ik oefenen?');assert.match(await page.locator('#dv14Messages').innerText(),/Voor je toernooi/);
  assert.equal(await page.locator('#dv14Tournament').getByRole('button',{name:'Ging slecht'}).count(),0);
+ const calendar=page.locator('.dv15-tournament-prep');await calendar.locator('summary').click();assert.match(await calendar.innerText(),/Toernooidag/);
  // Simulate reopening on the next local calendar day without changing the runner clock.
  await page.evaluate(k=>{const c=JSON.parse(localStorage.getItem(k));c.tournament.day--;localStorage.setItem(k,JSON.stringify(c));},key);
  await page.reload();await open();assert.match(await page.locator('#dv14Messages').innerText(),/Hoe ging je toernooi/);
@@ -80,6 +81,7 @@ try{
  for(const [i,[q,opts,right]] of quizQuestions.entries()){await lab.getByRole('button',{name:opts[right],exact:true}).click();assert.match(await lab.innerText(),/Goed!/);await lab.getByRole('button',{name:i===quizQuestions.length-1?'Resultaat opslaan':'Volgende vraag',exact:true}).click();}
  assert.match(await lab.innerText(),/Resultaat 12\/12/);
  await lab.getByRole('button',{name:'Voortgang',exact:true}).click();assert.match(await lab.innerText(),/onvoldoende data/);
+ await lab.getByText('Training op maat',{exact:true}).click();await lab.getByRole('button',{name:'Open aanbevolen Road to 10',exact:true}).click();const rd=page.locator('dialog.road122[open]');await rd.waitFor();assert.equal(await rd.getByLabel('Doelvak',{exact:true}).inputValue(),'20');await rd.getByRole('button',{name:'Sluiten',exact:true}).click();
  await lab.getByRole('button',{name:'Wedstrijdanalyse',exact:true}).click();assert.match(await lab.innerText(),/nog geen betrouwbare/);
  const notebookKey='dartvibesnl-coachnotebook14-default';
  const notebook=await page.evaluate(k=>localStorage.getItem(k),notebookKey);assert.ok(notebook);assert.equal(JSON.parse(notebook).trials.length,1);assert.equal(JSON.parse(notebook).notes.length,2);

@@ -40,3 +40,9 @@ Alpha follow-up: removed the redundant ranking tab; distinct CSS class for Live 
 | Personal Dashboard | Home and dashboard preferences | Existing settings; modular widgets later. |
 
 Camera: request facingMode exact environment (no front-camera selector or fallback); explicitly reject a known front camera. Zoom 1, 1.5, 2, 2.5 and 3 immediately; native track constraints where supported, visual fallback otherwise. Native zoom changes require fresh calibration because the camera geometry changes. Preview-only zoom preserves calibration and uses full original detection image. No automatic score booking. Strict rear selection may prevent desktop webcams from working. Tests use synthetic streams, not physical phones. Main unchanged.
+
+## Alpha 5 — personal development
+- Tournament calendar uses the one existing coach event, preserves preparation focus and builds an optional, bounded final-week schedule, including rest days and links to the existing games. No separate calendar data store or notifications.
+- Adaptive coaching evaluates recent validated Road to 10 sessions with the same 10-point goal, selects a target (20/19) only using sufficient evidence or alternates for data coverage, and pre-fills the existing game setup without overriding active training. Also suggests an exact 121 starting target where at least five recorded attempts show room for improvement; the user sets that starting target. No inferred hit rate, no change to game rules or score engines.
+- Record timeline within existing Performance Lab records category: date-grouped improvements to best 501 leg/highest finish and milestones for verified 180 visits. Unknown/future dates and simulated legs excluded; historic coverage is reported. The selected display period filters the all-time dated progression.
+- Updated tests for calendar, recommendations, record progression and browser routes. No new storage keys; one optional preparation focus field is backward-compatible.

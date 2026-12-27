@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {liveProfile} from '../src/integration/live.js';
-import {createPlan,readPlan,savePlan,markManual,planProgress,careerEvidence} from '../src/analysis/intelligence.js';
+import {createPlan,readPlan,savePlan,markManual,planProgress,careerEvidence,adaptiveTraining} from '../src/analysis/intelligence.js';
 const at=Date.parse('2026-12-23T12:00:00.000Z'), time=n=>new Date(at+n).toISOString();
 const leg=(i,n,d=21)=>({id:'leg'+i,mode:'solo',win:true,points:501,darts:d,finish:40,timestamp10:at+n,date:'23-12-2026'});
 const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
@@ -45,4 +45,12 @@ test('career provenance per profile and save; NPC results excluded',()=>{
  assert.deepEqual(careerEvidence(snapshot,'default',career),{physical:1,digital:1,unknown:1});
  assert.deepEqual(careerEvidence(snapshot,'default'),{physical:2,digital:2,unknown:2});
  assert.deepEqual(careerEvidence(snapshot,'other'),{physical:0,digital:0,unknown:0});
+});
+
+test('adaptive suggestions use recent same-goal sessions, minimum evidence and real checkout outcomes',()=>{
+ map.clear();const road=(number,darts,i,goal=10)=>({date:time(-1000-i),number,goal,points:goal,darts});
+ put(history+'-road122',{results:[road(20,7,1),road(20,8,2),road(20,9,3),road(19,14,4),road(19,15,5),road(19,16,6),road(20,100,7,30)]});
+ put(history+'-training62',[{id:'one',kind:'121',date:time(-100),rounds:[...Array.from({length:5},()=>({target:121,win:false,darts:9})),...Array.from({length:5},()=>({target:120,win:true,darts:6}))]}]);
+ const a=adaptiveTraining(liveProfile(storage,'default'),'default',at);assert.equal(a.road.number,19);assert.equal(a.road.enough,true);assert.equal(a.road.rows[0].average,8);assert.equal(a.checkout.target,121);assert.equal(a.checkout.attempts,5);
+ assert.equal(adaptiveTraining(liveProfile(storage,'other'),'other',at).checkout,null);
 });

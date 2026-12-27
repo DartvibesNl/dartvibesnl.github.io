@@ -1,5 +1,5 @@
 import {readNotebook,saveNotebook,addNote,removeNote,archiveTournament,addTrial,removeTrial,trialReport,recordQuiz,progressReview,reviewMatches,matchReview,quizQuestions,matchReplay,trialSeries,journalNotes} from '../analysis/coach-development.js';
-import {createPlan,readPlan,savePlan} from '../analysis/intelligence.js';
+import {createPlan,readPlan,savePlan,adaptiveTraining} from '../analysis/intelligence.js';
 import {readChat} from '../analysis/coach-chat.js';
 import {liveProfile} from './live.js';
 const E=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -12,7 +12,7 @@ const num=n=>n==null?'—':Number(n).toLocaleString('nl-NL',{maximumFractionDigi
 const signed=n=>n==null?'onvoldoende data':(n>0?'+':'')+num(n);
 const focusName={doubles:'Dubbels',scoring:'Scoring',finishing:'Finishing',variation:'Consistentie',balanced:'Afwisseling',auto:'Automatisch'};
 const metrics=items=>{const box=E('div',null,'dv13-metrics');for(const [name,value] of items){const d=E('div');d.append(E('small',name),E('strong',String(value)));box.append(d);}return box;};
-export function mountCoachDevelopment({getProfile,allowed,openGame,gameName,onPlanSaved}){
+export function mountCoachDevelopment({getProfile,allowed,openGame,gameName,onPlanSaved,openAdaptive}){
  const root=E('details',null,'dv14-development');root.id='dv14Development';root.append(E('summary','Coach Lab · voortgang, wedstrijdanalyse en notebook'));
  const tabs=E('nav',null,'dv131-tabs');tabs.setAttribute('aria-label','Coach Lab');const body=E('div',null,'dv14-devbody');body.id='dv14DevBody';const status=E('p',null,'dv14-note');status.id='dv14DevStatus';status.setAttribute('role','status');root.append(tabs,body,status);
  const labels=[['progress','Voortgang'],['review','Wedstrijdanalyse'],['equipment','Materiaaltest'],['notebook','Notebook'],['quiz','Quiz']];
@@ -27,6 +27,13 @@ export function mountCoachDevelopment({getProfile,allowed,openGame,gameName,onPl
   const r=progressReview(data(),p),a=r.current,b=r.previous;body.append(E('h4','Laatste 30 dagen tegenover de vorige 30 dagen'),metrics([['501 AVG',num(a.average)+' / '+num(b.average)],['Vergelijkbare legs',a.legs+' / '+b.legs],['AVG verschil',signed(r.avgDelta)],['Dubbel %',num(a.doubleRate)+' / '+num(b.doubleRate)],['Dubbelverschil (pp)',signed(r.doubleDelta)],['Dubbelpogingen',a.doubleAttempts+' / '+b.doubleAttempts]]));
   body.append(E('p','Minimaal vijf vergelijkbare legs per periode voor AVG-vergelijking en twintig geregistreerde dubbelpogingen per periode voor dubbelvergelijking. '+r.unknownDates+' legs zonder datum tellen niet mee.','dv14-note'),E('h4','Adaptieve trainingsfocus: '+focusName[r.coach.focus]),E('p',r.coach.evidence.join(' ')),E('p',r.coach.note,'dv14-note'));
   const actions=E('div',null,'dv13-actions');for(const id of r.gameIds)actions.append(B('Open '+gameName(id),()=>launch(id,p)));actions.append(B('Gebruik dit trainingsplan',()=>saveTraining(p,r.goal,'Adaptieve coach op basis van laatste 30 dagen.')));body.append(actions);
+  const a15=adaptiveTraining(data(),p),adapt=E('details');adapt.append(E('summary','Training op maat'));
+  adapt.append(E('p','Road to 10 · voorstel: '+a15.road.number+(a15.road.enough?' (de langzamer afgeronde sessies)':' (bouw vergelijkbare resultaten op)')));
+  for(const row of a15.road.rows)adapt.append(E('p',row.number+' · '+row.sessions+' sessies · '+num(row.average)+' darts gemiddeld'));
+  adapt.append(E('p','Alleen afgeronde doelen van 10 punten over de afgelopen 30 dagen; instellingen en omstandigheden kunnen verschillen. Geen gemeten raakpercentage.','dv14-note'),B('Open aanbevolen Road to 10',()=>{if(guard(p)){if(openAdaptive)openAdaptive(a15.road);else openGame('road122');}}));
+  if(a15.checkout)adapt.append(E('p','121 · oefen '+a15.checkout.target+' als startscore: '+a15.checkout.wins+'/'+a15.checkout.attempts+' afgeronde finishes op dit niveau.'),B('Open 121',()=>launch('121',p)));
+  else adapt.append(E('p','121 · nog geen duidelijk moeilijk niveau met minimaal vijf pogingen.','dv14-note'),B('Open 121',()=>launch('121',p)));
+  body.append(adapt);
  }
  function renderReview(p){
   const snapshot=data(),matches=reviewMatches(snapshot,p);if(!matches.length){body.append(E('p','Speel en sla eerst een vergelijkbare 501-leg op. Er is nog geen betrouwbare wedstrijddataset.'));return;}

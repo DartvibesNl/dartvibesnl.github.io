@@ -18,7 +18,7 @@ export function checkedTournament(value){
  if(value==null)return null; // older Alpha 1 saves have no tournament field
  if(!value||!PHASES.includes(value.phase)||!Number.isInteger(value.day)||value.day<0||value.day>2932896||typeof value.confirmed!=='boolean'||!OUTCOMES.includes(value.outcome)||!(value.goal===null||GOALS.includes(value.goal)))throw Error('Toernooigeheugen is beschadigd.');
  if((value.phase==='complete')!==(value.goal!==null))throw Error('Ongeldig toernooiplan.');
- return {phase:value.phase,day:value.day,confirmed:value.confirmed,outcome:value.outcome,goal:value.goal,...(value.phase==='debrief'&&value.probe===true?{probe:true}:{})};
+ return {phase:value.phase,day:value.day,confirmed:value.confirmed,outcome:value.outcome,goal:value.goal,...(value.phase==='debrief'&&value.probe===true?{probe:true}:{}),...(value.phase==='scheduled'&&GOALS.includes(value.prepFocus)?{prepFocus:value.prepFocus}:{})};
 }
 const format=day=>new Date(day*DAY).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function parseDay(raw,t,today){
@@ -50,10 +50,24 @@ export function tournamentPrompt(event,today=localDay()){
  return event.confirmed?'Hoe ging je toernooi? Waar ben je tevreden over en wat was lastig?':'Hoe ging je toernooi? Heb je het al gespeeld, of staat het nog op de planning?';
 }
 function preparation(event,report,chosen=null){
- const suggested=report?.coach?.focus;const goal=chosen||(GOALS.includes(suggested)?suggested:suggested==='balanced'?'auto':null)||'auto';
+ const suggested=report?.coach?.focus;const goal=chosen||event.prepFocus||(GOALS.includes(suggested)?suggested:suggested==='balanced'?'auto':null)||'auto';
  const advice={doubles:'Oefen kort een paar vertrouwde dubbels met Bob’s 27 en daarna enkele finishes met 121.',scoring:'Begin met een korte Road to 10 op 20 en 19 en speel eventueel een rustige 501-leg.',finishing:'Oefen enkele bekende checkoutroutes met 121, inclusief je favoriete dubbels.',variation:'Oefen je vaste worpritme in een korte Road to 10 en neem dat mee naar 501.',auto:'Warm rustig op met wat scoring op 20 en 19, een paar vertrouwde dubbels en enkele finishes.'}[goal];
  const why=chosen?'Dat sluit aan bij het onderdeel dat je noemt.':suggested&&suggested!=='balanced'?'Je bestaande coachanalyse geeft deze trainingsfocus aan.':'Zonder specifieke zwakte is afwisseling een goede start.';
- return {text:`Voor je toernooi: ${advice} ${why} Houd het ontspannen, neem pauze en verander vlak voor de wedstrijd niet onnodig je hele setup. ${event.confirmed?`Ik onthoud ${format(event.day)} en vraag na die dag hoe het ging wanneer je de coach opent.`:'Wanneer is het toernooi? Ik vraag de volgende dag of je al gespeeld hebt, tenzij je een andere datum opgeeft.'} Waar wil je vooral vertrouwen in krijgen: scoring, dubbels of finishing?`,game:PLANS[goal].game,event};
+ return {text:`Voor je toernooi: ${advice} ${why} Houd het ontspannen, neem pauze en verander vlak voor de wedstrijd niet onnodig je hele setup. ${event.confirmed?`Ik onthoud ${format(event.day)} en vraag na die dag hoe het ging wanneer je de coach opent.`:'Wanneer is het toernooi? Ik vraag de volgende dag of je al gespeeld hebt, tenzij je een andere datum opgeeft.'} Waar wil je vooral vertrouwen in krijgen: scoring, dubbels of finishing?`,game:PLANS[goal].game,event:{...event,prepFocus:goal}};
+}
+// A bounded, optional final-week schedule generated from the existing event; no second calendar save.
+export function tournamentSchedule(event,today=localDay()){
+ if(!event||event.phase!=='scheduled'||!event.confirmed||!Number.isInteger(today)||today>event.day)return [];
+ const goal=GOALS.includes(event.prepFocus)?event.prepFocus:'auto',focusGame=PLANS[goal].game,rows=[];
+ for(let day=Math.max(today,event.day-6);day<=event.day;day++){
+  const remaining=event.day-day;
+  if(remaining===0)rows.push({day,title:'Toernooidag',detail:'Optioneel rustig opwarmen op vertrouwde vakken; daarna je normale wedstrijdroutine.',game:null});
+  else if(remaining===1)rows.push({day,title:'Rust of korte warming-up',detail:'Geen nieuwe materiaalsetup vlak voor het toernooi. Neem rust als je dat wilt.',game:null});
+  else if(remaining===3||remaining===5)rows.push({day,title:'Rust / vrij kiezen',detail:'Een rustdag of een korte oefening naar keuze; niets verplicht.',game:null});
+  else if(remaining===2)rows.push({day,title:'Wedstrijdritme',detail:'Pas je vaste routine toe in een 501-leg, als je daar zin in hebt.',game:'solo'});
+  else rows.push({day,title:'Focus: '+LABELS[goal],detail:PLANS[goal].text,game:focusGame});
+ }
+ return rows;
 }
 function finish(event,goal){return {event:{...event,phase:'complete',goal},game:PLANS[goal].game,text:`Op basis van jouw terugblik kies ik ${LABELS[goal]} als trainingsfocus. ${PLANS[goal].text} Kies één oefening als je weinig tijd hebt; je hoeft niet alles achter elkaar te doen. Dit is een voorstel op basis van wat jij vertelt, geen gemeten toernooi-analyse. Je kunt dit opslaan in Mijn trainingsplan. Welke concrete situatie wil je de volgende keer beter aanpakken?`};}
 export function tournamentTurn(event,raw,t,report,today=localDay()){
@@ -64,7 +78,7 @@ export function tournamentTurn(event,raw,t,report,today=localDay()){
  const active=event&&['scheduled','debrief'].includes(event.phase);
  if(/\b(geen toernooi|niet naar (het|een) toernooi)\b/.test(t)&&!active)return null;
  if(active&&(postpone||/\b(sla over|laat maar|stop terugblik)\b/.test(t))){
-  if(date!==null&&date>=today&&!/\b(afgelast|geannuleerd|gaat niet door)\b/.test(t))return {event:{phase:'scheduled',day:date,confirmed:true,outcome:'unknown',goal:null},text:`Prima, ik verplaats het terugkommoment naar na ${format(date)}.`,game:null};
+  if(date!==null&&date>=today&&!/\b(afgelast|geannuleerd|gaat niet door)\b/.test(t))return {event:{phase:'scheduled',day:date,confirmed:true,outcome:'unknown',goal:null,...(event.prepFocus?{prepFocus:event.prepFocus}:{})},text:`Prima, ik verplaats het terugkommoment naar na ${format(date)}.`,game:null};
   if(/\b(nog niet|uitgesteld|verplaatst)\b/.test(t))return {event:{phase:'scheduled',day:today,confirmed:false,outcome:'unknown',goal:null},text:'Duidelijk, nog niet gespeeld. Wanneer is het nu? Zolang ik geen datum heb, vraag ik op een volgende dag alleen of het al geweest is.',game:null};
   return {event:{...event,phase:'cancelled',goal:null},text:'Ik sluit deze terugblik af. Je bestaande trainingsplan blijft staan.',game:null};
  }
