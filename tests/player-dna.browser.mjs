@@ -42,6 +42,11 @@ try{
  }
  await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'week');assert.equal(await dna.locator('#dv142Compare').isChecked(),true);assert.equal(await dna.locator('#dv143Metric').inputValue(),'scoring');assert.equal(await dna.locator('#dv144Theme').inputValue(),'blue');
  assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22')),raw);
+ await page.locator('#homeNav').click();await page.getByText('Meer darttools',{exact:true}).click();await page.locator('#moreTools15').getByText('Wedstrijdkaart maken',{exact:true}).click();
+ const picker=page.locator('#resultPicker151');await picker.getByRole('button',{name:/Test vs Bot/}).first().click();const card=page.locator('#resultCard15');
+ await card.waitFor();const result=await card.getByRole('textbox',{name:'Resultaat als tekst'}).inputValue();assert.match(result,/Opgeslagen legs/);assert.match(result,/Speler 1/);assert.doesNotMatch(result,/Test|Bot/);
+ await card.getByRole('button',{name:'Sluiten',exact:true}).click();assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-history-coach22')),raw);
+
  await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('other')));await page.reload();await open();assert.equal(await dna.locator('#dv142Period').inputValue(),'month');assert.equal(await dna.locator('.dv142-ovr strong').textContent(),'—');assert.ok(await dna.locator('.dv142-missing').first().isVisible());
  assert.deepEqual(errors,[]);console.log('PASS: Player DNA evidence, period/history/filter, comparison, export, six viewports, persistence/isolation and no score writes.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

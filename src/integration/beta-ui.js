@@ -13,7 +13,7 @@ const pick=options=>{const s=el('select');for(const [v,t] of options)s.add(new O
 const number=(n,d=0)=>n==null?'—':Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=n=>n==null?'—':number(n,1)+'%';
 const fill=(node,rows)=>{node.replaceChildren(...rows.map(([k,v])=>{const d=el('div');d.append(el('small',k),el('strong',v));return d;}));};
-export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,openCareer,gameName,routeFor,getCatalog,openAdaptive}){
+export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,openCareer,gameName,routeFor,getCatalog,openAdaptive,openData,openLegacyAnalysis,openLegacyBot}){
   const root=el('section',null,'dv13-panel');root.id='dv13Performance';
   const heading=el('div',null,'dv13-heading'),title=el('h2','Performance Lab'),period=pick([[0,'Alles'],[1,'Vandaag'],[7,'7 dagen'],[30,'30 dagen'],[90,'90 dagen'],[365,'365 dagen']]);
   period.id='dv13Period';
@@ -44,9 +44,11 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   const botControls=el('div',null,'dv13-actions');botControls.append(label('Botniveau',level),label('Speelstijl',style),botRun);
   botLab.append(el('h3','Botkalibratie'),botControls,botStatus,botMetrics,el('p','Langetermijngemiddelden zijn doelen, geen belofte per leg. Deze vaste steekproef simuleert straight-in / double-out 501 zonder tegenstander of vormcorrectie.','muted'));
   const dna=mountPlayerDNA({allowed,openGame,openCareer,openCoach,openPlan:focus=>{goal.value=focus;category='intelligence';refresh();}});details.append(dna.root,trend,records,coverage,heatStatus,camera,explain,tactical,labPlan,botLab);
+  if(openLegacyBot){const legacy=el('details');legacy.append(el('summary','Geavanceerde botduels'),button('Oude botduelsimulatie',()=>{if(allowed())openLegacyBot();}));botLab.append(legacy);}
   const links=el('div',null,'dv13-actions'),cameraLink=el('a','Camera Lab'),backupLink=el('a','Data Foundation / back-up');
   cameraLink.href='./camera-lab.html';cameraLink.target='_blank';cameraLink.rel='noopener';backupLink.href='./foundation.html';backupLink.target='_blank';backupLink.rel='noopener';
-  links.append(button('Personal Coach',openCoach),button('Carrière',openCareer),cameraLink,backupLink);
+  links.append(button('Personal Coach',openCoach),button('Carrière',openCareer),cameraLink,openData?button('Gegevens & back-up',openData):backupLink);
+  if(openLegacyAnalysis){const legacy=el('details');legacy.append(el('summary','Historische analyse'),button('Oudere score- en materiaalanalyse',()=>{if(allowed())openLegacyAnalysis();}));links.append(legacy);}
   heading.append(title,label('Periode',period),button('Ververs',()=>refresh()));tabs.append(extra);root.append(heading,tabs,status,metrics,details,links);
   // One new panel; legacy statistics stay available through their existing tabs.
   const anchor=stats.querySelector('.sectionhead');if(anchor)anchor.after(root);else stats.prepend(root);
@@ -133,5 +135,5 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
     }catch(e){status.textContent=e.message;metrics.replaceChildren();trend.replaceChildren();coverage.textContent='';heatStatus.textContent='';camera.replaceChildren();reason.textContent='Advies niet beschikbaar: '+e.message;games.replaceChildren();note.textContent='';labPlan.replaceChildren();coachPlan.replaceChildren();}
   }
   period.onchange=refresh;goal.onchange=refresh;
-  return {refresh,root,coach:cp,openDevelopment:chat.openDevelopment,setEasy(value){easy=!!value;extra.open=!easy;/* Defer data reads until the panel is actually opened. */if(!stats.hidden)refresh();}};
+  return {refresh,root,coach:cp,openDevelopment:chat.openDevelopment,openCategory(id){if(!categories.some(([key])=>key===id))return;category=id;if(!tabs.querySelector(':scope > button[data-category="'+id+'"]'))extra.open=true;refresh();},setEasy(value){easy=!!value;extra.open=!easy;/* Defer data reads until the panel is actually opened. */if(!stats.hidden)refresh();}};
 }

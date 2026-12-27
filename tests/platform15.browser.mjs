@@ -8,6 +8,10 @@ try{browser=await engine.launch({headless:true,...(engineName==='chromium'?{args
  assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/src/integration/platform15-ui.js'))),false,'specialist UI is not loaded on home');
  assert.deepEqual(await page.locator('#moreTools15 > h2').allTextContents(),['Spelen & toernooien','Training & coach','Statistieken & analyse','Materiaal & camera']);
  await page.locator('#moreNav121').click();
+ const more=page.locator('dialog.cleanMore122[open]');
+ for(const name of ['Ontdekken','PDC Centre','Wrapped','Tools'])assert.equal(await more.getByText(name,{exact:true}).count(),0);
+ assert.equal(await more.getByText('Camera AutoScore',{exact:true}).count(),1);
+ assert.equal(await more.getByText('DartVibes Lab',{exact:true}).count(),1);
  const sponsorBefore=await page.evaluate(()=>JSON.stringify(localStorage));const popupPromise=page.waitForEvent('popup');await page.getByRole('button',{name:'Over DartVibesNL & sponsoring'}).click();const sponsor=await popupPromise;
  await sponsor.getByRole('heading',{name:'Samenwerkingen'}).waitFor();
  for(const width of [320,390,768,1366]){await sponsor.setViewportSize({width,height:740});assert.ok(await sponsor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'sponsor overflow '+width);}
@@ -21,6 +25,12 @@ try{browser=await engine.launch({headless:true,...(engineName==='chromium'?{args
  await page.evaluate(()=>localStorage.setItem('dv63-active-profile',JSON.stringify('default')));await page.reload();assert.equal(await page.locator('html').getAttribute('data-dart-view'),'advanced');
  await page.locator('#moreNav121').click();await page.getByRole('button',{name:'Eenvoudige weergave inschakelen'}).click();assert.equal(await page.locator('html').getAttribute('data-dart-view'),'easy');
  assert.equal(await page.locator('[data-home-tile]').count(),3);
+ await page.locator('#moreNav121').click();await page.getByText('Back-up en installatie',{exact:true}).click();
+ await page.locator('#dataEntry151').getByRole('button',{name:'Back-ups en feedback openen'}).click();
+ const data=page.locator('#dataPanel');await data.waitFor({state:'visible'});assert.equal(await data.locator('#backupExport').count(),1);assert.equal(await data.locator('#foundationLink').count(),1);
+ await page.locator('#homeNav').click();await page.getByText('Meer darttools',{exact:true}).click();await page.locator('#moreTools15').getByText('Wedstrijdkaart maken',{exact:true}).click();
+ const picker=page.locator('#resultPicker151');await picker.getByText('Nog geen opgeslagen X01-legs met spelersgegevens.').waitFor();await picker.getByRole('button',{name:'Sluiten',exact:true}).click();
+ await page.locator('#homeNav').click();
  await page.locator('#statsNav').click();const legacyStats=page.locator('#statsLegacy15');assert.equal(await legacyStats.evaluate(e=>e.open),false);await legacyStats.locator(':scope > summary').click();await legacyStats.getByRole('button',{name:'Geschiedenis',exact:true}).click();assert.ok(await legacyStats.getByText('Match Archive',{exact:true}).isVisible());
  await page.locator('#dv13Performance').getByRole('button',{name:'Personal Coach',exact:true}).click();assert.equal(await page.locator('#coachLegacy15').evaluate(e=>e.open),false);await page.locator('#dv14Input').waitFor();
  await page.locator('#homeNav').click();
