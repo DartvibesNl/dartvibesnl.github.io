@@ -52,3 +52,10 @@ Camera: request facingMode exact environment (no front-camera selector or fallba
 - Smart Rivals offers several level presets from the existing 20–90 bot range, using at least five valid recent 501 legs; a clearly labelled default is used otherwise. Reuses normal match preparation, does not overwrite or launch a save. Ghost remains the exact historical replay mode; no new learned bot engine.
 - Academy extends the existing six indexed lessons to fourteen with category filters, tracked completion and a direct link to the existing coach quiz. Old completion indices are unchanged.
 - Home configuration is profile-specific, permits hiding/reordering tiles and adding optional shortcuts, and uses the existing record visibility control. The main 501 shortcut and main navigation remain available. No public ranking.
+
+## Release candidate 1 — launch finish (Alpha 7–9 combined)
+- Optional Start hier guide links to existing 501, training, Coach, installation and backup; no forced dialog or automatic permission request.
+- Result card reuses match report and live X01 statistics, with a privacy-first preview, optional player names, PNG export and text copy. Incomplete/archive coverage is clearly labelled; no invented checkout or average.
+- Live Stats links to existing local and QR-connected TV modes. Online joins validate links/codes immediately and support Enter and optional clipboard paste; private approval and connection protocol are unchanged.
+- Coach recognizes short follow-up questions about the selected drill and time-limited training without a known focus. The offline coach is still not equivalent to a configured GPT backend.
+- Local tests: 150 passed; strict coach audit 11,764 turns, zero exceptions. Browser regression workflow required before release. Physical rear-camera zoom/dart detection and actual two-device signaling remain manual checks. No global ranking or main deployment.

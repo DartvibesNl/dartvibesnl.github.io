@@ -3449,11 +3449,34 @@ drawMatch30=function(){
 };
 for(const tab of ['Rapport','Darts'])$('matchTabs30').append(button30(tab,()=>{matchTab30=tab;drawMatch30();}));
 function shareMatch31(g,rows){
- const canvas=$30('canvas');canvas.width=1080;canvas.height=720;const x=canvas.getContext('2d');if(!x)return;
- x.fillStyle='#141d18';x.fillRect(0,0,1080,720);x.fillStyle='#f6d54d';x.font='bold 45px sans-serif';x.fillText('DARTVIBESNL · MATCH REPORT',60,90);
- for(const [i,p] of g.players.entries()){const ps=rows.map(r=>r.players?.[i]).filter(Boolean),total={points:ps.reduce((s,v)=>s+v.points,0),darts:ps.reduce((s,v)=>s+v.darts,0)},wins=rows.filter(r=>r.winnerIndex===i).length;let left=60+i*515;x.fillStyle=settings30.colors[i];x.font='bold 38px sans-serif';x.fillText(p.name.slice(0,23),left,190,460);x.font='bold 118px sans-serif';x.fillText(String(wins),left,340);x.fillStyle='#fff';x.font='bold 34px sans-serif';x.fillText((avg30(total)?.toFixed(2)||'—')+' AVG',left,430);x.font='27px sans-serif';x.fillText('High finish '+Math.max(0,...ps.map(v=>v.checkout||0)),left,490);x.fillText('180s '+ps.reduce((s,v)=>s+(v.maxes||0),0),left,535);}
- x.fillStyle='#b8c5bc';x.font='25px sans-serif';x.fillText('Legs · '+rows.filter(r=>!r.live).length,60,650);
- const a=$30('a');a.href=canvas.toDataURL('image/png');a.download='DartVibesNL-match.png';a.click();
+ const snapshot={done:g.done,archive:g.archive,players:g.players.map(p=>({name:p.name}))},snapshotRows=JSON.parse(JSON.stringify(rows));
+ const d=dialog63('Wedstrijdkaart','Bekijk de kaart voordat je deze opslaat of deelt. Namen zijn standaard verborgen.');
+ d.id='resultCard15';
+ const names=el63('input');names.type='checkbox';
+ const canvas=$30('canvas');canvas.width=1080;canvas.height=720;canvas.setAttribute('role','img');
+ const message=el63('p');message.setAttribute('role','status');
+ const description=el63('textarea');description.readOnly=true;description.setAttribute('aria-label','Resultaat als tekst');description.rows=4;
+ const fmt=v=>v==null?'—':Number(v).toLocaleString('nl-NL',{maximumFractionDigits:2});
+ function draw(){
+  const data=resultCardData(snapshot,snapshotRows,names.checked);
+  const x=canvas.getContext('2d');const lines=[data.title+' · DartVibesNL',data.completed+' voltooide legs',...data.players.map(p=>p.name+': '+p.legs+' legs · AVG '+fmt(p.avg)+' · hoogste finish '+fmt(p.highest))];
+  description.value=lines.join('\n');canvas.setAttribute('aria-label',lines.join('. '));
+  if(!x)return;
+  x.fillStyle='#111318';x.fillRect(0,0,1080,720);x.fillStyle='#f6d54d';x.fillRect(60,55,80,8);
+  x.font='bold 34px sans-serif';x.fillText('DARTVIBESNL',60,115);
+  x.font='bold 48px sans-serif';x.fillStyle='#fff';x.fillText(data.title,60,184);
+  const w=960/data.players.length;
+  data.players.forEach((p,i)=>{const left=60+i*w;
+   x.fillStyle='#252d39';x.fillRect(left,224,w-14,370);
+   x.fillStyle='#fff';x.font='bold 35px sans-serif';x.fillText(p.name,left+22,280,w-60);
+   x.fillStyle='#f6d54d';x.font='bold 96px sans-serif';x.fillText(String(p.legs),left+22,399);
+   x.fillStyle='#fff';x.font='29px sans-serif';x.fillText('AVG  '+fmt(p.avg),left+22,465,w-60);x.fillText('Hoogste finish  '+fmt(p.highest),left+22,520,w-60);
+  });
+  x.fillStyle='#b8c5bc';x.font='26px sans-serif';x.fillText(data.completed+' voltooide legs · — = onbekend',60,650);
+ }
+ names.onchange=draw;
+ const actions=el63('div',undefined,'p15-launch-actions');actions.append(button30('Download PNG',()=>{try{const a=$30('a');a.href=canvas.toDataURL('image/png');a.download='DartVibesNL-match.png';a.click();}catch{message.textContent='Opslaan lukt niet. Kopieer de tekst hieronder.';}},'primary'),button30('Kopieer resultaat',async()=>{try{await navigator.clipboard.writeText(description.value);message.textContent='Resultaat gekopieerd.';}catch{description.focus();description.select();message.textContent='Selecteer en kopieer de resultaattekst.';}}));
+ d.append(label30('Spelersnamen tonen',names),canvas,actions,description,message,button30('Sluiten',()=>d.close()));draw();d.showModal();
 }
 const flash31=$30('p',undefined,'matchFlash31');flash31.hidden=true;$('uGame').querySelector('.matchSurface25').append(flash31);
 const compare31=$30('p',undefined,'muted compare31');$('unifiedExtras25').append(compare31);
@@ -4721,7 +4744,11 @@ function online87(room=''){
   const join=el63('details');join.append(el63('summary','Ik heb een uitnodiging'));
   const field=el63('input');field.placeholder='Plak privélink of kamercode';field.setAttribute('aria-label','Uitnodigingslink');field.autocomplete='off';
   const notice=el63('p');notice.setAttribute('role','status');
-  join.append(field,button30('Deelnemen met uitnodiging',()=>{const parsed=parseInvite(field.value,location.href);if(!parsed){notice.textContent='Geen geldige DartVibesNL-uitnodiging. Controleer de link of code.';return;}d.close();online87(parsed);},'primary'),notice);form.append(join);
+  const check=()=>{const parsed=parseInvite(field.value,location.href);notice.textContent=!field.value.trim()?'':parsed?'Geldige uitnodiging. Je kunt deelnemen.':'Geen geldige DartVibesNL-uitnodiging. Controleer de link of code.';return parsed;};
+  const enter=()=>{const parsed=check();if(!parsed){field.focus();return;}d.close();online87(parsed);};
+  field.addEventListener('input',check);field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enter();}});
+  const paste=button30('Plakken',async()=>{try{field.value=await navigator.clipboard.readText();check();}catch{notice.textContent='Houd het invoerveld ingedrukt of gebruik Ctrl+V om de link te plakken.';field.focus();}});
+  join.append(field,paste,button30('Deelnemen met uitnodiging',enter,'primary'),notice);form.append(join);
  }else lobby.append(el63('p','Vraag de organisator om je aanvraag te accepteren. Je hoeft geen account te maken.'));
  function select(title,options,initial){
   const field=el63('select');for(const n of options)field.add(new Option(n,n));field.value=initial;
@@ -5991,7 +6018,7 @@ landing122=function(){
   dashboard.classList.toggle('dv15-no-records',!config.records);
   const items=config.order.filter(id=>config.visible.includes(id)).map(id=>{const b=tiles[id]();b.dataset.homeTile=id;return b;});
   if(items.length)menuGrid133(main122,items);
-  main122.append(button30(tr23('Startscherm aanpassen','Customize home'),homeCustomize15,'dv13-shortcut'));return;
+  main122.append(button30(tr23('Start hier','Start here'),launchIntro15,'dv13-shortcut'),button30(tr23('Startscherm aanpassen','Customize home'),homeCustomize15,'dv13-shortcut'));return;
  }
  menuGrid133(main122,[menuTile133(menuT133('Lokaal spelen','Play local'),menuT133('X01, Cricket en Tactics','X01, Cricket and Tactics'),'play',()=>navigate('play52'),true),menuTile133(menuT133('Online spelen','Play online'),menuT133('Privékamer · link of code','Private room · link or code'),'↗',()=>online87()),menuTile133(menuT133('Trainingsgames','Training games'),menuT133('Scoring, dubbels en finishing','Scoring, doubles and finishing'),'train',()=>navigate('practice52')),menuTile133('Camera AutoScore',menuT133('Test je camera apart','Test your camera separately'),'◎',menuCamera133)]);
  section122(main122,menuT133('Competitie','Competition'),[row122(menuT133('Carrière','Career'),'cup',()=>career50.open()),row122(menuT133('Toernooien','Tournaments'),'cup',()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63'))),row122(menuT133('WK spelen','World championship'),'cup',world87)]);
@@ -6074,13 +6101,15 @@ renderU=function(){
 
 // 15.0 Alpha — one discoverable hub; existing engines and score entry remain authoritative.
 import {openPlatform15} from './src/integration/platform15-ui.js';
-import {liveMatchStats} from './src/analysis/platform15.js';
+import {liveMatchStats,resultCardData} from './src/analysis/platform15.js';
 import {liveProfile as platformProfile15} from './src/integration/live.js';
 const platformProfileId15=()=>ready&&!user?profileId63:null;
 function liveStats15(){
  const g=coach22.match;if(!g||g.kind!=='x01'){alert('Start eerst een X01-wedstrijd.');return;}
  const d=dialog63('Live wedstrijdstatistieken','— = nog geen betrouwbare registratie.');
- d.id='liveMatch15';const grid=el63('div',undefined,'p15-live');d.append(grid,button30('Sluiten',()=>d.close()));
+ d.id='liveMatch15';const grid=el63('div',undefined,'p15-live'),actions=el63('div',undefined,'p15-launch-actions');
+ actions.append(button30('Resultaatkaart',()=>{const current=coach22.match;if(current?.id!==g.id)return;const rows=matchLegs30(current);d.close();shareMatch31(current,rows);}),button30('TV op dit apparaat',()=>tv87(d)),button30('TV koppelen via QR',()=>share90(d)));
+ d.append(grid,actions,button30('Sluiten',()=>d.close()));
  const fmt=v=>v==null?'—':Number(v).toLocaleString('nl-NL',{maximumFractionDigits:1});
  function draw(){if(coach22.match?.id!==g.id){d.close();return;}const current=coach22.match,rows=matchLegs30(current);
   grid.replaceChildren(...current.players.map((p,i)=>{const s=liveMatchStats(rows,i),card=el63('article');card.append(el63('h3',p.name),el63('p',p.legWins+' legs · '+p.sets+' sets'),el63('p','AVG '+fmt(s.avg)+' · First 9 '+fmt(s.firstNine)),el63('p','Dubbels '+(s.doubles==null?'—':fmt(s.doubles)+'%')+' · Hoogste finish '+fmt(s.highest)),el63('p','60+ / 100+ / 140+ / 180: '+(s.bands?.join(' / ')??'—')));return card;}));
@@ -6161,3 +6190,18 @@ function smartRivals15(){
 }
 $('dashShow23').checked=homeConfig15().records;
 $('dashShow23').onchange=()=>{const cfg=homeConfig15();cfg.records=$('dashShow23').checked;if(writeLocal(storageKey()+'-home15',cfg)){$('homeNumbers').hidden=!cfg.records;if(menuPage133==='home')landing122();}};
+
+// 15.0 RC1: optional onboarding, with no automatic permissions or new accounts.
+function launchIntro15(){
+ if(tools51.locked())return;
+ const d=dialog63(tr23('Start hier','Start here'),tr23('Kies wat je wilt doen. Je kunt altijd terug.','Choose what to do. You can always return.'));
+ d.id='launchIntro15';
+ const acts=el63('div',undefined,'p15-launch-actions');
+ const add=(nl,en,fn)=>acts.append(button30(tr23(nl,en),()=>{d.close();fn();}));
+ add('Speel 501','Play 501',()=>openLibrary('501'));
+ add('Training kiezen','Choose training',()=>navigate('practice52'));
+ add('Vraag de Coach','Ask the Coach',coach90);
+ add('App installeren','Install app',()=>{navigate('profile');profileShow63(3);$('install30').click();});
+ add('Mijn gegevens & back-up','My data & backup',()=>{navigate('profile');profileShow63(3);});
+ d.append(acts,el63('p',tr23('Je scores blijven in je lokale profiel. Download regelmatig een back-up. Camera en microfoon zijn optioneel.','Your scores stay in your local profile. Export a backup regularly. Camera and microphone are optional.'),'muted'),button30(tr23('Sluiten','Close'),()=>d.close()));d.showModal();
+}

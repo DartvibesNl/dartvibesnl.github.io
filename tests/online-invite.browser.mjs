@@ -43,7 +43,7 @@ try{
  const codeField=h.getByRole('textbox',{name:'Kamercode',exact:true});await codeField.waitFor();const code=await codeField.inputValue();assert.match(code,/^[a-f0-9-]{36}$/);
  const link=await h.getByRole('textbox',{name:'Privé-uitnodigingslink'}).inputValue();assert.ok(link.endsWith('#duel='+code));
  await h.getByRole('button',{name:'QR-code tonen'}).click();await h.getByRole('img',{name:'QR-code voor privéwedstrijd'}).waitFor();
- await g.getByRole('textbox',{name:'Uitnodigingslink'}).fill(code);await g.getByRole('button',{name:'Deelnemen met uitnodiging'}).click();g=guest.locator('dialog.live87[open]');await g.getByRole('textbox',{name:'Bijnaam'}).fill('Guest');await g.getByRole('button',{name:'Meedoen'}).click();
+ await g.getByRole('textbox',{name:'Uitnodigingslink'}).fill('invalid');await g.getByText('Geen geldige DartVibesNL-uitnodiging. Controleer de link of code.',{exact:true}).waitFor();await g.getByRole('textbox',{name:'Uitnodigingslink'}).fill(code);await g.getByText('Geldige uitnodiging. Je kunt deelnemen.',{exact:true}).waitFor();await g.getByRole('textbox',{name:'Uitnodigingslink'}).press('Enter');g=guest.locator('dialog.live87[open]');await g.getByRole('textbox',{name:'Bijnaam'}).fill('Guest');await g.getByRole('button',{name:'Meedoen'}).click();
  await h.getByRole('button',{name:'Accepteren',exact:true}).waitFor();await g.getByText(/organisator moet je eerst accepteren/).waitFor();
  assert.equal(await g.getByRole('button',{name:'Klaar',exact:true}).count(),0);
  await h.getByRole('button',{name:'Weigeren',exact:true}).click();await g.getByText(/aanvraag geweigerd/).waitFor();await g.getByRole('button',{name:'Opnieuw verbinden'}).click();await h.getByRole('button',{name:'Accepteren',exact:true}).click();

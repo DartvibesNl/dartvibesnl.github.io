@@ -56,3 +56,14 @@ export function liveMatchStats(rows,index){
 export function platformKey(profile){if(!allowedId(profile))throw Error('Geen profiel.');return 'dartvibesnl-platform15-'+profile;}
 export function readPlatform(storage,profile){const raw=storage.getItem(platformKey(profile));if(raw===null)return {version:1,equipment:[],tournament:null};const v=JSON.parse(raw);if(v?.version!==1||!Array.isArray(v.equipment)||v.equipment.length>300)throw Error('Platformgegevens beschadigd.');const equipment=v.equipment.map(equipmentEntry);if(new Set(equipment.map(e=>e.id)).size!==equipment.length)throw Error('Dubbele materiaalsets.');let tournament=null;if(v.tournament){const t=v.tournament;tournament=createRoundRobin(t.players.map(p=>p.name),t.boards,t.firstTo);if(t.matches.length!==tournament.matches.length)throw Error('Ongeldige wedstrijden.');for(const m of t.matches)if(m.score)tournament=recordResult(tournament,m.id,...m.score);}return {version:1,equipment,tournament};}
 export function savePlatform(storage,profile,v){const key=platformKey(profile);const candidate=JSON.stringify(v);readPlatform({getItem:()=>candidate},profile);storage.setItem(key,candidate);}
+
+// Share only explicitly chosen display names and recorded match data.
+export function resultCardData(game,rows,showNames=false){
+ const completed=rows.filter(r=>!r.live&&Number.isInteger(r.winnerIndex)&&r.winnerIndex>=0&&r.winnerIndex<game.players.length);
+ const players=game.players.map((p,i)=>{
+  const stats=liveMatchStats(rows,i);
+  return {name:showNames?String(p.name??'').trim().slice(0,40)||'Speler '+(i+1):'Speler '+(i+1),
+   legs:completed.filter(r=>r.winnerIndex===i).length,avg:stats.avg,highest:stats.highest};
+ });
+ return {title:game.done?'Wedstrijdresultaat':game.archive?'Opgeslagen legs':'Live tussenstand',completed:completed.length,players};
+}

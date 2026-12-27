@@ -23,3 +23,8 @@
 .dv15-home-config-row button{min-width:0;min-height:44px;padding:4px}
 #hub60 .academy15-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 #hub60 progress{width:100%}
+/* Release candidate: optional intro and privacy-first result preview. */
+.p15-launch-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-block:10px}
+#resultCard15 canvas{display:block;width:100%;height:auto;border-radius:12px}
+#resultCard15 textarea{width:100%;box-sizing:border-box;resize:vertical}
+#resultCard15,#launchIntro15{max-width:min(710px,calc(100vw - 20px))}

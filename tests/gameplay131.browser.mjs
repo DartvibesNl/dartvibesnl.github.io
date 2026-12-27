@@ -189,6 +189,7 @@ try{
  assert.equal(await page.locator('#uTotal').inputValue(),'60');
  await click('#uSubmitTotal');
  assert.match(await page.locator('#uScores').textContent(),/441/);
+ await page.locator('.matchStats15').click();await page.locator('#liveMatch15').getByRole('button',{name:'Resultaatkaart',exact:true}).click();const resultCard=page.locator('#resultCard15');await resultCard.waitFor();assert.match(await resultCard.locator('textarea').inputValue(),/Speler 1/);assert.match(await resultCard.locator('textarea').inputValue(),/Live tussenstand/);await resultCard.getByLabel('Spelersnamen tonen').check();assert.equal(await resultCard.getByLabel('Spelersnamen tonen').isChecked(),true);for(const width of [320,390,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await resultCard.evaluate(e=>e.scrollWidth<=e.clientWidth+1));}await resultCard.getByRole('button',{name:'Sluiten',exact:true}).click();await page.setViewportSize({width:1366,height:768});
  if(browserName==='chromium'){
   await page.evaluate(()=>{
    const fixture=document.createElement('canvas');fixture.width=fixture.height=480;const c=fixture.getContext('2d');
@@ -219,6 +220,7 @@ try{
   const dock=page.locator('#uNumeric .cameraDock133');
   await dock.waitFor({state:'visible'});
   await click('#uSubmitTotal');
+
   assert.match(await page.locator('#uScores').textContent(),/369/);
   await page.evaluate(()=>window.alpha2.draw(0));
   await dock.getByRole('button',{name:/Camera actief · 0\/3/}).waitFor();

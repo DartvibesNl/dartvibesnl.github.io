@@ -70,3 +70,9 @@ test('legacy chat without selected exercise loads and unrelated topics cannot bo
  r=coachTurn(r.chat,'Die is saai',report,day);assert.equal(r.chat.exercise,'map83');
  r=coachTurn(r.chat,'Mijn gemiddelde?',report,day);assert.equal(r.chat.topic,'scoring');assert.notEqual(r.chat.exercise,'map83');
 });
+
+test('brief follow-up retains the selected drill; no context asks for a focus',()=>{
+ let r=coachTurn(emptyChat(),'Mijn scoring gaat goed maar ik mis veel dubbels',report,day);
+ r=coachTurn(r.chat,'Hoe dan?',report,day);assert.equal(r.game,'bob');assert.match(last(r),/Bob/);
+ r=coachTurn(emptyChat(),'Ik heb 8 minuten om te trainen',{},day);assert.match(last(r),/8 minuten/);assert.match(last(r),/scoring, dubbels of finishing/);
+});

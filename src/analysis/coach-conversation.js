@@ -119,6 +119,14 @@ export function conversationalAnswer(chat,raw,report,options={}){
  if(find(t).length===1&&/\b(?:ik wil|beter worden|liever|eigenlijk|doel)\b/.test(t)&&!/\b(?:hoeveel|waarom)\b/.test(t)){
   const k=find(t)[0],x=goals[k];return reply(chat,'Duidelijk, je kiest '+x.label+'. '+statLine(report,k)+' Probeer '+x.exercise+'. Meet '+x.measure+'. Waar loop je daarbij tegenaan?',{topic:k,stage:'followup',game:x.game});
  }
+ if(!g&&/\b(?:ik heb|maar|slechts) \d{1,2} min(?:uten)?\b/.test(t)&&/\b(trainen|training|oefenen|darten|tijd)\b/.test(t)){
+  const budget=Number(t.match(/\b(\d{1,2}) min(?:uten)?\b/)[1]);
+  if(!budget)return reply(chat,'Dan hoef je nu niets te oefenen. Pak de training later weer op.');
+  return reply(chat,'Met '+budget+' minuten kun je één korte oefening kiezen. Wil je scoring, dubbels of finishing oefenen? Dan kies ik iets dat bij je doel past.',{topic:'general',stage:'followup'});
+ }
+ if(g&&goalOf(chat)&&last&&/^(hoe dan|hoe doe ik dat|wat moet ik nu doen|hoe begin ik|hoe werkt die oefening)$/.test(t)){
+  return reply(chat,'Open '+selected.exercise+'. Kies één doel en houd de instellingen gelijk. Noteer '+selected.measure+'. Je kunt de oefening starten via de knop hieronder; stop wanneer je genoeg hebt geoefend.',{topic:focus,stage:'followup',game:selected.game});
+ }
  if(g&&goalOf(chat)&&/\b(oefen|oefening|bob|road to 10|121|treffers|pogingen|training|doelvak|dubbelkaart|99 darts|big fish)\b/i.test(last)&&/^(waarom|waarom dat|waarom deze oefening|waarom juist die|waarom raad je dat aan|wat meet ik dan|hoe meet ik dat|hoe weet ik of het werkt)$/.test(t)){
   return reply(chat,'Bij '+selected.exercise+' kun je '+selected.measure+' volgen. '+statLine(report,focus)+' Vergelijk meerdere rondes met gelijke instellingen; één ronde zegt nog weinig.',{topic:focus,stage:'followup',game:selected.game});
  }
