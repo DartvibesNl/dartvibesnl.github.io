@@ -1,3 +1,4 @@
+import {measuredDoubles,personalRoutes,throwTiming,motionPeaks} from './src/analysis/upgrade15.js';
 import {homePreferences,rivalOptions,displayHomePreferences,viewPreference} from './src/analysis/launch15.js';
 import {inviteUrl,parseInvite,nickname as onlineNickname,validRoom,validOnlineState,joinRequest,onlinePeerOptions,onlineRetryDelay,onlineConnectionMessage} from './src/integration/online-invite.js';
 import {breakdown10,table10,pressure10} from './arena10.js';
@@ -1223,6 +1224,7 @@ $('tournamentStart').addEventListener('click',()=>{
   const names=$('tournamentNames').value.split(/\r?\n/).map(x=>x.trim().slice(0,24)).filter(Boolean);
   if(names.length<2||names.length>16||new Set(names.map(x=>x.toLowerCase())).size!==names.length){$('tournamentBoard').textContent='Gebruik 2–16 unieke bijnamen.';return;}
   if($('tournamentShuffle52').checked)for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
+  if(lab.tournament&&!confirm('Bestaand toernooischema vervangen? De poule in Toernooi Center blijft bewaard.'))return;
   const type=$('tournamentType').value,matches=type==='ko'?koRound(names):names.flatMap((a,i)=>names.slice(i+1).map(b=>({a,b,winner:null})));
   lab.tournament={type,names,round:1,matches,completed:[],title52:$('tournamentName52').value.trim().slice(0,40)||'Eigen toernooi',legs52:clampInt($('tournamentLegs52').value,1,25,3)};saveLab();renderTournament();
 });
@@ -1642,7 +1644,7 @@ function openLibrary(id){
 }
 $('quickFavorite').onclick=()=>openLibrary(prefs.favorite||'solo');
 $('labNav').addEventListener('click',showToolLibrary23);
-$('calcRun').onclick=()=>{const count=Number($('calcDarts').value),route=checkoutRoute(Number($('calcScore').value),count);$('calcResult').textContent=route?route.join(' · '):'Geen geldige finish in '+count+' darts.';};
+$('calcRun').onclick=()=>{const count=Number($('calcDarts').value),rest=Number($('calcScore').value),route=checkoutRoute(rest,count);$('calcResult').textContent=route?route.join(' · '):'Geen geldige finish in '+count+' darts.';personalRouteUI15(rest,count,route);};
 function render21Game(){
   $('gameRuleText').textContent=entry21(careerRun||mode)?.[3]||entry21(mode)?.[3]||'';
   $('botIdentity').hidden=!isMatch();if(isMatch())$('otherLabel').textContent=prefs.botName+' / RESTEREND';
@@ -1735,14 +1737,14 @@ function applyExtraHit(g,hit){
   if(k==='hundred')(p.all86??=[]).push(hit);
   if(k==='jdc'){
     const t=jdcTarget(before);
-    if(t.type==='double'){recordDouble(t.n,hit);if(hit===t.n)p.score+=hit==='Bull'?100:50;p.turn=[];}
+    if(t.type==='double'){if(g.active===0)recordDouble(t.n,hit);if(hit===t.n)p.score+=hit==='Bull'?100:50;p.turn=[];}
     else{if(n===t.n)p.score+=value;if(p.turn.length===3){if(['S','D','T'].every(b=>p.turn.includes(b+t.n)))p.score+=100;p.turn=[];}}
     if([18,39,57].includes(p.darts))(g.sections86??=[]).push(p.score);
     if(p.darts>=57)endExtra(g,null);
   }else if(k==='hundred'){
     if(n===20){p.score+=value;p.hits++;p.marks[hit]=(p.marks[hit]||0)+1;}if(p.turn.length===3)p.turn=[];if(p.darts>=100)endExtra(g,null);
   }else if(k==='trouble'){
-    const target=g.weak[Math.floor(before/3)];recordDouble(target,hit);if(hit===target){p.hits++;p.score++;}if(p.turn.length===3)p.turn=[];if(p.darts>=15)endExtra(g,null);
+    const target=g.weak[Math.floor(before/3)];if(g.active===0)recordDouble(target,hit);if(hit===target){p.hits++;p.score++;}if(p.turn.length===3)p.turn=[];if(p.darts>=15)endExtra(g,null);
     else if(!p.turn.length){
       const played=g.weak.slice(0,p.darts/3);
       const rate=d=>{const x=ext.double[d];return x?.attempts?x.hits/x.attempts:0;};
@@ -6142,7 +6144,7 @@ function liveStats15(){
 function platform15(initial='equipment'){
  if(tools51.locked())return;const profile=platformProfileId15();if(!profile){alert('Open eerst een lokaal profiel.');return;}
  openPlatform15({profile,getProfile:platformProfileId15,snapshot:()=>platformProfile15(localStorage,profile),initial,
-  openTournament:()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63')),openMatch:liveStats15,openCoach:coach90,openDevelopment:tab=>{coach90();beta13.openDevelopment(tab);},openStats:()=>navigate('stats'),openPlay:()=>navigate('play52')});
+  openTournament:()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63')),openKnockout:(names,first)=>{openLibrary('tournament');$('tournamentType').value='ko';$('tournamentNames').value=names.join('\n');$('tournamentLegs52').value=String(first);$('tournamentShuffle52').checked=false;$('tournamentName52').value='Poule · knock-out';},openMatch:liveStats15,openCoach:coach90,openDevelopment:tab=>{coach90();beta13.openDevelopment(tab);},openStats:()=>navigate('stats'),openPlay:()=>navigate('play52')});
 }
 const landingBefore15=landing122;
 landing122=function(){
@@ -6163,6 +6165,8 @@ landing122=function(){
  add('Wedstrijd terugkijken','stats',replayPicker15);
  add('Seizoensoverzicht','stats',()=>hub60.open('wrapped'));
  add('Training op maat','train',trainingBuilder15);
+ add('Werpvideo Lab','◎',throwLab15);
+ add('Eigen training maken','train',()=>openLibrary('creator63'));
  if(!visible('rivals'))add('Smart Rivals','play',smartRivals15);
  add('Live stats & TV','stats',()=>platform15('live'));
  more.append(el63('summary',tr23('Meer darttools','More darts tools')),list122(rows));main122.append(more);
@@ -6305,3 +6309,59 @@ gear87.onclick=()=>{gearBeforeEasy15();const d=document.querySelector('dialog.cl
  const closeToggle=toggle.onclick;toggle.onclick=()=>{closeToggle();d.close();};d.insertBefore(toggle,d.children[1]||null);
  if(easyView15()){const heading=[...d.querySelectorAll(':scope > h2')].find(n=>['Spelen & ontdekken','Play & discover'].includes(n.textContent));if(heading?.nextElementSibling?.classList.contains('list122')){const list=heading.nextElementSibling;const fold=el63('details',undefined,'more122');fold.append(el63('summary',heading.textContent));heading.replaceWith(fold);fold.append(list);}}};
 applyEasy15();
+
+
+// RC6: descriptive evidence, private video, and existing session records.
+const personalBox15=el63('details',undefined,'more122');personalBox15.id='personalRoutes15';
+const personalBody15=el63('div');personalBox15.append(el63('summary','Persoonlijke finishroutes'),personalBody15);$('calcResult').after(personalBox15);
+function personalRouteUI15(rest,count,route){
+ personalBody15.replaceChildren();const rows=personalRoutes(rest,count,measuredDoubles(coach22.logs),route);
+ personalBody15.append(el63('p','Alleen expliciet geregistreerde eigen X01-doelpogingen. Minimaal 10 pogingen per dubbel; kortste geldige finishes. Geen voorspelde kans voor de volledige route.','muted'));
+ if(!rows.length)personalBody15.append(el63('p','Nog onvoldoende meetgegevens of geen geldige finish.'));
+ for(const x of rows)personalBody15.append(el63('p',x.route.join(' · ')+' · '+x.hits+'/'+x.attempts+' op '+x.route.at(-1)+' ('+Math.round(x.rate*100)+'%)'));
+}
+personalRouteUI15(Number($('calcScore').value),Number($('calcDarts').value),null);
+const alternativeBefore15=renderAlternatives23;
+renderAlternatives23=function(g){alternativeBefore15(g);if($('altRoutes23').hidden||g.kind!=='x01'||g.players[g.active].bot)return;const p=g.players[g.active],n=3-p.turn.length,r=personalRoutes(p.rest,n,measuredDoubles(coach22.logs),checkoutRoute(p.rest,n));if(r.length){const best=r[0];$('altRouteText23').textContent+=' · Gemeten dubbels: '+best.route.join(' · ')+' ('+best.hits+'/'+best.attempts+' op '+best.route.at(-1)+')';}};
+function throwLab15(){
+ if(tools51.locked())return;
+ const d=dialog63('Werpvideo Lab','Lokale videoanalyse: markeer de momenten van loslaten. Geen automatische beoordeling van lichaam of techniek.');d.id='throwLab15';
+ const file=el63('input');file.type='file';file.accept='video/*';const video=el63('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.hidden=true;
+ const status=el63('p');status.setAttribute('role','status');const list=el63('div'),speed=el63('select');for(const n of [.25,.5,1])speed.add(new Option(n+'×',n));speed.value='0.5';let url=null,marks=[],scanId=0;const candidates=el63('div');
+ const draw=()=>{list.replaceChildren();const r=throwTiming(marks);list.append(el63('p',r.count+' gemarkeerde worpen'+(r.mean===null?'':' · gemiddeld interval '+r.mean.toFixed(2)+' s')+(r.spread===null?'':' · verschil langste–kortste '+r.spread.toFixed(2)+' s')));for(const [i,t] of marks.entries())list.append(el63('p','Worp '+(i+1)+' · '+t.toFixed(3)+' s'+(i?' · interval '+r.intervals[i-1].toFixed(2)+' s':'')));};
+ const release=()=>{scanId++;candidates.replaceChildren();video.pause();if(url)URL.revokeObjectURL(url);url=null;video.removeAttribute('src');video.load();video.hidden=true;marks=[];draw();};
+ const mark=button30('Markeer loslaten',()=>{try{if(!url||video.readyState<2)throw Error('Open eerst een video.');video.pause();const t=video.currentTime;if(marks.length>=60||marks.length&&t<=marks.at(-1))throw Error('Kies een later moment (maximaal 60).');marks.push(t);draw();status.textContent='Moment gemarkeerd.';}catch(e){status.textContent=e.message;}});
+ file.onchange=()=>{release();const f=file.files?.[0];if(!f)return;if(!f.type.startsWith('video/')||f.size>250*1024*1024){status.textContent='Kies een videobestand tot 250 MB.';return;}url=URL.createObjectURL(f);video.src=url;video.playbackRate=Number(speed.value);video.hidden=false;status.textContent='Video blijft lokaal; geen upload of opslag.';};
+ speed.onchange=()=>video.playbackRate=Number(speed.value);video.onerror=()=>{if(url)status.textContent='Videoformaat wordt niet ondersteund op dit apparaat.';};
+ const step=delta=>{if(url&&Number.isFinite(video.duration)){video.pause();video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+delta));}};
+ const scan=button30('Zoek beweging (max. 8 s)',async()=>{
+  if(!url||!Number.isFinite(video.duration)||video.readyState<2){status.textContent='Open eerst een afspeelbare video.';return;}
+  const token=++scanId,start=video.currentTime,end=Math.min(video.duration-.05,start+8);video.pause();scan.disabled=true;file.disabled=true;candidates.replaceChildren();
+  const canvas=el63('canvas');canvas.width=48;canvas.height=27;const ctx=canvas.getContext('2d',{willReadFrequently:true});let previous=null;const samples=[];
+  const seek=t=>new Promise((resolve,reject)=>{if(Math.abs(video.currentTime-t)<.01&&!video.seeking){resolve();return;}const done=()=>{clearTimeout(timer);video.removeEventListener('seeked',done);resolve();};const timer=setTimeout(()=>{video.removeEventListener('seeked',done);reject(Error('Video zoeken lukt niet op dit apparaat.'));},1500);video.addEventListener('seeked',done,{once:true});video.currentTime=t;});
+  try{for(let t=start;t<end;t+=.25){if(token!==scanId||!d.open)return;await seek(t);if(token!==scanId||!d.open)return;ctx.drawImage(video,0,0,48,27);const pixels=ctx.getImageData(0,0,48,27).data;if(previous){let sum=0;for(let i=0;i<pixels.length;i+=4)sum+=(Math.abs(pixels[i]-previous[i])+Math.abs(pixels[i+1]-previous[i+1])+Math.abs(pixels[i+2]-previous[i+2]))/3;samples.push({time:t,change:sum/(48*27)});}previous=pixels;status.textContent='Beweging zoeken… '+Math.round((t-start)/Math.max(.25,end-start)*100)+'%';}
+   const peaks=motionPeaks(samples);status.textContent=peaks.length?'Mogelijke bewegingsmomenten; controleer zelf of er een worp was.':'Geen duidelijke bewegingspieken gevonden.';for(const p of peaks)candidates.append(button30(p.time.toFixed(2)+' s bekijken',()=>{video.currentTime=p.time;}));await seek(start);
+  }catch(e){if(token===scanId)status.textContent=e.message;}finally{if(token===scanId){scan.disabled=false;file.disabled=false;}}
+ });
+
+ d.append(label30('Eigen video',file),video,label30('Afspeelsnelheid',speed),button30('−0,1 s',()=>step(-.1)),button30('+0,1 s',()=>step(.1)),mark,scan,candidates,button30('Laatste markering wissen',()=>{marks.pop();draw();}),status,list,el63('p','De tijdmeting vergelijkt alleen jouw gemarkeerde momenten, niet de nauwkeurigheid of oorzaak van een worp.','muted'),button30('Sluiten',()=>d.close()));d.addEventListener('close',release,{once:true});draw();d.showModal();
+}
+const detailedTrainingBefore15=renderTrainingStats62;
+renderTrainingStats62=function(){
+ detailedTrainingBefore15();const d=el63('details',undefined,'more122');d.id='trainingGames15';const body=el63('div'),pick=el63('select');pick.setAttribute('aria-label','Trainingsspel');
+ const groups=new Map(),array=v=>Array.isArray(v)?v:[],add=(id,date,description)=>{if(!id||!date)return;if(!groups.has(id))groups.set(id,[]);groups.get(id).push({date:String(date),description:String(description??'—')});};
+ for(const r of array(lab.drills))if(r)add(r.kind,r.date,Array.isArray(r.report62)?r.report62.filter(Array.isArray).map(x=>x.join(': ')).join(' · '):r.result);
+ for(const r of array(ext.results))if(r)add(r.kind,r.date,r.summary);
+ for(const r of array(readLocal(storageKey()+'-road122',{})?.results))if(r)add('road122',r.date,r.darts+' darts · '+r.number+' doelvak');
+ for(const r of array(readLocal('dv60-arcadeResults'+profileSuffix63,[])))if(r)add(r.gameId?'Eigen: '+r.id:r.id,r.date,r.score+' punten · '+r.turns+' beurten');
+ for(const r of coach22.logs.filter(r=>['target','clock'].includes(r.kind)))add(r.kind==='target'?'target22':'clock22',r.date,r.darts+' darts · '+(r.hitCount??'—')+' geregistreerde treffers');
+ pick.add(new Option('Kies een spel',''));for(const id of groups.keys())pick.add(new Option(variantName63(id),id));
+ const draw=()=>{body.replaceChildren();const rows=groups.get(pick.value);if(!rows){body.append(el63('p',groups.size?'Kies een spel om de opgeslagen trainingen te bekijken.':'Nog geen afgeronde trainingen met detailgegevens.'));return;}body.append(el63('strong',rows.length+' opgeslagen resultaten'));for(const r of rows.slice(0,30))body.append(el63('p',r.date+' · '+r.description));};
+ pick.onchange=draw;d.append(el63('summary','Per trainingsspel'),pick,body,el63('small','Resultaten blijven in hun oorspronkelijke eenheid. Oudere beperkte logs en andere spelmodi hebben mogelijk geen details.'));draw();trainingStats62.append(d);
+};
+
+const trainingStatsShortcut15=button30('Trainingsresultaten per spel',()=>{
+ if(tools51.locked())return;
+ statsLegacy15.open=true;const tab=[...$('statsTabs').children].find(b=>b.textContent===tr23('Training','Practice')||b.textContent==='Training');tab?.click();
+ const details=$('trainingGames15');if(details){details.open=true;details.scrollIntoView({block:'start'});}
+},'dv13-shortcut');beta13.root.append(trainingStatsShortcut15);

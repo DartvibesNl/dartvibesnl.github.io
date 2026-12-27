@@ -65,7 +65,7 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  liveActions.append(getMenu('detect'),getMenu('point'));
  live.append(hitList,liveActions,groups[3],groups[4]);
  diag.append(document.createTextNode(' De beeldkwaliteit is een indicatie; controleer het bord en de punt bij twijfel.'));
- const diagInfo=document.createElement('output');diagInfo.setAttribute('aria-live','polite');diag.prepend(diagInfo);
+ const diagInfo=document.createElement('output');diagInfo.setAttribute('aria-live','polite');const steadyInfo=document.createElement('p');steadyInfo.dataset.stability='';diag.prepend(diagInfo,steadyInfo);
  const selectTab=(name)=>{
   cameraTab=name;for(const [id,pane] of Object.entries(menu))pane.hidden=id!==name;
   tabBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cameraTab===name)));
@@ -116,7 +116,7 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  }
  function stop(preserve=false){
   if(!preserve)invalidate();epoch++;zoomTicket++;zooming=false;actualZoom=1;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;camera.srcObject=null;
-  dock.hidden=true;quality.textContent='Camera uit';selectTab('setup');session=null;applied=false;view.hidden=true;calibration=vision=empty=base=prev=null;points=[];shots=[];key=null;stable=0;removed=pointMode=false;review=null;render();say('Camera uit.');
+  dock.hidden=true;steadyInfo.textContent='';quality.textContent='Camera uit';selectTab('setup');session=null;applied=false;view.hidden=true;calibration=vision=empty=base=prev=null;points=[];shots=[];key=null;stable=0;removed=pointMode=false;review=null;render();say('Camera uit.');
  }
  function resetCalibration(){
   selectTab('setup');applied=false;invalidate();points=[];calibration=vision=empty=base=null;prev=null;shots=[];key=null;removed=pointMode=false;review=null;stable=0;render();say(prompts[0]);
@@ -173,8 +173,10 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
    quality.textContent=view.width+'×'+view.height+' · '+(q.brightness<45?'Te donker':q.glare>.4?'Veel glare':q.detail<2?'Weinig detail':'Beeld OK')+' · helderheid '+q.brightness+'/255';diagInfo.textContent=quality.textContent;
   }
   if(vision&&prev){
-   const q=vision.compare(prev,frame);stable=q.quiet?stable+1:0;
-   if(base&&(stable===3||stable>3&&activeKey()!==key&&activeKey()))detect(frame);
+   const q=vision.compare(prev,frame);stable=q.quiet?Math.min(stable+1,60):0;
+   steadyInfo.textContent=q.exposure?'Belichting verandert · wacht':stable>=3?'Beeld stabiel · controle mogelijk':'Beweging · wacht tot het beeld stil is';
+   // Retry one uncertain reading on the same steady frame sequence, never a confirmed dart.
+   if(base&&(stable===3||stable===6&&review&&sameTurn()||stable>3&&activeKey()!==key&&activeKey()))detect(frame);
   }
   prev=frame;if(panel.open)overlay();
   if(calibration&&!base)get('base').disabled=false;
