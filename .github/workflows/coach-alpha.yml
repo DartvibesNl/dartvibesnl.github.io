@@ -36,6 +36,16 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node tests/platform15.browser.mjs
         if: github.ref == 'refs/heads/dev/15.0-simple-platform' || github.ref == 'refs/heads/dev/15.1-launch-ready'
+      - uses: actions/checkout@v4
+        if: github.ref == 'refs/heads/dev/15.1-launch-ready' && matrix.browser == 'chromium'
+        with:
+          ref: 3be3a8ceaa70bade9d11111492337e02a6fd6b5f
+          path: .release-baseline
+          persist-credentials: false
+      - run: node tests/stability151.browser.mjs
+        if: github.ref == 'refs/heads/dev/15.1-launch-ready' && matrix.browser == 'chromium'
+        env:
+          DARTVIBES_BASELINE: .release-baseline
       - run: node tests/coach-http.browser.mjs
       - run: node tests/online-invite.browser.mjs
       - run: node tests/foundation.browser.mjs

@@ -79,3 +79,8 @@
  #career50 .careerMenu53:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #career50 .careerMenu53 .careerNav53{flex-direction:row;min-height:44px;padding:6px!important}
 }
+
+/* Only visible after a failed local write; no change to normal score layouts. */
+#saveWarning151{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:10000;max-width:680px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px;border:2px solid #ffbc45;border-radius:12px;background:#282116;color:#fff;box-shadow:0 6px 24px #0008;font-size:14px;line-height:1.35}
+#saveWarning151 span{flex:1;min-width:0;overflow-wrap:anywhere}
+#saveWarning151 button{min-height:44px;flex:none;padding:6px 10px}

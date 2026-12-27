@@ -3,9 +3,9 @@ import {homePreferences,rivalOptions,displayHomePreferences,viewPreference} from
 import {inviteUrl,parseInvite,nickname as onlineNickname,validRoom,validOnlineState,joinRequest,onlinePeerOptions,onlineRetryDelay,onlineConnectionMessage} from './src/integration/online-invite.js';
 import {breakdown10,table10,pressure10} from './arena10.js';
 import {decathlon} from './mini86.js';
-import {landing} from './flight.js?v=151b3';
+import {landing} from './flight.js?v=151';
 import {levels95,throw95,aim95,route95,visit95} from './bot95.js';
-import {replay as replayFlight} from './flight.js?v=151b3';
+import {replay as replayFlight} from './flight.js?v=151';
 import {activityCalendar} from './score8.js';
 import { installCamera } from './autoscore.js';
 import {matchCapture,bookedCapture} from './src/analysis/camera.js';
@@ -19,7 +19,7 @@ import {gameFamilies63,scenarios63,format63,highlights63,tests63,careerResult64,
 import {plannedLeg62,targetAvg62,botHitChance62,checkoutSummary62,matchRows62,botTests62,playable62,drillReport62} from './bot62.js';
 import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
-import {createCareerUI} from './career-ui.js?v=151b3';
+import {createCareerUI} from './career-ui.js?v=151';
 import {twoClear51,selfTest,selfTest51,integrationTests53,fullTests60,fullTests61} from './career-engine.js';
 import {installTools51,toolTests51} from './match-tools51.js';
 const auth={getUser:async()=>null,signInWithRedirect:async()=>{throw Error('Online accounts zijn nog niet beschikbaar op deze website.');},signOut:async()=>{}};
@@ -144,8 +144,19 @@ function newId(){return Date.now().toString(36)+Math.random().toString(36).slice
 function readLocal(key,fallback){
   try {const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback;} catch {return fallback;}
 }
+// Preserve the existing storage format. Warn on failed writes instead of
+// pretending a score or setting was saved, and do not reload over unsaved state.
+const unsaved151=new Set();
+function saveWarning151(){
+ if(!unsaved151.size)return;
+ if(!$('saveWarning151')){
+  const box=document.createElement('aside');box.id='saveWarning151';box.setAttribute('role','alert');
+  const message=document.createElement('span');message.textContent=document.documentElement.lang==='en'?'Saving failed. Keep this page open; some progress may be lost on reload. Free up storage and try again.':'Opslaan mislukt. Houd deze pagina open; voortgang kan verloren gaan bij herladen. Maak opslagruimte vrij en probeer opnieuw.';
+  const close=document.createElement('button');close.type='button';close.textContent=document.documentElement.lang==='en'?'Dismiss':'Begrepen';close.onclick=()=>box.remove();box.append(message,close);document.body.append(box);
+ }
+}
 function writeLocal(key,value){
-  try {localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}
+  try {localStorage.setItem(key,JSON.stringify(value));unsaved151.delete(key);if(!unsaved151.size)$('saveWarning151')?.remove();return true;}catch{unsaved151.add(key);queueMicrotask(saveWarning151);return false;}
 }
 
 const speechSupported='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -3326,8 +3337,8 @@ $('presetSave30').onclick=()=>{const name=$('presetName30').value.trim();if(!nam
 $('presetLoad30').onclick=()=>{const p=settings30.presets.find(v=>v.id===$('presetList30').value);if(!p)return;if(p.data.uStart==='201'){p.data.uStart='custom';p.data.uCustomStart=p.data.uCustomStart||'201';}for(const id of matchPrefIds23){if(p.data[id]===undefined)continue;if($(id).type==='checkbox')$(id).checked=!!p.data[id];else $(id).value=p.data[id];}botSelect30.value=p.bot||'';configureU();saveMatchPrefs23();};
 $('presetDelete30').onclick=()=>{settings30.presets=settings30.presets.filter(v=>v.id!==$('presetList30').value);save30();renderPresets30();};
 function backup30(){
- if(!ready||!settings30?.backup||Date.now()-lastBackup30<30000)return;lastBackup30=Date.now();
- writeLocal(storageKey()+'-auto30',{at:Date.now(),history,coach:coach22,lab,ext,v2,settings:settings30,battle:battle30});
+ if(!ready||!settings30?.backup||Date.now()-lastBackup30<30000)return;
+ if(writeLocal(storageKey()+'-auto30',{at:Date.now(),history,coach:coach22,lab,ext,v2,settings:settings30,battle:battle30}))lastBackup30=Date.now();
 }
 $('backupExport').after(button30('Download automatische back-up',()=>{const v=readLocal(storageKey()+'-auto30',null);if(!v){$('backupStatus').textContent='Nog geen reservekopie.';return;}const url=URL.createObjectURL(new Blob([JSON.stringify(v)],{type:'application/json'})),a=$30('a');a.href=url;a.download='dartvibesnl-auto-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
 function updateInstall30(){$('installStatus30').textContent=window.matchMedia('(display-mode: standalone)').matches?'Je gebruikt de app.':installPrompt30?'Installatie beschikbaar.':'Open je browsermenu en kies App installeren / Toevoegen aan startscherm (indien beschikbaar).';}
@@ -5443,7 +5454,7 @@ if('serviceWorker' in navigator){
  const initialWorker101=navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(!initialWorker101||document.getElementById('update101'))return;
-  const refresh=button30('Nieuwe versie beschikbaar · Herladen',()=>location.reload(),'primary');
+  const refresh=button30('Nieuwe versie beschikbaar · Herladen',()=>{if(unsaved151.size){saveWarning151();return;}location.reload();},'primary');
   refresh.id='update101';panel90.append(refresh);
  });
  let checked101=0;
@@ -5965,7 +5976,7 @@ gear87.onclick=()=>{
 };
 
 // 13.0 Beta 1: shared profile dashboard added to the existing five-tab app.
-import {mountBeta} from './src/integration/beta-ui.js?v=151b3';
+import {mountBeta} from './src/integration/beta-ui.js?v=151';
 import {buildCoachCatalog} from './src/analysis/coach-games.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
