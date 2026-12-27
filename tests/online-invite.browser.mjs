@@ -23,13 +23,13 @@ try{
    close(remote=false){if(this.closed)return;this.closed=true;this.open=false;if(!remote)this.transmit('close');this.owner.channels.delete(this.id);this.emit('close');}
   }
   window.Peer=class Peer extends E{
-   constructor(id){super();this.id=id;this.open=false;this.destroyed=false;this.disconnected=false;this.channels=new Map();this.bus=new BroadcastChannel('dv-online-invite-test');window.__fakePeer=this;
+   constructor(id,options){super();this.options=options;this.id=id;this.open=false;this.destroyed=false;this.disconnected=false;this.channels=new Map();this.bus=new BroadcastChannel('dv-online-invite-test');window.__fakePeer=this;
     this.bus.onmessage=e=>{const m=e.data;if(m.to!==this.id||this.destroyed)return;
      if(m.kind==='request'){const c=new Channel(this,m.from,m.id);this.channels.set(m.id,c);this.emit('connection',c);c.ready();c.transmit('ack');return;}
      const c=this.channels.get(m.id);if(!c)return;if(m.kind==='ack')c.ready();else if(m.kind==='data')c.emit('data',m.data);else if(m.kind==='close')c.close(true);
     };setTimeout(()=>{if(!this.destroyed){this.open=true;this.emit('open');}},10);
    }
-   connect(id){const c=new Channel(this,id,crypto.randomUUID());this.channels.set(c.id,c);c.transmit('request');return c;}
+   connect(id){const c=new Channel(this,id,crypto.randomUUID());this.channels.set(c.id,c);if(window.__failConnectOnce){window.__failConnectOnce=false;setTimeout(()=>c.emit('iceStateChanged','failed'),30);}else c.transmit('request');return c;}
    reconnect(){this.disconnected=false;this.open=true;this.emit('open');}
    destroy(){if(this.destroyed)return;for(const c of [...this.channels.values()])c.close();this.destroyed=true;this.bus.close();}
   };
@@ -43,9 +43,10 @@ try{
  const codeField=h.getByRole('textbox',{name:'Kamercode',exact:true});await codeField.waitFor();const code=await codeField.inputValue();assert.match(code,/^[a-f0-9-]{36}$/);
  const link=await h.getByRole('textbox',{name:'Privé-uitnodigingslink'}).inputValue();assert.ok(link.endsWith('#duel='+code));
  await h.getByRole('button',{name:'QR-code tonen'}).click();await h.getByRole('img',{name:'QR-code voor privéwedstrijd'}).waitFor();
- await g.getByRole('textbox',{name:'Uitnodigingslink'}).fill('invalid');await g.getByText('Geen geldige DartVibesNL-uitnodiging. Controleer de link of code.',{exact:true}).waitFor();await g.getByRole('textbox',{name:'Uitnodigingslink'}).fill(code);await g.getByText('Geldige uitnodiging. Je kunt deelnemen.',{exact:true}).waitFor();await g.getByRole('textbox',{name:'Uitnodigingslink'}).press('Enter');g=guest.locator('dialog.live87[open]');await g.getByRole('textbox',{name:'Bijnaam'}).fill('Guest');await g.getByRole('button',{name:'Meedoen'}).click();
+ await g.getByRole('textbox',{name:'Uitnodigingslink'}).fill('invalid');await g.getByText('Geen geldige DartVibesNL-uitnodiging. Controleer de link of code.',{exact:true}).waitFor();await g.getByRole('textbox',{name:'Uitnodigingslink'}).fill(code);await g.getByText('Geldige uitnodiging. Je kunt deelnemen.',{exact:true}).waitFor();await g.getByRole('textbox',{name:'Uitnodigingslink'}).press('Enter');g=guest.locator('dialog.live87[open]');await g.getByRole('textbox',{name:'Bijnaam'}).fill('Guest');await guest.evaluate(()=>{window.__failConnectOnce=true;});await g.getByRole('button',{name:'Meedoen'}).click();
+ await g.getByText(/Dataverbinding niet gelukt.*herstelpoging 1 van 2/).waitFor();
  await h.getByRole('button',{name:'Accepteren',exact:true}).waitFor();await g.getByText(/organisator moet je eerst accepteren/).waitFor();
- assert.equal(await g.getByRole('button',{name:'Klaar',exact:true}).count(),0);
+ assert.equal(await g.getByRole('button',{name:'Klaar',exact:true}).count(),0);assert.ok(await guest.evaluate(()=>window.__fakePeer.options.config.iceServers.some(s=>Array.isArray(s.urls)&&s.urls.some(u=>u.includes('transport=tcp')))));
  await h.getByRole('button',{name:'Weigeren',exact:true}).click();await g.getByText(/aanvraag geweigerd/).waitFor();await g.getByRole('button',{name:'Opnieuw verbinden'}).click();await h.getByRole('button',{name:'Accepteren',exact:true}).click();
  await g.getByRole('button',{name:'Klaar',exact:true}).waitFor();await h.getByRole('button',{name:'Klaar',exact:true}).click();await g.getByText('Host · klaar',{exact:true}).waitFor();await g.getByRole('button',{name:'Klaar',exact:true}).click();
  await h.getByRole('textbox',{name:'Score invoeren'}).waitFor();await h.getByRole('button',{name:'100',exact:true}).click();await h.getByRole('button',{name:'Score invullen'}).click();

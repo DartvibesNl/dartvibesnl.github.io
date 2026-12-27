@@ -29,3 +29,18 @@ export function joinRequest(a,peerId,approved,hostName,league){
  if(league&&name===hostName)return {ok:false,reason:'Kies een andere bijnaam voor de competitie.'};
  return {ok:true,token:a.join,name,reconnect:approved===a.join};
 }
+
+// Same public ICE infrastructure as the bundled PeerJS defaults, with explicit
+// TCP candidates in addition to UDP. No new service or private credential.
+export function onlinePeerOptions(){
+ return {debug:0,config:{sdpSemantics:'unified-plan',iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}
+ ]}};
+}
+export const onlineRetryDelay=attempt=>[1500,4000][attempt]??null;
+export function onlineConnectionMessage(phase){
+ return phase==='approval'?'Toestemming duurt te lang. Vraag de organisator opnieuw om te accepteren.':
+ phase==='handshake'?'Dataverbinding is open, maar de andere speler heeft niet gereageerd. Probeer opnieuw.':
+ 'Dataverbinding niet gelukt. Controleer of beide apparaten online zijn en probeer eventueel een ander netwerk.';
+}
