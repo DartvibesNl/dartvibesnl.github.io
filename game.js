@@ -5874,7 +5874,7 @@ function row122(title,icon,fn){
  const b=button30('',fn,'row122');
  const mark=el63('span',undefined,'icon122');
  if(paths90[icon])mark.append(icon90(icon));else mark.textContent=icon;
- b.append(mark,el63('strong',title),el63('span','›','arrow122'));return b;
+ const arrow=el63('span','›','arrow122');mark.setAttribute('aria-hidden','true');arrow.setAttribute('aria-hidden','true');b.append(mark,el63('strong',title),arrow);return b;
 }
 function list122(items){const list=el63('div',undefined,'list122');list.append(...items);return list;}
 function section122(root,title,items){root.append(el63('h2',title,'label122'),list122(items));}
