@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {equipmentEntry,equipmentRows,equipmentMatch,createRoundRobin,recordResult,standings,readPlatform,savePlatform,matchIntelligence,liveMatchStats,resultCardData} from '../src/analysis/platform15.js';
+import {equipmentEntry,equipmentRows,equipmentMatch,createRoundRobin,recordResult,standings,readPlatform,savePlatform,matchIntelligence,liveMatchStats,resultCardData,tournamentEvent} from '../src/analysis/platform15.js';
 const a=equipmentEntry({id:'a',brand:'Test A',model:'One',weight:24,grip:4,price:50,list:'owned',position:'rear'});
 const b=equipmentEntry({id:'b',brand:'Test B',model:'Two',weight:22,grip:4,price:'',list:'test',position:'rear'});
 test('catalogue exact filters and unknown price sorted last; no fabricated numbers',()=>{assert.equal(b.price,null);assert.deepEqual(equipmentRows([b,a],{sort:'price'}).map(x=>x.id),['a','b']);assert.deepEqual(equipmentRows([a,b],{brand:'Test B',grip:4,weight:22}).map(x=>x.id),['b']);assert.equal(equipmentMatch(a,b,['grip','position']).score,100);assert.equal(equipmentMatch(a,b,['length']).score,null);assert.equal(equipmentMatch(a,b,['grip','weight']).score,90);});
@@ -18,4 +18,15 @@ test('180 count is restored only with complete nonnegative counters',()=>{
  assert.equal(resultCardData(game,[...rows,{players:[{points:60,darts:3}]}]).players[0].maxes,null);
  assert.equal(resultCardData(game,[]).players[0].maxes,null);
  assert.equal(resultCardData(game,[{players:[{maxes:0}]}]).players[0].maxes,0);
+});
+
+test('event journal migrates legacy saves, validates dates, preserves equipment and isolates profiles',()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ savePlatform(storage,'old',{version:1,equipment:[a],tournament:null});
+ const old=readPlatform(storage,'old');assert.deepEqual(old.events,[]);
+ const e=tournamentEvent({id:'e1',title:'Open',date:'2027-01-03',result:'planned',note:'Round one'});
+ savePlatform(storage,'old',{...old,events:[e]});
+ assert.deepEqual(readPlatform(storage,'old').events,[e]);assert.deepEqual(readPlatform(storage,'old').equipment,[a]);assert.deepEqual(readPlatform(storage,'other').events,[]);
+ assert.throws(()=>tournamentEvent({...e,date:'2027-02-31'}));assert.throws(()=>savePlatform(storage,'old',{...old,events:[e,e]}));
+ assert.deepEqual(readPlatform(storage,'old').events,[e]);
 });

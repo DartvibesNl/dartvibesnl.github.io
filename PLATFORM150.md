@@ -65,3 +65,13 @@ Camera: request facingMode exact environment (no front-camera selector or fallba
 - Expanded casual greetings and acknowledgement variants. Short follow-ups about the selected drill now include concrete instructions from existing game rules, with no different scoring engine or automatic plan writes.
 - Restore 180 count on the match result card when every included player-leg has a recorded counter. Missing/invalid counters are unknown rather than zero. No changes to the archive, scores, or migration.
 - Local tests: 152 passed. Strict conversation audit: 11,764 turns, zero exceptions. Remote GPT remains disabled until safe production activation. No main publication.
+
+## 15.0 RC4 — eenvoud & ontwikkeltools
+- Replay opent de bestaande opgeslagen chronologische X01-beurten rechtstreeks; ontbrekende logs blijven onbekend.
+- Training op maat opent het bestaande adaptieve Coach Lab, met het bestaande plan en oefeningkeuze. Favoriete training is direct bereikbaar vanaf Start hier.
+- Player DNA toont volgende mijlpalen op de bestaande schaal (geen tweede ratingsysteem).
+- Toernooi Center bevat een privé, lokaal evenementenlogboek; bestaande pouleplanning toont voortgang en de volgende wedstrijd. Versie 1-saves zonder evenementen blijven leesbaar.
+- Wrapped ondersteunt ook een seizoen van 1 juli t/m 30 juni, inclusief vergelijking met vorig seizoen.
+- Demonstratie gebruikt uitsluitend fictieve gegevens in een dialoog, zonder writes naar het spelersprofiel; geen live GPT- of camerademonstratie.
+- Cloudsync blijft niet actief: de bestaande lokale back-up dekt alleen de eerder ondersteunde onderdelen en is geen complete synchronisatie. Geen openbare wereldranglijst toegevoegd.
+- Lokale tests: 155 geslaagd en 11.764 coach-auditbeurten zonder fouten. Playwright lokaal kon niet starten door een ontbrekend Chromium-binary; de ontwikkelbranch-CI moet alle drie browsers verifiëren.

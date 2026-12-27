@@ -1,4 +1,4 @@
-import {equipmentEntry,equipmentRows,equipmentMatch,createRoundRobin,recordResult,standings,matchIntelligence,readPlatform,savePlatform} from '../analysis/platform15.js';
+import {equipmentEntry,equipmentRows,equipmentMatch,createRoundRobin,recordResult,standings,matchIntelligence,readPlatform,savePlatform,tournamentEvent} from '../analysis/platform15.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const btn=(text,action)=>{const b=el('button',text);b.type='button';b.onclick=action;return b;};
 const select=(options)=>{const s=el('select');for(const [v,t] of options)s.add(new Option(t,v));return s;};
@@ -10,7 +10,7 @@ const lists=[['catalog','Catalogus'],['owned','Mijn darts'],['test','Testlijst']
 const position=[['unknown','Onbekend'],['front','Voor'],['middle','Midden'],['rear','Achter'],['all','Hele barrel']];
 export function openPlatform15({profile,getProfile,snapshot,openTournament,openMatch,openCoach,openStats,openPlay,openDevelopment,initial='equipment'}){
  const d=el('dialog',null,'platform15');d.id='platform15';const title=el('h2','DartVibes Lab'),nav=el('nav',null,'p15-tabs'),body=el('section'),status=el('p',null,'muted');
- status.setAttribute('role','status');let tab=initial,state,editing=null,compared=new Set();
+ status.setAttribute('role','status');let tab=initial,state,editing=null,compared=new Set(),journalOpen=false;
  const update=next=>{if(profile!==getProfile())throw Error('Profiel gewijzigd. Open opnieuw.');savePlatform(localStorage,profile,next);state=next;};
  const safe=fn=>()=>{try{status.textContent='';fn();}catch(e){status.textContent=e.message;}};
  const query=field('search'),brand=select([['','Alle merken']]),sort=select([['brand','Merk'],['price','Prijs'],['grip','Grip'],['weight','Gewicht']]),list=select([['','Alle sets'],...lists]),grip=select([['','Alle niveaus'],...[1,2,3,4,5].map(x=>[x,String(x)])]),weight=field('number');
@@ -37,8 +37,15 @@ export function openPlatform15({profile,getProfile,snapshot,openTournament,openM
  }
  function renderTournament(){
   body.append(el('h3','Toernooi Center'));
+  const journal=el('section'),form=el('form',null,'p15-item'),eventName=field(),date=field('date'),result=select([['planned','Gepland'],['played','Gespeeld'],['cancelled','Geannuleerd']]),note=field();let editId=null;
+  eventName.required=date.required=true;eventName.maxLength=80;note.maxLength=240;const submit=el('button','Evenement opslaan');submit.type='submit';
+  form.append(label('Naam toernooi',eventName),label('Datum',date),label('Status',result),label('Resultaat / notitie (optioneel)',note),submit);
+  form.onsubmit=e=>{e.preventDefault();safe(()=>{const row=tournamentEvent({id:editId||crypto.randomUUID(),title:eventName.value,date:date.value,result:result.value,note:note.value});update({...state,events:[...state.events.filter(x=>x.id!==row.id),row]});draw();})();};
+  journal.append(el('p','Privé logboek voor echte toernooien; uitsluitend op dit profiel.'),form);
+  for(const event of [...state.events].sort((a,b)=>a.date.localeCompare(b.date))){const card=el('article',null,'p15-item');card.append(el('strong',event.title),el('p',event.date+' · '+({planned:'Gepland',played:'Gespeeld',cancelled:'Geannuleerd'}[event.result])),el('p',event.note),btn('Bewerken',()=>{editId=event.id;eventName.value=event.title;date.value=event.date;result.value=event.result;note.value=event.note;eventName.focus();}),btn('Verwijder evenement',safe(()=>{if(confirm('Dit evenement verwijderen?')){update({...state,events:state.events.filter(x=>x.id!==event.id)});draw();}})));journal.append(card);}
+  const journalFold=fold('Mijn toernooien ('+state.events.length+')',journal);journalFold.open=journalOpen;journalFold.ontoggle=()=>{journalOpen=journalFold.open;};body.append(journalFold,el('h3','Clubmodus · lokale poule'));
   {body.append(btn('Bestaande toernooispellen',()=>{d.close();openTournament();}));const names=el('textarea');names.placeholder='Eén spelersnaam per regel';names.rows=4;const boards=field('number',2),first=field('number',3);boards.min=1;boards.max=8;first.min=1;first.max=15;const form=el('div',null,'p15-item');form.append(label('Spelers (bijnaam)',names),label('Aantal borden',boards),label('First to',first),btn('Maak poule',safe(()=>{if(state.tournament&&!confirm('Bestaande lokale poule vervangen?'))return;update({...state,tournament:createRoundRobin(names.value.split('\n'),Number(boards.value),Number(first.value))});draw();})));body.append(form);}
-  const t=state.tournament;if(!t)return;const rows=standings(t);const standingsList=el('div',null,'p15-list');rows.forEach((r,i)=>standingsList.append(el('p',(i+1)+'. '+r.name+' · '+r.wins+'/'+r.played+' winst · legs '+r.for+'–'+r.against)));body.append(el('h3','Stand'),standingsList);
+  const t=state.tournament;if(!t)return;const rows=standings(t);const played=t.matches.filter(m=>m.score).length;body.append(el('p',played+' / '+t.matches.length+' wedstrijden gespeeld'));const next=t.matches.find(m=>!m.score);if(next)body.append(el('p','Volgende: ronde '+next.round+' · bord '+next.board+' · '+t.players.find(p=>p.id===next.a)?.name+' – '+t.players.find(p=>p.id===next.b)?.name));const standingsList=el('div',null,'p15-list');rows.forEach((r,i)=>standingsList.append(el('p',(i+1)+'. '+r.name+' · '+r.wins+'/'+r.played+' winst · legs '+r.for+'–'+r.against)));body.append(el('h3','Stand'),standingsList);
   const names=new Map(t.players.map(p=>[p.id,p.name]));for(const m of t.matches){const card=el('div',null,'p15-item'),a=field('number',m.score?.[0]),b=field('number',m.score?.[1]);for(const x of [a,b]){x.min=0;x.max=t.firstTo;}card.append(el('strong',names.get(m.a)+' – '+names.get(m.b)),el('p','Ronde '+m.round+' · bord '+m.board+' · blok '+m.wave),label('Legs '+names.get(m.a),a),label('Legs '+names.get(m.b),b),btn('Bewaar uitslag',safe(()=>{if(a.value===''||b.value==='')throw Error('Vul beide scores in.');update({...state,tournament:recordResult(t,m.id,Number(a.value),Number(b.value))});draw();})));body.append(card);}
  }
  function draw(){body.replaceChildren();for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));if(!state)return;

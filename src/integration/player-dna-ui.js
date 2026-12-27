@@ -25,6 +25,7 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}
  const historyRows=el('div',null,'dv143-bars'),historyNote=el('p',null,'muted');
  history.append(el('h3','Ratingontwikkeling'),label('Vaardigheid',trend),historyNote,historyRows);
  const insights=el('section',null,'dv143-insights');insights.id='dv143Insights';
+ const milestones=el('details');const milestoneBody=el('div');milestones.append(el('summary','Vaardigheden & volgende mijlpalen'),milestoneBody);
  const changes=el('section',null,'dv143-changes');changes.id='dv143Changes';
  const career=el('section',null,'dv143-insights');career.id='dv146Career';
  const evidenceToggle=el('input');evidenceToggle.type='checkbox';evidenceToggle.id='dv142Evidence';
@@ -32,7 +33,7 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}
  evidenceToggle.onchange=()=>{root.classList.toggle('dv142-show-evidence',evidenceToggle.checked);};
  const exportBtn=btn('Download spelerskaart (PNG)',()=>download());
  const cardActions=el('div',null,'dv142-card-actions');cardActions.append(evidenceLabel,exportBtn);
- root.append(el('h3','Player DNA'),controls,custom,nav,cards,cardActions,status,changes,insights,history,career,method);
+ root.append(el('h3','Player DNA'),controls,custom,nav,cards,cardActions,status,changes,milestones,insights,history,career,method);
  let profile=null,snapshot=null,settings={...defaultDNA},last=null,name='Speler';
  function change(patch){settings=checkedDNA({...settings,...patch});try{localStorage.setItem(key(profile),JSON.stringify(settings));}catch{}render();}
  period.onchange=()=>change({period:period.value,offset:0});filter.onchange=()=>change({filter:filter.value});from.onchange=()=>change({from:from.value});to.onchange=()=>change({to:to.value});compare.onchange=()=>change({compare:compare.checked});trend.onchange=()=>change({trendMetric:trend.value});theme.onchange=()=>change({cardTheme:theme.value});
@@ -79,11 +80,13 @@ export function mountPlayerDNA({allowed=()=>true,openGame=()=>{},openPlan=()=>{}
  function render(){
   period.value=settings.period;filter.value=settings.filter;from.value=settings.from;to.value=settings.to;compare.checked=settings.compare;theme.value=settings.cardTheme;
   custom.hidden=settings.period!=='custom';prev.hidden=next.hidden=['custom','all'].includes(settings.period);prev.disabled=settings.offset>=519;next.disabled=settings.offset===0;
-  compare.disabled=settings.period==='all';cards.replaceChildren();historyRows.replaceChildren();insights.replaceChildren();changes.replaceChildren();changes.hidden=true;career.replaceChildren();last=null;exportBtn.disabled=true;
+  compare.disabled=settings.period==='all';cards.replaceChildren();historyRows.replaceChildren();insights.replaceChildren();changes.replaceChildren();changes.hidden=true;career.replaceChildren();last=null;milestoneBody.replaceChildren();exportBtn.disabled=true;
   try{
    if(!snapshot||!profile)throw Error('Geen gegevens beschikbaar.');
    const now=localDay(),r=playerDNA(snapshot,profile,settings,now);last=r;date.textContent=rangeText(r.range);
    cards.append(card(r,'Geselecteerd'));
+   for(const [id,title] of skills){const skill=r.skills[id],rating=skill.rating;milestoneBody.append(el('p',title+': '+(rating===null?'Nog '+Math.max(0,skill.min-skill.count)+' metingen nodig voor een rating':rating===100?'Maximum op deze schaal':rating+' / 100 · volgende mijlpaal '+Math.min(100,(Math.floor(rating/10)+1)*10))));}
+   milestoneBody.append(el('small','Mijlpalen zijn referentiepunten binnen dezelfde meetmethode, geen verplicht trainingsdoel.'));
    const old=settings.compare?previousDNA(settings,now):null,previous=old?playerDNA(snapshot,profile,old,now):null;if(previous)cards.append(card(previous,'Vorige periode'));
    renderInsights(r,previous);renderTrend(now);
    const c=careerEvidence(snapshot,profile);
