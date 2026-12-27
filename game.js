@@ -5870,11 +5870,11 @@ profile122.append(avatar122,name122,avg122);
 const main122=el63('div',undefined,'main122'),resumeSlot122=el63('section',undefined,'resumeSlot122');
 resumeSlot122.append(resume87);
 clean122.append(profile122,resumeSlot122,main122);
-function row122(title,icon,fn){
+function row122(title,icon,fn,accessible=false){
  const b=button30('',fn,'row122');
  const mark=el63('span',undefined,'icon122');
  if(paths90[icon])mark.append(icon90(icon));else mark.textContent=icon;
- const arrow=el63('span','›','arrow122');mark.setAttribute('aria-hidden','true');arrow.setAttribute('aria-hidden','true');b.append(mark,el63('strong',title),arrow);return b;
+ b.append(mark,el63('strong',title),el63('span','›','arrow122'));if(accessible)b.setAttribute('aria-label',title);return b;
 }
 function list122(items){const list=el63('div',undefined,'list122');list.append(...items);return list;}
 function section122(root,title,items){root.append(el63('h2',title,'label122'),list122(items));}
@@ -6004,8 +6004,8 @@ renderTrainingStats62=function(){
 gear87.onclick=()=>{
  const d=dialog63(tr23('Meer','More'));d.classList.add('cleanMore122');
  const go=(id,tab)=>()=>{d.close();$(id).click();if(tab!=null)profileShow63(tab);};
- section122(d,tr23('Mijn DartVibesNL','My DartVibesNL'),[row122(tr23('Zoeken','Search'),'find',()=>{d.close();openSearch61();}),row122(tr23('Profiel','Profile'),'gear',go('profileNav',0)),row122(tr23('Wedstrijdinstellingen','Match settings'),'gear',go('profileNav',1)),row122(tr23('Geluid & beeld','Sound & display'),'gear',go('profileNav',2)),row122(tr23('Back-up en installatie','Backup & installation'),'gear',go('profileNav',3))]);
- section122(d,tr23('Spelen & analyseren','Play & analyse'),[row122('Feedbackcentrum','gear',()=>{d.close();feedback152();}),row122(tr23('Carrière','Career'),'cup',go('careerNav52')),row122('DartVibes Lab','stats',()=>{d.close();platform15();}),row122('Camera AutoScore','◎',()=>{d.close();menuCamera133();}),row122(tr23('Over DartVibesNL & sponsoring','About DartVibesNL & sponsorship'),'◇',()=>{if(!tools51.locked())window.open('./sponsors.html','_blank','noopener');})]);
+ section122(d,tr23('Mijn DartVibesNL','My DartVibesNL'),[row122(tr23('Zoeken','Search'),'find',()=>{d.close();openSearch61();},true),row122(tr23('Profiel','Profile'),'gear',go('profileNav',0)),row122(tr23('Wedstrijdinstellingen','Match settings'),'gear',go('profileNav',1)),row122(tr23('Geluid & beeld','Sound & display'),'gear',go('profileNav',2)),row122(tr23('Back-up en installatie','Backup & installation'),'gear',go('profileNav',3))]);
+ section122(d,tr23('Spelen & analyseren','Play & analyse'),[row122('Feedbackcentrum','gear',()=>{d.close();feedback152();},true),row122(tr23('Carrière','Career'),'cup',go('careerNav52')),row122('DartVibes Lab','stats',()=>{d.close();platform15();}),row122('Camera AutoScore','◎',()=>{d.close();menuCamera133();}),row122(tr23('Over DartVibesNL & sponsoring','About DartVibesNL & sponsorship'),'◇',()=>{if(!tools51.locked())window.open('./sponsors.html','_blank','noopener');})]);
  d.append(button30(tr23('Sluiten','Close'),()=>d.close()));d.showModal();
 };
 
