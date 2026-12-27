@@ -28,3 +28,9 @@
 #resultCard15 canvas{display:block;width:100%;height:auto;border-radius:12px}
 #resultCard15 textarea{width:100%;box-sizing:border-box;resize:vertical}
 #resultCard15,#launchIntro15{max-width:min(710px,calc(100vw - 20px))}
+/* RC2: chat first, supporting information on demand. */
+#dv14Chat #dv14ChatStatus:empty{display:none}
+#dv14Chat .dv14-note{overflow-wrap:anywhere}
+#dv14Chat .dv14-compose button{min-width:76px}
+#dv15CoachPrivacy>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#dv15CoachPrivacy[open]>.dv14-note{padding:0 6px 8px}

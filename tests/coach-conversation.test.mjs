@@ -76,3 +76,9 @@ test('brief follow-up retains the selected drill; no context asks for a focus',(
  r=coachTurn(r.chat,'Hoe dan?',report,day);assert.equal(r.game,'bob');assert.match(last(r),/Bob/);
  r=coachTurn(emptyChat(),'Ik heb 8 minuten om te trainen',{},day);assert.match(last(r),/8 minuten/);assert.match(last(r),/scoring, dubbels of finishing/);
 });
+test('concrete next step uses game rules, including after reload',()=>{
+ let r=coachTurn(emptyChat(),'Mijn scoring gaat goed maar ik mis veel dubbels',report,day);
+ r=coachTurn(r.chat,'Hoe begin ik?',report,day);assert.equal(r.game,'bob');assert.match(last(r),/drie pogingen/);
+ r=coachTurn(emptyChat(),'Ik wil beter worden in scoring',report,day);
+ r=coachTurn(r.chat,'Hoe dan?',report,day);assert.equal(r.game,'road122');assert.match(last(r),/Single \+1/);
+});

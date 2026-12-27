@@ -59,3 +59,9 @@ Camera: request facingMode exact environment (no front-camera selector or fallba
 - Live Stats links to existing local and QR-connected TV modes. Online joins validate links/codes immediately and support Enter and optional clipboard paste; private approval and connection protocol are unchanged.
 - Coach recognizes short follow-up questions about the selected drill and time-limited training without a known focus. The offline coach is still not equivalent to a configured GPT backend.
 - Local tests: 150 passed; strict coach audit 11,764 turns, zero exceptions. Browser regression workflow required before release. Physical rear-camera zoom/dart detection and actual two-device signaling remain manual checks. No global ranking or main deployment.
+
+## Release candidate 2 — clarity and completeness
+- Chat is first; detailed privacy and memory information remain available on demand. Example questions close after the first successful send. Blank messages get an explicit hint, while status feedback survives ordinary focus refreshes.
+- Expanded casual greetings and acknowledgement variants. Short follow-ups about the selected drill now include concrete instructions from existing game rules, with no different scoring engine or automatic plan writes.
+- Restore 180 count on the match result card when every included player-leg has a recorded counter. Missing/invalid counters are unknown rather than zero. No changes to the archive, scores, or migration.
+- Local tests: 152 passed. Strict conversation audit: 11,764 turns, zero exceptions. Remote GPT remains disabled until safe production activation. No main publication.

@@ -3459,7 +3459,7 @@ function shareMatch31(g,rows){
  const fmt=v=>v==null?'—':Number(v).toLocaleString('nl-NL',{maximumFractionDigits:2});
  function draw(){
   const data=resultCardData(snapshot,snapshotRows,names.checked);
-  const x=canvas.getContext('2d');const lines=[data.title+' · DartVibesNL',data.completed+' voltooide legs',...data.players.map(p=>p.name+': '+p.legs+' legs · AVG '+fmt(p.avg)+' · hoogste finish '+fmt(p.highest))];
+  const x=canvas.getContext('2d');const lines=[data.title+' · DartVibesNL',data.completed+' voltooide legs',...data.players.map(p=>p.name+': '+p.legs+' legs · AVG '+fmt(p.avg)+' · hoogste finish '+fmt(p.highest)+' · 180’s '+fmt(p.maxes))];
   description.value=lines.join('\n');canvas.setAttribute('aria-label',lines.join('. '));
   if(!x)return;
   x.fillStyle='#111318';x.fillRect(0,0,1080,720);x.fillStyle='#f6d54d';x.fillRect(60,55,80,8);
@@ -3470,7 +3470,7 @@ function shareMatch31(g,rows){
    x.fillStyle='#252d39';x.fillRect(left,224,w-14,370);
    x.fillStyle='#fff';x.font='bold 35px sans-serif';x.fillText(p.name,left+22,280,w-60);
    x.fillStyle='#f6d54d';x.font='bold 96px sans-serif';x.fillText(String(p.legs),left+22,399);
-   x.fillStyle='#fff';x.font='29px sans-serif';x.fillText('AVG  '+fmt(p.avg),left+22,465,w-60);x.fillText('Hoogste finish  '+fmt(p.highest),left+22,520,w-60);
+   x.fillStyle='#fff';x.font='29px sans-serif';x.fillText('AVG  '+fmt(p.avg),left+22,465,w-60);x.fillText('Hoogste finish  '+fmt(p.highest),left+22,520,w-60);x.fillText('180’s  '+fmt(p.maxes),left+22,565,w-60);
   });
   x.fillStyle='#b8c5bc';x.font='26px sans-serif';x.fillText(data.completed+' voltooide legs · — = onbekend',60,650);
  }

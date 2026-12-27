@@ -61,9 +61,10 @@ export function savePlatform(storage,profile,v){const key=platformKey(profile);c
 export function resultCardData(game,rows,showNames=false){
  const completed=rows.filter(r=>!r.live&&Number.isInteger(r.winnerIndex)&&r.winnerIndex>=0&&r.winnerIndex<game.players.length);
  const players=game.players.map((p,i)=>{
-  const stats=liveMatchStats(rows,i);
+  const stats=liveMatchStats(rows,i),legs=rows.map(r=>r.players?.[i]);
+  const maxes=legs.length&&legs.every(v=>Number.isInteger(v?.maxes)&&v.maxes>=0)?legs.reduce((sum,v)=>sum+v.maxes,0):null;
   return {name:showNames?String(p.name??'').trim().slice(0,40)||'Speler '+(i+1):'Speler '+(i+1),
-   legs:completed.filter(r=>r.winnerIndex===i).length,avg:stats.avg,highest:stats.highest};
+   legs:completed.filter(r=>r.winnerIndex===i).length,avg:stats.avg,highest:stats.highest,maxes};
  });
  return {title:game.done?'Wedstrijdresultaat':game.archive?'Opgeslagen legs':'Live tussenstand',completed:completed.length,players};
 }

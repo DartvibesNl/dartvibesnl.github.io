@@ -1,6 +1,6 @@
 import {playerDNA,skills,dnaFocus,compareDNA,previousDNA} from './player-dna.js';
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const greet='(?:hallo+w?|halo|hoi+|hey+|heey+|hi+|hello|yo+|goeiedag|goedemorgen?|goeiemorgen?|goedemiddag|goedenavond|goeieavond|goeie morgen|goeie middag|goeie avond|haai)';
+const greet='(?:hallo+w?|halo|hoi+|hey+|heey+|hi+|hello|yo+|goeiedag|goedemorgen?|goeiemorgen?|goedemiddag|goedenavond|goeieavond|goeie morgen|goeie middag|goeie avond|haai|heuj|heeyy|heello|heyyy|sup)';
 export function stripGreeting(raw){return String(raw).replace(new RegExp('^'+greet+'(?:\\s+coach)?[\\s,!.:]+','i'),'').trim()||String(raw);}
 export function socialAnswer(chat,raw){
  const t=norm(raw),g=new RegExp('^'+greet+'(?: coach)?(?: hoe gaat het| alles goed)?$');
@@ -10,7 +10,7 @@ export function socialAnswer(chat,raw){
  }
  if(/^(hoe gaat het(?: met jou)?|alles goed|hoe is het|hoe gaat ie)$/.test(t))return {text:'Ik ben een digitale dartcoach. Vertel eens: hoe ging je laatste wedstrijd of training?',topic:chat.topic,stage:chat.stage};
  if(/^(wat kan je(?: allemaal)?|wat kun je(?: allemaal)?|wie ben je|wat doe je)$/.test(t))return {text:'Ik ben de DartVibesNL-coach. Vraag naar je scoring, dubbels, finishes, materiaal, spelregels of Player DNA. Ik kan lokale statistieken lezen en bestaande trainingen voorstellen. Waar wil je mee beginnen?',topic:chat.topic,stage:chat.stage};
- if(/^(?:ok|oke|okay|prima|top|duidelijk|is goed|aight|thanks|bedankt|dankje|dank je(?: wel)?)$/.test(t))return {text:'Duidelijk. Wil je dit onderwerp verder uitwerken, of iets anders over darten bespreken?',topic:chat.topic,stage:chat.stage};
+ if(/^(?:ok|oke|okee|okey|okay|prima|top|duidelijk|is goed|aight|ai|thanks|bedankt|dankje|dank je(?: wel)?)$/.test(t))return {text:'Duidelijk. Wil je dit onderwerp verder uitwerken, of iets anders over darten bespreken?',topic:chat.topic,stage:chat.stage};
  return null;
 }
 export function dnaAnswer(raw,options,today){

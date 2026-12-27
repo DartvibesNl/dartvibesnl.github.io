@@ -12,3 +12,10 @@ test('result card defaults to anonymized names; records only completed legs and 
  const card=resultCardData(game,rows);
  assert.equal(card.title,'Live tussenstand');assert.equal(card.completed,1);assert.deepEqual(card.players.map(p=>p.name),['Speler 1','Speler 2']);assert.deepEqual(card.players.map(p=>p.legs),[1,0]);assert.equal(card.players[0].highest,81);assert.equal(card.players[1].highest,null);assert.equal(resultCardData({...game,done:true},rows,true).players[0].name,'Private A');assert.equal(resultCardData({...game,archive:true},rows).title,'Opgeslagen legs');assert.equal(resultCardData(game,[]).players[0].avg,null);
 });
+test('180 count is restored only with complete nonnegative counters',()=>{
+ const game={players:[{name:'A'}]},rows=[{winnerIndex:0,players:[{points:501,darts:15,maxes:1}]},{live:true,players:[{points:180,darts:3,maxes:1}]}];
+ assert.equal(resultCardData(game,rows).players[0].maxes,2);
+ assert.equal(resultCardData(game,[...rows,{players:[{points:60,darts:3}]}]).players[0].maxes,null);
+ assert.equal(resultCardData(game,[]).players[0].maxes,null);
+ assert.equal(resultCardData(game,[{players:[{maxes:0}]}]).players[0].maxes,0);
+});

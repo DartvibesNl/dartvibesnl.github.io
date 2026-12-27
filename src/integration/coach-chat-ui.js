@@ -23,10 +23,11 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   });
   heading.append(title,reset);
   const aiEndpoint=coachEndpoint();
-  const aiModeStatus=el('p','Lokale coach actief · echte AI-verbinding nog niet ingesteld.','dv14-note');aiModeStatus.id='dv143AIMode';
+  const aiModeStatus=el('p','Lokale coach actief · GPT nog niet verbonden.','dv14-note');aiModeStatus.id='dv143AIMode';
   const aiToggle=button('AI-modus inschakelen',toggleAI);aiToggle.id='dv143AIToggle';
   const aiBar=el('div',null,'dv143-ai-bar');aiBar.append(aiModeStatus);if(aiEndpoint)aiBar.append(aiToggle);
-  const note=el('p','De lokale modus gebruikt vaste kennis, gespreksregels en opgeslagen dartstatistieken. Online AI kan alleen worden ingeschakeld met een beschikbare, goedgekeurde server. De laatste 12 vraag-antwoordparen en één toernooi plus expliciet gemelde dartvoorkeuren blijven in dit profiel op dit apparaat en kunnen in een gegevensback-up zitten. Terugblik verschijnt bij het openen van de coach; er wordt geen melding verstuurd.','dv14-note');
+  const privacy=el('details',null,'dv14-rulebook');privacy.id='dv15CoachPrivacy';const note=el('p','De lokale modus gebruikt vaste kennis, gespreksregels en opgeslagen dartstatistieken. Online AI kan alleen worden ingeschakeld met een beschikbare, goedgekeurde server. De laatste 12 vraag-antwoordparen en één toernooi plus expliciet gemelde dartvoorkeuren blijven in dit profiel op dit apparaat en kunnen in een gegevensback-up zitten. Terugblik verschijnt bij het openen van de coach; er wordt geen melding verstuurd.','dv14-note');
+  privacy.append(el('summary','Hoe werkt de coach? · privacy'),note);
   const log=el('div',null,'dv14-log');log.id='dv14Messages';log.setAttribute('role','log');log.setAttribute('aria-label','Coachgesprek');log.setAttribute('aria-live','polite');
   const quick=el('div',null,'dv14-quick');const questions=el('details',null,'dv14-questions');questions.id='dv14Questions';questions.append(el('summary','Voorbeeldvragen'),quick);
   const action=el('div',null,'dv14-action');
@@ -35,7 +36,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   const send=el('button','Verstuur');send.type='submit';send.id='dv14Send';form.append(input,send);
   const status=el('p',null,'dv14-note');status.id='dv14ChatStatus';status.setAttribute('role','status');
   const memory=el('details',null,'dv14-rulebook');memory.id='dv147Memory';const memoryList=el('p',null,'dv14-note');memory.append(el('summary','Mijn coachgeheugen'),memoryList,button('Wis coachvoorkeuren',()=>{input.value='Wis coachgeheugen';submit();}));
-  root.append(heading,aiBar,note,memory,log,answers,action,form,questions,status);
+  root.append(heading,aiBar,log,answers,action,form,status,questions,memory,privacy);
   const rulebook=el('details',null,'dv14-rulebook');rulebook.id='dv14Rulebook';
   const ruleSummary=el('summary','Spelregels & spelzoeker');const search=el('input');search.type='search';search.placeholder='Zoek een spel…';search.setAttribute('aria-label','Zoek spelregels');search.id='dv14GameSearch';
   const category=el('select');category.id='dv14GameCategory';category.setAttribute('aria-label','Spelcategorie');category.append(new Option('Alle categorieën',''));
@@ -53,7 +54,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   const development=mountCoachDevelopment({getProfile,allowed,openGame,gameName:id=>catalog().find(g=>g.id===id)?.title||gameName(id),onPlanSaved,openAdaptive});root.append(development.root);
   let active=null,lastRaw,lastDay,usable=false,aiEnabled=false,pending=null,modeCheck=false;
   function cancelPending(){if(pending){pending.abort();pending=null;} }
-  function showMode(){aiModeStatus.textContent=aiEnabled?'Online AI-modus · gewone gespreksvragen gaan naar het taalmodel; rekenwerk en acties blijven lokaal.':aiEndpoint?'Lokale coach actief · online AI is optioneel.':'Lokale coach actief · echte AI-verbinding nog niet ingesteld.';aiToggle.textContent=aiEnabled?'Terug naar lokale coach':'AI-modus inschakelen';}
+  function showMode(){aiModeStatus.textContent=aiEnabled?'Online AI-modus · gespreksvragen gaan naar GPT; scores en acties blijven lokaal.':aiEndpoint?'Lokale coach actief · online AI is optioneel.':'Lokale coach actief · GPT nog niet verbonden.';aiToggle.textContent=aiEnabled?'Terug naar lokale coach':'AI-modus inschakelen';}
   async function toggleAI(){
    if(!aiEndpoint||modeCheck||pending||!usable||!allowed())return;
    if(aiEnabled){aiEnabled=false;showMode();return;}
@@ -117,12 +118,13 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
     try{
       const raw=localStorage.getItem(chatKey(profile));
       const today=localDay();if(raw!==lastRaw||!usable||today!==lastDay){const chat=readChat(localStorage,profile);render(chat);action.replaceChildren();lastRaw=raw;lastDay=today;}
-      setEnabled(true);if(!pending)status.textContent='';
+      setEnabled(true);
     }catch{setEnabled(false);log.replaceChildren();action.replaceChildren();eventBox.replaceChildren();answers.replaceChildren();answers.hidden=true;status.textContent='Gesprek kan niet worden gelezen. Wis het alleen als je opnieuw wilt beginnen.';}
   }
   async function submit(){
     const profile=getProfile();if(!usable||!!pending||!allowed()||profile!==active||!profile)return;
-    const draft=input.value.trim();if(!draft)return;
+    const draft=input.value.trim();if(!draft){status.textContent='Typ eerst een dartsvraag.';input.focus();return;}
+    status.textContent='';
     try{
       const raw=localStorage.getItem(chatKey(profile));const chat=readChat(localStorage,profile);let report=null,snapshot=null,notebook=null;
       try{snapshot=liveProfile(localStorage,profile);report=liveReport(snapshot,profile,0,'auto');}catch{/* missing stats do not block conversation */}
@@ -140,7 +142,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
         finally{clearTimeout(timer);if(pending===controller){pending=null;setEnabled(usable);}}
       }
       if(profile!==getProfile()||profile!==active||!allowed()||raw!==localStorage.getItem(chatKey(profile)))throw Error('Gesprek gewijzigd; probeer opnieuw.');
-      saveChat(localStorage,profile,result.chat);lastRaw=localStorage.getItem(chatKey(profile));lastDay=localDay();input.value='';render(result.chat);status.textContent=aiFallback?'AI niet bereikbaar · lokaal antwoord gebruikt.':'';action.replaceChildren();
+      saveChat(localStorage,profile,result.chat);lastRaw=localStorage.getItem(chatKey(profile));lastDay=localDay();input.value='';render(result.chat);if(!chat.messages.length)questions.open=false;status.textContent=aiFallback?'AI niet bereikbaar · lokaal antwoord gebruikt.':'';action.replaceChildren();
       if(result.planGoal)action.append(button('Voorstel opslaan in Mijn trainingsplan',()=>{
         if(!allowed()||profile!==getProfile())return;
         try{const old=readPlan(localStorage,profile);if(old&&!confirm('Huidig trainingsplan vervangen? Scores blijven behouden.'))return;

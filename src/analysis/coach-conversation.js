@@ -14,6 +14,19 @@ const alternativeDrills={
  finishing:[{game:'170',exercise:'170 Big Fish',measure:'geslaagde finishes en resterende score'},{game:'ladder',exercise:'Checkout Ladder',measure:'de bereikte finish en geslaagde pogingen'}],
  consistency:[{game:'consistent60',exercise:'Consistency Challenge',measure:'verschil tussen hoogste en laagste beurt'},{game:'cold83',exercise:'Koude start',measure:'gehaalde opdrachten bij dezelfde pauze'}]
 };
+const drillSteps={
+ bob:'Begin bij de eerste dubbel in de gekozen volgorde. Registreer per beurt drie pogingen, ook als je mist. Vergelijk vooral hoeveel dubbels je raakt.',
+ road122:'Kies 20 of 19 en een doel van 10 punten. Single +1, dubbel +2, triple +3, mis −1. Vergelijk het aantal benodigde pijlen met dezelfde instellingen.',
+ '121':'Kies een haalbare startfinish en dartlimiet. Registreer of je de finish met een dubbel afsluit; bekijk daarna het bereikte doel.',
+ map83:'Kies één dubbel op de kaart. Registreer zowel treffers als missers; grijze vakken betekenen dat er nog geen gegevens zijn.',
+ double60:'Kies één dubbel en volg de reeks in het spel. Vergelijk je langste reeks met dezelfde instellingen.',
+ '99':'Kies één doelvak. Registreer iedere pijl volgens de gekozen spelinstelling; vergelijk alleen rondes met hetzelfde doel.',
+ ton60:'Registreer elke beurt van drie pijlen en kijk hoeveel beurten 100 of meer zijn.',
+ '170':'Begin met de ingestelde finish en registreer elke poging volgens de spelregels. Kijk welke reststanden je bereikt.',
+ ladder:'Kies een haalbare startfinish. Per poging heb je drie pijlen; bij succes ga je naar de volgende haalbare finish.',
+ consistent60:'Registreer je beurten met dezelfde instellingen en vergelijk het verschil tussen de hoogste en laagste beurt.',
+ cold83:'Kies één opdracht en een vaste pauze. Registreer per ronde of je opdracht binnen drie pijlen lukt.'
+};
 export function exerciseFor(topic,id){
  if(!Object.hasOwn(goals,topic))return null;
  return [goals[topic],...alternativeDrills[topic]].find(x=>x.game===id)??null;
@@ -125,7 +138,7 @@ export function conversationalAnswer(chat,raw,report,options={}){
   return reply(chat,'Met '+budget+' minuten kun je één korte oefening kiezen. Wil je scoring, dubbels of finishing oefenen? Dan kies ik iets dat bij je doel past.',{topic:'general',stage:'followup'});
  }
  if(g&&goalOf(chat)&&last&&/^(hoe dan|hoe doe ik dat|wat moet ik nu doen|hoe begin ik|hoe werkt die oefening)$/.test(t)){
-  return reply(chat,'Open '+selected.exercise+'. Kies één doel en houd de instellingen gelijk. Noteer '+selected.measure+'. Je kunt de oefening starten via de knop hieronder; stop wanneer je genoeg hebt geoefend.',{topic:focus,stage:'followup',game:selected.game});
+  return reply(chat,'Open '+selected.exercise+'. '+(drillSteps[selected.game]||'Houd de instellingen gelijk.')+' Noteer '+selected.measure+'. Je kunt de oefening starten via de knop hieronder; stop wanneer je genoeg hebt geoefend.',{topic:focus,stage:'followup',game:selected.game});
  }
  if(g&&goalOf(chat)&&/\b(oefen|oefening|bob|road to 10|121|treffers|pogingen|training|doelvak|dubbelkaart|99 darts|big fish)\b/i.test(last)&&/^(waarom|waarom dat|waarom deze oefening|waarom juist die|waarom raad je dat aan|wat meet ik dan|hoe meet ik dat|hoe weet ik of het werkt)$/.test(t)){
   return reply(chat,'Bij '+selected.exercise+' kun je '+selected.measure+' volgen. '+statLine(report,focus)+' Vergelijk meerdere rondes met gelijke instellingen; één ronde zegt nog weinig.',{topic:focus,stage:'followup',game:selected.game});
