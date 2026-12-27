@@ -1,4 +1,4 @@
-import {readNotebook,saveNotebook,addNote,removeNote,archiveTournament,addTrial,removeTrial,trialReport,recordQuiz,progressReview,reviewMatches,matchReview,quizQuestions} from '../analysis/coach-development.js';
+import {readNotebook,saveNotebook,addNote,removeNote,archiveTournament,addTrial,removeTrial,trialReport,recordQuiz,progressReview,reviewMatches,matchReview,quizQuestions,matchReplay,trialSeries,journalNotes} from '../analysis/coach-development.js';
 import {createPlan,readPlan,savePlan} from '../analysis/intelligence.js';
 import {readChat} from '../analysis/coach-chat.js';
 import {liveProfile} from './live.js';
@@ -16,7 +16,7 @@ export function mountCoachDevelopment({getProfile,allowed,openGame,gameName,onPl
  const root=E('details',null,'dv14-development');root.id='dv14Development';root.append(E('summary','Coach Lab · voortgang, wedstrijdanalyse en notebook'));
  const tabs=E('nav',null,'dv131-tabs');tabs.setAttribute('aria-label','Coach Lab');const body=E('div',null,'dv14-devbody');body.id='dv14DevBody';const status=E('p',null,'dv14-note');status.id='dv14DevStatus';status.setAttribute('role','status');root.append(tabs,body,status);
  const labels=[['progress','Voortgang'],['review','Wedstrijdanalyse'],['equipment','Materiaaltest'],['notebook','Notebook'],['quiz','Quiz']];
- let active=null,tab='progress',quiz=null,selectedMatch='',noteDraft='',skipToggle=false;
+ let active=null,tab='progress',quiz=null,selectedMatch='',noteDraft='',journalKind='',journalQuery='',skipToggle=false;
  for(const [id,title] of labels){const b=B(title,()=>{tab=id;render();});b.dataset.devtab=id;tabs.append(b);}
  const data=()=>liveProfile(localStorage,active);
  function guard(p){return !!p&&p===active&&p===getProfile()&&allowed();}
@@ -33,12 +33,18 @@ export function mountCoachDevelopment({getProfile,allowed,openGame,gameName,onPl
   if(!matches.some(m=>m.id===selectedMatch))selectedMatch=matches[0].id;
   const picker=select('Geregistreerde wedstrijd of leg',matches.map(m=>[m.id,m.label]));picker.value=selectedMatch;picker.onchange=()=>{selectedMatch=picker.value;render();};body.append(label('Geregistreerde wedstrijd of leg',picker));const r=matchReview(snapshot,p,selectedMatch),s=r.stats;
   body.append(metrics([['501 AVG',num(s.average)],['First 9',num(s.firstNineAverage)],['Dubbels',s.doubleAttempts?s.doubleHits+'/'+s.doubleAttempts:'—'],['Gemiste dubbels',r.missed??'—'],['Hoogste finish',s.highestFinish??'—'],['Scoringbeurten',s.completeLegs?r.scoring:'—'],['Finishbeurten',s.completeLegs?r.checkout:'—'],['Busts in finishfase',s.completeLegs?r.checkoutBusts:'—']]),E('p',s.completeLegs+'/'+s.legs+' legs met volledige beurtlogs.','dv14-note'),E('p',r.reason),E('p',r.note,'dv14-note'),B('Open aanbevolen oefening',()=>launch(r.game,p)),B('Gebruik dit trainingsplan',()=>saveTraining(p,r.focus,'Coach Match Review: '+r.reason)));
+  const replay=E('details');replay.append(E('summary','Beurt voor beurt bekijken'));
+  for(const leg of matchReplay(snapshot,p,selectedMatch)){const section=E('section',null,'dv14-devcard');section.append(E('h4',(leg.win?'Gewonnen leg':'Leg')+' · '+leg.darts+' darts'));if(!leg.visits)section.append(E('p','Geen volledige beurtlog.'));else for(const v of leg.visits)section.append(E('p',v.number+'. '+v.before+' → '+v.rest+' · '+(v.bust?'Bust':v.score+' punten')+' · '+v.darts+' pijlen'));replay.append(section);}
+  body.append(replay);
+
  }
  function renderEquipment(p,d){
   body.append(E('p','Vergelijk één verschil (bijv. shaftlengte) op hetzelfde doel met evenveel pijlen per setup. Registreer alleen werkelijk geraakte doelvakken. Pauzeer wanneer nodig; wissel setups af om volgorde-effecten te beperken.','dv14-note'));
   const a=input('Setup A'),b=input('Setup B'),change=input('Enige wijziging',100),target=select('Doelvak',['25','Bull',...['S','D','T'].flatMap(r=>Array.from({length:20},(_,i)=>r+(i+1)))].map(x=>[x,x])),darts=numeric('Darts per setup',1,300,30),ha=numeric('Treffers A',0,300,0),hb=numeric('Treffers B',0,300,0);target.value='T20';
   const f=E('form',null,'dv14-devform');f.id='dv14EquipmentForm';f.append(label('Setup A',a),label('Setup B',b),label('Enige wijziging',change),label('Doelvak',target),label('Darts per setup',darts),label('Treffers A',ha),label('Treffers B',hb));const submit=E('button','Bewaar A/B-test');submit.type='submit';f.append(submit);f.onsubmit=e=>{e.preventDefault();if(![darts,ha,hb].every(i=>i.value.trim()!==''&&i.checkValidity())){status.textContent='Voer geldige gehele aantallen in.';return;}mutate(p,n=>addTrial(n,{a:a.value,b:b.value,change:change.value,target:target.value,darts:Number(darts.value),hitsA:Number(ha.value),hitsB:Number(hb.value)}),'Materiaaltest opgeslagen.');};body.append(f);
   for(const t of d.trials){const r=trialReport(t),card=E('article',null,'dv14-devcard');card.append(E('strong',t.a+' ↔ '+t.b),E('p',t.change+' · '+t.target+' · '+t.darts+' darts per setup'),metrics([['A · tref %',num(r.rateA)+'%'],['B · tref %',num(r.rateB)+'%'],['Verschil (pp)',signed(r.delta)]]),E('p',r.summary+' Handmatige registratie; geen camera- of vluchtmeting.','dv14-note'),B('Verwijder test',()=>{if(confirm('Deze materiaaltest verwijderen?'))mutate(p,n=>removeTrial(n,t.id),'Test verwijderd.');}));body.append(card);}
+  const repeated=trialSeries(d.trials).filter(t=>t.tests>1);
+  if(repeated.length){const series=E('details');series.append(E('summary','Resultaten van herhaalde tests'));for(const t of repeated){series.append(E('p',t.a+' ↔ '+t.b+' · '+t.target+' · '+t.tests+' tests · '+t.darts+' darts per setup'),metrics([['A · tref %',num(t.rateA)+'%'],['B · tref %',num(t.rateB)+'%']]));}series.append(E('p','Alleen exact dezelfde setups, wijziging en doelvak zijn samengevoegd. Geen bewijs voor oorzaak.','dv14-note'));body.append(series);}
   if(!d.trials.length)body.append(E('p','Nog geen materiaaltests opgeslagen.','dv14-note'));
  }
  function renderNotebook(p,d){
@@ -46,8 +52,13 @@ export function mountCoachDevelopment({getProfile,allowed,openGame,gameName,onPl
   const kind=select('Notitiesoort',['Doel','Materiaal','Observatie'].map(x=>[x,x])),note=E('textarea');note.maxLength=300;note.rows=3;note.placeholder='Bijvoorbeeld: vaker D16 raken';note.value=noteDraft;noteDraft='';note.setAttribute('aria-label','Dartnotitie');const form=E('form',null,'dv14-devform');form.append(label('Soort',kind),label('Notitie',note));const add=E('button','Bewaar notitie');add.type='submit';form.append(add);form.onsubmit=e=>{e.preventDefault();mutate(p,n=>addNote(n,kind.value,note.value),'Notitie opgeslagen.');};body.append(form);
   let tournament;try{tournament=readChat(localStorage,p).tournament;}catch{}
   if(tournament?.phase==='complete')body.append(B('Bewaar afgeronde toernooireflectie',()=>mutate(p,n=>archiveTournament(n,tournament),'Toernooireflectie bewaard.')));
-  for(const n of d.notes){const card=E('article',null,'dv14-devcard');card.append(E('strong',n.kind+' · '+new Date(n.at).toLocaleDateString('nl-NL')),E('p',n.text),B('Verwijder notitie',()=>{if(confirm('Deze notitie verwijderen?'))mutate(p,x=>removeNote(x,n.id),'Notitie verwijderd.');}));body.append(card);}
-  if(!d.notes.length)body.append(E('p','Nog geen notities.','dv14-note'));
+  const search=input('Zoek notities',100);search.type='search';search.placeholder='Zoek notities';search.value=journalQuery;
+  const filter=select('Filter notities',[['','Alle soorten'],...['Doel','Materiaal','Observatie','Toernooi'].map(x=>[x,x])]);filter.value=journalKind;
+  const list=E('div');body.append(label('Zoek notities',search),label('Filter notities',filter),list);
+  function showNotes(){journalQuery=search.value;journalKind=filter.value;list.replaceChildren();const notes=journalNotes(d.notes,{kind:journalKind,query:journalQuery});
+   for(const n of notes){const card=E('article',null,'dv14-devcard');card.append(E('strong',n.kind+' · '+new Date(n.at).toLocaleDateString('nl-NL')),E('p',n.text),B('Verwijder notitie',()=>{if(confirm('Deze notitie verwijderen?'))mutate(p,x=>removeNote(x,n.id),'Notitie verwijderd.');}));list.append(card);}
+   if(!notes.length)list.append(E('p',d.notes.length?'Geen passende notities.':'Nog geen notities.','dv14-note'));}
+  search.oninput=filter.onchange=showNotes;showNotes();
  }
  function renderQuiz(p,d){
   body.append(E('p','Darts Academy Quiz · 12 vragen over bordafmetingen, scoring, finishes en spelregels.','dv14-note'));
@@ -59,7 +70,7 @@ export function mountCoachDevelopment({getProfile,allowed,openGame,gameName,onPl
  function render(){status.textContent='';body.replaceChildren();for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.devtab===tab));if(!active){body.append(E('p','Kies een lokaal spelersprofiel.'));return;}
   try{if(tab==='progress')renderProgress(active);else if(tab==='review')renderReview(active);else{const d=readNotebook(localStorage,active);if(tab==='equipment')renderEquipment(active,d);if(tab==='notebook')renderNotebook(active,d);if(tab==='quiz')renderQuiz(active,d);}}catch(e){body.append(E('p',e.message,'dv14-note'));}
  }
- function refresh(){const p=getProfile();if(p!==active){active=p;quiz=null;selectedMatch='';noteDraft='';if(root.open)render();}else if(root.open&&root.getClientRects().length&&['progress','review'].includes(tab))render();}
+ function refresh(){const p=getProfile();if(p!==active){active=p;quiz=null;selectedMatch='';noteDraft='';journalKind=journalQuery='';if(root.open)render();}else if(root.open&&root.getClientRects().length&&['progress','review'].includes(tab))render();}
  root.addEventListener('toggle',()=>{if(!root.open){skipToggle=false;return;}if(skipToggle){skipToggle=false;return;}refresh();render();});
  root.append(B('Ververs Coach Lab',()=>{refresh();render();}));
  return {root,refresh,open:(id,draft)=>{if(labels.some(x=>x[0]===id)){tab=id;refresh();noteDraft=typeof draft==='string'?draft:'';if(!root.open){skipToggle=true;root.open=true;}render();root.scrollIntoView({block:'start'});}}};

@@ -107,11 +107,13 @@ try{
       const fixture=document.createElement('canvas');fixture.width=fixture.height=480;const c=fixture.getContext('2d');
       let mode=0;const paint=()=>{c.fillStyle='rgb(115,115,115)';c.fillRect(0,0,480,480);c.fillStyle='rgb(240,240,240)';if(mode>0)c.fillRect(238,90,5,48);if(mode>1)c.fillRect(404,198,5,43);};
       const draw=(second=false)=>{mode=second?2:1;paint();};const clear=()=>{mode=0;paint();};paint();const stream=fixture.captureStream(12);const timer=setInterval(paint,90);stream.getVideoTracks()[0].addEventListener('ended',()=>clearInterval(timer));
-      Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>stream});
+      Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async constraints=>{window.cameraConstraints15=constraints;return stream;}});
       window.cameraFixture133={draw,clear,stream};
     });
     await page.locator('[data-act=start]').click();
     await page.getByText('Tik op het midden van de bull.',{exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>window.cameraConstraints15.video.facingMode.exact),'environment');
+    assert.equal(await page.locator('[data-device]').count(),0);
     const canvas=page.locator('.camera133 canvas');
     for(const [x,y] of [[240,240],[240,70],[410,240],[240,410],[70,240]]){const box=await canvas.boundingBox();await canvas.click({position:{x:x*box.width/480,y:y*box.height/480}});}
     await page.getByText('Kalibratie klaar.',{exact:false}).waitFor();
@@ -131,14 +133,40 @@ try{
     await page.locator('#next').click();
     await page.evaluate(()=>window.cameraFixture133.clear());
     await page.getByText('Bord leeg. Klaar voor jouw volgende beurt.').waitFor();
-    await page.locator('[data-zoom]').selectOption('2');
+    await page.locator('[data-zoom]').selectOption('3');
     assert.equal(await canvas.evaluate(el=>el.classList.contains('zoomed133')),true);
+    assert.equal(await canvas.evaluate(el=>el.style.getPropertyValue('--camera-zoom')),'3');
     await page.locator('[data-zoom]').selectOption('1');
     await page.evaluate(()=>window.cameraFixture133.draw());
     await page.waitForFunction(()=>document.querySelector('#camera-score').value==='60');
     assert.equal(await page.evaluate(()=>window.cameraFixture133.stream.getTracks().every(t=>t.readyState==='live')),true);
     await page.locator('[data-act=stop]').click();
     assert.equal(await page.evaluate(()=>window.cameraFixture133.stream.getTracks().every(t=>t.readyState==='ended')),true);
+    // A native zoom-capable synthetic track verifies the constraints path and no restart.
+    await page.evaluate(()=>{
+      const fixture=document.createElement('canvas');fixture.width=fixture.height=480;const c=fixture.getContext('2d');c.fillRect(0,0,480,480);
+      const stream=fixture.captureStream(12),track=stream.getVideoTracks()[0];let z=1;window.zoomCalls15=0;
+      Object.defineProperty(track,'getSettings',{value:()=>({facingMode:'environment',zoom:z})});
+      Object.defineProperty(track,'getCapabilities',{value:()=>({zoom:{min:1,max:3,step:.5}})});
+      Object.defineProperty(track,'applyConstraints',{value:async constraints=>{z=constraints.advanced[0].zoom;}});
+      Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{window.zoomCalls15++;return stream;}});
+      window.nativeZoom15={stream,track};setInterval(()=>c.fillRect(0,0,480,480),90);
+    });
+    await page.locator('[data-act=start]').click();await page.getByText('Tik op het midden van de bull.',{exact:true}).waitFor();
+    await page.locator('[data-zoom]').selectOption('3');
+    await page.waitForFunction(()=>document.querySelector('[data-zoom-status]').textContent==='3× camera');
+    assert.equal(await page.evaluate(()=>window.nativeZoom15.track.getSettings().zoom),3);
+    await page.locator('[data-zoom]').selectOption('1');await page.waitForFunction(()=>document.querySelector('[data-zoom-status]').textContent==='1× camera');
+    assert.equal(await page.evaluate(()=>window.zoomCalls15),1);
+    await page.locator('[data-act=stop]').click();
+    // Reject a front-facing track even if a browser returns one.
+    await page.evaluate(()=>{
+      const c=document.createElement('canvas');c.width=c.height=480;c.getContext('2d').fillRect(0,0,480,480);const stream=c.captureStream(5);
+      Object.defineProperty(stream.getVideoTracks()[0],'getSettings',{value:()=>({facingMode:'user'})});window.front15=stream;
+      Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>stream});
+    });
+    await page.locator('[data-act=start]').click();await page.getByText(/Alleen de achtercamera is toegestaan/).waitFor();
+    assert.equal(await page.evaluate(()=>window.front15.getTracks().every(t=>t.readyState==='ended')),true);
     console.log('PASS: synthetic video stream, five-step calibration, automatic T20+D6, miss, confirmed-only positions, camera stopped.');
   }else{
     assert.equal(await page.locator('[data-act=start]').isEnabled(),true);

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readNotebook,saveNotebook,notebookKey,addNote,removeNote,archiveTournament,addTrial,removeTrial,trialReport,recordQuiz,progressReview,reviewMatches,matchReview,quizQuestions,developmentAnswer} from '../src/analysis/coach-development.js';
+import {readNotebook,saveNotebook,notebookKey,addNote,removeNote,archiveTournament,addTrial,removeTrial,trialReport,recordQuiz,progressReview,reviewMatches,matchReview,quizQuestions,developmentAnswer,matchReplay,trialSeries,journalNotes} from '../src/analysis/coach-development.js';
 import {dayOf} from '../src/analysis/performance.js';
 import {coachTurn,emptyChat} from '../src/analysis/coach-chat.js';
 import {capture,createBackup,readBackup} from '../src/data/migration.js';
@@ -27,4 +27,12 @@ test('notebook, tournament archive and material trials persist per profile witho
 });
 test('chat uses explicit notebook draft and review actions, quiz answers are valid',()=>{
  const n=addNote(readNotebook(store(),'default'),'Doel','D16 verbeteren',at,'abc');const a=coachTurn(emptyChat(),'Onthoud dat ik D16 wil oefenen',null,today,{development:{notebook:n}});assert.equal(a.labTab,'notebook');assert.equal(a.noteDraft,'ik D16 wil oefenen');assert.match(developmentAnswer('Wat is mijn doel?',{notebook:n}).text,/D16 verbeteren/);assert.equal(developmentAnswer('Analyseer mijn laatste wedstrijd',{snapshot:{legs:[]},profile:'default'}).labTab,'review');assert.equal(developmentAnswer('Quiz me').labTab,'quiz');assert.equal(quizQuestions.length,12);assert.ok(quizQuestions.every(q=>q[1].length===3&&q[2]>=0&&q[2]<=2));
+});
+
+test('existing replay, notebook and repeated material trials are extended without new storage',()=>{
+ const leg=l('x','2026-12-23',9,{finish:141});const visits=[180,180,141].map((score,index)=>({id:'v'+index,profileId:'default',legId:'x',index,score,dartCount:3,bust:false}));
+ const r=matchReplay({legs:[leg],visits},'default','leg:x');assert.deepEqual(r[0].visits.map(v=>v.rest),[321,141,0]);assert.equal(matchReplay({legs:[leg]},'default','leg:x')[0].visits,null);
+ let n=readNotebook(store(),'default');n=addNote(n,'Doel','D16 beter oefenen',at,'n1');n=addNote(n,'Materiaal','24 gram',at+1,'n2');assert.equal(journalNotes(n.notes,{query:'d16'})[0].id,'n1');assert.equal(journalNotes(n.notes,{kind:'Materiaal'}).length,1);
+ for(const [id,darts,hitsA,hitsB,target] of [['a',30,10,15,'T20'],['b',60,20,45,'T20'],['c',30,5,10,'D16']])n=addTrial(n,{a:'Short',b:'Medium',change:'shaftlengte',target,darts,hitsA,hitsB},at,id);
+ const groups=trialSeries(n.trials);assert.equal(groups.length,2);assert.equal(groups[0].tests,2);assert.equal(groups[0].darts,90);assert.equal(groups[0].rateB,100*60/90);
 });

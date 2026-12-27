@@ -14,22 +14,40 @@ export function readHit(point, bull, top) {
 
 export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalidate,sessionKey}){
  const panel=document.createElement('details');panel.className='autoScore camera133';
- panel.innerHTML='<summary>AutoScore · Camera Alpha 2</summary><div class="cameraControls"><button type="button" data-act="start">Camera starten</button><button type="button" data-act="stop">Stop</button><button type="button" data-act="close">Stop & sluiten</button><label>Camera <select data-device><option value="">Standaardcamera</option></select></label><label>Punt wijst in beeld <select data-dir><option value="down">omlaag</option><option value="up">omhoog</option><option value="left">links</option><option value="right">rechts</option></select></label></div><div class="cameraControls"><label>Beeldzoom <select data-zoom><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label><output data-quality>Camera uit</output></div><div class="cameraViewport"><canvas hidden aria-label="Camerabeeld: markeer de kalibratiepunten of het dartpunt"></canvas></div><p role="status">Zet de camera stil en recht voor het bord. Beelden blijven op je apparaat.</p><div class="cameraControls"><button type="button" data-act="calibrate">Opnieuw kalibreren</button><button type="button" data-act="base">Leeg bord vastleggen</button><button type="button" data-act="detect">Detecteer pijl</button><button type="button" data-act="point">Punt aanwijzen</button></div><div class="cameraControls"><label>Handmatige pijl <select data-manual></select></label><button type="button" data-act="add">Pijl toevoegen</button><button type="button" data-act="miss">Mis / bounce-out</button><button type="button" data-act="undo">Laatste pijl verwijderen</button></div><div class="hitList" aria-live="polite"></div><div class="cameraControls"><button type="button" data-act="apply">Score overnemen</button><button type="button" data-act="photo" hidden>Bewaar bordfoto</button></div><p class="cameraNote133">Controleer de segmenten en boek zelf. Gecorrigeerde of onzekere posities tellen niet mee voor de heatmap.</p>';
+ panel.innerHTML='<summary>AutoScore · Achtercamera</summary><div class="cameraControls"><button type="button" data-act="start">Camera starten</button><button type="button" data-act="stop">Stop</button><button type="button" data-act="close">Stop & sluiten</button><span data-rear>Achtercamera</span><label>Punt wijst in beeld <select data-dir><option value="down">omlaag</option><option value="up">omhoog</option><option value="left">links</option><option value="right">rechts</option></select></label></div><div class="cameraControls"><label>Beeldzoom <select data-zoom><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="2.5">2,5×</option><option value="3">3×</option></select></label><output data-zoom-status aria-live="polite"></output><output data-quality>Camera uit</output></div><div class="cameraViewport"><canvas hidden aria-label="Camerabeeld: markeer de kalibratiepunten of het dartpunt"></canvas></div><p role="status">Zet de camera stil en recht voor het bord. Beelden blijven op je apparaat.</p><div class="cameraControls"><button type="button" data-act="calibrate">Opnieuw kalibreren</button><button type="button" data-act="base">Leeg bord vastleggen</button><button type="button" data-act="detect">Detecteer pijl</button><button type="button" data-act="point">Punt aanwijzen</button></div><div class="cameraControls"><label>Handmatige pijl <select data-manual></select></label><button type="button" data-act="add">Pijl toevoegen</button><button type="button" data-act="miss">Mis / bounce-out</button><button type="button" data-act="undo">Laatste pijl verwijderen</button></div><div class="hitList" aria-live="polite"></div><div class="cameraControls"><button type="button" data-act="apply">Score overnemen</button><button type="button" data-act="photo" hidden>Bewaar bordfoto</button></div><p class="cameraNote133">Controleer de segmenten en boek zelf. Gecorrigeerde of onzekere posities tellen niet mee voor de heatmap.</p>';
  input.closest('.voiceEntry29').after(panel);
  const dock=document.createElement('div');dock.className='cameraDock133';dock.hidden=true;
  const reopen=document.createElement('button'),off=document.createElement('button');
  reopen.type=off.type='button';reopen.textContent='Camera actief';off.textContent='Stop camera';
  dock.append(reopen,off);panel.after(dock);
  reopen.onclick=()=>{panel.open=true;};off.onclick=()=>stop(applied&&confirmed);
- const device=panel.querySelector('[data-device]'),zoom=panel.querySelector('[data-zoom]'),quality=panel.querySelector('[data-quality]');
- async function devices(){try{
-  const list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);
-  const old=device.value;device.replaceChildren(new Option('Standaardcamera',''));
-  list.forEach((d,i)=>device.add(new Option(d.label||'Camera '+(i+1),d.deviceId)));
-  if(list.some(d=>d.deviceId===old))device.value=old;
- }catch{}}
- zoom.onchange=()=>{const z=Number(zoom.value);view.style.setProperty('--camera-zoom',z);view.classList.toggle('zoomed133',z>1);};
- device.onchange=()=>{if(stream)stop();say('Start de gekozen camera en kalibreer opnieuw.');};
+ const rear=panel.querySelector('[data-rear]'),zoom=panel.querySelector('[data-zoom]'),zoomStatus=panel.querySelector('[data-zoom-status]'),quality=panel.querySelector('[data-quality]');
+ let zoomQueue=Promise.resolve(),zoomTicket=0,zooming=false;
+ function previewZoom(z){view.style.setProperty('--camera-zoom',z);view.classList.toggle('zoomed133',z>1.001);}
+ function applyZoom(){
+  const requested=Number(zoom.value),track=stream?.getVideoTracks()[0],ticket=++zoomTicket,token=epoch;
+  if(!track){previewZoom(requested);zoomStatus.textContent=requested+'× bij starten';return Promise.resolve();}
+  const caps=track.getCapabilities?.()?.zoom;
+  if(!caps||!Number.isFinite(caps.min)||!Number.isFinite(caps.max)||typeof track.applyConstraints!=='function'){
+   previewZoom(requested);zoomStatus.textContent=requested+'× beeldzoom';return Promise.resolve();
+  }
+  zooming=true;
+  zoomQueue=zoomQueue.catch(()=>{}).then(async()=>{
+   if(token!==epoch||ticket!==zoomTicket)return;
+   const before=track.getSettings?.().zoom??1;
+   let target=Math.min(caps.max,Math.max(caps.min,requested));
+   if(caps.step>0)target=Math.min(caps.max,Math.max(caps.min,caps.min+Math.round((target-caps.min)/caps.step)*caps.step));
+   try{if(Math.abs(target-before)>.001)await track.applyConstraints({advanced:[{zoom:target}]});}catch{}
+   if(token!==epoch||ticket!==zoomTicket)return;
+   const actual=track.getSettings?.().zoom??before;
+   if(Math.abs(actual-before)>.001||Math.abs(actual-actualZoom)>.001){actualZoom=actual;if(calibration||points.length){resetCalibration();say('Camerazoom gewijzigd. Kalibreer opnieuw; controleer een eventueel ingevoerde score.');}else prev=null;}
+   const digital=Math.max(1,requested/Math.max(.01,actual));previewZoom(digital);
+   zoomStatus.textContent=actual>requested+.05?actual+'× camera (lager niet beschikbaar)':digital>1.01?requested+'× (camera '+actual+'× + beeldzoom)':actual+'× camera';
+  }).finally(()=>{if(token===epoch&&ticket===zoomTicket)zooming=false;});
+  return zoomQueue;
+ }
+ zoom.onchange=()=>{void applyZoom();};
+ let actualZoom=1;
  if(typeof onCapture==='function'){
   const button=document.createElement('button');button.type='button';button.dataset.act='capture13';button.textContent='Bevestig camera-waarnemingen';panel.querySelector('[data-act=apply]').before(button);
  }
@@ -41,7 +59,7 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  workspace.className='cameraWorkspace133';setup.className='cameraPane133';live.className='cameraPane133';diag.className='cameraPane133';
  const viewport=panel.querySelector('.cameraViewport'),status=panel.querySelector('[role=status]'),hitList=panel.querySelector('.hitList');
  const configure=document.createElement('div');configure.className='cameraControls';
- configure.append(device.closest('label'),panel.querySelector('[data-dir]').closest('label'),getMenu('calibrate'),getMenu('base'));
+ configure.append(rear,panel.querySelector('[data-dir]').closest('label'),getMenu('calibrate'),getMenu('base'));
  setup.append(configure);
  const liveActions=document.createElement('div');liveActions.className='cameraControls';
  liveActions.append(getMenu('detect'),getMenu('point'));
@@ -97,7 +115,7 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
   dock.hidden=!stream||panel.open;reopen.textContent='Camera actief · '+shots.length+'/3 · '+total();
  }
  function stop(preserve=false){
-  if(!preserve)invalidate();epoch++;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;camera.srcObject=null;
+  if(!preserve)invalidate();epoch++;zoomTicket++;zooming=false;actualZoom=1;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;camera.srcObject=null;
   dock.hidden=true;quality.textContent='Camera uit';selectTab('setup');session=null;applied=false;view.hidden=true;calibration=vision=empty=base=prev=null;points=[];shots=[];key=null;stable=0;removed=pointMode=false;review=null;render();say('Camera uit.');
  }
  function resetCalibration(){
@@ -144,7 +162,7 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  function tick(){
   if(!stream)return;
   if(document.hidden||(sessionKey?(!session||sessionKey()!==session):!panel.getClientRects().length)){stop();return;}
-  if(camera.readyState<2)return;
+  if(zooming||camera.readyState<2)return;
   if(camera.videoWidth<1||camera.videoHeight<1)return;
   if(Math.abs(camera.videoWidth/camera.videoHeight-view.width/view.height)>.02){stop();say('Beeldrichting gewijzigd. Start opnieuw en kalibreer.');return;}
   // Do not stretch, crop, mirror or zoom the calibration image.
@@ -163,7 +181,7 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  }
  view.onclick=e=>{
   const r=view.getBoundingClientRect(),p={x:(e.clientX-r.left)*view.width/r.width,y:(e.clientY-r.top)*view.height/r.height};
-  if(!stream)return;
+  if(!stream||zooming)return;
   if(!calibration){points.push(p);if(points.length<5){say(prompts[points.length]);return;}
    try{calibration=calibrateBoard(points,view.width,view.height);vision=createVision(calibration);render();say('Kalibratie klaar. Verwijder de pijlen en leg het lege bord vast.');}
    catch(err){points=[];calibration=vision=null;say(err.message+' '+prompts[0]);}return;
@@ -183,15 +201,17 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
    if(sessionKey&&!session){say('Start eerst een geldige wedstrijd of opname.');return;}
    try{
     if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera vereist HTTPS en een ondersteunde browser.');
-    const media=await navigator.mediaDevices.getUserMedia({video:{...(device.value?{deviceId:{exact:device.value}}:{facingMode:{ideal:'environment'}}),width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(navigator.mediaDevices.getSupportedConstraints&&!navigator.mediaDevices.getSupportedConstraints().facingMode)throw Error('Deze browser kan de achtercamera niet selecteren.');
+    const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
     if(epoch!==token||!panel.open||(sessionKey&&sessionKey()!==session)){media.getTracks().forEach(t=>t.stop());return;}
+    const facing=media.getVideoTracks()[0]?.getSettings?.().facingMode;if(facing&&facing!=='environment'){media.getTracks().forEach(t=>t.stop());throw Error('Alleen de achtercamera is toegestaan.');}
     stream=media;camera.srcObject=media;await camera.play();if(epoch!==token)return;
     const scale=Math.min(1,720/Math.max(camera.videoWidth,camera.videoHeight));
     sample.width=view.width=Math.round(camera.videoWidth*scale);sample.height=view.height=Math.round(camera.videoHeight*scale);
     if(view.width<200||view.height<200)throw Error('Cameraresolutie te laag.');
     media.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(epoch===token){stop();say('Camera-verbinding verbroken.');}}));
-    void devices();view.hidden=false;timer=setInterval(tick,150);render();say(prompts[0]);
-   }catch(err){if(epoch===token){stop();say('Camera niet beschikbaar. '+(err.message||'Controleer je toestemming.'));}}return;
+    actualZoom=stream.getVideoTracks()[0]?.getSettings?.().zoom??1;view.hidden=false;await applyZoom();if(epoch!==token)return;timer=setInterval(tick,150);render();say(prompts[0]);
+   }catch(err){if(epoch===token){stop();say('Achtercamera niet beschikbaar. '+(err.message||'Controleer je toestemming.'));}}return;
   }
   if(act==='calibrate'&&stream){resetCalibration();return;}
   if(act==='base'&&calibration&&prev){

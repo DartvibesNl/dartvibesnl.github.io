@@ -121,5 +121,5 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
     }catch(e){status.textContent=e.message;metrics.replaceChildren();trend.replaceChildren();coverage.textContent='';heatStatus.textContent='';camera.replaceChildren();reason.textContent='Advies niet beschikbaar: '+e.message;games.replaceChildren();note.textContent='';labPlan.replaceChildren();coachPlan.replaceChildren();}
   }
   period.onchange=refresh;goal.onchange=refresh;
-  return {refresh,root,coach:cp};
+  return {refresh,root,coach:cp,openDevelopment:chat.openDevelopment};
 }

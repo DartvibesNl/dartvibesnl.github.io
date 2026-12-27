@@ -35,6 +35,22 @@ export function addTrial(d,input,now=Date.now(),id=uid()){
 }
 export function removeTrial(d,id){return validate({...d,trials:d.trials.filter(t=>t.id!==id)});}
 export function trialReport(t){if(!validTrial(t))throw Error('Ongeldige materiaaltest.');const rateA=100*t.hitsA/t.darts,rateB=100*t.hitsB/t.darts;return {rateA,rateB,delta:rateB-rateA,summary:t.darts<30?'Kleine steekproef; verschil kan toeval zijn.':'Dit is één handmatig ingevoerde vergelijking, geen bewijs dat het materiaal de oorzaak is.'};}
+// Group only exact like-for-like tests; do not merge unrelated targets or setups.
+export function trialSeries(trials){
+ const groups=new Map();
+ for(const t of trials){if(!validTrial(t))continue;const key=JSON.stringify([t.a,t.b,t.change,t.target]);const g=groups.get(key)??{a:t.a,b:t.b,change:t.change,target:t.target,tests:0,darts:0,hitsA:0,hitsB:0};g.tests++;g.darts+=t.darts;g.hitsA+=t.hitsA;g.hitsB+=t.hitsB;groups.set(key,g);}
+ return [...groups.values()].map(g=>({...g,rateA:100*g.hitsA/g.darts,rateB:100*g.hitsB/g.darts})).sort((a,b)=>b.tests-a.tests);
+}
+export function journalNotes(notes,{kind='',query=''}={}){
+ const q=String(query).trim().toLocaleLowerCase('nl-NL');
+ return notes.filter(n=>validNote(n)&&(!kind||n.kind===kind)&&(!q||(n.text+' '+n.kind).toLocaleLowerCase('nl-NL').includes(q))).sort((a,b)=>b.at-a.at);
+}
+export function matchReplay(snapshot,profile,id){
+ const selected=reviewMatches(snapshot,profile).find(m=>m.id===id);if(!selected)return [];
+ return comparableLegs(snapshot,profile).legs.filter(r=>selected.legIds.includes(r.leg.id)).map(({leg,sequence})=>{
+  let rest=501;return {id:leg.id,at:recency(leg),darts:leg.darts,win:leg.win,visits:sequence?.map((v,i)=>{const before=rest;rest-=v.score;return {number:i+1,before,score:v.score,rest,darts:v.dartCount,bust:!!v.bust};})??null};
+ }).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+}
 export function recordQuiz(d,correct,total,now=Date.now()){return validate({...d,quiz:{at:now,correct,total}});}
 export function progressReview(snapshot,profile,today=localDay()){
  const p=periodReport(snapshot,profile,30,today),c=p.current,b=p.previous;

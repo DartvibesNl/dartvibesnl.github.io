@@ -69,7 +69,7 @@ try{
  await ask('Onthoud dat ik vaker D16 wil raken');await page.locator('.dv14-action').first().getByRole('button',{name:'Open Coach Lab →',exact:true}).click();
  const lab=page.locator('#dv14Development'),note=lab.getByRole('textbox',{name:'Dartnotitie',exact:true});
  await note.waitFor();assert.match(await note.inputValue(),/D16/);await lab.getByRole('button',{name:'Bewaar notitie',exact:true}).click();
- assert.match(await lab.innerText(),/vaker D16/);await lab.getByRole('button',{name:'Bewaar afgeronde toernooireflectie',exact:true}).click();
+ assert.match(await lab.innerText(),/vaker D16/);await lab.getByRole('searchbox',{name:'Zoek notities',exact:true}).fill('niet-aanwezig');assert.match(await lab.innerText(),/Geen passende notities/);await lab.getByRole('searchbox',{name:'Zoek notities',exact:true}).fill('');await lab.getByRole('button',{name:'Bewaar afgeronde toernooireflectie',exact:true}).click();
  await lab.getByRole('button',{name:'Materiaaltest',exact:true}).click();
  await lab.getByRole('textbox',{name:'Setup A',exact:true}).fill('Kort');await lab.getByRole('textbox',{name:'Setup B',exact:true}).fill('Lang');
  await lab.getByRole('textbox',{name:'Enige wijziging',exact:true}).fill('Shaftlengte');

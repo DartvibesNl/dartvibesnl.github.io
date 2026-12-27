@@ -22,3 +22,21 @@ Alpha follow-up: removed the redundant ranking tab; distinct CSS class for Live 
 - Profile: specialist match settings and appearance editors are grouped in collapsed sections. Controls retain their identities, handlers and stored values.
 - Equipment: optional specifications are grouped separately; brand, model, weight, grip, price and list remain visible.
 - Regression tests cover the keypad, disclosure and material form; native browser testing remains required. No main publication.
+
+## Alpha 4 — overlap audit and camera
+| Idea | Existing owner | Alpha 4 / follow-up |
+|---|---|---|
+| Replay Intelligence | Coach Lab match review, legacy Replay | Added verified turn list with score/rest/darts; no guessed routes. |
+| Tournament preparation | Coach conversation tournament journey | Already supports date, later follow-up and training suggestions; day-by-day calendar remains a follow-up. |
+| Equipment Testing | Coach Lab A/B test, Equipment catalog | Direct link to existing test; exact repeated tests weighted by dart count. No duplicate data store. |
+| Adaptive Training | Coach plan and progress review | Already adapts suggestions to recent measured results; automatic difficulty adjustments per drill remain later. |
+| Smart Rivals | Ghost Mode, bot profiles and calibrated bot engine | Existing playable replay ghosts, no duplicated engine; learned bots remain later. |
+| Player Evolution | Player DNA history, compare, period settings | Already implemented. |
+| Academy | Hub lessons and Coach quiz | Already implemented; expanding curriculum later. |
+| Records Museum | Performance Lab records, home records, Wrapped | Existing data; dedicated record timeline later. |
+| Broadcast Studio | TV sync / live X01 statistics | Existing feature; real two-device validation later. |
+| Custom Game Creator | Creator / Mijn trainingen | Existing creator; general arbitrary game engine later. |
+| Dart Journal | Coach Notebook | Search and category filter added to existing local store. |
+| Personal Dashboard | Home and dashboard preferences | Existing settings; modular widgets later. |
+
+Camera: request facingMode exact environment (no front-camera selector or fallback); explicitly reject a known front camera. Zoom 1, 1.5, 2, 2.5 and 3 immediately; native track constraints where supported, visual fallback otherwise. Native zoom changes require fresh calibration because the camera geometry changes. Preview-only zoom preserves calibration and uses full original detection image. No automatic score booking. Strict rear selection may prevent desktop webcams from working. Tests use synthetic streams, not physical phones. Main unchanged.

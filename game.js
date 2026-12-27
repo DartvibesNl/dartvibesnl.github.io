@@ -6079,7 +6079,7 @@ function liveStats15(){
 function platform15(initial='equipment'){
  if(tools51.locked())return;const profile=platformProfileId15();if(!profile){alert('Open eerst een lokaal profiel.');return;}
  openPlatform15({profile,getProfile:platformProfileId15,snapshot:()=>platformProfile15(localStorage,profile),initial,
-  openTournament:()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63')),openMatch:liveStats15,openCoach:coach90,openStats:()=>navigate('stats'),openPlay:()=>navigate('play52')});
+  openTournament:()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63')),openMatch:liveStats15,openCoach:coach90,openDevelopment:tab=>{coach90();beta13.openDevelopment(tab);},openStats:()=>navigate('stats'),openPlay:()=>navigate('play52')});
 }
 const landingBefore15=landing122;
 landing122=function(){landingBefore15();const more=el63('details',undefined,'more122');more.append(el63('summary','Meer darttools'),list122([row122('Materiaal vergelijken','gear',()=>platform15('equipment')),row122('Wedstrijdanalyse','stats',()=>platform15('intelligence')),row122('Toernooi Center','cup',()=>platform15('tournament')),row122('Live stats & TV','stats',()=>platform15('live'))]));main122.append(more);};

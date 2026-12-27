@@ -149,5 +149,5 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   window.addEventListener('storage',e=>{if(active&&(e.key===null||e.key===chatKey(active))){cancelPending();refresh();}});
   window.addEventListener('focus',refresh);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-  setEnabled(false);return {root,refresh};
+  setEnabled(false);return {root,refresh,openDevelopment:(tab)=>development.open(tab)};
 }
