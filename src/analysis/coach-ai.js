@@ -21,7 +21,7 @@ export async function askRemoteCoach(endpoint,payload,{fetcher=globalThis.fetch,
  if(!response.ok)throw Error('AI-verbinding niet beschikbaar.');
  const body=await response.json();
  if(typeof body?.answer!=='string'||!body.answer.trim()||body.answer.length>1700)throw Error('Ongeldig AI-antwoord.');
- let source=body.source??'model';if(!['model','safety'].includes(source))throw Error('Onbekende antwoordbron.');
+ let source=body.source;if(!['model','safety'].includes(source))throw Error('Onbekende antwoordbron.');
  if(coachTextRisk(body.answer))source='safety';
  const answer=source==='safety'?safetyAnswer:body.answer.trim();
  return details?{answer,source}:answer;

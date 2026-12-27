@@ -47,6 +47,12 @@ jobs:
         if: github.ref == 'refs/heads/dev/15.2-professional' && matrix.browser == 'chromium'
         env:
           DARTVIBES_BASELINE: .release-baseline
+      - run: node tests/performance152.browser.mjs
+        if: github.ref == 'refs/heads/dev/15.2-professional' && matrix.browser == 'chromium'
+        env:
+          DARTVIBES_BASELINE: .release-baseline
+      - run: node tests/online-native152.browser.mjs
+        if: github.ref == 'refs/heads/dev/15.2-professional' && matrix.browser == 'chromium'
       - run: node tests/coach-http.browser.mjs
       - run: node tests/online-invite.browser.mjs
       - run: node tests/foundation.browser.mjs

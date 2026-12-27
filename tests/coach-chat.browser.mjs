@@ -124,7 +124,7 @@ try{
  await page.route('**/api/dart-coach/status',route=>route.fulfill({json:{available:true}}));
  await page.route('**/api/dart-coach',async route=>{
   aiRequests++;aiBody=route.request().postDataJSON();
-  await route.fulfill(failAI?{status:503,json:{error:'test outage'}}:{json:{answer:'Ik snap het. Merk je vooral lage scores of gemiste dubbels?'}});
+  await route.fulfill(failAI?{status:503,json:{error:'test outage'}}:{json:{answer:'Ik snap het. Merk je vooral lage scores of gemiste dubbels?',source:'model'}});
  });
  await page.locator('#dv143AIToggle').click();await page.locator('#dv143AIMode').filter({hasText:'Online AI-modus'}).waitFor();
  await ask('Ik gooi echt slecht');await page.locator('#dv14Messages .dv14-coach').last().filter({hasText:'Ik snap het'}).waitFor();

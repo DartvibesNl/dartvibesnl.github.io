@@ -1,5 +1,4 @@
 import {mountPlayerDNA} from './player-dna-ui.js';
-import {mountCoachChat} from './coach-chat-ui.js?v=152a1';
 import {benchmark95} from '../../bot95.js';
 import {rng62} from '../../bot62.js';
 import {liveProfile,liveReport} from './live.js';
@@ -56,7 +55,26 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   const cp=el('section',null,'dv13-panel');cp.id='dv13Coach';const goal=pick([['auto','Automatisch'],['doubles','Dubbels'],['scoring','Scoring'],['finishing','Finishing'],['variation','Consistentie']]);goal.id='dv13Goal';
   const reason=el('p'),games=el('div',null,'dv13-game-list'),note=el('p',null,'muted');const coachPlan=el('div',null,'dv132-plan');coachPlan.id='dv132CoachPlan';
   const planFold=el('details',null,'coachPlan151');planFold.id='coachPlan151';planFold.append(el('summary','Trainingsplan & advies'),label('Trainingsfocus',goal),reason,coachPlan,games,note);
-  const chat=mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,getCatalog,openAdaptive,onPlanSaved:()=>{planFold.open=true;refresh();}});cp.append(el('h3','Personal Coach'),chat.root,planFold);coach.prepend(cp);
+  // The full conversation and development engines are only needed when the
+  // coach is opened. Keep the existing stats and advice shell synchronous.
+  const chatHost=el('div',null,'dv152-chat-loading');chatHost.setAttribute('role','status');
+  chatHost.append(el('p','Coach wordt geladen…'));
+  let chat=null,chatLoading=null;
+  const coachVisible=()=>!coach.closest('[hidden]')&&coach.getClientRects().length>0;
+  function ensureChat(){
+    if(chat)return Promise.resolve(chat);
+    if(chatLoading)return chatLoading;
+    chatHost.replaceChildren(el('p','Coach wordt geladen…'));
+    chatLoading=import('./coach-chat-ui.js?v=152a2').then(({mountCoachChat})=>{
+      chat=mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,getCatalog,openAdaptive,onPlanSaved:()=>{planFold.open=true;refresh();}});
+      chatHost.replaceWith(chat.root);chat.refresh();return chat;
+    }).catch(()=>{
+      chatHost.replaceChildren(el('p','Coach laden mislukt. Je scores en gesprek zijn niet gewijzigd.'),button('Opnieuw laden',()=>{void ensureChat();}));
+      return null;
+    }).finally(()=>{chatLoading=null;});
+    return chatLoading;
+  }
+  cp.append(el('h3','Personal Coach'),chatHost,planFold);coach.prepend(cp);
   planFold.addEventListener('toggle',()=>{if(planFold.open&&!coach.hidden)refresh();});
   function renderPlan(container,profile,snapshot){
     container.replaceChildren();
@@ -95,7 +113,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
     if(container===labPlan)container.append(button('Naar Personal Coach',()=>{openCoach();planFold.open=true;refresh();}),button('Naar carrière',openCareer));
   }
   function refresh(){
-    chat.refresh();
+    if(chat)chat.refresh();else if(coachVisible())void ensureChat();
     try{
       const profile=getProfile();if(!profile)throw Error('Geen lokaal profiel beschikbaar.');
       const snapshot=liveProfile(localStorage,profile),r=liveReport(snapshot,profile,Number(period.value),goal.value),s=r.current,l=r.lab;
@@ -143,5 +161,5 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
     }catch(e){status.hidden=false;status.textContent=e.message;metrics.replaceChildren();trend.replaceChildren();coverage.textContent='';heatStatus.textContent='';camera.replaceChildren();reason.textContent='Advies niet beschikbaar: '+e.message;games.replaceChildren();note.textContent='';labPlan.replaceChildren();coachPlan.replaceChildren();}
   }
   period.onchange=refresh;goal.onchange=refresh;
-  return {refresh,root,coach:cp,openDevelopment:chat.openDevelopment,openCategory(id){if(!categories.some(([key])=>key===id))return;category=id;if(!tabs.querySelector(':scope > button[data-category="'+id+'"]'))extra.open=true;refresh();},setEasy(value){easy=!!value;extra.open=!easy;planFold.open=!easy;/* Defer data reads until the panel is actually opened. */if(!stats.hidden)refresh();}};
+  return {refresh,root,coach:cp,openDevelopment(tab){void ensureChat().then(loaded=>{if(loaded&&coachVisible()&&allowed())loaded.openDevelopment(tab);});},openCategory(id){if(!categories.some(([key])=>key===id))return;category=id;if(!tabs.querySelector(':scope > button[data-category="'+id+'"]'))extra.open=true;refresh();},setEasy(value){easy=!!value;extra.open=!easy;planFold.open=!easy;/* Defer data reads until the panel is actually opened. */if(!stats.hidden)refresh();}};
 }

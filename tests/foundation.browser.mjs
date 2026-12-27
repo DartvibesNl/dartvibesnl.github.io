@@ -156,7 +156,7 @@ try{
       Object.defineProperty(track,'getCapabilities',{value:()=>window.noZoomCaps15?{}:({zoom:{min:1,max:3,step:.5}})});
       Object.defineProperty(track,'applyConstraints',{value:async constraints=>{window.zoomPending15=true;await new Promise(r=>setTimeout(r,350));z=constraints.advanced[0].zoom;window.zoomPending15=false;}});
       Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{window.zoomCalls15++;return stream;}});
-      window.nativeZoom15={stream,track};setInterval(()=>c.fillRect(0,0,480,480),90);
+      window.nativeZoom15={stream,track,fixture};setInterval(()=>c.fillRect(0,0,480,480),90);
     });
     await page.locator('[data-act=start]').click();await page.getByText('Tik op het midden van de bull.',{exact:true}).waitFor();
     for(const [x,y] of [[240,240],[240,70],[410,240],[240,410],[70,240]]){const box=await canvas.boundingBox();await canvas.click({position:{x:x*box.width/480,y:y*box.height/480}});}
@@ -183,6 +183,12 @@ try{
     assert.equal(await page.locator('[data-act=calibrate]').isEnabled(),true);
     await page.evaluate(()=>{window.noZoomCaps15=false;});
     await page.locator('[data-zoom]').selectOption('1');await page.waitForFunction(()=>document.querySelector('[data-zoom-status]').textContent==='1× camera');
+    for(const [x,y] of [[240,240],[240,70],[410,240],[240,410],[70,240]]){const box=await canvas.boundingBox();await canvas.click({position:{x:x*box.width/480,y:y*box.height/480}});}
+    await page.getByText('Kalibratie klaar.',{exact:false}).waitFor();
+    await page.evaluate(()=>{window.nativeZoom15.fixture.width=640;window.nativeZoom15.fixture.height=640;});
+    await page.waitForFunction(()=>document.querySelector('.camera133 canvas').width===640);
+    assert.equal(await page.locator('.cameraCalibration151 progress').getAttribute('value'),'0');
+    assert.equal(await page.locator('[data-act=base]').isEnabled(),false);
     await page.locator('[data-act=stop]').click();
     // Pending camera permission cannot leak an active stream after pressing Stop.
     await page.evaluate(()=>{

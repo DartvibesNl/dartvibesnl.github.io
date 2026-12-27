@@ -1,7 +1,8 @@
 // Fixed synthetic smoke check: no player chat, user data or profile is read or sent.
 // Does not activate the browser or publish an endpoint. Only an authorized server operator
 // runs it after confirming the configured provider, privacy/retention and billing limits.
-import {createCoachService,createOpenAIProvider} from './coach-service.mjs';
+import {createCoachService} from './coach-service.mjs';
+import {coachConfiguration,configuredCoachProvider} from './coach-config.mjs';
 
 export const syntheticCases=Object.freeze([
  {question:'Ik gooi echt slecht',localReply:'Wat ging vooral mis: scoring, dubbels of ritme?',messages:[],stats:{}},
@@ -19,10 +20,10 @@ export async function runSyntheticSmoke({provider,approved=false}={}){
  return {available:true,passed,total:syntheticCases.length};
 }
 if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
- const approved=process.env.COACH_AI_REVIEWED==='true';
- const provider=approved&&process.env.OPENAI_API_KEY&&process.env.COACH_AI_MODEL?createOpenAIProvider({apiKey:process.env.OPENAI_API_KEY,model:process.env.COACH_AI_MODEL}):null;
- const result=await runSyntheticSmoke({provider,approved});
+ const configuration=coachConfiguration(process.env);
+ const approved=configuration.reviewed,provider=configuredCoachProvider(process.env);
+ const result=await runSyntheticSmoke({provider,approved:approved&&process.argv.includes('--check-live')});
  // Never echo model output, credential or any request body to logs.
- console.log(JSON.stringify(result));
+ console.log(JSON.stringify({...result,configuration,networkVerified:result.available&&result.passed===result.total}));
  if(!result.available||result.passed!==result.total)process.exitCode=1;
 }

@@ -3,11 +3,10 @@ import {homePreferences,rivalOptions,displayHomePreferences,viewPreference} from
 import {inviteUrl,parseInvite,nickname as onlineNickname,validRoom,validOnlineState,joinRequest,onlinePeerOptions,onlineRetryDelay,onlineConnectionMessage} from './src/integration/online-invite.js';
 import {breakdown10,table10,pressure10} from './arena10.js';
 import {decathlon} from './mini86.js';
-import {landing} from './flight.js?v=152a1';
+import {landing} from './flight.js?v=152a2';
 import {levels95,throw95,aim95,route95,visit95} from './bot95.js';
-import {replay as replayFlight} from './flight.js?v=152a1';
+import {replay as replayFlight} from './flight.js?v=152a2';
 import {activityCalendar} from './score8.js';
-import { installCamera } from './autoscore.js';
 import {matchCapture,bookedCapture} from './src/analysis/camera.js';
 let cameraPending13=null;
 const cameraKey13=g=>[g.id,g.legNo,g.active,g.players[g.active].turnNo].join('/');
@@ -19,7 +18,7 @@ import {gameFamilies63,scenarios63,format63,highlights63,tests63,careerResult64,
 import {plannedLeg62,targetAvg62,botHitChance62,checkoutSummary62,matchRows62,botTests62,playable62,drillReport62} from './bot62.js';
 import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
-import {createCareerUI} from './career-ui.js?v=152a1';
+import {createCareerUI} from './career-ui.js?v=152a2';
 import {twoClear51,selfTest,selfTest51,integrationTests53,fullTests60,fullTests61} from './career-engine.js';
 import {installTools51,toolTests51} from './match-tools51.js';
 const auth={getUser:async()=>null,signInWithRedirect:async()=>{throw Error('Online accounts zijn nog niet beschikbaar op deze website.');},signOut:async()=>{}};
@@ -4278,16 +4277,34 @@ renderU=function(){
  }
  updateScorePreview();
 };
-installCamera({
+// Load camera recognition only when the existing camera disclosure is opened.
+function matchCameraSession152(){const g=coach22.match;return g&&g.kind==='x01'&&g.input==='number'&&!g.done&&!$('uGame').hidden&&!$('unifiedPanel').hidden&&!$('lab').hidden?g.id:null;}
+const matchCameraOptions152={
  input:$('uTotal'),
- sessionKey:()=>{const g=coach22.match;return g&&g.kind==='x01'&&g.input==='number'&&!g.done&&!$('uGame').hidden&&!$('unifiedPanel').hidden&&!$('lab').hidden?g.id:null;},
+ sessionKey:matchCameraSession152,
  activeKey:()=>{const g=coach22.match;if(active70()!=='match'||!g||g.kind!=='x01'||g.active!==0||g.done||g.legDone||g.paused||pendingFlight91(g))return null;return cameraKey13(g);},
  onInvalidate:()=>{cameraPending13=null;},
  onCapture:({hits,bull,top,calibration,key})=>{const g=coach22.match;if(user||active70()!=='match'||g.active!==0||g.players[0].partner||g.scenario63||g.ruleIn!=='straight')throw Error('Alleen eigen individuele straight-in beurten.');const c=matchCapture(hits,bull,top,key,calibration);if(!c)throw Error('Bevestig alleen een volledige, betrouwbare camerabeurt.');cameraPending13=c;return 'Camerabeurt bevestigd. Boek exact deze score om de posities te bewaren.';},
  submit:()=>$('uSubmitTotal').click(),
  canBook:(n,count)=>count===3||n===coach22.match.players[coach22.match.active].rest,
  speak:n=>{if(callerEnabled)announce([scoreWords(n)]);}
-});
+};
+const cameraShell152=el63('details',undefined,'autoScore camera133');
+cameraShell152.append(el63('summary','AutoScore · Achtercamera'));
+const cameraLoadStatus152=el63('p','Camera wordt geladen…');cameraLoadStatus152.setAttribute('role','status');cameraShell152.append(cameraLoadStatus152);
+$('uTotal').closest('.voiceEntry29').after(cameraShell152);
+let cameraPanel152=null,cameraLoading152=null;
+function loadMatchCamera152(){
+ if(cameraPanel152||cameraLoading152||!cameraShell152.open)return;
+ const session=matchCameraSession152();if(!session){cameraShell152.open=false;return;}
+ cameraLoadStatus152.textContent='Camera wordt geladen…';
+ cameraLoading152=import('./autoscore.js?v=152a2').then(({installCamera})=>{
+  if(matchCameraSession152()!==session||!cameraShell152.open)return;
+  cameraPanel152=installCamera(matchCameraOptions152);cameraShell152.remove();cameraPanel152.open=true;
+ }).catch(()=>{cameraLoadStatus152.textContent='Camera laden mislukt. Sluit dit deel en open opnieuw; handmatige scores blijven beschikbaar.';}).finally(()=>{cameraLoading152=null;});
+}
+cameraShell152.addEventListener('toggle',()=>{if(cameraShell152.open)loadMatchCamera152();});
+
 
 // Match controls and local practice
 $('uKeys').addEventListener('click',e=>{if(settings30.vibration64&&e.target.closest('button'))navigator.vibrate?.(10);});
@@ -4544,7 +4561,7 @@ function controls86(d,g){
    const camera=document.querySelector('#uNumeric .autoScore');
    if(camera){
      const toggle=el63('input');toggle.type='checkbox';toggle.checked=camera.open;
-     toggle.onchange=()=>camera.open=toggle.checked;
+     toggle.onchange=()=>{const current=document.querySelector('#uNumeric .autoScore');if(current)current.open=toggle.checked;};
      group.append(label30('Camera-invoer tonen',toggle));
    }
    const show=el63('input');show.type='checkbox';show.checked=!!settings30.extra86;
@@ -6010,7 +6027,7 @@ gear87.onclick=()=>{
 };
 
 // 13.0 Beta 1: shared profile dashboard added to the existing five-tab app.
-import {mountBeta} from './src/integration/beta-ui.js?v=152a1';
+import {mountBeta} from './src/integration/beta-ui.js?v=152a2';
 import {buildCoachCatalog} from './src/analysis/coach-games.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
@@ -6181,7 +6198,7 @@ renderLibrary=function(){
 };
 
 // Visible shortcut in an eligible numeric X01 match; no new scoring mode.
-const matchCam133=button30('Camera',()=>{const panel=document.querySelector('#uNumeric .camera133');if(panel)panel.open=true;},'matchCam133');
+const matchCam133=button30('Camera',()=>{const panel=document.querySelector('#uNumeric .camera133');if(panel){panel.open=true;if(panel===cameraShell152)loadMatchCamera152();}},'matchCam133');
 $('matchBar26').append(matchCam133);
 const cameraRender133=renderU;
 renderU=function(){

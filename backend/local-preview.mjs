@@ -4,7 +4,8 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
-import {createCoachService,createOpenAIProvider,handleCoachRequest} from './coach-service.mjs';
+import {createCoachService,handleCoachRequest} from './coach-service.mjs';
+import {coachConfiguration,configuredCoachProvider} from './coach-config.mjs';
 const host='127.0.0.1';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
@@ -28,8 +29,8 @@ export async function startLocalPreview({port=0,service=createCoachService()}={}
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const port=Number(process.env.PORT??8787);
- const approved=process.env.COACH_AI_REVIEWED==='true';
- const provider=approved&&process.env.OPENAI_API_KEY&&process.env.COACH_AI_MODEL?createOpenAIProvider({apiKey:process.env.OPENAI_API_KEY,model:process.env.COACH_AI_MODEL}):null;
+ const {reviewed:approved}=coachConfiguration(process.env);
+ const provider=configuredCoachProvider(process.env);
  const service=createCoachService({approved,provider});
  const {origin}=await startLocalPreview({port,service});
  console.log('DartVibesNL lokale preview: '+origin+' · AI '+(service.available?'beschikbaar':'uitgeschakeld'));

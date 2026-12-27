@@ -65,8 +65,9 @@ test('provider sends approved bounded request with server-only credential and no
 });
 test('browser adapter rejects malformed responses and handles outages',async()=>{
  const endpoint='http://localhost/api/dart-coach';
- assert.equal(await askRemoteCoach(endpoint,payload,{fetcher:async(url,opts)=>{assert.equal(opts.method,'POST');assert.equal(JSON.parse(opts.body).question,payload.question);return {ok:true,json:async()=>({answer:'  Een antwoord.  '})};}}),'Een antwoord.');
+ assert.equal(await askRemoteCoach(endpoint,payload,{fetcher:async(url,opts)=>{assert.equal(opts.method,'POST');assert.equal(JSON.parse(opts.body).question,payload.question);return {ok:true,json:async()=>({answer:'  Een antwoord.  ',source:'model'})};}}),'Een antwoord.');
  await assert.rejects(askRemoteCoach(endpoint,payload,{fetcher:async()=>({ok:false})}));
+ await assert.rejects(askRemoteCoach(endpoint,payload,{fetcher:async()=>({ok:true,json:async()=>({answer:'Geen bron'})})}),/Onbekende antwoordbron/);
  await assert.rejects(askRemoteCoach(endpoint,payload,{fetcher:async()=>({ok:true,json:async()=>({answer:'x'.repeat(1701)})})}));
 });
 test('initial AI focus survives a factual detour, save/reload and local fallback',()=>{
