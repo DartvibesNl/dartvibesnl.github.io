@@ -5966,13 +5966,13 @@ import {buildCoachCatalog} from './src/analysis/coach-games.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
  allowed:()=>!tools51.locked(),openAdaptive:preset=>{if(!tools51.locked())roadDialog122(preset);},gameName:id=>variantName63(id),routeFor:(rest,count)=>checkoutRoute(rest,count),getCatalog:()=>buildCoachCatalog([...library21,...newLibrary22],clubGames,gameFamilies63),
- openGame:id=>{if(tools51.locked())return;if(id==='world87')world87();else if(id==='online87')online87();else openLibrary(id);},openCoach:()=>{if(!tools51.locked()){showLabCard($('coachPanel'));beta13.refresh();}},
+ openGame:id=>{if(tools51.locked())return;if(id==='world87')world87();else if(id==='online87')online87();else openLibrary(id);},openCoach:()=>{if(!tools51.locked())showLabCard($('coachPanel'));},
  openCareer:()=>{if(!tools51.locked())career50.open();}
 });
 const oldStats13=stats;stats=function(){oldStats13();beta13.refresh();};
 const oldCoach13=renderCoach22;renderCoach22=function(){oldCoach13();if(!$('coachPanel').hidden)beta13.refresh();};
 const oldShow13=showLabCard;showLabCard=function(card){oldShow13(card);if(card===$('coachPanel')&&!card.hidden)beta13.refresh();};
-coach90=()=>{if(!tools51.locked()){showLabCard($('coachPanel'));beta13.refresh();}};
+coach90=()=>{if(!tools51.locked())showLabCard($('coachPanel'));};
 const oldLanding13=landing122;landing122=function(){oldLanding13();main122.append(list122([row122('Personal Coach','train',coach90),row122('Performance Lab','stats',()=>navigate('stats'))]));};landing122();
 const oldLibrary13=renderLibrary;renderLibrary=function(){oldLibrary13();if(librarySection52==='practice'&&!$('librarySearch').value.trim()&&!onlyFavorites22){const b=button30('Personal Coach →',coach90,'dv13-shortcut');$('gameLibrary').prepend(b);}};
 
@@ -6147,7 +6147,6 @@ renderU=function(){
 };
 
 // 15.0 Alpha — one discoverable hub; existing engines and score entry remain authoritative.
-import {openPlatform15} from './src/integration/platform15-ui.js';
 import {matchesGame} from './src/analysis/search151.js';
 import {liveMatchStats,resultCardData} from './src/analysis/platform15.js';
 import {liveProfile as platformProfile15} from './src/integration/live.js';
@@ -6164,38 +6163,46 @@ function liveStats15(){
  }
  draw();const timer=setInterval(draw,500);d.addEventListener('close',()=>clearInterval(timer),{once:true});d.showModal();
 }
-function platform15(initial='equipment'){
- if(tools51.locked())return;const profile=platformProfileId15();if(!profile){alert('Open eerst een lokaal profiel.');return;}
+async function platform15(initial='equipment'){
+ if(tools51.locked()||$('platformLoading151')||$('platform15'))return;const profile=platformProfileId15();if(!profile){alert('Open eerst een lokaal profiel.');return;}
+ const loading=dialog63(tr23('DartVibes Lab','DartVibes Lab'),tr23('Tools laden…','Loading tools…'));loading.id='platformLoading151';loading.append(button30(tr23('Annuleren','Cancel'),()=>loading.close()));loading.showModal();
+ let openPlatform15;
+ try{({openPlatform15}=await import('./src/integration/platform15-ui.js'));}
+ catch{if(loading.open){loading.querySelector('p').textContent=tr23('Laden mislukt. Sluit dit venster en probeer opnieuw.','Unable to load. Close and try again.');}return;}
+ if(!loading.open)return;
+ loading.close();if(tools51.locked()||platformProfileId15()!==profile)return;
  openPlatform15({profile,getProfile:platformProfileId15,snapshot:()=>platformProfile15(localStorage,profile),initial,
   openTournament:()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63')),openKnockout:(names,first)=>{openLibrary('tournament');$('tournamentType').value='ko';$('tournamentNames').value=names.join('\n');$('tournamentLegs52').value=String(first);$('tournamentShuffle52').checked=false;$('tournamentName52').value='Poule · knock-out';},openMatch:liveStats15,openCoach:coach90,openDevelopment:tab=>{coach90();beta13.openDevelopment(tab);},openStats:()=>navigate('stats'),openPlay:()=>navigate('play52')});
 }
 const landingBefore15=landing122;
 landing122=function(){
  landingBefore15();const more=el63('details',undefined,'more122');more.id='moreTools15';more.open=!easyView15();
- const rows=[],visible=id=>!!main122.querySelector('[data-home-tile="'+id+'"]'),add=(text,icon,fn)=>rows.push(row122(text,icon,fn));
+ const groups={play:[],train:[],analysis:[],tools:[]},visible=id=>!!main122.querySelector('[data-home-tile="'+id+'"]'),add=(group,text,icon,fn)=>groups[group].push(row122(text,icon,fn));
  if(menuPage133==='home'){
-  if(!visible('training'))add(tr23('Training','Practice'),'train',()=>navigate('practice52'));
-  if(!visible('coach'))add('Personal Coach','train',coach90);
-  if(!visible('stats'))add('Performance Lab','stats',()=>navigate('stats'));
-  if(!visible('online'))add(tr23('Online spelen','Play online'),'↗',online87);
-  if(!visible('career'))add(tr23('Carrière','Career'),'cup',()=>career50.open());
-  if(!visible('camera'))add('Camera AutoScore','◎',menuCamera133);
-  if(!visible('academy'))add('Dart Academy','train',()=>openLibrary('academy63'));
+  if(!visible('training'))add('train',tr23('Training','Practice'),'train',()=>navigate('practice52'));
+  if(!visible('coach'))add('train','Personal Coach','train',coach90);
+  if(!visible('stats'))add('analysis','Performance Lab','stats',()=>navigate('stats'));
+  if(!visible('online'))add('play',tr23('Online spelen','Play online'),'↗',online87);
+  if(!visible('career'))add('play',tr23('Carrière','Career'),'cup',()=>career50.open());
+  if(!visible('camera'))add('tools','Camera AutoScore','◎',menuCamera133);
+  if(!visible('academy'))add('train','Dart Academy','train',()=>openLibrary('academy63'));
  }
- if(!visible('equipment'))add('Materiaal vergelijken','gear',()=>platform15('equipment'));
- add('Toernooi Center','cup',()=>platform15('tournament'));
- add('Wedstrijdanalyse','stats',()=>platform15('intelligence'));
- add('Wedstrijd terugkijken','stats',replayPicker15);
- add('Seizoensoverzicht','stats',()=>hub60.open('wrapped'));
- add('Training op maat','train',trainingBuilder15);
- add('Werpvideo Lab','◎',throwLab15);
- add('Eigen training maken','train',()=>openLibrary('creator63'));
- if(!visible('rivals'))add('Smart Rivals','play',smartRivals15);
- add('Live stats & TV','stats',()=>platform15('live'));
- more.append(el63('summary',tr23('Meer darttools','More darts tools')),list122(rows));main122.append(more);
+ if(!visible('equipment'))add('tools','Materiaal vergelijken','gear',()=>platform15('equipment'));
+ add('play','Toernooi Center','cup',()=>platform15('tournament'));
+ add('analysis','Wedstrijdanalyse','stats',()=>platform15('intelligence'));
+ add('analysis','Wedstrijd terugkijken','stats',replayPicker15);
+ add('analysis','Seizoensoverzicht','stats',()=>hub60.open('wrapped'));
+ add('train','Training op maat','train',trainingBuilder15);
+ add('tools','Werpvideo Lab','◎',throwLab15);
+ add('train','Eigen training maken','train',()=>openLibrary('creator63'));
+ if(!visible('rivals'))add('play','Smart Rivals','play',smartRivals15);
+ add('analysis','Live stats & TV','stats',()=>platform15('live'));
+ more.append(el63('summary',tr23('Meer darttools','More darts tools')));
+ for(const [id,title] of [['play',tr23('Spelen & toernooien','Play & tournaments')],['train',tr23('Training & coach','Practice & coach')],['analysis',tr23('Statistieken & analyse','Stats & analysis')],['tools',tr23('Materiaal & camera','Equipment & camera')]])if(groups[id].length)section122(more,title,groups[id]);
+ main122.append(more);
 };
 landing122();
-const menuBefore15=gear87.onclick;gear87.onclick=()=>{menuBefore15();const d=document.querySelector('dialog.cleanMore122[open]');const list=d?.querySelector('.list122');if(list)list.append(row122('DartVibes Lab','stats',()=>{d.close();platform15();}));};
+const menuBefore15=gear87.onclick;gear87.onclick=()=>{menuBefore15();const d=document.querySelector('dialog.cleanMore122[open]');const list=d?.querySelector('.list122');if(list)list.append(row122('DartVibes Lab','stats',()=>{d.close();platform15();}),row122(tr23('Over DartVibesNL & sponsoring','About DartVibesNL & sponsorship'),'◇',()=>{if(!tools51.locked())window.open('./sponsors.html','_blank','noopener');}));};
 const stats15=button30('Live stats',liveStats15,'matchStats15');$('matchBar26').append(stats15);
 const renderBefore15=renderU;renderU=function(){renderBefore15();stats15.hidden=coach22.match?.kind!=='x01'||$('uGame').hidden;};
 stats15.hidden=coach22.match?.kind!=='x01'||$('uGame').hidden;

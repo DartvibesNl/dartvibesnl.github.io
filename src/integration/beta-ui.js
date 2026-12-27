@@ -122,11 +122,13 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
       tactical.hidden=category!=='tactical';
       explain.textContent=({pressure:'Legwinst en busts zijn algemene wedstrijdstatistieken, geen gemeten drukprestatie.',tactical:'Routes en setup-oefeningen zijn beschikbaar. Beslissingsanalyse vereist geregistreerd doelvak en treffers.',heatmap:'Alleen bevestigde camera-posities; periodefilter geldt hier niet.',compare:'Kies een vaste periode om de vorige periode te vergelijken.'})[category]||'';
       explain.hidden=!explain.textContent;
-      trend.replaceChildren(...r.trend.map(t=>{const row=el('div',null,'dv13-trendrow'),bar=el('meter');bar.min=0;bar.max=180;bar.value=t.average??0;bar.hidden=t.average==null;row.append(el('span',t.label),bar,el('span',number(t.average,1)+' · '+t.legs+' legs'));return row;}));
-      const dist=el('div',null,'dv13-metrics');fill(dist,Object.entries(s.distribution??{}).map(([k,v])=>[k,String(v)]));trend.append(dist);
+      if(!trend.hidden&&!stats.hidden){
+        trend.replaceChildren(...r.trend.map(t=>{const row=el('div',null,'dv13-trendrow'),bar=el('meter');bar.min=0;bar.max=180;bar.value=t.average??0;bar.hidden=t.average==null;row.append(el('span',t.label),bar,el('span',number(t.average,1)+' · '+t.legs+' legs'));return row;}));
+        const dist=el('div',null,'dv13-metrics');fill(dist,Object.entries(s.distribution??{}).map(([k,v])=>[k,String(v)]));trend.append(dist);
+      }else trend.replaceChildren();
       coverage.textContent=s.completeLegs+'/'+s.legs+' legs met volledige beurtlogs · '+s.doubleAttempts+' geregistreerde dubbelpogingen · '+r.unknownDates+' legs zonder datum. Onbekend is geen nul.';
-      heatStatus.textContent=r.camera.length+' bevestigde camera-posities (alle datums). Geen bot-, simulatie- of handmatig afgeleide posities.';drawHeatmap(camera,r.camera);
-      try{renderPlan(labPlan,profile,snapshot);renderPlan(coachPlan,profile,snapshot);}catch(e){for(const node of [labPlan,coachPlan])node.replaceChildren(el('p',e.message,'muted'));}
+      heatStatus.textContent=r.camera.length+' bevestigde camera-posities (alle datums). Geen bot-, simulatie- of handmatig afgeleide posities.';if(!camera.hidden&&!stats.hidden)drawHeatmap(camera,r.camera);else camera.replaceChildren();
+      try{if(!labPlan.hidden&&!stats.hidden)renderPlan(labPlan,profile,snapshot);if(!coach.hidden)renderPlan(coachPlan,profile,snapshot);}catch(e){for(const node of [labPlan,coachPlan])node.replaceChildren(el('p',e.message,'muted'));}
       reason.textContent=r.coach.evidence.join(' ');games.replaceChildren(...r.coach.gameIds.map(id=>button(gameName(id)+' →',()=>{if(allowed())openGame(id);})));note.textContent=r.coach.note;
     }catch(e){status.textContent=e.message;metrics.replaceChildren();trend.replaceChildren();coverage.textContent='';heatStatus.textContent='';camera.replaceChildren();reason.textContent='Advies niet beschikbaar: '+e.message;games.replaceChildren();note.textContent='';labPlan.replaceChildren();coachPlan.replaceChildren();}
   }

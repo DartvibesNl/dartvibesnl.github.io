@@ -52,3 +52,10 @@
 #app .playSearch151{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
 #app #gameLibrary [hidden]{display:none!important}
 @media(max-width:360px){#app .practiceSearchRow151{flex-wrap:wrap}#app .practiceSearchRow151 input{flex-basis:100%}}
+
+/* 15.1 Launch Ready: no fixed branding overlay before the app can be used. */
+#splash90{display:none}
+#moreTools15 .label122{margin-block:14px 5px}
+#moreTools15 .list122{margin-bottom:8px}
+#app .dv14-training-tabs button{min-height:44px}
+@media(max-width:480px){#app .dv14-training-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
