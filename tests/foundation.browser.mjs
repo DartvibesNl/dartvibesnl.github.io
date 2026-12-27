@@ -115,6 +115,11 @@ try{
     assert.equal(await page.evaluate(()=>window.cameraConstraints15.video.facingMode.exact),'environment');
     assert.equal(await page.locator('[data-device]').count(),0);
     const canvas=page.locator('.camera133 canvas');
+    const box0=await canvas.boundingBox();await canvas.click({position:{x:box0.width/2,y:box0.height/2}});
+    assert.equal(await page.locator('.cameraCalibration151 progress').getAttribute('value'),'1');
+    await page.getByRole('button',{name:'Vorig kalibratiepunt'}).click();
+    assert.equal(await page.locator('.cameraCalibration151 progress').getAttribute('value'),'0');
+
     for(const [x,y] of [[240,240],[240,70],[410,240],[240,410],[70,240]]){const box=await canvas.boundingBox();await canvas.click({position:{x:x*box.width/480,y:y*box.height/480}});}
     await page.getByText('Kalibratie klaar.',{exact:false}).waitFor();
     await page.waitForTimeout(700);await page.locator('[data-act=base]').click();
@@ -133,7 +138,8 @@ try{
     await page.locator('#next').click();
     await page.evaluate(()=>window.cameraFixture133.clear());
     await page.getByText('Bord leeg. Klaar voor jouw volgende beurt.').waitFor();
-    await page.locator('[data-zoom]').selectOption('3');
+    await page.getByRole('button',{name:'Zoom 3×',exact:true}).click();
+    assert.equal(await page.locator('[data-zoom]').inputValue(),'3');
     assert.equal(await canvas.evaluate(el=>el.classList.contains('zoomed133')),true);
     assert.equal(await canvas.evaluate(el=>el.style.getPropertyValue('--camera-zoom')),'3');
     await page.locator('[data-zoom]').selectOption('1');
@@ -148,17 +154,36 @@ try{
       const stream=fixture.captureStream(12),track=stream.getVideoTracks()[0];let z=1;window.zoomCalls15=0;
       Object.defineProperty(track,'getSettings',{value:()=>({facingMode:'environment',zoom:z})});
       Object.defineProperty(track,'getCapabilities',{value:()=>({zoom:{min:1,max:3,step:.5}})});
-      Object.defineProperty(track,'applyConstraints',{value:async constraints=>{z=constraints.advanced[0].zoom;}});
+      Object.defineProperty(track,'applyConstraints',{value:async constraints=>{await new Promise(r=>setTimeout(r,350));z=constraints.advanced[0].zoom;}});
       Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{window.zoomCalls15++;return stream;}});
       window.nativeZoom15={stream,track};setInterval(()=>c.fillRect(0,0,480,480),90);
     });
     await page.locator('[data-act=start]').click();await page.getByText('Tik op het midden van de bull.',{exact:true}).waitFor();
-    await page.locator('[data-zoom]').selectOption('3');
+    for(const [x,y] of [[240,240],[240,70],[410,240],[240,410],[70,240]]){const box=await canvas.boundingBox();await canvas.click({position:{x:x*box.width/480,y:y*box.height/480}});}
+    await page.getByText('Kalibratie klaar.',{exact:false}).waitFor();
+    await page.getByRole('button',{name:'Zoom 3×',exact:true}).click();
+    assert.equal(await page.locator('[data-act=base]').isEnabled(),false);
     await page.waitForFunction(()=>document.querySelector('[data-zoom-status]').textContent==='3× camera');
+    assert.equal(await page.locator('.cameraCalibration151 progress').getAttribute('value'),'0');
+    assert.equal(await page.locator('[data-act=base]').isEnabled(),false);
+
     assert.equal(await page.evaluate(()=>window.nativeZoom15.track.getSettings().zoom),3);
     await page.locator('[data-zoom]').selectOption('1');await page.waitForFunction(()=>document.querySelector('[data-zoom-status]').textContent==='1× camera');
     assert.equal(await page.evaluate(()=>window.zoomCalls15),1);
+    await page.getByRole('button',{name:'Zoom 3×',exact:true}).click();
+    await page.getByRole('button',{name:'Zoom 1×',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('[data-zoom-status]').textContent==='1× camera');
+    assert.equal(await page.evaluate(()=>window.nativeZoom15.track.getSettings().zoom),1);
     await page.locator('[data-act=stop]').click();
+    // Pending camera permission cannot leak an active stream after pressing Stop.
+    await page.evaluate(()=>{
+      const fixture=document.createElement('canvas');fixture.width=fixture.height=480;const stream=fixture.captureStream(5);
+      window.pendingCamera151=stream;Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>new Promise(resolve=>{window.resolveCamera151=()=>resolve(stream);})});
+    });
+    await page.locator('[data-act=start]').click();await page.getByText('Achtercamera wordt gestart…',{exact:true}).waitFor();
+    assert.equal(await page.locator('[data-act=start]').isEnabled(),false);
+    await page.locator('[data-act=stop]').click();await page.evaluate(()=>window.resolveCamera151());
+    await page.waitForFunction(()=>window.pendingCamera151.getTracks().every(t=>t.readyState==='ended'));
     // Reject a front-facing track even if a browser returns one.
     await page.evaluate(()=>{
       const c=document.createElement('canvas');c.width=c.height=480;c.getContext('2d').fillRect(0,0,480,480);const stream=c.captureStream(5);

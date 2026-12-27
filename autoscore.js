@@ -1,4 +1,5 @@
 import {calibrateBoard,createVision,projectPoint,segmentAt} from './src/analysis/vision.js';
+import {cameraZoomLevels,requestedZoom,nativeZoomTarget,displayZoom,zoomChanged} from './src/analysis/camera-zoom151.js';
 const sectors = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 export function readHit(point, bull, top) {
   const x = point.x-bull.x, y = point.y-bull.y;
@@ -23,27 +24,40 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  reopen.onclick=()=>{panel.open=true;};off.onclick=()=>stop(applied&&confirmed);
  const rear=panel.querySelector('[data-rear]'),zoom=panel.querySelector('[data-zoom]'),zoomStatus=panel.querySelector('[data-zoom-status]'),quality=panel.querySelector('[data-quality]');
  let zoomQueue=Promise.resolve(),zoomTicket=0,zooming=false;
- function previewZoom(z){view.style.setProperty('--camera-zoom',z);view.classList.toggle('zoomed133',z>1.001);}
+ const zoomChoices=document.createElement('div');zoomChoices.className='cameraZoom151';zoomChoices.setAttribute('role','group');zoomChoices.setAttribute('aria-label','Snel inzoomen');
+ for(const z of cameraZoomLevels.filter(Number.isInteger)){const b=document.createElement('button');b.type='button';b.textContent=String(z).replace('.',',')+'×';b.dataset.zoomValue=String(z);b.setAttribute('aria-label','Zoom '+b.textContent);b.onclick=()=>{zoom.value=String(z);void applyZoom();};zoomChoices.append(b);}
+ zoom.closest('.cameraControls').append(zoomChoices);
+ function previewZoom(z){
+  view.style.setProperty('--camera-zoom',z);view.classList.toggle('zoomed133',z>1.001);
+  // Center the visible board; the original detection image is never cropped.
+  const ticket=zoomTicket;requestAnimationFrame(()=>{
+   if(ticket!==zoomTicket||view.hidden)return;
+   const bull=calibration?.bull??points[0],x=bull?bull.x/view.width:.5,y=bull?bull.y/view.height:.5;
+   viewport.scrollLeft=Math.max(0,view.offsetWidth*x-viewport.clientWidth/2);
+   viewport.scrollTop=Math.max(0,view.offsetHeight*y-viewport.clientHeight/2);
+  });
+ }
  function applyZoom(){
-  const requested=Number(zoom.value),track=stream?.getVideoTracks()[0],ticket=++zoomTicket,token=epoch;
+  const requested=requestedZoom(zoom.value),track=stream?.getVideoTracks()[0],ticket=++zoomTicket,token=epoch;
+  zoomChoices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.zoomValue)===requested)));
   if(!track){previewZoom(requested);zoomStatus.textContent=requested+'× bij starten';return Promise.resolve();}
-  const caps=track.getCapabilities?.()?.zoom;
-  if(!caps||!Number.isFinite(caps.min)||!Number.isFinite(caps.max)||typeof track.applyConstraints!=='function'){
-   previewZoom(requested);zoomStatus.textContent=requested+'× beeldzoom';return Promise.resolve();
+  let caps;try{caps=track.getCapabilities?.()?.zoom;}catch{}
+  const target=nativeZoomTarget(requested,caps);
+  if(target===null||typeof track.applyConstraints!=='function'){
+   previewZoom(displayZoom(requested,actualZoom));zoomStatus.textContent=requested+'× beeldzoom';return Promise.resolve();
   }
-  zooming=true;
+  // Give immediate visual feedback, but do not use frames or stale calibration until the camera settles.
+  previewZoom(displayZoom(requested,actualZoom));zooming=true;zoomStatus.textContent=requested+'× instellen…';render();
   zoomQueue=zoomQueue.catch(()=>{}).then(async()=>{
    if(token!==epoch||ticket!==zoomTicket)return;
-   const before=track.getSettings?.().zoom??1;
-   let target=Math.min(caps.max,Math.max(caps.min,requested));
-   if(caps.step>0)target=Math.min(caps.max,Math.max(caps.min,caps.min+Math.round((target-caps.min)/caps.step)*caps.step));
-   try{if(Math.abs(target-before)>.001)await track.applyConstraints({advanced:[{zoom:target}]});}catch{}
+   const before=track.getSettings?.().zoom??actualZoom;
+   try{if(zoomChanged(before,target))await track.applyConstraints({advanced:[{zoom:target}]});}catch{}
    if(token!==epoch||ticket!==zoomTicket)return;
    const actual=track.getSettings?.().zoom??before;
-   if(Math.abs(actual-before)>.001||Math.abs(actual-actualZoom)>.001){actualZoom=actual;if(calibration||points.length){resetCalibration();say('Camerazoom gewijzigd. Kalibreer opnieuw; controleer een eventueel ingevoerde score.');}else prev=null;}
-   const digital=Math.max(1,requested/Math.max(.01,actual));previewZoom(digital);
+   if(zoomChanged(before,actual)||zoomChanged(actualZoom,actual)){actualZoom=actual;if(calibration||points.length){resetCalibration();say('Camerazoom gewijzigd. Kalibreer opnieuw; controleer een eventueel ingevoerde score.');}else prev=null;}
+   const digital=displayZoom(requested,actual);previewZoom(digital);
    zoomStatus.textContent=actual>requested+.05?actual+'× camera (lager niet beschikbaar)':digital>1.01?requested+'× (camera '+actual+'× + beeldzoom)':actual+'× camera';
-  }).finally(()=>{if(token===epoch&&ticket===zoomTicket)zooming=false;});
+  }).finally(()=>{if(token===epoch&&ticket===zoomTicket){zooming=false;render();}});
   return zoomQueue;
  }
  zoom.onchange=()=>{void applyZoom();};
@@ -60,7 +74,10 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  const viewport=panel.querySelector('.cameraViewport'),status=panel.querySelector('[role=status]'),hitList=panel.querySelector('.hitList');
  const configure=document.createElement('div');configure.className='cameraControls';
  configure.append(rear,panel.querySelector('[data-dir]').closest('label'),getMenu('calibrate'),getMenu('base'));
- setup.append(configure);
+ const calibrationBox=document.createElement('section');calibrationBox.className='cameraCalibration151';
+ const calibrationLabel=document.createElement('strong');calibrationLabel.dataset.calibrationStep='';const meter=document.createElement('progress');meter.max=5;meter.value=0;meter.setAttribute('aria-label','Kalibratiepunten');
+ const calibrationUndo=document.createElement('button');calibrationUndo.type='button';calibrationUndo.textContent='Vorig kalibratiepunt';calibrationUndo.dataset.act='calibrationUndo';
+ calibrationBox.append(calibrationLabel,meter,calibrationUndo);setup.append(calibrationBox,configure);
  const liveActions=document.createElement('div');liveActions.className='cameraControls';
  liveActions.append(getMenu('detect'),getMenu('point'));
  live.append(hitList,liveActions,groups[3],groups[4]);
@@ -84,12 +101,12 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  labels.forEach(label=>manual.add(new Option(label,label)));manual.value='S20';
  const value=label=>label==='Mis'?0:label==='25'?25:label==='Bull'?50:Number(label.slice(1))*(label[0]==='T'?3:label[0]==='D'?2:1);
  const prompts=['Tik op het midden van de bull.','Tik op de buitenrand van D20 (boven).','Tik op de buitenrand van D6 (rechts).','Tik op de buitenrand van D3 (onder).','Tik op de buitenrand van D11 (links).'];
- let stream=null,timer,epoch=0,points=[],calibration=null,vision=null,empty=null,base=null,prev=null,stable=0,shots=[],key=null,removed=false,pointMode=false,review=null,confirmed=false,internalInput=false,applied=false,session=null,diagnosticTick=0;
+ let opening=false,stream=null,timer,epoch=0,points=[],calibration=null,vision=null,empty=null,base=null,prev=null,stable=0,shots=[],key=null,removed=false,pointMode=false,review=null,confirmed=false,internalInput=false,applied=false,session=null,diagnosticTick=0;
  panel.querySelector('[data-dir]').onchange=()=>{
   if(shots.length){resetCalibration();say('Richting gewijzigd. Kalibreer opnieuw en vul de huidige beurt handmatig in.');}
  };
  const total=()=>shots.reduce((s,h)=>s+h.value,0),sameTurn=()=>Boolean(key)&&key===activeKey();
- const canAdd=()=>Boolean(base)&&sameTurn()&&!removed&&!applied&&shots.length<3&&!(input.readOnly&&confirmed);
+ const canAdd=()=>!zooming&&Boolean(base)&&sameTurn()&&!removed&&!applied&&shots.length<3&&!(input.readOnly&&confirmed);
  function invalidate(){confirmed=false;onInvalidate?.();}
  function setInput(){
   if(!sameTurn())return;
@@ -98,28 +115,32 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  input.addEventListener('input',()=>{if(!internalInput)invalidate();});
  function render(write=false){
   const row=panel.querySelector('.hitList');row.replaceChildren();
+  meter.value=calibration?5:points.length;calibrationLabel.textContent=!stream?(opening?'Camera wordt gestart…':'Start de achtercamera'):zooming?'Zoom wijzigen…':calibration?(base?'5/5 · Klaar voor herkenning':'5/5 · Leg het lege bord vast'):'Kalibratie '+points.length+'/5 · '+prompts[points.length];
+  calibrationUndo.disabled=!stream||zooming||!!calibration||!points.length;
+  get('start').disabled=opening||!!stream;
+  zoomChoices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.zoomValue)===requestedZoom(zoom.value))));
   shots.forEach((h,i)=>{
     const item=document.createElement('label'),select=document.createElement('select');item.className='cameraHit133';
     const name=document.createElement('small');name.textContent='Pijl '+(i+1)+(h.corrected?' · handmatig':h.wire?' · controle':' · '+(h.confidence||'camera'));
-    select.setAttribute('aria-label','Corrigeer pijl '+(i+1));labels.forEach(l=>select.add(new Option(l,l)));select.value=h.label;select.disabled=!sameTurn()||input.readOnly&&confirmed;
+    select.setAttribute('aria-label','Corrigeer pijl '+(i+1));labels.forEach(l=>select.add(new Option(l,l)));select.value=h.label;select.disabled=zooming||!sameTurn()||input.readOnly&&confirmed;
     select.onchange=()=>{if(!sameTurn())return;applied=false;invalidate();const l=select.value;Object.assign(h,{label:l,value:value(l),wire:false,corrected:true});render(true);};
-    item.append(name,select);if(h.wire){const b=document.createElement('button');b.type='button';b.textContent='Bevestig dit vak';b.disabled=!sameTurn()||input.readOnly&&confirmed;b.onclick=()=>{if(!sameTurn())return;invalidate();applied=false;h.wire=false;h.corrected=true;render(true);};item.append(b);}row.append(item);
+    item.append(name,select);if(h.wire){const b=document.createElement('button');b.type='button';b.textContent='Bevestig dit vak';b.disabled=zooming||!sameTurn()||input.readOnly&&confirmed;b.onclick=()=>{if(!sameTurn())return;invalidate();applied=false;h.wire=false;h.corrected=true;render(true);};item.append(b);}row.append(item);
   });
   const result=document.createElement('strong');result.textContent=shots.length+' / 3 · '+total()+' punten';row.append(result);
   for(const a of ['detect','point','add','miss'])get(a).disabled=!canAdd();
-  get('undo').disabled=!sameTurn()||!shots.length||removed||input.readOnly&&confirmed;
-  get('base').disabled=!calibration||!prev;get('calibrate').disabled=!stream;
-  get('apply').disabled=!sameTurn()||!shots.length;get('photo').hidden=!shots.length||!stream;
-  const capture=get('capture13');if(capture)capture.disabled=!sameTurn()||!shots.length||confirmed||shots.every(h=>h.corrected||h.wire||!h.point);
+  get('undo').disabled=zooming||!sameTurn()||!shots.length||removed||input.readOnly&&confirmed;
+  get('base').disabled=zooming||!calibration||!prev;get('calibrate').disabled=zooming||!stream;
+  get('apply').disabled=zooming||!sameTurn()||!shots.length;get('photo').hidden=!shots.length||!stream;
+  const capture=get('capture13');if(capture)capture.disabled=zooming||!sameTurn()||!shots.length||confirmed||shots.every(h=>h.corrected||h.wire||!h.point);
   if(write&&input.readOnly)setInput();
   dock.hidden=!stream||panel.open;reopen.textContent='Camera actief · '+shots.length+'/3 · '+total();
  }
  function stop(preserve=false){
-  if(!preserve)invalidate();epoch++;zoomTicket++;zooming=false;actualZoom=1;clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;camera.srcObject=null;
+  if(!preserve)invalidate();epoch++;zoomTicket++;zoomQueue=Promise.resolve();opening=false;zooming=false;actualZoom=1;zoomStatus.textContent=requestedZoom(zoom.value)+'× bij starten';clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;camera.srcObject=null;
   dock.hidden=true;steadyInfo.textContent='';quality.textContent='Camera uit';selectTab('setup');session=null;applied=false;view.hidden=true;calibration=vision=empty=base=prev=null;points=[];shots=[];key=null;stable=0;removed=pointMode=false;review=null;render();say('Camera uit.');
  }
  function resetCalibration(){
-  selectTab('setup');applied=false;invalidate();points=[];calibration=vision=empty=base=null;prev=null;shots=[];key=null;removed=pointMode=false;review=null;stable=0;render();say(prompts[0]);
+  selectTab('setup');applied=false;invalidate();points=[];calibration=vision=empty=base=null;prev=null;shots=[];key=null;removed=pointMode=false;review=null;stable=0;if(input.readOnly)input.value='';render();say(prompts[0]);
  }
  function add(h,frame){
   if(!canAdd())return;
@@ -184,9 +205,9 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
  view.onclick=e=>{
   const r=view.getBoundingClientRect(),p={x:(e.clientX-r.left)*view.width/r.width,y:(e.clientY-r.top)*view.height/r.height};
   if(!stream||zooming)return;
-  if(!calibration){points.push(p);if(points.length<5){say(prompts[points.length]);return;}
+  if(!calibration){points.push(p);if(points.length<5){render();say(prompts[points.length]);return;}
    try{calibration=calibrateBoard(points,view.width,view.height);vision=createVision(calibration);render();say('Kalibratie klaar. Verwijder de pijlen en leg het lege bord vast.');}
-   catch(err){points=[];calibration=vision=null;say(err.message+' '+prompts[0]);}return;
+   catch(err){points=[];calibration=vision=null;render();say(err.message+' '+prompts[0]);}return;
   }
   if(pointMode&&canAdd()){
    const boardPoint=projectPoint(p,calibration),h=segmentAt(boardPoint);
@@ -201,13 +222,14 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
   if(act==='start'){
    stop();const token=epoch;session=sessionKey?.()??null;
    if(sessionKey&&!session){say('Start eerst een geldige wedstrijd of opname.');return;}
+   opening=true;render();say('Achtercamera wordt gestart…');
    try{
     if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera vereist HTTPS en een ondersteunde browser.');
     if(navigator.mediaDevices.getSupportedConstraints&&!navigator.mediaDevices.getSupportedConstraints().facingMode)throw Error('Deze browser kan de achtercamera niet selecteren.');
     const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-    if(epoch!==token||!panel.open||(sessionKey&&sessionKey()!==session)){media.getTracks().forEach(t=>t.stop());return;}
+    if(epoch!==token||!panel.open||document.hidden||(sessionKey&&sessionKey()!==session)){media.getTracks().forEach(t=>t.stop());if(epoch===token)stop();return;}
     const facing=media.getVideoTracks()[0]?.getSettings?.().facingMode;if(facing&&facing!=='environment'){media.getTracks().forEach(t=>t.stop());throw Error('Alleen de achtercamera is toegestaan.');}
-    stream=media;camera.srcObject=media;await camera.play();if(epoch!==token)return;
+    opening=false;stream=media;camera.srcObject=media;await camera.play();if(epoch!==token)return;
     const scale=Math.min(1,720/Math.max(camera.videoWidth,camera.videoHeight));
     sample.width=view.width=Math.round(camera.videoWidth*scale);sample.height=view.height=Math.round(camera.videoHeight*scale);
     if(view.width<200||view.height<200)throw Error('Cameraresolutie te laag.');
@@ -215,6 +237,8 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
     actualZoom=stream.getVideoTracks()[0]?.getSettings?.().zoom??1;view.hidden=false;await applyZoom();if(epoch!==token)return;timer=setInterval(tick,150);render();say(prompts[0]);
    }catch(err){if(epoch===token){stop();say('Achtercamera niet beschikbaar. '+(err.message||'Controleer je toestemming.'));}}return;
   }
+  if(zooming)return;
+  if(act==='calibrationUndo'&&stream&&!calibration&&points.length){points.pop();render();say(prompts[points.length]);return;}
   if(act==='calibrate'&&stream){resetCalibration();return;}
   if(act==='base'&&calibration&&prev){
    if(input.readOnly&&confirmed){say('Start een nieuwe camera-opname via de knop onder deze sectie.');return;}
@@ -245,8 +269,8 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
    else say('Score voorgesteld. Bevestig betrouwbare camera-waarnemingen om ze op te slaan.');
   }
  };
- panel.ontoggle=()=>{if(!panel.open&&!sessionKey&&stream){stop();return;}render();};
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stop();});
+ panel.ontoggle=()=>{if(!panel.open&&(opening||!sessionKey&&stream)){stop();return;}render();};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||opening))stop();});
  window.addEventListener('pagehide',()=>stop());
  render();
  return panel;

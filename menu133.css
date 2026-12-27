@@ -91,3 +91,12 @@ html body #app .dv14-training [hidden]{display:none!important}
 #app .dv14-training .dv13-shortcut{min-height:48px;border-radius:12px!important}
 @media(max-width:700px){#app .dv14-dashboard{grid-template-columns:1fr;gap:10px}#app .dv14-hero{min-height:130px;padding:16px}#app .dv14-home-records{padding:12px}#app .dv14-home-records h2{margin-bottom:7px}#app .dv14-home-menu>.menuGrid133,#app .dv14-training-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){#app .dv14-training-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#app .dv14-training-head{padding:9px}#app .dv14-training-grid{grid-template-columns:1fr}#app .dv14-home-menu button.menuTile133 strong{font-size:14px}}
+
+/* 15.1 camera zoom and guided calibration */
+.camera133 .cameraZoom151{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;min-width:0}
+.camera133 .cameraZoom151 button{min-width:0;min-height:44px;padding:5px!important;white-space:nowrap;font-size:13px;border-radius:8px}
+.camera133 .cameraZoom151 button[aria-pressed=true]{background:var(--lime63,#e5c478)!important;color:#18160f!important;border-color:transparent!important}
+.camera133 .cameraCalibration151{display:grid;gap:8px;padding:10px;border:1px solid var(--line,#433d30);border-radius:8px;min-width:0}
+.camera133 .cameraCalibration151 progress{width:100%;height:10px;accent-color:var(--lime63,#e5c478)}
+.camera133 .cameraCalibration151 button{min-height:44px}
+.camera133 .cameraCalibration151 strong{font-size:14px;line-height:1.35}
