@@ -84,3 +84,12 @@
 #saveWarning151{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:10000;max-width:680px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px;border:2px solid #ffbc45;border-radius:12px;background:#282116;color:#fff;box-shadow:0 6px 24px #0008;font-size:14px;line-height:1.35}
 #saveWarning151 span{flex:1;min-width:0;overflow-wrap:anywhere}
 #saveWarning151 button{min-height:44px;flex:none;padding:6px 10px}
+
+/* 15.2: local report preview and discoverable existing global search. */
+#feedback152{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#feedback152 label{display:grid;gap:6px;margin-block:10px}
+#feedback152 textarea{box-sizing:border-box;width:100%;resize:vertical;min-height:60px}
+#feedback152 label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+#feedback152 textarea[readonly]{background:var(--panel,#202420);opacity:1}
+.command61 [role=status]{margin-block:8px}
+.command61 .commandResult61{min-height:48px}

@@ -5,6 +5,25 @@ try{browser=await engine.launch({headless:true,...(engineName==='chromium'?{args
  assert.deepEqual(await page.locator('[data-home-tile]').evaluateAll(nodes=>nodes.map(n=>n.dataset.homeTile)),['training','coach','stats']);
  assert.equal(await page.locator('#moreTools15').evaluate(e=>e.open),false);
  assert.equal(await page.locator('#splash90').evaluate(e=>getComputedStyle(e).display),'none');
+ // Global search opens established routes from Easy mode, and local feedback
+ // never writes a profile or automatically includes match details.
+ await page.locator('#moreNav121').click();
+ await page.locator('dialog.cleanMore122[open]').getByRole('button',{name:'Zoeken',exact:true}).click();
+ const search=page.locator('dialog.command61[open]');
+ await search.getByRole('searchbox').fill('achtercamera zoom');
+ await search.getByRole('button',{name:/Camera AutoScore/}).waitFor();
+ await search.getByRole('searchbox').fill('nietbestaandezoekterm');assert.equal(await search.locator('.commandResult61').count(),0);
+ await search.getByRole('searchbox').fill('bug suggestie');await search.getByRole('searchbox').press('Enter');
+ const feedback=page.locator('#feedback152'),beforeFeedback=await page.evaluate(()=>JSON.stringify(localStorage));
+ await feedback.getByRole('button',{name:'Kopieer feedback'}).waitFor();assert.equal(await feedback.getByRole('button',{name:'Kopieer feedback'}).isEnabled(),false);
+ await feedback.getByLabel('Onderwerp').selectOption('Camera');
+ await feedback.getByLabel('Wat gebeurde er?',{exact:true}).fill('Zoom reageert niet.');
+ const preview=feedback.getByLabel('Voorbeeld van je feedback');
+ assert.match(await preview.inputValue(),/Onderwerp: Camera/);assert.doesNotMatch(await preview.inputValue(),/Technische info|Spelcontrole/);
+ await feedback.getByLabel('Schermformaat en online/offline toevoegen (optioneel)').check();assert.match(await preview.inputValue(),/Technische info:/);
+ for(const width of [320,390,768,1366]){await page.setViewportSize({width,height:740});assert.ok(await feedback.evaluate(e=>e.scrollWidth<=e.clientWidth+2));}
+ await page.setViewportSize({width:390,height:844});await feedback.getByRole('button',{name:'Sluiten',exact:true}).click();assert.equal(await page.evaluate(()=>JSON.stringify(localStorage)),beforeFeedback);
+
  assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/src/integration/platform15-ui.js'))),false,'specialist UI is not loaded on home');
  assert.deepEqual(await page.locator('#moreTools15 > h2').allTextContents(),['Spelen & toernooien','Training & coach','Statistieken & analyse','Materiaal & camera']);
  await page.locator('#trainNav').click();

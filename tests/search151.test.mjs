@@ -17,3 +17,11 @@ test('category search handles both locales without duplicate routes',()=>{
  assert.ok(matchesGame('dubbels',{id:'clock22',category:'double'}));
  assert.ok(!matchesGame('dubbels',{id:'road122',category:'score'}));
 });
+import {rankRoutes} from '../src/analysis/search151.js';
+test('global search ranks exact title, aliases and tokens; deduplicates route identifiers',()=>{
+ const rows=[{id:'settings',title:'Instellingen',description:'Coach voorkeuren'},{id:'coach',title:'Personal Coach',description:'AI trainingsadvies'},{id:'coach',title:'Coach (dubbel)'},{id:'camera',title:'Camera AutoScore',description:'achtercamera zoom'}];
+ assert.equal(rankRoutes('Personal Coach',rows)[0].id,'coach');
+ assert.deepEqual(rankRoutes('zoom achtercamera',rows).map(r=>r.id),['camera']);
+ assert.deepEqual(rankRoutes('',rows).map(r=>r.id),['settings','coach','camera']);
+ assert.deepEqual(rankRoutes('***',rows),[]);
+});

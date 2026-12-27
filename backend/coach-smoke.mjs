@@ -14,7 +14,7 @@ export async function runSyntheticSmoke({provider,approved=false}={}){
  for(const p of syntheticCases){
   const r=await service.answer(p);
   // A nonempty service-generated answer that is not the fixed safety fallback.
-  if(r.status===200&&typeof r.body.answer==='string'&&r.body.answer.length>0&&r.body.answer.length<=1700&&!/^Ik kan deze vraag niet veilig beantwoorden/.test(r.body.answer))passed++;
+  if(r.status===200&&r.body.source==='model'&&typeof r.body.answer==='string'&&r.body.answer.length>0&&r.body.answer.length<=1700&&!/^Ik kan deze vraag niet veilig beantwoorden/.test(r.body.answer))passed++;
  }
  return {available:true,passed,total:syntheticCases.length};
 }

@@ -62,6 +62,15 @@ try{
  await host.evaluate(()=>{for(const c of window.__fakePeer.channels.values())c.send(window.__lastState);});
  await guest.waitForTimeout(150);
  assert.equal(await g.getByRole('textbox',{name:'Score invoeren'}).inputValue(),'60');
+ // An unsent draft survives an authenticated reconnect at the same revision.
+ await guest.evaluate(()=>{window.__holdJoin=true;for(const c of window.__fakePeer.channels.values())c.emit('iceStateChanged','failed');});
+ await guest.waitForFunction(()=>!!window.__heldJoin);
+ await guest.evaluate(()=>{window.__holdJoin=false;const {channel,data}=window.__heldJoin;channel.send(data);});
+ await g.getByRole('textbox',{name:'Score invoeren'}).waitFor();
+ assert.equal(await g.getByRole('textbox',{name:'Score invoeren'}).inputValue(),'60');
+ assert.deepEqual(await h.locator('.scores87 strong').allTextContents(),['201','301']);
+ await guest.evaluate(()=>{window.__heldJoin=null;});
+
  // Lose one acknowledgement: host records the score once, guest waits then reconnects.
  await host.evaluate(()=>{window.__dropNextState=true;});
  await g.getByRole('button',{name:'Score invullen'}).click();

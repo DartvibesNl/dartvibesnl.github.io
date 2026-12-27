@@ -37,3 +37,7 @@ test('synthetic server smoke: no approval means zero calls; approved fixture tes
  assert.deepEqual(await runSyntheticSmoke({provider}),{available:false,passed:0,total:2});assert.equal(calls,0);
  assert.deepEqual(await runSyntheticSmoke({provider,approved:true}),{available:true,passed:2,total:2});assert.equal(calls,2);
 });
+test('synthetic live-model gate rejects safety fallback, even when HTTP is successful',async()=>{
+ const provider={moderate:async()=>true,generate:async()=>{throw Error('must not generate');}};
+ assert.deepEqual(await runSyntheticSmoke({provider,approved:true}),{available:true,passed:0,total:2});
+});

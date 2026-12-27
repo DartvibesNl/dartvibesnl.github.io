@@ -43,21 +43,21 @@ export function installCamera({input,activeKey,speak,canBook,onCapture,onInvalid
   if(!track){previewZoom(requested);zoomStatus.textContent=requested+'× bij starten';return Promise.resolve();}
   let caps;try{caps=track.getCapabilities?.()?.zoom;}catch{}
   const target=nativeZoomTarget(requested,caps);
-  if(target===null||typeof track.applyConstraints!=='function'){
-   previewZoom(displayZoom(requested,actualZoom));zoomStatus.textContent=requested+'× beeldzoom';return Promise.resolve();
-  }
+  const native=target!==null&&typeof track.applyConstraints==='function';
+  // Pure display zoom is instant when no camera constraint operation is pending.
+  if(!native&&!zooming){previewZoom(displayZoom(requested,actualZoom));zoomStatus.textContent=requested+'× beeldzoom';return Promise.resolve();}
   // Give immediate visual feedback, but do not use frames or stale calibration until the camera settles.
   previewZoom(displayZoom(requested,actualZoom));zooming=true;zoomStatus.textContent=requested+'× instellen…';render();
   zoomQueue=zoomQueue.catch(()=>{}).then(async()=>{
    if(token!==epoch||ticket!==zoomTicket)return;
    const before=track.getSettings?.().zoom??actualZoom;
-   try{if(zoomChanged(before,target))await track.applyConstraints({advanced:[{zoom:target}]});}catch{}
+   try{if(native&&zoomChanged(before,target))await track.applyConstraints({advanced:[{zoom:target}]});}catch{}
    if(token!==epoch||ticket!==zoomTicket)return;
    const actual=track.getSettings?.().zoom??before;
    if(zoomChanged(before,actual)||zoomChanged(actualZoom,actual)){actualZoom=actual;if(calibration||points.length){resetCalibration();say('Camerazoom gewijzigd. Kalibreer opnieuw; controleer een eventueel ingevoerde score.');}else prev=null;}
    const digital=displayZoom(requested,actual);previewZoom(digital);
-   zoomStatus.textContent=actual>requested+.05?actual+'× camera (lager niet beschikbaar)':digital>1.01?requested+'× (camera '+actual+'× + beeldzoom)':actual+'× camera';
-  }).finally(()=>{if(token===epoch&&ticket===zoomTicket){zooming=false;render();}});
+   zoomStatus.textContent=actual>requested+.05?actual+'× camera (lager niet beschikbaar)':!native&&actual===1?requested+'× beeldzoom':digital>1.01?requested+'× (camera '+actual+'× + beeldzoom)':actual+'× camera';
+  }).catch(()=>{if(token===epoch&&ticket===zoomTicket){resetCalibration();zoomStatus.textContent='Zoom niet bevestigd';say('Camerazoom kon niet worden gecontroleerd. Kalibreer opnieuw of gebruik handmatige invoer.');}}).finally(()=>{if(token===epoch&&ticket===zoomTicket){zooming=false;render();}});
   return zoomQueue;
  }
  zoom.onchange=()=>{void applyZoom();};

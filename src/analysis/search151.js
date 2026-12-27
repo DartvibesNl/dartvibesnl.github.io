@@ -16,3 +16,18 @@ export function matchesGame(query,{id='',title='',category='',description=''}={}
  const hay=normalizeSearch([title,id,aliases[id],groups[category],description].filter(Boolean).join(' '));
  return q.split(' ').every(token=>hay.includes(token));
 }
+
+// Search the existing routes, never create new games. Exact titles first, then
+// title prefixes, title tokens and finally aliases/descriptions.
+export function rankRoutes(query,routes,limit=35){
+ const q=normalizeSearch(query);
+ if(!q&&String(query??'').trim())return [];
+ const unique=new Map();
+ for(const route of routes){
+  if(!route?.id||!route.title||unique.has(route.id)||!matchesGame(q,route))continue;
+  const title=normalizeSearch(route.title),tokens=q.split(' ');
+  const rank=!q?0:title===q?4:title.startsWith(q)?3:tokens.every(t=>title.includes(t))?2:1;
+  unique.set(route.id,{route,rank});
+ }
+ return [...unique.values()].sort((a,b)=>b.rank-a.rank).slice(0,limit).map(x=>x.route);
+}

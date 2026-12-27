@@ -1,5 +1,5 @@
 import {mountPlayerDNA} from './player-dna-ui.js';
-import {mountCoachChat} from './coach-chat-ui.js?v=151';
+import {mountCoachChat} from './coach-chat-ui.js?v=152a1';
 import {benchmark95} from '../../bot95.js';
 import {rng62} from '../../bot62.js';
 import {liveProfile,liveReport} from './live.js';

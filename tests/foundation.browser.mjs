@@ -153,8 +153,8 @@ try{
       const fixture=document.createElement('canvas');fixture.width=fixture.height=480;const c=fixture.getContext('2d');c.fillRect(0,0,480,480);
       const stream=fixture.captureStream(12),track=stream.getVideoTracks()[0];let z=1;window.zoomCalls15=0;
       Object.defineProperty(track,'getSettings',{value:()=>({facingMode:'environment',zoom:z})});
-      Object.defineProperty(track,'getCapabilities',{value:()=>({zoom:{min:1,max:3,step:.5}})});
-      Object.defineProperty(track,'applyConstraints',{value:async constraints=>{await new Promise(r=>setTimeout(r,350));z=constraints.advanced[0].zoom;}});
+      Object.defineProperty(track,'getCapabilities',{value:()=>window.noZoomCaps15?{}:({zoom:{min:1,max:3,step:.5}})});
+      Object.defineProperty(track,'applyConstraints',{value:async constraints=>{window.zoomPending15=true;await new Promise(r=>setTimeout(r,350));z=constraints.advanced[0].zoom;window.zoomPending15=false;}});
       Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{window.zoomCalls15++;return stream;}});
       window.nativeZoom15={stream,track};setInterval(()=>c.fillRect(0,0,480,480),90);
     });
@@ -174,6 +174,15 @@ try{
     await page.getByRole('button',{name:'Zoom 1×',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('[data-zoom-status]').textContent==='1× camera');
     assert.equal(await page.evaluate(()=>window.nativeZoom15.track.getSettings().zoom),1);
+    // Loss of reported zoom capability while a native constraint is pending
+    // must not strand the controls in a permanently disabled state.
+    await page.getByRole('button',{name:'Zoom 3×',exact:true}).click();
+    await page.waitForFunction(()=>window.zoomPending15);
+    await page.evaluate(()=>{window.noZoomCaps15=true;document.querySelector('[data-zoom-value="2"]').click();});
+    await page.waitForFunction(()=>!document.querySelector('[data-zoom-status]').textContent.includes('instellen'));
+    assert.equal(await page.locator('[data-act=calibrate]').isEnabled(),true);
+    await page.evaluate(()=>{window.noZoomCaps15=false;});
+    await page.locator('[data-zoom]').selectOption('1');await page.waitForFunction(()=>document.querySelector('[data-zoom-status]').textContent==='1× camera');
     await page.locator('[data-act=stop]').click();
     // Pending camera permission cannot leak an active stream after pressing Stop.
     await page.evaluate(()=>{
