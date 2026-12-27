@@ -209,3 +209,35 @@ html body #app #hub60.arcadePlay141:not([hidden])>.card60 button{min-height:44px
  html body #app #hub60.arcadePlay141:not([hidden])>.card60 :is(button,input,select){min-height:36px!important;padding:3px!important}
  html body #app #hub60.arcadePlay141:not([hidden])>:is(h2,p,small){font-size:clamp(14px,3.8dvh,21px)!important;line-height:1.15!important}
 }
+
+/* 15.1 Beta 2: full-height Cold Start and compact all-double/triple target pads.
+   Keep the same game state and the existing action handlers. */
+dialog.coldPlay151[open]{justify-content:flex-start!important;gap:8px!important}
+dialog.coldPlay151[open]>:is(h2,p,small){margin:0!important;line-height:1.2}
+dialog.coldPlay151[open] .coldSetup151[hidden]{display:none!important}
+dialog.coldPlay151[open] .coldSetup151 label{margin:4px 0!important;min-height:44px}
+dialog.coldPlay151[open] .coldSetup151 select{max-width:65%;min-width:0}
+dialog.coldPlay151[open] .coldStatus151:not(:empty){display:grid;place-items:center;flex:1 1 auto;text-align:center;font-size:clamp(20px,4dvh,42px);font-weight:750;overflow-wrap:anywhere}
+dialog.coldPlay151[open] .coldStatus151:empty,dialog.coldPlay151[open] .actions:empty{display:none!important}
+dialog.coldPlay151[open]>.actions{flex:1 1 auto;min-height:44px;margin:0!important}
+dialog.coldPlay151[open]>.actions button{font-size:clamp(16px,3dvh,26px);min-width:0}
+dialog.coldPlay151[open]>.coldReview151{margin-top:auto;overflow-wrap:anywhere}
+dialog.coldPlay151[open]>.coldReview151>summary{min-height:44px;align-content:center;cursor:pointer}
+dialog.coldPlay151[open]>button{margin:0!important}
+@media(min-width:900px),(orientation:landscape) and (min-width:600px){
+ dialog.coldPlay151[open] .coldSetup151{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+}
+@media(max-height:650px){
+ dialog.coldPlay151[open]{padding:6px!important;gap:4px!important}
+ dialog.coldPlay151[open]>h2{font-size:22px!important}
+ dialog.coldPlay151[open]>p:not(.coldStatus151){font-size:13px!important}
+ dialog.coldPlay151[open] .coldSetup151 label{margin:2px 0!important}
+}
+html body #app #lab #extraActive.focusScreen121:not(.focusOptions121) #extraPad25[data-kind=halfeit]:is([data-target151=D],[data-target151=T]){
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;
+}
+html body #app #lab #extraActive.focusScreen121:not(.focusOptions121) #extraPad25[data-kind=halfeit]:is([data-target151=D],[data-target151=T]) button{
+ flex-direction:column;gap:0;min-height:44px!important;padding:2px!important;font-size:clamp(14px,2.4vw,25px);
+}
+html body #app .directCricket131 .closed131 .marks131{text-decoration:line-through;text-decoration-thickness:2px}
+html body #app :is(#cricketNumbers24,#extraPad25) button:focus-visible{outline:2px solid currentColor!important;outline-offset:-3px}

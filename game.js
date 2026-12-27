@@ -3,9 +3,9 @@ import {homePreferences,rivalOptions,displayHomePreferences,viewPreference} from
 import {inviteUrl,parseInvite,nickname as onlineNickname,validRoom,validOnlineState,joinRequest,onlinePeerOptions,onlineRetryDelay,onlineConnectionMessage} from './src/integration/online-invite.js';
 import {breakdown10,table10,pressure10} from './arena10.js';
 import {decathlon} from './mini86.js';
-import {landing} from './flight.js';
+import {landing} from './flight.js?v=151b2';
 import {levels95,throw95,aim95,route95,visit95} from './bot95.js';
-import {replay as replayFlight} from './flight.js';
+import {replay as replayFlight} from './flight.js?v=151b2';
 import {activityCalendar} from './score8.js';
 import { installCamera } from './autoscore.js';
 import {matchCapture,bookedCapture} from './src/analysis/camera.js';
@@ -1803,8 +1803,8 @@ function renderExtra(){
   const p=g.players[g.active],box=$('extraScore');box.replaceChildren();
   g.players.forEach((player,i)=>{const el=document.createElement('div'),label=document.createElement('small'),score=document.createElement('strong'),sub=document.createElement('span');label.textContent=player.name;score.textContent=g.kind==='killer'?player.lives:player.score;sub.textContent=player.darts+' darts'+(g.kind==='killer'?' · D'+player.num+(player.killer?' · Killer':''):'');el.classList.toggle('activeExtraPlayer',i===g.active&&!g.done);el.append(label,score,sub);box.append(el);});
   $('extraTarget').textContent=g.done?'Afgerond':p.name+' · '+extraTarget(g,p);
-  $('extraProgress').textContent=g.kind==='hundred'?'S20 '+(p.marks.S20||0)+' · D20 '+(p.marks.D20||0)+' · T20 '+(p.marks.T20||0)+' · anders '+(p.darts-p.hits):g.kind==='setup'?g.round+'/10 · '+g.setupHits+' gelukt':g.kind==='jdc'?p.darts+'/57 darts':g.kind==='trouble'?p.darts+'/15 darts':g.kind==='halfeit'?Math.min(9,g.round+1)+'/9 doelen':g.kind==='shanghai'?'Ronde '+Math.min(7,g.round+1)+'/7':'';
-  $('extraStatus').textContent=g.status||g.last.join(' · ');const marks=$('extraMarks');marks.replaceChildren();
+  $('extraProgress').textContent=g.kind==='hundred'?'S20 '+(p.marks.S20||0)+' · D20 '+(p.marks.D20||0)+' · T20 '+(p.marks.T20||0)+' · anders '+(p.darts-p.hits):g.kind==='setup'?g.round+'/10 · '+g.setupHits+' gelukt':g.kind==='jdc'?p.darts+'/57 darts':g.kind==='trouble'?p.darts+'/15 darts':g.kind==='halfeit'?Math.min(9,g.round+1)+'/9 doelen'+(g.done?'':' · '+(3-p.turn.length)+' pijlen over'):g.kind==='shanghai'?'Ronde '+Math.min(7,g.round+1)+'/7':'';
+  $('extraStatus').textContent=g.status||(g.kind==='halfeit'&&!g.done?(p.turn.length?p.turn.join(' · ')+' · ':'')+'Deze beurt: '+p.roundScore+' punten':g.last.join(' · '));const marks=$('extraMarks');marks.replaceChildren();
   if(cricketGames.includes(g.kind)){const table=document.createElement('table');table.className='cricketTable';for(const target of g.targets){const row=document.createElement('tr');for(const value of [target,...g.players.map(p=>'●'.repeat(p.marks[target]||0)+'○'.repeat(3-(p.marks[target]||0)))]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}table.append(row);}marks.append(table);}
   renderExtraPad25(g);markBoard(extraSvg,g.last||[]);extra86(g,p);$('extraMiss').disabled=g.done;$('extraUndo').disabled=!extraUndo.length;$('extraBotPanel').hidden=!g.bot;if(g.bot)renderMinis('extraBotBoards',g.botTurn||[]);
 }
@@ -2744,7 +2744,7 @@ function renderCricketInput24(g){
   const table=document.createElement('table');table.className='directCricket131';
   const head=table.createTHead().insertRow();
   for(const name of [g.players[0].name,'S','D','T',g.players[1].name]){
-    const cell=document.createElement('th');cell.scope='col';cell.textContent=name;head.append(cell);
+    const cell=document.createElement('th');cell.scope='col';cell.textContent=name;cell.title=name;head.append(cell);
   }
   const body=table.createTBody(),targets=uCricketTargets(g);
   // On low viewports, show balanced banks rather than shrinking touch targets.
@@ -2777,7 +2777,7 @@ function renderCricketInput24(g){
       button.dataset.hit131=hit;button.disabled=disabled||!!pendingFlight91(g);
       button.append(el63('strong',hit),el63('small','('+value+')'));
       button.classList.toggle('aim86',hit===advice);
-      button.onclick=()=>uManual(hit);cell.append(button);
+      button.onclick=e=>{uManual(hit);if(e.detail===0){const next=numbers.querySelector('[data-hit131="'+hit+'"]');if(next&&!next.disabled&&next.getClientRects().length)next.focus({preventScroll:true});}};cell.append(button);
     }
     if(n==='Bull')row.insertCell();
     marks(g.players[1]);
@@ -2864,7 +2864,7 @@ function renderDrillPad25(){
   $('drillActive').dataset.kind=drill.kind;
 }
 function renderExtraPad25(g){
-  const root=$('extraPad25');root.replaceChildren();if(g.done)return;
+  const root=$('extraPad25');root.replaceChildren();delete root.dataset.target151;if(g.done)return;
   const p=g.players[g.active],k=g.kind;root.dataset.kind=k;let hits=[];
   if(k==='hundred')hits=['S20','D20','T20'];
   else if(k==='jdc'){const t=jdcTarget(p.darts);hits=t.type==='double'?[t.n]:['S','D','T'].map(b=>b+t.n);}
@@ -2872,6 +2872,7 @@ function renderExtraPad25(g){
   else if(k==='shanghai')hits=['S','D','T'].map(b=>b+(g.round+1));
   else if(k==='halfeit'){
     const t=[20,19,'D',18,17,'T',16,15,'Bull'][g.round];
+    root.dataset.target151=typeof t==='string'?t:'number';
     hits=t==='Bull'?['25','Bull']:typeof t==='number'?['S','D','T'].map(b=>b+t):Array.from({length:20},(_,i)=>t+(i+1));
   }else if(k==='killer')hits=g.players.map(p=>'D'+p.num);
   // Setup and other unrestricted games need the entire board, not only a fixed target.
@@ -4249,20 +4250,23 @@ $('uKeys').addEventListener('click',e=>{if(settings30.vibration64&&e.target.clos
 const btn83=button30, text83=s=>el63('p',s);
 function close83(d){d.append(btn83('Sluiten',()=>d.close()));d.showModal();}
 function cold83(){
-  const d=dialog63('Koude start','Drie pijlen per ronde. Kies je opdracht en de pauze tussen de rondes.');d.classList.add('practiceDialog141');
+  const d=dialog63('Koude start','Drie pijlen per ronde. Kies je opdracht en de pauze tussen de rondes.');d.classList.add('practiceDialog141','coldPlay151');
   const task=el63('select'),pause=el63('select'),status=text83(''),actions=el63('div',undefined,'actions');
   for(const name of ['Gooi 60 of meer','Finish 64','Finish 40','Finish 32','Finish 100'])task.add(new Option(name));
   for(const n of [30,60,120,300])pause.add(new Option(n<60?'30 seconden':n/60+' minuten',n));
   pause.value='120';
   let wins=0,count=0,timer;
   const stats=text83(''),cold=readLocal(storageKey()+'-cold86',{});
+  const setup=el63('div',undefined,'coldSetup151');setup.append(label30('Opdracht',task),label30('Pauze',pause));
+  const review=el63('details');review.className='coldReview151';review.append(el63('summary','Resultaten per pauze'),stats);
+  status.setAttribute('role','status');status.className='coldStatus151';
   function compare(){
     const rows=cold[task.value]||{};
     stats.textContent=Object.entries(rows).map(([time,r])=>time+' s pauze · '+r.wins+'/'+r.tries+' raak').join(' / ')||'Na de eerste pauze vergelijk je hier je resultaten.';
   }
   task.onchange=compare;compare();
   const round=()=>{
-    clearInterval(timer);pause.disabled=task.disabled=true;
+    clearInterval(timer);pause.disabled=task.disabled=true;setup.hidden=true;d.dataset.stage151='throw';
     status.textContent=task.value+' · '+wins+' van '+count+' gehaald';
     actions.replaceChildren(...['Gehaald','Gemist'].map((name,i)=>btn83(name,()=>{
       if(count){
@@ -4270,7 +4274,7 @@ function cold83(){
         row.tries++;if(!i)row.wins++;
         writeLocal(storageKey()+'-cold86',cold);compare();
       }
-      count++;if(!i)wins++;actions.replaceChildren();
+      count++;if(!i)wins++;actions.replaceChildren();d.dataset.stage151='rest';
       const until=Date.now()+pause.value*1000;
       const tick=()=>{const left=Math.ceil((until-Date.now())/1000);if(left<=0)return round();status.textContent=wins+' van '+count+' gehaald · nog '+left+' s pauze';};
       timer=setInterval(tick,250);tick();
@@ -4278,7 +4282,7 @@ function cold83(){
   };
   actions.append(btn83('Start training',round,'primary'));
   d.onclose=()=>clearInterval(timer);
-  d.append(label30('Opdracht',task),label30('Pauze',pause),status,actions,stats);close83(d);
+  d.append(setup,status,actions,review);close83(d);
 }
 function map83(){
   const d=dialog63('Dubbelkaart','Groen = vaker raak. Grijs = geen pogingen. Tik op een dubbel om te trainen.');d.classList.add('practiceDialog141','mapDialog141');

@@ -16,8 +16,8 @@ try{
   localStorage.setItem('dartvibesnl-language',JSON.stringify('nl'));
   localStorage.setItem('dv63-profiles',JSON.stringify([{id:'other',name:'Test'}]));
   const date=new Date().toLocaleDateString('nl-NL');
-  const logs=Array.from({length:5},(_,i)=>({id:'dna-'+i,kind:'x01',start:501,date,score:501,darts:18,win:true,checkout:41,ruleIn:'straight',ruleOut:'double',players:[{name:'Test',start:501},{name:'Bot',start:501}],pressure30:true,doubleAttempts:4,doubleHits:1,visits:[140,60,60,100,100,41].map(score=>({score,n:3}))}));
-  localStorage.setItem('dartvibesnl-history-coach22',JSON.stringify({logs}));
+  const logs=Array.from({length:5},(_,i)=>({id:'dna-'+i,kind:'x01',start:501,date,score:501,darts:18,win:true,checkout:41,ruleIn:'straight',ruleOut:'double',winnerIndex:0,opponent:'Bot',aims:[],bounces:0,hits:[],players:[{name:'Test',start:501,points:501,darts:18,maxes:0,checkout:41,visits:[140,60,60,100,100,41].map(score=>({score,n:3}))},{name:'Bot',start:501,points:420,darts:18,maxes:0,visits:Array.from({length:6},()=>({score:70,n:3}))}],pressure30:true,doubleAttempts:4,doubleHits:1,visits:[140,60,60,100,100,41].map(score=>({score,n:3}))}));
+  localStorage.setItem('dartvibesnl-history-coach22',JSON.stringify({logs,favorites:[],playlist:[],prep:{},match:null}));
  });
  await page.reload();
  const open=async()=>{await page.locator('#statsNav').click();await page.locator('[data-category="dna"]').click();await page.locator('#dv142DNA').waitFor({state:'visible'});};

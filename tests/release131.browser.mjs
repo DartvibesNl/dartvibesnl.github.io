@@ -63,8 +63,12 @@ try{
      const undo=dialog.getByRole('button',{name:/Vorige beurt/});
      await undo.waitFor({state:'visible'});assert.equal(await undo.isEnabled(),true,'mini game did not register a turn');await undo.click();action='turn+undo';
     }else if(title==='Koude start'||title==='cold83'){
+     const fit=async stage=>{for(const [width,height] of [[320,568],[844,390],[1366,768]]){await page.setViewportSize({width,height});const m=await dialog.evaluate(e=>({h:e.clientHeight,scroll:e.scrollHeight,w:e.clientWidth,x:e.scrollWidth}));assert.ok(m.scroll<=m.h+4&&m.x<=m.w+4,'Cold Start '+stage+' '+width+'x'+height+' '+JSON.stringify(m));}};
+     await fit('setup');
      await dialog.getByRole('button',{name:'Start training',exact:true}).click();
-     await dialog.getByRole('button',{name:'Gehaald',exact:true}).click();action='turn';
+     assert.equal(await dialog.locator('.coldSetup151').isVisible(),false);
+     await fit('throw');
+     await dialog.getByRole('button',{name:'Gehaald',exact:true}).click();assert.match(await dialog.locator('.coldStatus151').innerText(),/1 van 1 gehaald/);await fit('rest');action='turn';
     }else if(title==='map83'){
      await dialog.getByRole('button',{name:/^Train D/}).first().click();
      await dialog.getByRole('button',{name:'1',exact:true}).click();action='turn';
@@ -132,6 +136,7 @@ try{
      assert.ok(m.w>=width-4&&m.h>=height-4,title+' fullscreen shell '+JSON.stringify(m));
      assert.ok(m.x<=m.cx+4,title+' horizontal overflow '+JSON.stringify(m));
      assert.ok(m.controls>0,title+' no playable controls');
+     if((title==='cold83'||title==='Koude start'))assert.ok(m.scroll<=m.client+4,title+' overflow '+width+'x'+height+' '+JSON.stringify(m));
      if(m.arcade&&width>=600)assert.ok(m.scroll<=m.client+4,title+' arcade overflow '+width+'x'+height+' '+JSON.stringify(m));
      console.log('MODE LAYOUT',title,width+'x'+height,m.scroll<=m.client+4?'fits':'vertical fallback');
     }

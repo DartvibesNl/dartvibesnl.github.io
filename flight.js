@@ -59,7 +59,7 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel,soun
   score.textContent=frames[0].before;
   const unified=panel.id==='uGame';
   const scores=panel.querySelector(unified?'#uScores':panel.id==='extraActive'?'#extraScore':panel.id==='battlePanel30'?'#battleScores30':'.scoreboard');
-  const bot=unified?scores?.children[1]:panel.querySelector('#botPanel');
+  const bot=unified||panel.id==='extraActive'?scores?.children[1]:panel.querySelector('#botPanel');
   const rest=panel.id==='gamePanel'&&panel.dataset.mode63==='121'?null:bot?.querySelector(unified?'.scoreTop40 strong':panel.id==='extraActive'?'strong':'#otherScore');
   const original=rest?.textContent;
   const turn=unified?panel.querySelector('#uTurn'):null;
@@ -72,11 +72,14 @@ export function replay(frames,name,speed,board,order,avg,current,done,panel,soun
   dock.querySelector('.flight131')?.querySelector('button')?.click();
   dock.replaceChildren(box);
   panel.classList.add('animating131');
+  const entry=panel.querySelector(':scope > .entrySurface25'),wasInert=entry?.inert;
+  if(entry)entry.inert=true;
   if(rest)rest.textContent=frames[0].before;
   let timer,highlight,i=0,ended=false;
   function finish(){
     if(ended)return;ended=true;clearTimeout(timer);
     panel.classList.remove('animating131');
+    if(entry)entry.inert=wasInert;
     if(current()){
       if(turn&&turn.isConnected)turn.textContent=previous;
       if(rest&&rest.isConnected)rest.textContent=original;
