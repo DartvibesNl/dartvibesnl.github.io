@@ -46,3 +46,9 @@ Camera: request facingMode exact environment (no front-camera selector or fallba
 - Adaptive coaching evaluates recent validated Road to 10 sessions with the same 10-point goal, selects a target (20/19) only using sufficient evidence or alternates for data coverage, and pre-fills the existing game setup without overriding active training. Also suggests an exact 121 starting target where at least five recorded attempts show room for improvement; the user sets that starting target. No inferred hit rate, no change to game rules or score engines.
 - Record timeline within existing Performance Lab records category: date-grouped improvements to best 501 leg/highest finish and milestones for verified 180 visits. Unknown/future dates and simulated legs excluded; historic coverage is reported. The selected display period filters the all-time dated progression.
 - Updated tests for calendar, recommendations, record progression and browser routes. No new storage keys; one optional preparation focus field is backward-compatible.
+
+## Alpha 6 — Smart Rivals, academy and home
+- Fixed the Alpha 5 browser regression: Road to 10 target selector now has an unambiguous accessible label.
+- Smart Rivals offers several level presets from the existing 20–90 bot range, using at least five valid recent 501 legs; a clearly labelled default is used otherwise. Reuses normal match preparation, does not overwrite or launch a save. Ghost remains the exact historical replay mode; no new learned bot engine.
+- Academy extends the existing six indexed lessons to fourteen with category filters, tracked completion and a direct link to the existing coach quiz. Old completion indices are unchanged.
+- Home configuration is profile-specific, permits hiding/reordering tiles and adding optional shortcuts, and uses the existing record visibility control. The main 501 shortcut and main navigation remain available. No public ranking.

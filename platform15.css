@@ -15,3 +15,11 @@
 #app #profile .simpleFoldBody15>*{min-width:0;max-width:100%}
 #app #profile .profileTabs63 button{white-space:normal;min-height:44px}
 .platform15 .p15-grid>label{min-width:0}
+/* Alpha 6: compact, accessible local dashboard controls. */
+#app .dv14-dashboard.dv15-no-records{grid-template-columns:minmax(0,1fr)!important}
+.dv15-home-config{display:grid;gap:6px;max-width:100%}
+.dv15-home-config-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;align-items:center}
+.dv15-home-config-row label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin:0}
+.dv15-home-config-row button{min-width:0;min-height:44px;padding:4px}
+#hub60 .academy15-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#hub60 progress{width:100%}
