@@ -17,3 +17,12 @@ Baseline: published RC6 commit 3be3a8ceaa70bade9d11111492337e02a6fd6b5f. New dev
 
 ## Verification
 Local Node suite: 165 passing, 0 failing. Strict coach audit: 11,764 turns, 0 exceptions/failures. Local Chromium launcher has no installed binary; actual Chromium, Firefox and WebKit verification is delegated to the development branch GitHub Actions matrix, including the new search tests and all pre-existing browser suites. No production release in Alpha 1.
+
+## Alpha 2 — Coach Foundation
+- Existing optional OpenAI Responses adapter remains server-only and disabled on GitHub Pages. No public backend, account, API key, external request or billing was configured. Actual GPT model availability has not been verified.
+- Send only an allow-listed conversation topic, stage and phase (plus scope/duration/symptom/review-step where known), never the raw saved memory, calendar, profile identifier, notebook or score log. A short answer can refer to the current local coach question without sending old transcript text.
+- Recent context is opt-in per session and profile, off by default. If enabled, up to six complete recent pairs with recognizable sensitive content excluded; earlier AI prose is replaced with the canonical local reply to avoid feedback loops. This is a conservative filter, not a guarantee of anonymity. Data sharing still requires informed consent and an authorized operator.
+- Client preflight keeps recognizable private information local; server repeats the check. Moderated/blocked replies are explicitly labelled safety responses, not model-generated advice. They preserve previous local state, never offer an action, and remain distinct from actual provider responses.
+- Cancel a pending AI reply and use the local answer immediately. No score, plan, memory or save schema changes; local facts and action routing remain authoritative.
+- Verified Alpha 1 CI: Chromium, Firefox, WebKit all pass. Alpha 2 local Node suite: 169 passing, strict coach audit 11,764 turns, zero failures/exceptions. Extended mock-provider HTTP/browser tests cover context opt-in/opt-out, cancellation, consent, outage and local arithmetic.
+- Remaining before a production GPT connection: adult-authorized hosted backend with real authentication/abuse limits and protected secrets, reviewed privacy/retention and billing limits, real-model evaluation with synthetic prompts. Existing loopback preview must not be exposed publicly. Main untouched.

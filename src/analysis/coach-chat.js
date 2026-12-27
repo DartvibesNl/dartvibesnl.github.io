@@ -102,3 +102,9 @@ export function withGeneratedAnswer(result,answer){
  next.messages[next.messages.length-1]={...last,origin:'ai',localText:last.text,text:answer.trim()};
  return {...result,chat:checked(next)};
 }
+
+// A blocked question is not a model answer and must not trigger suggested actions.
+export function withSafetyAnswer(result,prior,answer){
+ const next=checked(result.chat),previous=checked(prior);
+ return {chat:checked({...previous,messages:[...next.messages.slice(0,-1),{role:'coach',text:answer}]}),generativeEligible:false};
+}

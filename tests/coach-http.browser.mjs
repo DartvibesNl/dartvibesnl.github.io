@@ -4,7 +4,7 @@ import {startLocalPreview} from '../backend/local-preview.mjs';
 import {createCoachService} from '../backend/coach-service.mjs';
 const engineName=process.env.BROWSER_ENGINE||'chromium';
 const engine=createRequire(import.meta.url)('playwright')[engineName];
-let calls=0,fail=false;
+let calls=0,fail=false,delay=false;
 const seen=[];
 const provider={
  moderate:async()=>false,
@@ -12,6 +12,7 @@ const provider={
   calls++;seen.push(p);
   assert.ok(['Ik gooi echt slecht','Alles'].includes(p.question),'Synthetic prompts only');
   if(fail)throw Error('Synthetic outage');
+  if(delay)await new Promise(r=>setTimeout(r,1500));
   return 'Testantwoord: '+p.localReply;
  }
 };
@@ -31,6 +32,7 @@ try{
  await page.evaluate(()=>localStorage.setItem('dartvibesnl-language',JSON.stringify('nl')));await page.reload();await open();
  await page.locator('#dv143AIToggle').click();await page.locator('#dv143AIMode').filter({hasText:'Lokale coach actief'}).waitFor();assert.equal(calls,0);
  consent=true;await page.locator('#dv143AIToggle').click();await page.locator('#dv143AIMode').filter({hasText:'Online AI-modus'}).waitFor();
+ await page.locator('#dv15CoachPrivacy > summary').click();assert.equal(await page.locator('#dv151History').isChecked(),false);await page.locator('#dv151History').check();
  await ask('Ik gooi echt slecht');await last.filter({hasText:'Testantwoord:'}).waitFor();assert.match(await last.innerText(),/AI Coach · online/);assert.equal(calls,1);
  assert.ok(await page.locator('#dv143Answers').getByRole('button',{name:'Alles',exact:true}).isVisible());
  await ask('Hoe gooi ik 170 uit?');await last.filter({hasText:'T20 → T20 → Bull'}).waitFor();assert.equal(calls,1);
@@ -38,7 +40,12 @@ try{
  fail=true;await ask('Alles');await page.locator('#dv14ChatStatus').filter({hasText:'lokaal antwoord gebruikt'}).waitFor();
  assert.equal(calls,2);assert.match(await last.innerText(),/wedstrijden.*training.*allebei/);
  assert.equal(seen[1].messages.at(-2).text,'Hoe gooi ik 170 uit?');assert.equal(seen[1].profile,undefined);
- await page.reload();await open();assert.match(await page.locator('#dv143AIMode').innerText(),/Lokale coach actief/);assert.equal(calls,2);
+ assert.equal(seen[1].context.phase,'focus');
+ await page.locator('#dv151History').uncheck();
+ fail=false;await ask('Alles');await last.filter({hasText:'Testantwoord:'}).waitFor();assert.equal(calls,3);assert.deepEqual(seen[2].messages,[]);
+ delay=true;await ask('Alles');await page.locator('#dv151CancelAI').click();await page.locator('#dv14ChatStatus').filter({hasText:'lokaal antwoord gebruikt'}).waitFor();assert.doesNotMatch(await last.innerText(),/AI Coach · online/);
+ await page.reload();await open();assert.match(await page.locator('#dv143AIMode').innerText(),/Lokale coach actief/);
+
  assert.deepEqual(errors,[]);
  console.log('PASS: private loopback HTTP preview, consent, real browser request, mock model, context, local arithmetic, offline fallback, reload.');
 }finally{await browser?.close();await preview.close();}
