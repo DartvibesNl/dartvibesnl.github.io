@@ -4773,10 +4773,12 @@ function online87(room=''){
  const id=room||crypto.randomUUID(),me=Number(guest),key90='dv90-join-'+id;
  let token=crypto.randomUUID();
  if(guest)try{const saved=sessionStorage.getItem(key90);if(validRoom(saved))token=saved;sessionStorage.setItem(key90,token);}catch{}
- let peer,conn,other,game,connecting=false,again,timer,deadline,stopped=false,rejected=false,inviteReady=false,retryCount=0;
+ let peer,conn,other,game,connecting=false,again,timer,deadline,stopped=false,rejected=false,inviteReady=false,retryCount=0,authorized=false,pendingRev=null,ackTimer;
+ const connected=()=>authorized&&!!conn?.open;
+ const clearPending=()=>{clearTimeout(ackTimer);pendingRev=null;};
  const active=()=>d.open&&!stopped;
  function reset(rev=0){return {rev,start:+start.value,legs:+legs.value,sets:+sets.value,names:[onlineNickname(name.value),''],left:[+start.value,+start.value],wins:[0,0],won:[0,0],turn:0,round:0,total:[0,0],darts:[0,0],ready:[false,false],winner:null,last:''};}
- const send=data=>{if(conn?.open)conn.send(data);};
+ const send=data=>{try{if(conn?.open){conn.send(data);return true;}}catch{}return false;};
  function apply(i,a){
   if(!a||!game)return;if(a.rev!==game.rev){send({state:game});return;}
   if(a.type==='ready'){
@@ -4806,14 +4808,24 @@ function online87(room=''){
   }
   game.rev++;send({state:game});draw();
  }
- function act(a){if(!conn?.open){message.textContent='Wacht tot de verbinding is hersteld.';return;}a.rev=game.rev;if(guest)send(a);else apply(0,a);}
+ function act(a){
+  if(!connected()){message.textContent='Wacht tot de verbinding is hersteld.';return;}
+  if(pendingRev!==null)return;
+  a.rev=game.rev;
+  if(!guest){apply(0,a);return;}
+  pendingRev=a.rev;const current=conn;draw();
+  // Never resend an uncertain score: reconnect for the authoritative host snapshot.
+  ackTimer=setTimeout(()=>{if(active()&&conn===current&&pendingRev!==null){message.textContent='Geen scorebevestiging. Wedstrijd wordt opnieuw gesynchroniseerd.';current.close();}},8000);
+  if(!send(a))current.close();
+ }
  function draw(){
-  watch.hidden=guest||!game.ready.every(Boolean)&&game.winner===null;page.replaceChildren();lobby.hidden=true;approval.hidden=true;message.textContent=conn?.open?'Verbonden · privéwedstrijd':'Verbinding verbroken';
+  watch.hidden=guest||!game.ready.every(Boolean)&&game.winner===null;page.replaceChildren();lobby.hidden=true;approval.hidden=true;message.textContent=connected()?'Verbonden · privéwedstrijd':'Verbinding verbroken';
   const cards=el63('div',undefined,'scores87');
   game.names.forEach((v,i)=>{
    const card=el63('article');card.classList.toggle('dv14-online-turn',game.ready.every(Boolean)&&game.winner===null&&game.turn===i);card.append(el63('span',String(v).slice(0,20)),el63('strong',String(game.left[i])),el63('span',game.wins[i]+' legs · '+game.won[i]+' sets'),el63('p','Gem. '+(3*game.total[i]/(game.darts[i]||1)).toFixed(1)));if(!game.ready.every(Boolean)&&game.winner===null)card.append(el63('small',v+' · '+(game.ready[i]?'klaar':'niet klaar')));cards.append(card);
   });
-  page.append(cards,el63('p','Tot '+game.legs+' legs · '+game.sets+' sets · Double Out'),el63('small',game.last));if(!conn?.open){page.append(el63('p','Wedstrijd gepauzeerd tot de verbinding terug is.'));return;}
+  page.append(cards,el63('p','Tot '+game.legs+' legs · '+game.sets+' sets · Double Out'),el63('small',game.last));if(!connected()){page.append(el63('p','Wedstrijd gepauzeerd tot de verbinding terug is.'));return;}
+  if(pendingRev!==null){page.append(el63('p','Wachten op bevestiging van de organisator…'));return;}
   if(game.winner!==null)page.append(el63('h3',game.names[game.winner]+' wint!'));
   if(!game.ready.every(Boolean)){
    if(!game.ready[me])page.append(button30(game.winner===null?'Klaar':'Revanche',()=>act({type:'ready'}),'primary'));
@@ -4846,13 +4858,14 @@ function online87(room=''){
  }
  function wire(c){
   if(!active()||rejected){c.close();return;}
-  if(conn&&conn!==c&&!guest&&conn.peer===c.peer&&(!other||c.peer==='dv87-'+other)){const old=conn;conn=null;old.close();}
+  if(conn&&conn!==c&&!guest&&conn.peer===c.peer&&(!other||c.peer==='dv87-'+other)){const old=conn;conn=null;authorized=false;clearPending();old.close();if(game?.names.every(Boolean))draw();}
   if(conn&&conn!==c){c.on('open',()=>{c.send({reject:'Deze privékamer is bezet.'});setTimeout(()=>c.close(),300);});return;}
-  conn=c;let verified=false,request=null,timeout,phase='transport';
+  conn=c;authorized=false;clearPending();let verified=false,request=null,timeout,phase='transport';
+  if(game?.names.every(Boolean))draw();
   const clearWait=()=>clearTimeout(timeout);
   function failed(reason,automatic){
    if(conn!==c||!active())return;
-   clearWait();conn=null;approval.hidden=true;approval.replaceChildren();retry.hidden=false;
+   clearWait();conn=null;authorized=false;clearPending();approval.hidden=true;approval.replaceChildren();retry.hidden=false;
    if(game?.names.every(Boolean))draw();
    message.textContent=reason;c.close();
    if(automatic)scheduleReconnect();
@@ -4864,8 +4877,8 @@ function online87(room=''){
   }
   arm(35000,'transport');
   c.on('iceStateChanged',state=>{
-   if(conn!==c||!active()||verified)return;
-   if(state==='failed'&&phase==='transport')failed(onlineConnectionMessage('transport'),true);
+   if(conn!==c||!active())return;
+   if(state==='failed'&&(verified||phase==='transport'))failed(verified?'Verbinding weg. De wedstrijd wacht op herstel.':onlineConnectionMessage('transport'),true);
   });
   function decline(reason){
    if(conn!==c)return;clearWait();approval.hidden=true;approval.replaceChildren();
@@ -4873,17 +4886,21 @@ function online87(room=''){
   }
   function approve(){
    if(!active()||conn!==c||!c.open||!request)return;
-   verified=true;retryCount=0;retry.hidden=true;clearWait();other=request.token;if(!request.reconnect)game.names[1]=request.name;approval.hidden=true;approval.replaceChildren();send({state:game});draw();
+   verified=true;authorized=true;retryCount=0;retry.hidden=true;clearWait();other=request.token;if(!request.reconnect)game.names[1]=request.name;approval.hidden=true;approval.replaceChildren();send({state:game});draw();
   }
   c.on('open',()=>{if(conn!==c||!active())return;arm(20000,'handshake');if(guest){send({join:token,name:onlineNickname(name.value)});message.textContent='Wachten op de organisator…';}else message.textContent='Verbinding open · wachten op aanvraag…';});
   c.on('data',a=>{
    if(conn!==c||!active()||!a||typeof a!=='object')return;
    if(guest){
     if(typeof a.reject==='string'){
-     rejected=true;clearWait();clearTimeout(again);conn=null;retry.hidden=false;message.textContent=a.reject.slice(0,100);page.replaceChildren();c.close();return;
+     rejected=true;clearWait();clearTimeout(again);conn=null;authorized=false;clearPending();retry.hidden=false;message.textContent=a.reject.slice(0,100);page.replaceChildren();c.close();return;
     }
     if(a.pending===true&&!verified){arm(60000,'approval');message.textContent='Aanvraag verstuurd. De organisator moet je eerst accepteren.';return;}
-    if(validOnlineState(a.state,game.rev)){verified=true;retryCount=0;retry.hidden=true;clearWait();game=a.state;draw();}
+    if(validOnlineState(a.state,game.rev)){
+     // Equal revisions are valid on reconnect, not a new update on an active connection.
+     if(verified&&a.state.rev===game.rev)return;
+     verified=true;authorized=true;retryCount=0;retry.hidden=true;clearWait();clearPending();game=a.state;draw();
+    }
    }else if(a.join&&!verified&&!request){
     const checked=joinRequest(a,c.peer,other,game.names[0],league.checked);
     if(!checked.ok){decline(checked.reason);return;}
@@ -4895,18 +4912,18 @@ function online87(room=''){
    }else if(verified&&c.open)apply(1,a);
   });
   function lost(){
-   clearWait();if(conn!==c||!active())return;conn=null;approval.hidden=true;approval.replaceChildren();retry.hidden=false;
+   clearWait();if(conn!==c||!active())return;conn=null;authorized=false;clearPending();approval.hidden=true;approval.replaceChildren();retry.hidden=false;
    if(game?.names.every(Boolean))draw();
    message.textContent=verified?'Verbinding weg. De wedstrijd wacht op herstel.':onlineConnectionMessage(phase);
    if(guest&&!rejected&&(verified||phase==='transport'))scheduleReconnect();
   }
-  c.on('close',lost);c.on('error',lost);
+  c.on('close',lost);c.on('error',()=>{lost();c.close();});
  }
  const retry=button30('Opnieuw verbinden',()=>{
    clearTimeout(again);rejected=false;retryCount=0;
    if(!peer||peer.destroyed){connecting=false;begin();return;}
    if(peer.disconnected){peer.reconnect();return;}
-   if(guest){const old=conn;conn=null;old?.close();connect();}
+   if(guest){const old=conn;conn=null;authorized=false;clearPending();old?.close();connect();}
    else{retry.hidden=true;message.textContent=other?'Wachten op je tegenstander…':'Deel de privélink met een bekende.';}
  });
  retry.hidden=true;
@@ -4941,7 +4958,7 @@ function online87(room=''){
    peer.on('error',e=>{
     if(!active()||peer!==current)return;
     clearTimeout(deadline);retry.hidden=false;message.textContent=e.type==='peer-unavailable'?'Kamer niet bereikbaar. Controleer of de organisator deze open heeft.':'Verbinding niet gelukt. Controleer je netwerk en probeer opnieuw.';
-    if(e.type==='peer-unavailable'&&guest){const old=conn;conn=null;old?.close();clearTimeout(again);scheduleReconnect();}
+    if(e.type==='peer-unavailable'&&guest){const old=conn;conn=null;authorized=false;clearPending();old?.close();if(game?.names.every(Boolean))draw();clearTimeout(again);scheduleReconnect();}
     if(current.destroyed||!current.open&&e.type!=='peer-unavailable'){connecting=false;form.hidden=false;current.destroy();}
    });
   }catch{message.textContent='Online spelen is hier niet beschikbaar.';form.hidden=false;connecting=false;retry.hidden=false;}
@@ -4960,7 +4977,7 @@ function online87(room=''){
  watch.hidden=true;d.append(watch);d.addEventListener('close',()=>stopWatch10?.());
  form.append(button30(guest?'Meedoen':'Uitnodiging maken',begin,'primary'));
  d.append(form,lobby,approval,page,message,retry,button30('Sluiten',()=>d.close()));
- d.addEventListener('close',()=>{stopped=true;clearTimeout(timer);clearTimeout(again);clearTimeout(deadline);conn?.close();peer?.destroy();});
+ d.addEventListener('close',()=>{stopped=true;authorized=false;clearPending();clearTimeout(timer);clearTimeout(again);clearTimeout(deadline);conn?.close();peer?.destroy();});
  d.showModal();
 }
 const invite87=parseInvite(location.hash,location.href);

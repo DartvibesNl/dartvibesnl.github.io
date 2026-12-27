@@ -18,7 +18,13 @@ try{
   class Channel extends E{
    constructor(owner,peer,id){super();this.owner=owner;this.peer=peer;this.id=id;this.open=false;this.closed=false;}
    transmit(kind,data){this.owner.bus.postMessage({kind,from:this.owner.id,to:this.peer,id:this.id,data});}
-   send(data){if(this.open)this.transmit('data',data);}
+   send(data){
+    if(!this.open)return;
+    if(data.state){window.__lastState=data;if(window.__dropNextState){window.__dropNextState=false;return;}}
+    if(data.join&&window.__holdJoin){window.__heldJoin={channel:this,data};return;}
+    if(data.type==='score')window.__lastScore=data;
+    this.transmit('data',data);
+   }
    ready(){if(!this.closed){this.open=true;this.emit('open');}}
    close(remote=false){if(this.closed)return;this.closed=true;this.open=false;if(!remote)this.transmit('close');this.owner.channels.delete(this.id);this.emit('close');}
   }
@@ -51,11 +57,33 @@ try{
  await g.getByRole('button',{name:'Klaar',exact:true}).waitFor();await h.getByRole('button',{name:'Klaar',exact:true}).click();await g.getByText('Host · klaar',{exact:true}).waitFor();await g.getByRole('button',{name:'Klaar',exact:true}).click();
  await h.getByRole('textbox',{name:'Score invoeren'}).waitFor();await h.getByRole('button',{name:'100',exact:true}).click();await h.getByRole('button',{name:'Score invullen'}).click();
  await g.getByRole('textbox',{name:'Score invoeren'}).waitFor();assert.deepEqual(await g.locator('.scores87 strong').allTextContents(),['201','301']);
- await g.getByRole('button',{name:'60',exact:true}).click();await g.getByRole('button',{name:'Score invullen'}).click();await h.getByRole('textbox',{name:'Score invoeren'}).waitFor();assert.deepEqual(await h.locator('.scores87 strong').allTextContents(),['201','241']);
- // Disconnect and reconnect the same approved guest; host score is retained.
- await guest.evaluate(()=>{for(const c of window.__fakePeer.channels.values())c.close();});
- await h.getByText('Wedstrijd gepauzeerd tot de verbinding terug is.').waitFor();await h.getByRole('textbox',{name:'Score invoeren'}).waitFor();assert.deepEqual(await h.locator('.scores87 strong').allTextContents(),['201','241']);
+ // Duplicate snapshots must not clear a score that the guest is typing.
+ await g.getByRole('button',{name:'60',exact:true}).click();
+ await host.evaluate(()=>{for(const c of window.__fakePeer.channels.values())c.send(window.__lastState);});
+ await guest.waitForTimeout(150);
+ assert.equal(await g.getByRole('textbox',{name:'Score invoeren'}).inputValue(),'60');
+ // Lose one acknowledgement: host records the score once, guest waits then reconnects.
+ await host.evaluate(()=>{window.__dropNextState=true;});
+ await g.getByRole('button',{name:'Score invullen'}).click();
+ await g.getByText('Wachten op bevestiging van de organisator…').waitFor();
+ assert.equal(await g.getByRole('button',{name:'Score invullen'}).count(),0);
+ await h.getByRole('textbox',{name:'Score invoeren'}).waitFor();
+ assert.deepEqual(await h.locator('.scores87 strong').allTextContents(),['201','241']);
+ await g.getByText('Host is aan de beurt',{exact:true}).waitFor({timeout:20000});
+ assert.deepEqual(await g.locator('.scores87 strong').allTextContents(),['201','241']);
+ // A delayed duplicate score cannot be counted a second time.
+ await guest.evaluate(()=>{for(const c of window.__fakePeer.channels.values())c.send(window.__lastScore);});
+ await guest.waitForTimeout(150);
+ assert.deepEqual(await h.locator('.scores87 strong').allTextContents(),['201','241']);
+ // Fail ICE after authorization; keep the host paused even when the new channel opens,
+ // until the original guest's reconnect handshake has been verified.
+ await guest.evaluate(()=>{window.__holdJoin=true;for(const c of window.__fakePeer.channels.values())c.emit('iceStateChanged','failed');});
+ await h.getByText('Wedstrijd gepauzeerd tot de verbinding terug is.').waitFor();
+ await guest.waitForFunction(()=>!!window.__heldJoin);
+ assert.equal(await h.getByRole('textbox',{name:'Score invoeren'}).count(),0);
+ await guest.evaluate(()=>{window.__holdJoin=false;const {channel,data}=window.__heldJoin;channel.send(data);});
+ await h.getByRole('textbox',{name:'Score invoeren'}).waitFor();assert.deepEqual(await h.locator('.scores87 strong').allTextContents(),['201','241']);
  for(const width of [320,360,768,1366]){await host.setViewportSize({width,height:740});const bounds=await h.evaluate(e=>({scroll:e.scrollWidth,client:e.clientWidth,over:[...e.querySelectorAll('*')].filter(n=>n.getClientRects().length&&n.getBoundingClientRect().right>e.getBoundingClientRect().right+1).map(n=>({tag:n.tagName,cls:n.className,text:n.textContent.slice(0,35)})).slice(0,8)}));assert.ok(bounds.scroll<=bounds.client+2,'online dialog overflow at '+width+' '+JSON.stringify(bounds));}
  await h.getByRole('button',{name:'Sluiten',exact:true}).click();assert.deepEqual(errors,[]);
- console.log('PASS: private code/link, rejection, approval, QR, ready, synced scoring, reconnect, responsive layouts (simulated transport).');
+ console.log('PASS: private code/link, rejection, approval, QR, ready, synced scoring, duplicate frames, lost acknowledgement, verified reconnect, responsive layouts (simulated transport).');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
