@@ -46,7 +46,10 @@ try{
  await click('#homeNav');
  await click('#practiceNav52');
  const training=page.locator('#gameLibrary.dv14-training');
+ const allTrainingCount=await training.locator('[data-game]').count();
  await training.getByRole('tab',{name:'Dubbels',exact:true}).click();
+ assert.equal(await training.locator(':scope > details.more122').isVisible(),false);
+ assert.equal(await training.locator(':scope > .dv14-training-grid [data-game]').count(),allTrainingCount);
  assert.equal(await training.locator('[data-game="bob"]:visible').count(),1);
  assert.equal(await training.locator('[data-game="121"]:visible').count(),0);
  await training.getByRole('tab',{name:'Scoring',exact:true}).click();
@@ -62,6 +65,8 @@ try{
  assert.equal(await training.locator('[data-game="clock22"]:visible').count(),1);
  await training.getByRole('button',{name:'Wis filters',exact:true}).click();
  assert.equal(await training.getByRole('searchbox',{name:'Zoek training'}).inputValue(),'');
+ assert.equal(await training.locator('[data-game]').count(),allTrainingCount);
+ assert.equal(await training.locator(':scope > details.more122').isVisible(),true);
  await training.getByRole('tab',{name:'Alles',exact:true}).focus();
  await training.getByRole('tab',{name:'Alles',exact:true}).press('ArrowRight');
  assert.equal(await training.getByRole('tab',{name:'Scoring',exact:true}).getAttribute('aria-selected'),'true');
@@ -332,7 +337,9 @@ try{
  await back('#extraActive');
  // 13.2: create a plan from Coach, finish a real Road to 10 run, verify the same saved plan in Lab.
  await click('#statsNav');await click('[data-category="intelligence"]');
+ assert.equal(await page.locator('#dv13Period').isVisible(),false);assert.match(await page.locator('.dv15-lab-more > summary').textContent(),/Trainingsplan/);
  await page.locator('#dv132LabPlan').getByRole('button',{name:'Naar Personal Coach'}).click();
+ if(!await page.locator('#coachPlan151').evaluate(e=>e.open))await page.locator('#coachPlan151 > summary').click();
  await page.locator('#dv13Goal').selectOption('scoring');
  const oldHistory=await page.evaluate(()=>localStorage.getItem('dartvibesnl-history'));
  await page.locator('#dv132CoachPlan').getByRole('button',{name:'Maak mijn trainingsplan'}).click();

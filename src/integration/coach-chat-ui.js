@@ -22,14 +22,14 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
     if(!confirm('Dit coachgesprek, coachvoorkeuren en het onthouden toernooi wissen? Scores, opgeslagen trainingsplannen, Notebook en carrière blijven behouden.'))return;
     try{cancelPending();clearChat(localStorage,p);lastRaw=undefined;input.value='';refresh();}catch(e){status.textContent='Wissen mislukt: '+e.message;}
   });
-  heading.append(title,reset);
+  heading.append(title);
   const aiEndpoint=coachEndpoint();
   const aiModeStatus=el('p','Lokale coach actief · GPT nog niet verbonden.','dv14-note');aiModeStatus.id='dv143AIMode';
   const aiToggle=button('AI-modus inschakelen',toggleAI);aiToggle.id='dv143AIToggle';
   const aiBar=el('div',null,'dv143-ai-bar');aiBar.append(aiModeStatus);if(aiEndpoint)aiBar.append(aiToggle);
   const cancelAI=button('Stop AI · antwoord lokaal',()=>pending?.abort());cancelAI.id='dv151CancelAI';cancelAI.hidden=true;aiBar.append(cancelAI);
   const privacy=el('details',null,'dv14-rulebook');privacy.id='dv15CoachPrivacy';const note=el('p','De lokale modus gebruikt vaste kennis, gespreksregels en opgeslagen dartstatistieken. Online AI kan alleen worden ingeschakeld met een beschikbare, goedgekeurde server. De laatste 12 vraag-antwoordparen en één toernooi plus expliciet gemelde dartvoorkeuren blijven in dit profiel op dit apparaat en kunnen in een gegevensback-up zitten. Terugblik verschijnt bij het openen van de coach; er wordt geen melding verstuurd.','dv14-note');
-  privacy.append(el('summary','Hoe werkt de coach? · privacy'),note);
+  privacy.append(el('summary','Privacy & gesprek beheren'),note,reset);
   const historyChoice=el('input');historyChoice.type='checkbox';historyChoice.id='dv151History';historyChoice.checked=false;historyChoice.disabled=true;
   const historyLabel=el('label');historyLabel.append(historyChoice,document.createTextNode(' Recente gesprekshistorie meesturen (optioneel)'));
   if(aiEndpoint)privacy.append(historyLabel,el('p','Zonder historie ontvangt AI alleen de actuele vraag, het lokale voorstel, de vaste gespreksfase en beperkte statistieken. Herkenbare privégegevens worden waar mogelijk lokaal gehouden; deel geen persoonlijke informatie.','dv14-note'));

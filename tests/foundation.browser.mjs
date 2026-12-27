@@ -208,7 +208,8 @@ try{
   await page.locator('#dv13Period').selectOption('7');
   await page.locator('#dv13Performance').getByRole('button',{name:'Personal Coach'}).click();
   await page.locator('#dv13Coach').waitFor({state:'visible'});
-  await page.locator('#dv13Goal').selectOption('doubles');
+  if(!await page.locator('#coachPlan151').evaluate(e=>e.open))await page.locator('#coachPlan151 > summary').click();
+ await page.locator('#dv13Goal').selectOption('doubles');
   assert.equal(await page.locator('#dv13Coach .dv13-game-list button').count(),3);
   await page.locator('#dv13Coach .dv13-game-list button').first().click();
   assert.equal(await page.locator('#dv13Coach').isVisible(),false);
@@ -217,7 +218,10 @@ try{
   await page.locator('#dv13Performance').getByRole('button',{name:'Carrière',exact:true}).click();
   await page.locator('#career50').waitFor({state:'visible'});
   assert.ok((await page.locator('#career50').textContent()).includes('Test'));
-  await page.locator('#career50 .careerNav63').filter({hasText:'World'}).click();
+  assert.deepEqual(await page.locator('#career50 .careerNav63 strong').allTextContents(),['Overzicht','Speler','Seizoen','Ranglijst']);
+  for(const width of [320,390,768,1366]){await page.setViewportSize({width,height:800});assert.ok(await page.locator('#career50 .careerMenu53').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'career nav overflow '+width);}
+  assert.equal(await page.locator('#career50 .careerDV60').isVisible(),false);
+  await page.locator('#career50 .careerNav63').filter({hasText:'Ranglijst'}).click();
   await page.locator('#career50 .careerExtra15 > summary').click();
   await page.locator('#career50 .careerExtra15').getByRole('button',{name:'Editor',exact:true}).click();
   await page.locator('#career50').getByText('Universe Creator · Player Editor',{exact:true}).waitFor();

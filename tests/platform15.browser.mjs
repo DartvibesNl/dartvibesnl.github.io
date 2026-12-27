@@ -7,6 +7,16 @@ try{browser=await engine.launch({headless:true,...(engineName==='chromium'?{args
  assert.equal(await page.locator('#splash90').evaluate(e=>getComputedStyle(e).display),'none');
  assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/src/integration/platform15-ui.js'))),false,'specialist UI is not loaded on home');
  assert.deepEqual(await page.locator('#moreTools15 > h2').allTextContents(),['Spelen & toernooien','Training & coach','Statistieken & analyse','Materiaal & camera']);
+ await page.locator('#trainNav').click();
+ const play=page.locator('#homePanel .dv14-play-menu');
+ await play.waitFor();assert.equal(await play.locator(':scope > details.more122').count(),1);
+ await play.locator('#moreTools15 > summary').click();
+ assert.equal(await play.locator('#moreTools15').getByText('Instellingen',{exact:true}).count(),1);
+ await play.locator('#moreTools15').getByText('Instellingen',{exact:true}).click();
+ for(const width of [320,390,768,1366]){await page.setViewportSize({width,height:740});const nav=page.locator('#profile .profileTabs63');assert.ok(await nav.evaluate(e=>e.scrollWidth<=e.clientWidth+2));assert.equal(await nav.getByRole('button').count(),4);}
+ await page.locator('#profile .profileTabs63').getByRole('button',{name:'App & data',exact:true}).click();assert.equal(await page.locator('#profile .installShortcut64').isVisible(),false);
+ assert.equal(await page.locator('#profile .profileTabs63 [aria-current=page]').innerText(),'App & data');
+ await page.locator('#homeNav').click();
  await page.locator('#moreNav121').click();
  const more=page.locator('dialog.cleanMore122[open]');
  for(const name of ['Ontdekken','PDC Centre','Wrapped','Tools'])assert.equal(await more.getByText(name,{exact:true}).count(),0);

@@ -3,9 +3,9 @@ import {homePreferences,rivalOptions,displayHomePreferences,viewPreference} from
 import {inviteUrl,parseInvite,nickname as onlineNickname,validRoom,validOnlineState,joinRequest,onlinePeerOptions,onlineRetryDelay,onlineConnectionMessage} from './src/integration/online-invite.js';
 import {breakdown10,table10,pressure10} from './arena10.js';
 import {decathlon} from './mini86.js';
-import {landing} from './flight.js?v=151b2';
+import {landing} from './flight.js?v=151b3';
 import {levels95,throw95,aim95,route95,visit95} from './bot95.js';
-import {replay as replayFlight} from './flight.js?v=151b2';
+import {replay as replayFlight} from './flight.js?v=151b3';
 import {activityCalendar} from './score8.js';
 import { installCamera } from './autoscore.js';
 import {matchCapture,bookedCapture} from './src/analysis/camera.js';
@@ -19,7 +19,7 @@ import {gameFamilies63,scenarios63,format63,highlights63,tests63,careerResult64,
 import {plannedLeg62,targetAvg62,botHitChance62,checkoutSummary62,matchRows62,botTests62,playable62,drillReport62} from './bot62.js';
 import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
-import {createCareerUI} from './career-ui.js';
+import {createCareerUI} from './career-ui.js?v=151b3';
 import {twoClear51,selfTest,selfTest51,integrationTests53,fullTests60,fullTests61} from './career-engine.js';
 import {installTools51,toolTests51} from './match-tools51.js';
 const auth={getUser:async()=>null,signInWithRedirect:async()=>{throw Error('Online accounts zijn nog niet beschikbaar op deze website.');},signOut:async()=>{}};
@@ -3962,7 +3962,7 @@ const oldRenderTraining63=renderTraining62;renderTraining62=function(){oldRender
 // One statistics centre: existing panels move instead of being copied.
 const statsRoot63=$('stats'),statsPages63=[...statsRoot63.querySelectorAll(':scope > .statsPage')];if(statsPages63.length===4){const train=el63('div',undefined,'statsPage');train.append(trainingStats62);statsRoot63.append(train);const [ov,an,hi,ex]=statsPages63;ov.prepend(button30('Per week / maand / jaar · Wrapped',()=>hub60.open('wrapped')));an.prepend(button30('Performance Lab →',()=>openPerformance151('overview')));hi.prepend(button30('Herhaling →',()=>openLibrary('replay')));ex.prepend(button30('Wedstrijdkaart maken →',resultPicker151));if($('insights29'))an.append($('insights29'));hi.append(archive30);statsLinks61.hidden=true;const pages=[['Overzicht',ov],['Training',train],['Analyse',an],['Geschiedenis',hi],['Export',ex]],nav=$('statsTabs');nav.replaceChildren();function show(i){pages.forEach(([_,p],j)=>p.hidden=j!==i);[...nav.children].forEach((b,j)=>b.classList.toggle('chosen',i===j));}pages.forEach(([name,p],i)=>nav.append(button30(name,()=>show(i))));show(0);}
 const profileRoot63=$('profile'),profileCard63=profileRoot63.querySelector('.profileCard'),pref63=profileRoot63.querySelector('.preferencePanel'),profileNav63=el63('nav',undefined,'pageTabs profileTabs63'),profilePages63=Array.from({length:4},()=>el63('section',undefined,'profilePage63'));profileRoot63.querySelector('.sectionhead').after(profileNav63,...profilePages63);const [identityPage63,playPage63,lookPage63,appPage63]=profilePages63;let profileTab63=0;
-function profileShow63(i){profileTab63=i;profilePages63.forEach((v,j)=>v.hidden=j!==i);[...profileNav63.children].forEach((b,j)=>b.classList.toggle('chosen',i===j));}
+function profileShow63(i){profileTab63=i;profilePages63.forEach((v,j)=>v.hidden=j!==i);[...profileNav63.children].forEach((b,j)=>{b.classList.toggle('chosen',i===j);b.setAttribute('aria-current',i===j?'page':'false');});const install=profileRoot63.querySelector('.installShortcut64');if(install)install.hidden=i===3;}
 ['Profiel','Wedstrijd','Geluid & beeld','App installeren & data'].forEach((n,i)=>profileNav63.append(button30(n,()=>profileShow63(i))));identityPage63.append(profileCard63,identity40);playPage63.append(pref63,control40,profile30);lookPage63.append($('qualityPrefs'),sound31);const accountInfo63=$('accountPrivacy');if(accountInfo63)accountInfo63.textContent='Profielen worden lokaal op dit apparaat bewaard. Geen online accounts of openbare profielgegevens.';const instructions63=accountInfo63?.nextElementSibling;if(instructions63?.tagName==='P')instructions63.hidden=true;
 const localProfiles63=el63('section',undefined,'studioSection profileSwitch63');identityPage63.append(localProfiles63);function profiles63(){const rows=readLocal('dv63-profiles',[]);return [{id:'default',name:readLocal('dartvibesnl-history-nickname','')||'Hoofdprofiel'},...(Array.isArray(rows)?rows:[]).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.id!=='default').slice(0,7)];}
 function switchProfile63(id){if(id===profileId63)return;if(!confirm('Wisselen van lokaal profiel? Je opgeslagen resultaten blijven behouden.'))return;saveCoach22();if(!writeLocal('dv63-active-profile',id)){alert('Opslaan mislukt.');return;}location.reload();}
@@ -5965,7 +5965,7 @@ gear87.onclick=()=>{
 };
 
 // 13.0 Beta 1: shared profile dashboard added to the existing five-tab app.
-import {mountBeta} from './src/integration/beta-ui.js';
+import {mountBeta} from './src/integration/beta-ui.js?v=151b3';
 import {buildCoachCatalog} from './src/analysis/coach-games.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
@@ -6067,11 +6067,7 @@ landing122=function(){
  }
  menuGrid133(main122,[menuTile133(menuT133('Lokaal spelen','Play local'),menuT133('X01, Cricket en Tactics','X01, Cricket and Tactics'),'play',()=>navigate('play52'),true),menuTile133(menuT133('Online spelen','Play online'),menuT133('Privékamer · link of code','Private room · link or code'),'↗',()=>online87()),menuTile133(menuT133('Trainingsgames','Training games'),menuT133('Scoring, dubbels en finishing','Scoring, doubles and finishing'),'train',()=>navigate('practice52')),menuTile133('Camera AutoScore',menuT133('Test je camera apart','Test your camera separately'),'◎',menuCamera133)]);
  section122(main122,menuT133('Competitie','Competition'),[row122(menuT133('Carrière','Career'),'cup',()=>career50.open()),row122(menuT133('Toernooien','Tournaments'),'cup',()=>familyOpen63(gameFamilies63.find(f=>f[0]==='tournament63'))),row122(menuT133('WK spelen','World championship'),'cup',world87)]);
- const more=el63('details',undefined,'more122');
- more.append(el63('summary',menuT133('Meer opties','More options')),list122([
- row122(menuT133('Snel potje 501','Quick 501'),'play',()=>openLibrary('501')),row122(menuT133('Daguitdaging','Daily challenge'),'train',()=>openLibrary('daily')),
- row122('Personal Coach','train',coach90),row122('Performance Lab','stats',()=>navigate('stats')),row122(menuT133('Zoeken','Search'),'find',()=>search61.click()),row122(menuT133('Volledig scherm','Fullscreen'),'full',()=>$('homeFullscreen60').click()),row122(menuT133('Instellingen','Settings'),'gear',()=>navigate('profile'))
- ]));main122.append(more);
+
 };
 const menuNavigate133=navigate;
 navigate=function(page){
@@ -6092,7 +6088,7 @@ renderLibrary=function(){
   root.classList.add('dv14-training');
   const cats=[['all',menuT133('Alles','All')],['score',menuT133('Scoring','Scoring')],['double',menuT133('Dubbels','Doubles')],['checkout',menuT133('Finishing','Finishing')],['learn',menuT133('Academy','Academy')]];
   const category=id=>id==='road122'?'score':gameFamilies63.find(f=>f[1]!=='play'&&f[5].includes(id))?.[1]||'learn';
-  const all=[...quick.querySelectorAll('[data-game]'),...remaining.querySelectorAll('[data-game]')];
+  const quickItems=[...quick.querySelectorAll('[data-game]')],remainingItems=[...remaining.querySelectorAll('[data-game]')],all=[...quickItems,...remainingItems];
   const info=el63('div',undefined,'dv14-training-head'),bar=el63('div',undefined,'dv14-training-tabs');
   bar.setAttribute('role','tablist');bar.setAttribute('aria-label',menuT133('Trainingscategorie','Practice category'));
   const search=el63('input');search.id='practiceSearch151';search.type='search';search.placeholder=menuT133('Zoek training…','Search practice…');search.setAttribute('aria-label',menuT133('Zoek training','Search practice'));
@@ -6110,11 +6106,15 @@ renderLibrary=function(){
    const key=cats.some(x=>x[0]===menuCategory63)?menuCategory63:'all',q=search.value.trim();
    for(const b of tabs){const active=b.dataset.category===key;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;}clear.hidden=key==='all'&&!q;
    for(const row of all){const id=row.dataset.game,title=row.querySelector('strong')?.textContent||'';row.hidden=(key!=='all'&&category(id)!==key)||!matchesGame(q,{id,title,category:category(id)});}
+   const filtered=key!=='all'||!!q;
+   // Keep original handlers and ordering. Never duplicate a training tile.
+   if(filtered&&remainingItems.some(b=>b.parentElement!==quick))quick.append(...remainingItems);
+   if(!filtered&&remainingItems.some(b=>b.parentElement!==remaining))remaining.append(...remainingItems);
    const shown=all.filter(b=>!b.hidden).length,quickVisible=[...quick.children].some(b=>!b.hidden),remainingVisible=[...remaining.children].some(b=>!b.hidden);
-   quick.hidden=!quickVisible;heading.hidden=!quickVisible;more.hidden=!remainingVisible;
-   if(key!=='all'||q)more.open=remainingVisible;else more.open=!easyView15()&&remainingVisible;
-   heading.textContent=key==='all'&&!q?menuT133('Snel starten','Quick start'):menuT133('Direct openen','Open directly');
-   no.hidden=shown!==0;count.textContent=shown+' '+menuT133('trainingen','practice games');
+   quick.hidden=!quickVisible;heading.hidden=!quickVisible;more.hidden=filtered||!remainingVisible;
+   more.open=!filtered&&!easyView15()&&remainingVisible;
+   heading.textContent=filtered?(q?menuT133('Zoekresultaten','Search results'):cats.find(x=>x[0]===key)[1]):menuT133('Snel starten','Quick start');
+   no.hidden=shown!==0;count.hidden=!filtered;count.textContent=shown+' '+menuT133('trainingen','practice games');
   }
   bar.addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].focus();tabs[n].click();});
   search.addEventListener('input',apply);
@@ -6175,7 +6175,7 @@ async function platform15(initial='equipment'){
 const landingBefore15=landing122;
 landing122=function(){
  landingBefore15();const more=el63('details',undefined,'more122');more.id='moreTools15';more.open=!easyView15();
- const groups={play:[],train:[],analysis:[],tools:[]},visible=id=>!!main122.querySelector('[data-home-tile="'+id+'"]'),add=(group,text,icon,fn)=>groups[group].push(row122(text,icon,fn));
+ const groups={play:[],train:[],analysis:[],tools:[],app:[]},visible=id=>!!main122.querySelector('[data-home-tile="'+id+'"]'),add=(group,text,icon,fn)=>groups[group].push(row122(text,icon,fn));
  if(menuPage133==='home'){
   if(!visible('training'))add('train',tr23('Training','Practice'),'train',()=>navigate('practice52'));
   if(!visible('coach'))add('train','Personal Coach','train',coach90);
@@ -6184,6 +6184,14 @@ landing122=function(){
   if(!visible('career'))add('play',tr23('Carrière','Career'),'cup',()=>career50.open());
   if(!visible('camera'))add('tools','Camera AutoScore','◎',menuCamera133);
   if(!visible('academy'))add('train','Dart Academy','train',()=>openLibrary('academy63'));
+ }else{
+  add('play',menuT133('Snel potje 501','Quick 501'),'play',()=>openLibrary('501'));
+  add('train',menuT133('Daguitdaging','Daily challenge'),'train',()=>openLibrary('daily'));
+  add('train','Personal Coach','train',coach90);
+  add('analysis','Performance Lab','stats',()=>navigate('stats'));
+  add('app',menuT133('Zoeken','Search'),'find',()=>search61.click());
+  add('app',menuT133('Volledig scherm','Fullscreen'),'full',()=>$('homeFullscreen60').click());
+  add('app',menuT133('Instellingen','Settings'),'gear',()=>navigate('profile'));
  }
  if(!visible('equipment'))add('tools','Materiaal vergelijken','gear',()=>platform15('equipment'));
  add('play','Toernooi Center','cup',()=>platform15('tournament'));
@@ -6197,7 +6205,7 @@ landing122=function(){
  if(!visible('rivals'))add('play','Smart Rivals','play',smartRivals15);
  add('analysis','Live stats & TV','stats',()=>platform15('live'));
  more.append(el63('summary',tr23('Meer darttools','More darts tools')));
- for(const [id,title] of [['play',tr23('Spelen & toernooien','Play & tournaments')],['train',tr23('Training & coach','Practice & coach')],['analysis',tr23('Statistieken & analyse','Stats & analysis')],['tools',tr23('Materiaal & camera','Equipment & camera')]])if(groups[id].length)section122(more,title,groups[id]);
+ for(const [id,title] of [['play',tr23('Spelen & toernooien','Play & tournaments')],['train',tr23('Training & coach','Practice & coach')],['analysis',tr23('Statistieken & analyse','Stats & analysis')],['tools',tr23('Materiaal & camera','Equipment & camera')],['app',tr23('App & instellingen','App & settings')]])if(groups[id].length)section122(more,title,groups[id]);
  main122.append(more);
 };
 landing122();
@@ -6243,7 +6251,7 @@ matchExperience63.querySelector('h3').textContent=tr23('Tijdens het spelen','Dur
 simpleFold15(lookPage63,tr23('Scorebord en uiterlijk','Scoreboard and appearance'),[design10,board63,$('dashOptions23')]);
 const navSimple15=['Profiel','Wedstrijd','Geluid & beeld','App & data'];
 const navSimpleEn15=['Profile','Match','Sound & display','App & data'];
-[...profileNav63.children].forEach((b,i)=>b.textContent=tr23(navSimple15[i],navSimpleEn15[i]));
+[...profileNav63.children].forEach((b,i)=>{b.textContent=tr23(navSimple15[i],navSimpleEn15[i]);b.setAttribute('aria-controls','settingsPage151-'+i);profilePages63[i].id='settingsPage151-'+i;});profileNav63.setAttribute('aria-label',tr23('Instellingencategorieën','Settings categories'));profileShow63(profileTab63);
 
 // Alpha 6: local home preferences and rival presets; never start or replace a game automatically.
 function easyView15(){return viewPreference(readLocal(storageKey()+'-view15',null))==='easy';}

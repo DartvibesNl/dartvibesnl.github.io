@@ -21,7 +21,7 @@ function fixture(){
 test('versioned application assets are cached immediately; HTML and unversioned scripts check network',async()=>{
  const f=fixture();await f.event('install');
  assert.ok(f.entries.has(origin+'/sponsors.html'));
- assert.equal(await (await f.event('fetch',f.request('/game.js?v=151b2'))).text(),'cached ./game.js?v=151b2');
+ assert.equal(await (await f.event('fetch',f.request('/game.js?v=151b3'))).text(),'cached ./game.js?v=151b3');
  assert.equal(f.fetches.length,0);
  assert.match(await (await f.event('fetch',f.request('/index.html','navigate'))).text(),/^fresh/);
  assert.match(await (await f.event('fetch',f.request('/src/integration/online-invite.js'))).text(),/^fresh/);
@@ -35,6 +35,6 @@ test('versioned application assets are cached immediately; HTML and unversioned 
 test('API, cross-origin and write requests bypass worker; cache denial still permits network',async()=>{
  const f=fixture();await f.event('install');
  for(const req of [f.request('/api/coach'),f.request('https://other.invalid/app.js'),f.request('/index.html','same-origin','POST')])assert.equal(await f.event('fetch',req),undefined);
- assert.equal(f.fetches.length,0);f.failCache();assert.match(await (await f.event('fetch',f.request('/game.js?v=151b2'))).text(),/^fresh/);
- f.offline();assert.equal((await f.event('fetch',f.request('/game.js?v=151b2'))).status,503);
+ assert.equal(f.fetches.length,0);f.failCache();assert.match(await (await f.event('fetch',f.request('/game.js?v=151b3'))).text(),/^fresh/);
+ f.offline();assert.equal((await f.event('fetch',f.request('/game.js?v=151b3'))).status,503);
 });

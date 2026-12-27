@@ -1,5 +1,5 @@
 import {mountPlayerDNA} from './player-dna-ui.js';
-import {mountCoachChat} from './coach-chat-ui.js';
+import {mountCoachChat} from './coach-chat-ui.js?v=151b3';
 import {benchmark95} from '../../bot95.js';
 import {rng62} from '../../bot62.js';
 import {liveProfile,liveReport} from './live.js';
@@ -25,10 +25,11 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   const records=el('section');records.id='dv15RecordTimeline';records.hidden=true;
   const details=el('section'),explain=el('p',null,'dv131-explain'),tactical=el('div',null,'dv13-actions');
   tactical.append(button('Checkout calculator',()=>{if(allowed())openGame('calc');}),button('Setup training',()=>{if(allowed())openGame('setup');}));
-  const extra=el('details',null,'dv15-lab-more'),extraTabs=el('div',null,'dv131-tabs');extra.append(el('summary','Meer analyses'),extraTabs);
+  const extra=el('details',null,'dv15-lab-more'),extraTabs=el('div',null,'dv131-tabs'),extraSummary=el('summary','Meer analyses');extra.append(extraSummary,extraTabs);
   for(const [id,name] of categories){const b=button(name,()=>{category=id;refresh();});b.dataset.category=id;tabs.append(b);}
   // The familiar category locations remain usable; visually group advanced options.
   for(const b of [...tabs.children])if(!['overview','dna','scoring','doubles','finishing'].includes(b.dataset.category))extraTabs.append(b);
+  const selectedHeading=el('h3','Overzicht','labCategory151');selectedHeading.id='labCategory151';
   const labPlan=el('div',null,'dv132-plan');labPlan.id='dv132LabPlan';const botLab=el('section',null,'dv132-plan');botLab.id='dv132BotLab';botLab.hidden=true;
   const level=pick(Array.from({length:19},(_,i)=>[20+5*i,(20+5*i)+' AVG']));level.value='60';level.id='dv132BotLevel';
   const style=pick([['balanced','Gebalanceerd'],['scorer','Scorer'],['finisher','Finisher'],['consistent','Consistent']]);style.id='dv132BotStyle';
@@ -49,11 +50,14 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   cameraLink.href='./camera-lab.html';cameraLink.target='_blank';cameraLink.rel='noopener';backupLink.href='./foundation.html';backupLink.target='_blank';backupLink.rel='noopener';
   links.append(button('Personal Coach',openCoach),button('Carrière',openCareer),cameraLink,openData?button('Gegevens & back-up',openData):backupLink);
   if(openLegacyAnalysis){const legacy=el('details');legacy.append(el('summary','Historische analyse'),button('Oudere score- en materiaalanalyse',()=>{if(allowed())openLegacyAnalysis();}));links.append(legacy);}
-  heading.append(title,label('Periode',period),button('Ververs',()=>refresh()));tabs.append(extra);root.append(heading,tabs,status,metrics,details,links);
+  heading.append(title,label('Periode',period),button('Ververs',()=>refresh()));tabs.append(extra);root.append(heading,tabs,selectedHeading,status,metrics,details,links);
   // One new panel; legacy statistics stay available through their existing tabs.
   const anchor=stats.querySelector('.sectionhead');if(anchor)anchor.after(root);else stats.prepend(root);
   const cp=el('section',null,'dv13-panel');cp.id='dv13Coach';const goal=pick([['auto','Automatisch'],['doubles','Dubbels'],['scoring','Scoring'],['finishing','Finishing'],['variation','Consistentie']]);goal.id='dv13Goal';
-  const reason=el('p'),games=el('div',null,'dv13-game-list'),note=el('p',null,'muted');const coachPlan=el('div',null,'dv132-plan');coachPlan.id='dv132CoachPlan';const chat=mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,getCatalog,openAdaptive,onPlanSaved:()=>refresh()});cp.append(el('h3','Personal Coach'),chat.root,label('Trainingsfocus',goal),reason,coachPlan,games,note);coach.prepend(cp);
+  const reason=el('p'),games=el('div',null,'dv13-game-list'),note=el('p',null,'muted');const coachPlan=el('div',null,'dv132-plan');coachPlan.id='dv132CoachPlan';
+  const planFold=el('details',null,'coachPlan151');planFold.id='coachPlan151';planFold.append(el('summary','Trainingsplan & advies'),label('Trainingsfocus',goal),reason,coachPlan,games,note);
+  const chat=mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,getCatalog,openAdaptive,onPlanSaved:()=>{planFold.open=true;refresh();}});cp.append(el('h3','Personal Coach'),chat.root,planFold);coach.prepend(cp);
+  planFold.addEventListener('toggle',()=>{if(planFold.open&&!coach.hidden)refresh();});
   function renderPlan(container,profile,snapshot){
     container.replaceChildren();
     const p=readPlan(localStorage,profile);
@@ -88,7 +92,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
     }
     const career=careerEvidence(snapshot,profile);
     container.append(el('p','Carrière (alle saves): '+career.physical+' echte score-invoer · '+career.digital+' digitaal · '+career.unknown+' onbekend. Deze telling verandert je rating niet.','muted'));
-    if(container===labPlan)container.append(button('Naar Personal Coach',openCoach),button('Naar carrière',openCareer));
+    if(container===labPlan)container.append(button('Naar Personal Coach',()=>{openCoach();planFold.open=true;refresh();}),button('Naar carrière',openCareer));
   }
   function refresh(){
     chat.refresh();
@@ -109,7 +113,11 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
         heatmap:[],
         intelligence:[],bots:[],tactical:[all[7],all[9],['Bekende beurtlogs',s.completeLegs]]
       };
-      fill(metrics,groups[category]);metrics.hidden=['heatmap','intelligence','bots','dna'].includes(category);dna.root.hidden=category!=='dna';coverage.hidden=category==='dna';status.hidden=category==='dna';period.parentElement.hidden=category==='dna';if(category==='dna')dna.refresh(snapshot,profile);labPlan.hidden=category!=='intelligence';botLab.hidden=category!=='bots';
+      const categoryName=categories.find(([id])=>id===category)?.[1]||'Overzicht';
+      const noPeriod=['heatmap','intelligence','bots','dna'].includes(category);
+      selectedHeading.textContent=categoryName;selectedHeading.hidden=category==='dna'||category==='overview';
+      extraSummary.textContent=extraTabs.querySelector('[data-category="'+category+'"]')?'Meer analyses · '+categoryName:'Meer analyses';
+      fill(metrics,groups[category]);metrics.hidden=noPeriod;dna.root.hidden=category!=='dna';coverage.hidden=noPeriod;status.hidden=noPeriod;period.parentElement.hidden=noPeriod;if(category==='dna')dna.refresh(snapshot,profile);labPlan.hidden=category!=='intelligence';botLab.hidden=category!=='bots';
       for(const b of [...tabs.querySelectorAll('button[data-category]')])b.setAttribute('aria-pressed',String(b.dataset.category===category));
       trend.hidden=!['scoring','consistency','compare'].includes(category);
       records.hidden=category!=='records';
@@ -130,10 +138,10 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
       }else trend.replaceChildren();
       coverage.textContent=s.completeLegs+'/'+s.legs+' legs met volledige beurtlogs · '+s.doubleAttempts+' geregistreerde dubbelpogingen · '+r.unknownDates+' legs zonder datum. Onbekend is geen nul.';
       heatStatus.textContent=r.camera.length+' bevestigde camera-posities (alle datums). Geen bot-, simulatie- of handmatig afgeleide posities.';if(!camera.hidden&&!stats.hidden)drawHeatmap(camera,r.camera);else camera.replaceChildren();
-      try{if(!labPlan.hidden&&!stats.hidden)renderPlan(labPlan,profile,snapshot);if(!coach.hidden)renderPlan(coachPlan,profile,snapshot);}catch(e){for(const node of [labPlan,coachPlan])node.replaceChildren(el('p',e.message,'muted'));}
+      try{if(!labPlan.hidden&&!stats.hidden)renderPlan(labPlan,profile,snapshot);if(!coach.hidden&&planFold.open)renderPlan(coachPlan,profile,snapshot);}catch(e){for(const node of [labPlan,coachPlan])node.replaceChildren(el('p',e.message,'muted'));}
       reason.textContent=r.coach.evidence.join(' ');games.replaceChildren(...r.coach.gameIds.map(id=>button(gameName(id)+' →',()=>{if(allowed())openGame(id);})));note.textContent=r.coach.note;
-    }catch(e){status.textContent=e.message;metrics.replaceChildren();trend.replaceChildren();coverage.textContent='';heatStatus.textContent='';camera.replaceChildren();reason.textContent='Advies niet beschikbaar: '+e.message;games.replaceChildren();note.textContent='';labPlan.replaceChildren();coachPlan.replaceChildren();}
+    }catch(e){status.hidden=false;status.textContent=e.message;metrics.replaceChildren();trend.replaceChildren();coverage.textContent='';heatStatus.textContent='';camera.replaceChildren();reason.textContent='Advies niet beschikbaar: '+e.message;games.replaceChildren();note.textContent='';labPlan.replaceChildren();coachPlan.replaceChildren();}
   }
   period.onchange=refresh;goal.onchange=refresh;
-  return {refresh,root,coach:cp,openDevelopment:chat.openDevelopment,openCategory(id){if(!categories.some(([key])=>key===id))return;category=id;if(!tabs.querySelector(':scope > button[data-category="'+id+'"]'))extra.open=true;refresh();},setEasy(value){easy=!!value;extra.open=!easy;/* Defer data reads until the panel is actually opened. */if(!stats.hidden)refresh();}};
+  return {refresh,root,coach:cp,openDevelopment:chat.openDevelopment,openCategory(id){if(!categories.some(([key])=>key===id))return;category=id;if(!tabs.querySelector(':scope > button[data-category="'+id+'"]'))extra.open=true;refresh();},setEasy(value){easy=!!value;extra.open=!easy;planFold.open=!easy;/* Defer data reads until the panel is actually opened. */if(!stats.hidden)refresh();}};
 }

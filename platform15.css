@@ -59,3 +59,23 @@
 #moreTools15 .list122{margin-bottom:8px}
 #app .dv14-training-tabs button{min-height:44px}
 @media(max-width:480px){#app .dv14-training-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 15.1 Beta 3 — presentation only: one set of controls, readable labels. */
+#app #profile .profileTabs63{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
+#app #profile .profileTabs63 button{min-width:0;margin:0;text-align:center;padding:8px 4px!important}
+#app #profile .profileTabs63 button[aria-current=page]{border-color:var(--lime63)!important}
+#app #profile .installShortcut64[hidden],#career50 .careerDV60[hidden]{display:none!important}
+#app .dv13-heading label[hidden],#app .labCategory151[hidden]{display:none!important}
+#app .labCategory151{font-size:clamp(18px,2.4vw,25px);margin:8px 0 2px}
+#app .coachPlan151{min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+#app .coachPlan151>summary{min-height:44px;align-content:center;font-weight:700;cursor:pointer}
+#app .coachPlan151[open]>label{display:grid;gap:4px;margin:6px 0}
+#app .coachPlan151 select{max-width:100%;min-height:44px}
+#app #dv15CoachPrivacy>button{margin:8px 0;min-height:44px}
+#career50 .careerSub63{flex-wrap:wrap!important;overflow:visible!important}
+#career50 .careerSub63 button{flex:0 1 auto!important;min-height:44px;max-width:100%;white-space:normal!important}
+@media(max-width:600px){
+ #app #profile .profileTabs63{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #career50 .careerMenu53:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #career50 .careerMenu53 .careerNav53{flex-direction:row;min-height:44px;padding:6px!important}
+}
