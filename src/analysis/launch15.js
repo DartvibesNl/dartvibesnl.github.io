@@ -7,6 +7,13 @@ export function homePreferences(raw){
  const order=clean(raw?.order)??[...homeTileIds],visible=clean(raw?.visible)??[...defaultHomeTiles];
  return {version:1,order:[...order,...homeTileIds.filter(x=>!order.includes(x))],visible,records:typeof raw?.records==='boolean'?raw.records:true};
 }
+// Easy is the default for every profile, independent of screen size.
+export const easyHomeTiles=['training','coach','stats'];
+export const viewPreference=raw=>raw==='advanced'?'advanced':'easy';
+export function displayHomePreferences(raw,view='easy',records=true){
+ // Explicitly saved layouts remain authoritative in both views.
+ return homePreferences(raw&&typeof raw==='object'?{records,...raw,visible:Array.isArray(raw.visible)?raw.visible:viewPreference(view)==='easy'?easyHomeTiles:defaultHomeTiles}:{records,visible:viewPreference(view)==='easy'?easyHomeTiles:defaultHomeTiles});
+}
 export function rivalOptions(snapshot,profile,today=localDay()){
  const stats=calculateStatistics(slicePeriod(snapshot,profile,today-29,today),profile);
  const base=stats.legs>=5&&Number.isFinite(stats.average)?Math.max(20,Math.min(90,Math.round(stats.average/5)*5)):45;

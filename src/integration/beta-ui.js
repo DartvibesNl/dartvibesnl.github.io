@@ -21,7 +21,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
   const metrics=el('div',null,'dv13-metrics'),trend=el('div',null,'dv13-trend'),coverage=el('p',null,'muted'),camera=el('div',null,'dv13-heatmap'),heatStatus=el('p',null,'muted');
   const tabs=el('nav',null,'dv131-tabs');tabs.setAttribute('aria-label','Performance Lab categorieën');
   const categories=[['overview','Overzicht'],['dna','Player DNA'],['scoring','Scoring'],['doubles','Dubbels'],['finishing','Finishing'],['consistency','Consistentie'],['pressure','Pressure'],['compare','Vergelijken'],['records','Records'],['heatmap','Heatmap'],['tactical','Tactical Lab'],['intelligence','Trainingsplan'],['bots','Bot Lab']];
-  let category='overview';
+  let category='overview',easy=true;
   const records=el('section');records.id='dv15RecordTimeline';records.hidden=true;
   const details=el('section'),explain=el('p',null,'dv131-explain'),tactical=el('div',null,'dv13-actions');
   tactical.append(button('Checkout calculator',()=>{if(allowed())openGame('calc');}),button('Setup training',()=>{if(allowed())openGame('setup');}));
@@ -96,7 +96,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
       status.textContent=s.legs+' vergelijkbare 501-legs · '+(r.delta==null?'geen periodevergelijking':(r.delta>=0?'+':'')+number(r.delta,2)+' t.o.v. vorige periode');
       const all=[['501 AVG',number(s.average,2)],['First 9',number(s.firstNineAverage,2)],['Dubbels',pct(s.doubleRate)],['Legwinst',pct(s.winRate)],['60+ beurten',pct(l.score60Rate)],['100+ beurten',pct(l.score100Rate)],['Beste leg',s.bestLeg==null?'—':s.bestLeg+' darts'],['Hoogste finish',number(s.highestFinish)],['Spreiding',number(l.legVariation,2)],['Busts',pct(l.bustRate)],['180 (logs)',number(s.maxes)]];
       const groups={
-        overview:all,dna:[],
+        overview:easy?[all[0],all[1],all[2],all[3],all[6],all[7],all[10]]:all,dna:[],
         scoring:[all[0],all[1],all[4],all[5],all[10],['Openingsscoring',number(l.openingScoringAverage,2)],['Late scoring',number(l.lateScoringAverage,2)]],
         doubles:[all[2],['Dubbelpogingen',s.doubleAttempts],['Dubbels geraakt',s.doubleHits],['Legs met dubbeldata',s.doubleLegs]],
         finishing:[all[7],all[2],all[9],['Bekende overwinningen',s.wins]],
@@ -131,5 +131,5 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
     }catch(e){status.textContent=e.message;metrics.replaceChildren();trend.replaceChildren();coverage.textContent='';heatStatus.textContent='';camera.replaceChildren();reason.textContent='Advies niet beschikbaar: '+e.message;games.replaceChildren();note.textContent='';labPlan.replaceChildren();coachPlan.replaceChildren();}
   }
   period.onchange=refresh;goal.onchange=refresh;
-  return {refresh,root,coach:cp,openDevelopment:chat.openDevelopment};
+  return {refresh,root,coach:cp,openDevelopment:chat.openDevelopment,setEasy(value){easy=!!value;extra.open=!easy;/* Defer data reads until the panel is actually opened. */if(!stats.hidden)refresh();}};
 }

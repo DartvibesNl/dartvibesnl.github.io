@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {academyLessons,academyProgress,defaultHomeTiles,homePreferences,rivalOptions} from '../src/analysis/launch15.js';
+import {academyLessons,academyProgress,defaultHomeTiles,homePreferences,rivalOptions,displayHomePreferences,viewPreference,easyHomeTiles} from '../src/analysis/launch15.js';
 import {dayOf} from '../src/analysis/performance.js';
 test('home defaults preserve original menu and custom order remains safe',()=>{
  const d=homePreferences(null);assert.deepEqual(d.visible,defaultHomeTiles);assert.equal(d.records,true);
@@ -17,4 +17,15 @@ test('academy retains first six historical lesson indices and checks valid compl
  assert.deepEqual(academyLessons.slice(0,6).map(x=>x[0]),['Beginner','Amateur','Club Player','Semi-Pro','Professional','Legend']);
  assert.equal(academyLessons.length,14);assert.deepEqual(academyProgress([1,4,4,13,-1,99,'2']),[1,4,13]);
  assert.ok(academyLessons.every(l=>l[3].length===3&&Number.isInteger(l[4])&&l[4]>=0&&l[4]<3));
+});
+
+test('automatic easy view uses only three default tiles, and explicit choices survive both modes',()=>{
+ assert.equal(viewPreference(null),'easy');assert.equal(viewPreference('corrupt'),'easy');assert.equal(viewPreference('advanced'),'advanced');
+ assert.deepEqual(displayHomePreferences(null).visible,easyHomeTiles);
+ assert.deepEqual(displayHomePreferences(null,'advanced').visible,defaultHomeTiles);
+ assert.equal(displayHomePreferences(null,'easy',false).records,false);
+ assert.deepEqual(displayHomePreferences({records:false},'easy').visible,easyHomeTiles);
+ const explicit={visible:['camera','rivals'],order:['rivals','camera'],records:false};
+ assert.deepEqual(displayHomePreferences(explicit,'easy'),displayHomePreferences(explicit,'advanced'));
+ assert.deepEqual(displayHomePreferences({visible:[]}).visible,[]);
 });

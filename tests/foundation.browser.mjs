@@ -192,6 +192,10 @@ try{
   await page.locator('#dv13Performance').getByRole('button',{name:'Carrière',exact:true}).click();
   await page.locator('#career50').waitFor({state:'visible'});
   assert.ok((await page.locator('#career50').textContent()).includes('Test'));
+  await page.locator('#career50 .careerNav63').filter({hasText:'World'}).click();
+  await page.locator('#career50 .careerExtra15 > summary').click();
+  await page.locator('#career50 .careerExtra15').getByRole('button',{name:'Editor',exact:true}).click();
+  await page.locator('#career50').getByText('Universe Creator · Player Editor',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>localStorage.getItem('dartvibesnl-career50-v1')),careerBefore);
   await page.locator('#statsNav').click();
   await page.locator('#dv13Performance').getByText('71,57',{exact:true}).waitFor();

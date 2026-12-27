@@ -75,3 +75,6 @@ Camera: request facingMode exact environment (no front-camera selector or fallba
 - Demonstratie gebruikt uitsluitend fictieve gegevens in een dialoog, zonder writes naar het spelersprofiel; geen live GPT- of camerademonstratie.
 - Cloudsync blijft niet actief: de bestaande lokale back-up dekt alleen de eerder ondersteunde onderdelen en is geen complete synchronisatie. Geen openbare wereldranglijst toegevoegd.
 - Lokale tests: 155 geslaagd en 11.764 coach-auditbeurten zonder fouten. Playwright lokaal kon niet starten door een ontbrekend Chromium-binary; de ontwikkelbranch-CI moet alle drie browsers verifiëren.
+
+## 15.0 RC5 — Easy automatisch
+Zie PRODUCT-AUDIT155.md voor de audit per groep spelmodi en functie. Easy is de standaard per profiel, Advanced optioneel en onthouden, eerdere expliciete thuisindeling blijft behouden. Focus op minder dubbele schermen: hoofdtegels, oude statistieken, oude coachbediening, specialistische tools en carrièreopties. Handmatige treffers en dubbelmatrix krijgen eigen labels. Herstel carrière-editor tab. Geen score- of savemigratie. Lokale tests: 156 geslaagd, 11.764 coach-auditbeurten zonder fouten; browser-CI volgt.
