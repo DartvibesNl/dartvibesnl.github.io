@@ -27,14 +27,14 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   heading.append(title);
   const aiEndpoint=coachEndpoint();
   const aiModeStatus=el('p','Coach staat klaar.','dv14-note');aiModeStatus.id='dv143AIMode';
-  const aiToggle=button('AI-modus inschakelen',toggleAI);aiToggle.id='dv143AIToggle';
+  const aiToggle=button('Online antwoorden',toggleAI);aiToggle.id='dv143AIToggle';
   const aiBar=el('div',null,'dv143-ai-bar');aiBar.append(aiModeStatus);if(aiEndpoint)aiBar.append(aiToggle);
   const cancelAI=button('Stop antwoord',()=>pending?.abort());cancelAI.id='dv151CancelAI';cancelAI.hidden=true;aiBar.append(cancelAI);
-  const privacy=el('details',null,'dv14-rulebook');privacy.id='dv15CoachPrivacy';const note=el('p','Je dartvragen worden standaard beantwoord met de kennis en gegevens die in DartVibesNL beschikbaar zijn. Als online antwoorden beschikbaar zijn, kun je die apart inschakelen. De laatste 12 vraag-antwoordparen en één toernooi plus expliciet gemelde dartvoorkeuren blijven in dit profiel op dit apparaat en kunnen in een gegevensback-up zitten. Terugblik verschijnt bij het openen van de coach; er wordt geen melding verstuurd.','dv14-note');
+  const privacy=el('details',null,'dv14-rulebook');privacy.id='dv15CoachPrivacy';const note=el('p','Je dartvragen worden standaard beantwoord met de kennis en gegevens die in DartVibesNL beschikbaar zijn. Als online antwoorden beschikbaar zijn, kun je die apart inschakelen. Je gesprek, één actief toernooi en expliciet gemelde dartvoorkeuren worden bij je speler bewaard en kunnen in een gegevensback-up zitten. Terugblik verschijnt bij het openen van de coach; er wordt geen melding verstuurd.','dv14-note');
   privacy.append(el('summary','Privacy & gesprek beheren'),note,reset);
   const historyChoice=el('input');historyChoice.type='checkbox';historyChoice.id='dv151History';historyChoice.checked=false;historyChoice.disabled=true;
   const historyLabel=el('label');historyLabel.append(historyChoice,document.createTextNode(' Recente gesprekshistorie meesturen (optioneel)'));
-  if(aiEndpoint)privacy.append(historyLabel,el('p','Zonder historie ontvangt AI alleen de actuele vraag, het lokale voorstel, de vaste gespreksfase en beperkte statistieken. Herkenbare privégegevens worden waar mogelijk lokaal gehouden; deel geen persoonlijke informatie.','dv14-note'));
+  if(aiEndpoint)privacy.append(historyLabel,el('p','Zonder historie worden alleen je actuele vraag, het coachvoorstel, de gespreksfase en beperkte statistieken meegestuurd. Deel geen persoonlijke informatie.','dv14-note'));
   const log=el('div',null,'dv14-log');log.id='dv14Messages';log.setAttribute('role','log');log.setAttribute('aria-label','Coachgesprek');log.setAttribute('aria-live','polite');
   const quick=el('div',null,'dv14-quick');const questions=el('details',null,'dv14-questions');questions.id='dv14Questions';questions.append(el('summary','Voorbeeldvragen'),quick);
   const action=el('div',null,'dv14-action');
@@ -69,7 +69,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
    try{
     if(!await coachAvailable(aiEndpoint)){showMode();aiModeStatus.textContent='Online antwoorden zijn op dit moment niet beschikbaar.';return;}
     if(profile!==active||profile!==getProfile()||!allowed())return;
-    if(confirm('Online AI-modus: maximaal zes recente vraag-antwoordparen (optioneel), deze vraag, een lokaal coachvoorstel, de vaste gespreksfase en beperkte dartstatistieken kunnen naar de AI-server gaan. Deel geen persoonsgegevens of gevoelige informatie. AI kan fouten maken. Gebruik dit alleen als je toestemming hebt. Inschakelen?')){aiEnabled=true;}
+    if(confirm('Online antwoorden: maximaal zes recente vraag-antwoordparen (optioneel), je vraag, het coachvoorstel, de gespreksfase en beperkte dartstatistieken kunnen naar een server worden gestuurd. Deel geen persoonsgegevens of gevoelige informatie. Online antwoorden kunnen fouten bevatten. Wil je doorgaan?')){aiEnabled=true;}
     showMode();
    }finally{modeCheck=false;aiToggle.disabled=!!pending||!usable;}
   }
