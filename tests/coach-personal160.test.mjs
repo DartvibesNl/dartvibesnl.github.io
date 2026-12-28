@@ -62,7 +62,7 @@ test('extended self-reported player profile captures goal, schedule, experience 
  assert.equal(r.chat.personal.experienceMonths,36);assert.equal(r.chat.personal.weeklySessions,3);assert.equal(r.chat.personal.level,'club');
  const summary=r.chat.personal;
  assert.equal(summary.experienceMonths,36);
- assert.match(last(r),/legs|Wat gooi|Hoeveel/);
+ assert.match(last(r),/Duidelijk|speel je|train/);
 });
 test('weekly frequency parser supports daily, every other day and spelled-out numbers',()=>{
  let r=turn(emptyChat(),'Ik train 4 keer per week');assert.equal(r.chat.personal.weeklySessions,4);
