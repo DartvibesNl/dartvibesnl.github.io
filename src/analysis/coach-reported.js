@@ -1,7 +1,7 @@
 // Self-reported match/training information is conversation context, never a score save.
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const n='(\\d{1,3}(?:[.,]\\d{1,2})?)';
-const avg='(?:gemiddeld(?:e)?|gemideld(?:e)?|gem\\.?|avg|average)';
+const avg='(?:gemiddeld(?:e)?|gemideld(?:e)?|gemiddelt|gemidelt|gemmideld|gem\\.?|avg|average)';
 const numeric=s=>Number(String(s).replace(',','.'));
 const validAvg=v=>Number.isFinite(v)&&v>=0&&v<=180;
 const fmt=v=>v.toLocaleString('nl-NL',{maximumFractionDigits:2});
@@ -10,7 +10,7 @@ export function checkedReportedAverage(v){
  if(!v||typeof v!=='object')return null;
  const value=validAvg(v.value)?v.value:null,target=validAvg(v.target)?v.target:null,previous=validAvg(v.previous)?v.previous:null;
  if(value===null&&target===null)return null;
- return {value,target,previous,basis:validBasis(v.basis)?v.basis:'unknown',legs:Number.isInteger(v.legs)&&v.legs>=1&&v.legs<=10000?v.legs:null,...(validAvg(v.comparison?.match)&&validAvg(v.comparison?.practice)?{comparison:{match:v.comparison.match,practice:v.comparison.practice}}:{})};
+ return {value,target,previous,...(validAvg(v.normal)?{normal:v.normal}:{}),basis:validBasis(v.basis)?v.basis:'unknown',legs:Number.isInteger(v.legs)&&v.legs>=1&&v.legs<=10000?v.legs:null,...(validAvg(v.comparison?.match)&&validAvg(v.comparison?.practice)?{comparison:{match:v.comparison.match,practice:v.comparison.practice}}:{})};
 }
 const blank=()=>({value:null,target:null,previous:null,basis:'unknown',legs:null});
 function tagged(t){
@@ -25,7 +25,7 @@ function legs(t){const m=t.match(/\b(\d{1,5})\s+legs?\b/);return m&&Number(m[1])
 const reported=v=>v?.value!==null&&v?.value!==undefined?fmt(v.value)+' gemiddeld':null;
 const scope=v=>v.basis==='match'?'in wedstrijden':v.basis==='practice'?'tijdens training':v.basis==='both'?'over training en wedstrijden samen':'';
 function ask(v){
- if(v.basis==='unknown')return 'Is dat meestal in wedstrijden of tijdens het trainen?';
+ if(v.basis==='unknown')return (validAvg(v.normal)?'':'Wat is je normale niveau (gemiddelde)? ')+'Is dat meestal in wedstrijden of tijdens het trainen?';
  if(v.legs===null)return 'Over ongeveer hoeveel legs is dit gemiddelde gemeten?';
  return 'Waar verlies je volgens jou de meeste punten: lage scoringbeurten of gemiste dubbels?';
 }
@@ -64,8 +64,21 @@ export function reportedAverageTurn(chat,raw,report){
  const contrast=t.match(new RegExp('\\b(?:normaal|meestal|eerst|vorige week)\\s*(?:gooi ik|gooide ik|was het)?\\s*'+n+'(?:\\s*'+avg+')?\\s*(?:,|maar|en|alleen)?\\s*(?:vandaag|nu|deze week)\\s*(?:gooi ik|gooide ik|was het)?\\s*'+n+'(?:\\s*'+avg+')?','i'));
  if(contrast&&(current||taggedValue!==null||/\b(ik|gooi|gooide|darten)\b/.test(t))){
   const before=numeric(contrast[1]),now=numeric(contrast[2]);if(!validAvg(before)||!validAvg(now))return null;
-  const v={...blank(),value:now,previous:before,target:current?.target??null,basis:basis(t),legs:legs(t)};
+  const v={...blank(),value:now,previous:before,normal:before,target:current?.target??null,basis:basis(t),legs:legs(t)};
   const delta=now-before;return response(v,'Je zegt dat je normaal '+fmt(before)+' gemiddeld gooit en nu '+fmt(now)+'. Dat is '+(delta===0?'hetzelfde gemiddelde':fmt(Math.abs(delta))+' punten '+(delta<0?'lager':'hoger'))+'. Een korte periode hoeft nog geen trend te zijn. '+ask(v));
+ }
+ // A normal level is a baseline, not a second current result or a saved score.
+ if(current&&validAvg(current.value)){
+  if(/\b(?:normaal|meestal|gewoonlijk)\b.*-\s*\d/.test(t))return invalid();
+  const normalPattern=new RegExp('(?:^|\\b)(?:normaal(?:e)?(?:\\s+(?:niveau|nivue|nivo|gemiddelde))?|meestal|gewoonlijk)\\s*(?:(?:gooi ik|gooi|is|rond|ongeveer|rond de)\\s+)*'+n+'\\b|^'+n+'\\s*(?:'+avg+'\\s*)?(?:normaal|meestal|gewoonlijk)\\b','i');
+  const normalMatch=t.match(normalPattern);
+  const bare=/normale niveau/i.test(last)&&! /hoeveel legs/i.test(last)&&new RegExp('^'+n+'(?:\\s*'+avg+')?[.!?]?$','i').test(t);
+  if(normalMatch||bare){
+   const normal=normalMatch?numeric(normalMatch[1]??normalMatch[2]):numeric(t.match(new RegExp(n))[1]);
+   if(!validAvg(normal)||/^-/.test(t))return invalid();
+   const v={...current,normal},delta=current.value-normal;
+   return response(v,'Normaal '+fmt(normal)+' gemiddeld, nu '+reported(v)+'. '+(delta===0?'Dat is hetzelfde niveau.':'Dat is '+fmt(Math.abs(delta))+' punten '+(delta>0?'hoger':'lager')+' dan je normale niveau.')+' Eén meting zegt nog niet of je structureel beter of slechter gooit. '+ask(v));
+  }
  }
  const goal=/\b(ik wil|wil naar|doel|streven|richting|naar .* gemiddeld|halen)\b/.test(t);
  let value=taggedValue;
@@ -83,7 +96,7 @@ export function reportedAverageTurn(chat,raw,report){
  if(validAvg(value)&&(personal||plain||current)){
   if(goal){const v={...(current??blank()),target:value};
    return response(v,v.value===null?'Je doel is '+fmt(value)+' gemiddeld. Wat gooi je op dit moment ongeveer over meerdere 501-legs?':'Je wilt van '+reported(v)+' naar '+fmt(value)+'. '+(value>v.value?'Dat is een doel van '+fmt(value-v.value)+' punten verschil. ':'Dat ligt op of onder je gemelde gemiddelde. ')+'Welke winstkans zie je nu vooral: scoring, dubbels of finishing?',{game:'road122'});}
-  const b=basis(t),v={...blank(),value,target:current?.target??null,previous:current?.value??null,basis:b,legs:legs(t)};
+  const b=basis(t),v={...blank(),value,target:current?.target??null,previous:current?.value??null,...(validAvg(current?.normal)?{normal:current.normal}:{}),basis:b,legs:legs(t)};
   const delta=v.previous===null?null:value-v.previous;
   const prefix=delta===null?'Duidelijk, je gooit volgens je eigen meting '+reported(v)+'.':'Je noemt nu '+reported(v)+' tegenover '+fmt(v.previous)+' eerder'+(delta===0?'.':' ('+(delta>0?'+':'')+fmt(delta)+').');
   if(/\b(dubbel(?:s|en)?|tops)\b/.test(t)&&/\b(mis|misser(?:s)?|slecht|lastig|moeite)\b/.test(t))return response(v,prefix+' Je geeft ook aan dat dubbels lastig gaan. Een korte Bob’s 27 of Dubbelkaart laat zien welke dubbels aandacht nodig hebben. Mis je vooral een paar vaste dubbels?',{game:'bob',topic:'doubles'});

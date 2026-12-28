@@ -3,9 +3,9 @@ import {homePreferences,rivalOptions,displayHomePreferences,viewPreference} from
 import {inviteUrl,parseInvite,nickname as onlineNickname,validRoom,validOnlineState,joinRequest,onlinePeerOptions,onlineRetryDelay,onlineConnectionMessage} from './src/integration/online-invite.js';
 import {breakdown10,table10,pressure10} from './arena10.js';
 import {decathlon} from './mini86.js';
-import {landing} from './flight.js?v=152a2';
+import {landing} from './flight.js?v=152a3';
 import {levels95,throw95,aim95,route95,visit95} from './bot95.js';
-import {replay as replayFlight} from './flight.js?v=152a2';
+import {replay as replayFlight} from './flight.js?v=152a3';
 import {activityCalendar} from './score8.js';
 import {matchCapture,bookedCapture} from './src/analysis/camera.js';
 let cameraPending13=null;
@@ -18,7 +18,7 @@ import {gameFamilies63,scenarios63,format63,highlights63,tests63,careerResult64,
 import {plannedLeg62,targetAvg62,botHitChance62,checkoutSummary62,matchRows62,botTests62,playable62,drillReport62} from './bot62.js';
 import {install60} from './hub60.js';
 import {encode52,decode52,tests52} from './career52.js';
-import {createCareerUI} from './career-ui.js?v=152a2';
+import {createCareerUI} from './career-ui.js?v=152a3';
 import {twoClear51,selfTest,selfTest51,integrationTests53,fullTests60,fullTests61} from './career-engine.js';
 import {installTools51,toolTests51} from './match-tools51.js';
 const auth={getUser:async()=>null,signInWithRedirect:async()=>{throw Error('Online accounts zijn nog niet beschikbaar op deze website.');},signOut:async()=>{}};
@@ -4298,7 +4298,7 @@ function loadMatchCamera152(){
  if(cameraPanel152||cameraLoading152||!cameraShell152.open)return;
  const session=matchCameraSession152();if(!session){cameraShell152.open=false;return;}
  cameraLoadStatus152.textContent='Camera wordt geladen…';
- cameraLoading152=import('./autoscore.js?v=152a2').then(({installCamera})=>{
+ cameraLoading152=import('./autoscore.js?v=152a3').then(({installCamera})=>{
   if(matchCameraSession152()!==session||!cameraShell152.open)return;
   cameraPanel152=installCamera(matchCameraOptions152);cameraShell152.remove();cameraPanel152.open=true;
  }).catch(()=>{cameraLoadStatus152.textContent='Camera laden mislukt. Sluit dit deel en open opnieuw; handmatige scores blijven beschikbaar.';}).finally(()=>{cameraLoading152=null;});
@@ -6027,7 +6027,7 @@ gear87.onclick=()=>{
 };
 
 // 13.0 Beta 1: shared profile dashboard added to the existing five-tab app.
-import {mountBeta} from './src/integration/beta-ui.js?v=152a2';
+import {mountBeta} from './src/integration/beta-ui.js?v=152a3';
 import {buildCoachCatalog} from './src/analysis/coach-games.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,

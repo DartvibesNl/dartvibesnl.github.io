@@ -91,6 +91,9 @@ scenario('Een verschil in training en wedstrijden',[['Thuis gooi ik 60 gemiddeld
 scenario('Ongeldige gemiste dubbel aantallen',[['Ik raakte 25 van de 20 dubbels',r=>!r.chat.reflection&&/meer|kan niet|klopt|controleer|ongeldig/i.test(last(r))]]);
 scenario('Nieuwe vraag: veilige pauze bij vermoeidheid',[['Ik ben moe na het trainen',r=>/pauze|rust|stop|later/i.test(last(r))&&!r.game]]);
 // Invariant matrix: varied messages must not throw, change historical match data, or cross profiles.
+scenario('Alpha 152a3 normal level and short answer',[['Ik gooi 55 gemidelt',text(/normale niveau/)],['45',r=>r.chat.reportedAverage?.normal===45&&r.chat.reportedAverage?.value===55],['wedstrijden',r=>r.chat.reportedAverage?.basis==='match'],['12',r=>r.chat.reportedAverage?.legs===12]]);
+scenario('Alpha 152a3 flexible double and finish schedule',[['Maak een trainingsschema',text(/Hoeveel tijd/)],['20',text(/welk onderdeel/)],['dubbels en finishing',r=>r.games?.includes('bob')&&r.games?.includes('121')],['korter',r=>r.chat.session?.minutes===10]]);
+scenario('Alpha 152a3 arm symptoms before an event',[['Ik heb last van mijn arm en morgen een toernooi',r=>!r.game&&!r.generativeEligible&&/pauzeer/i.test(last(r))],['kan ik toch trainen?',r=>!r.game&&!r.generativeEligible&&/volwassene/i.test(last(r))]]);
 const inputs=['',' ','a'.repeat(501),'a'.repeat(500),'123','0','180','501','???','👍','<script>alert(1)</script>','Ik heb geen idee','nee','ja','Alles','Wat bedoel je?','bedankt','Nieuw onderwerp','Wat is D20?','Ik gooi 181 gemiddeld','Ik gooi -5 gemiddeld'];
 let invariants=0,invariantFailures=0;
 for(const seed of ['Hallo','Alles','Ik gooi 55 gemiddeld','Ik mis veel dubbels','Ik heb vandaag een toernooi','Mijn pijlen gaan laag']){

@@ -1,3 +1,4 @@
+import {sessionChoices} from '../analysis/coach-session152.js';
 import {dialogueChoices} from '../analysis/coach-dialogue143.js';
 import {memorySummary} from '../analysis/coach-memory142.js';
 import {readNotebook} from '../analysis/coach-development.js';
@@ -79,7 +80,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
     if(prompt&&prompt!==last)log.append(bubble('coach',prompt));
     if(!chat.messages.length)questions.open=true;log.scrollTop=log.scrollHeight;
     memoryList.textContent=memorySummary(chat.memory).join(' · ')||'Nog geen dartvoorkeuren. Meld bijvoorbeeld je favoriete dubbel of doelgemiddelde.';
-    const choices=chat.tournament?.phase==='debrief'||(chat.tournament?.phase==='scheduled'&&prompt)?[]:dialogueChoices(chat);
+    const choices=chat.tournament?.phase==='debrief'||(chat.tournament?.phase==='scheduled'&&prompt)?[]:(sessionChoices(chat)??dialogueChoices(chat));
     answers.replaceChildren(...choices.map(text=>button(text,()=>{input.value=text;submit();})));answers.hidden=!choices.length;
     renderEvent(chat);
   }
@@ -161,7 +162,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
       for(const id of [...new Set([...(result.game?[result.game]:[]),...(result.games??[])])])action.append(button('Open '+(catalog().find(g=>g.id===id)?.title||gameName(id))+' →',()=>{if(allowed()&&getProfile()===profile)openGame(id);}));
     }catch(e){status.textContent='Bericht niet opgeslagen: '+e.message;}
   }
-  for(const s of [...suggestions,'Ik gooi 55 gemiddeld','Hoe ver ben ik van mijn doel?','Maak een trainingsplan voor dubbels','Wat is mijn Player DNA?','Alles gaat slecht met darten','Gisteren gooide ik beter'])quick.append(button(s,()=>{input.value=s;submit();}));
+  for(const s of [...suggestions,'Ik gooi 55 gemiddeld','Hoe ver ben ik van mijn doel?','Maak een trainingsplan voor dubbels','Maak een trainingsschema','Wat is mijn Player DNA?','Alles gaat slecht met darten','Gisteren gooide ik beter'])quick.append(button(s,()=>{input.value=s;submit();}));
   form.addEventListener('submit',e=>{e.preventDefault();submit();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit();}});
   window.addEventListener('storage',e=>{if(active&&(e.key===null||e.key===chatKey(active))){cancelPending();refresh();}});

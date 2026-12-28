@@ -20,3 +20,11 @@ Development branch only. Baseline: published 15.1 commit e18080886c4d1d09de6f338
 - Existing OpenAI adapter now requires an explicit model-source property from server. Shared redacted server config reports review/key/model presence, not credential values or network success. The synthetic smoke CLI requires explicit live-test intent in addition to operator review and configured credentials. Public Pages remains local coach; no real API call or deployment of a backend made. A reviewed same-origin backend and authorized provider access are necessary before live activation.
 - Add a browser test using actual native RTCDataChannel/RTCPeerConnection with local SDP signaling only; no external STUN/TURN or PeerJS service contacted. Test score synchronization and unsent score recovery. This complements simulated tests but is not a two-network field test.
 - All 184 Node tests and 11,764 strict coach turns passed locally; full browser CI pending on development branch.
+
+## Alpha 3: local coach conversation & flexible practice
+
+- Extended the existing self-reported average context with an optional normal-level baseline, distinct from current measurement, previous session, target and actual statistics. Accepts short numeric follow-ups and common misspellings; no score history is modified.
+- Added a local, profile-scoped session dialogue for explicit training schedules: duration, focus, multi-focus, optional week variation, shorter blocks and rest. Existing saved training plans and games remain authoritative; suggestions do not overwrite a plan.
+- Arm, wrist, shoulder and other pain/fatigue reports have priority over tournament and training requests, including immediate follow-up requests. No injury diagnosis or medical treatment; no drill action in those responses.
+- Expanded practical advice on blocked targets, board maintenance, bot difficulty, pressure and repeatable observations, while retaining the existing rule knowledge and checkout calculator.
+- New optional session context is backward-compatible with existing version-1 coach chats. No GPT activation, no new data upload, no changes to saves or scoring games. Cache revision 152a3 includes the new local module.

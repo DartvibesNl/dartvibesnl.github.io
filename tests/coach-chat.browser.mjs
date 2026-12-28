@@ -119,6 +119,15 @@ try{
  await ask('Nieuw onderwerp');await ask('Thuis gooi ik 60 gemiddeld maar op wedstrijden maar 40');
  assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/60 gemiddeld tijdens training en 40 in wedstrijden/);
  await ask('Ik ben moe na het trainen');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/pauze/);
+ // 15.2 Alpha 3: natural baseline, editable local schedule and pain-first reply.
+ await ask('Ik gooi 55 gemidelt');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/normale niveau/);
+ await ask('45');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/10 punten hoger/);
+ await ask('Maak een trainingsschema');await ask('20');await ask('dubbels en finishing');
+ assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/20 min.*dubbels en finishing/s);
+ await ask('korter');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/10 min/);
+ await ask('Ik heb last van mijn arm en morgen een toernooi');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/pauzeer/);
+ await ask('Kan ik toch trainen?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/volwassene/);
+ await ask('Nieuw onderwerp');
  // Alpha 3: intercepted backend (synthetic response; never calls an external model).
  let aiRequests=0,failAI=false,aiBody;
  await page.route('**/api/dart-coach/status',route=>route.fulfill({json:{available:true}}));
