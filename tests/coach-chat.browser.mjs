@@ -128,6 +128,14 @@ try{
  await ask('Ik heb last van mijn arm en morgen een toernooi');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/pauzeer/);
  await ask('Kan ik toch trainen?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/volwassene/);
  await ask('Nieuw onderwerp');
+ // 16.0 Alpha 1: personal coach with qualitative input, duration and recall.
+ await ask('Ik ben slecht op dubbels');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/geen 501-potje/);
+ await ask('D16 en D20');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Hoe lang dart je/);
+ await page.reload();await open();await ask('2 uur');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/30 min.*dubbels/s);
+ await ask('korter');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/15 min/);
+ await ask('Ging beter');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Wat merkte je/);
+ await ask('Meer treffers');await ask('Wat was mijn trainingsschema?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/15 min/);
+ await ask('Nieuw onderwerp');
  // Alpha 3: intercepted backend (synthetic response; never calls an external model).
  let aiRequests=0,failAI=false,aiBody;
  await page.route('**/api/dart-coach/status',route=>route.fulfill({json:{available:true}}));
