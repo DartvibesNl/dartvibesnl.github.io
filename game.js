@@ -2218,6 +2218,44 @@ function renderCoach22(){
   $('playlistList').textContent=coach22.playlist.length?coach22.playlist.map(id=>entry21(id)?.[1]||id).join(' → '):'Nog geen playlist.';
   $('coachAdvicePanel29').textContent=coachAdvice29();
 }
+
+function coachChatSave160(){coach22.conversation160=Array.isArray(coach22.conversation160)?coach22.conversation160.slice(-80):[];saveCoach22();}
+function coachChatAdd160(role,content){const box=$('coachChatMessages160'),item=document.createElement('article');item.className='coachChatBubble160 '+(role==='user'?'user':'assistant');const who=document.createElement('small');who.textContent=role==='user'?'JIJ':'DARTVIBES COACH';const p=document.createElement('p');p.textContent=content;item.append(who,p);box.append(item);box.scrollTop=box.scrollHeight;coach22.conversation160.push({role,content,at:Date.now()});}
+function coachChatRestore160(){const rows=coach22.conversation160||[];if(!rows.length){coachChatAdd160('assistant','Hey! Ik ben je DartVibes Coach. Je kunt gewoon typen wat je merkt: bijvoorbeeld “ik gooi ongeveer 55 gemiddeld” of “ik ben slecht op dubbels”. Je hoeft niet eerst een 501-wedstrijd te spelen.');coachChatSave160();return;}for(const row of rows){const item=document.createElement('article');item.className='coachChatBubble160 '+(row.role==='user'?'user':'assistant');const who=document.createElement('small');who.textContent=row.role==='user'?'JIJ':'DARTVIBES COACH';const p=document.createElement('p');p.textContent=row.content;item.append(who,p);$('coachChatMessages160').append(item);}}
+function coachChatReply160(raw){
+ const msg=String(raw||'').trim(),low=msg.toLowerCase(),state=coach22.chatProfile160||(coach22.chatProfile160={});
+ const avgMatch=low.match(/(?:gemiddeld|average|avg|gooi|zit op|rond de|ongeveer)\D{0,18}(\d{2,3}(?:[.,]\d+)?)/)||low.match(/\b(\d{2,3}(?:[.,]\d+)?)\s*(?:avg|average|gemiddeld)\b/);
+ if(avgMatch){const avg=Number(avgMatch[1].replace(',','.'));if(avg>=10&&avg<=150)state.average=avg;}
+ if(/dubbel|dubbels|finishing|finishen|uitgooien/.test(low))state.focus='dubbels';
+ if(/scor|triples|triple|20.?en|twintig/.test(low))state.focus='scoring';
+ if(/allebei|alles|allround|overal|compleet/.test(low))state.focus='allround';
+ const timeMatch=low.match(/\b(\d{1,2})\s*(?:min|minuten|uur|u)\b/);
+ if(timeMatch){let n=Number(timeMatch[1]);if(/uur|\bu\b/.test(low))n*=60;if(n>=5&&n<=180)state.minutes=n;}
+ if(/^(hoi|hallo|hey|yo|goedemorgen|goedenavond)[!. ]*$/.test(low))return 'Hey! Waar wil je aan werken vandaag? Je mag je gemiddelde noemen, vertellen waar je moeite mee hebt, of allebei.';
+ if(/\b(maak|geef|bouw).*(plan|schema)|trainingsplan|schema maken/.test(low)||state.focus&&state.minutes){
+   if(!state.focus)return 'Zeker. Waar wil je vooral aan werken: dubbels, scoring of een beetje van alles?';
+   if(!state.minutes)return 'Helder. Hoe lang dart je ongeveer op een dag? Dan maak ik een plan dat bij die tijd past.';
+ }
+ if(state.focus&&!state.minutes)return 'Duidelijk, dan richten we ons op '+state.focus+'. Hoe lang dart je ongeveer op een dag? Dan maak ik een haalbaar trainingsplan.';
+ if(state.minutes&&!state.focus)return 'Ik heb '+state.minutes+' minuten per dag genoteerd. Wat wil je vooral verbeteren: dubbels, scoring of allround?';
+ if(state.focus&&state.minutes){
+   const mins=state.minutes,avg=state.average?Math.round(state.average):null,focus=state.focus;
+   const warm=Math.max(3,Math.round(mins*.15)),main=Math.round(mins*.4),finish=Math.max(5,mins-warm-main);
+   const mainTask=focus==='dubbels'?'Dubbels: kies 3 vaste dubbels, speel per dubbel 10 gerichte pogingen en noteer raak/mis.':focus==='scoring'?'Scoring: wissel 20-segmenten, T19 en T18 af in korte blokken; houd je beurten bij.':'Afwisselen: scoringblok, gericht dubbelblok en een korte checkout-ladder.';
+   state.plan160={minutes:mins,focus,average:avg,created:Date.now()};
+   return 'Jouw plan voor ongeveer '+mins+' minuten per dag'+(avg?' (je gaf '+avg+' gemiddeld door)':'')+':\n\n1. '+warm+' min — rustig ingooien en ritme vinden.\n2. '+main+' min — '+mainTask+'\n3. '+finish+' min — checkout-oefening: kies haalbare finishes en speel ze rustig uit.\n\nDoe dit in 3 gevarieerde sessies per week en neem rust wanneer je arm of schouder vermoeid voelt. Houd per sessie één ding bij: wat ging beter?';
+ }
+ if(/^(55|\d{2,3})([,\.]\d+)?$/.test(low)){const n=Number(low.replace(',','.'));if(n>=10&&n<=150){state.average=n;return 'Ik noteer '+n+' gemiddeld als jouw eigen inschatting. Wat wil je vooral verbeteren: dubbels, scoring of allround?';}}
+ if(state.average&&!state.focus)return 'Ik noteer '+state.average+' gemiddeld. Dat is genoeg om te starten; je hoeft geen wedstrijdstatistieken te hebben. Waar wil je vooral aan werken: dubbels, scoring of allround?';
+ if(state.focus)return 'Ik heb '+state.focus+' als aandachtspunt genoteerd. Hoe lang dart je ongeveer op een dag?';
+ return 'Vertel maar wat je merkt aan je spel. Bijvoorbeeld “ik gooi 55 gemiddeld”, “mijn dubbels zijn slecht” of “ik wil constanter scoren”. Ik kan ook zonder wedstrijdstatistieken met je meedenken.';
+}
+function coachChatSend160(){const input=$('coachChatInput160'),raw=input.value.trim();if(!raw)return;coachChatAdd160('user',raw);input.value='';const reply=coachChatReply160(raw);coachChatAdd160('assistant',reply);coachChatSave160();}
+$('coachChatSend160').onclick=coachChatSend160;
+$('coachChatInput160').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();coachChatSend160();}});
+$('coachChatClear160').onclick=()=>{coach22.conversation160=[];coach22.chatProfile160={};$('coachChatMessages160').replaceChildren();coachChatRestore160();coachChatSave160();};
+coachChatRestore160();
+
 $('prepSave').onclick=()=>{coach22.prep={date:uVal('prepDate'),minutes:clampInt(uVal('prepMinutes'),5,90,20)};saveCoach22();renderCoach22();};
 $('playlistAdd').onclick=()=>{const id=uVal('playlistChoice');if(id&&coach22.playlist.length<20)coach22.playlist.push(id);saveCoach22();renderCoach22();};
 $('playlistClear').onclick=()=>{coach22.playlist=[];saveCoach22();renderCoach22();};
