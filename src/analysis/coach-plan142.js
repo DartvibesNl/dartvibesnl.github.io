@@ -11,7 +11,7 @@ export function planAnswer(raw,options,today){
  const t=String(raw).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
  if(!/\b(maak|bedenk|stel|geef|bouw|wil|kan je|kun je)\b/.test(t)||!/\b(trainingsplan|trainingsschema|oefenschema|weekplan|trainingsprogramma)\b/.test(t)||/\b(toernooi|tournooi|tournament|kampioenschap)\b/.test(t))return null;
  const {snapshot,profile}=options?.development??{};
- if(!snapshot||!profile)return {text:'Open een lokaal profiel om een trainingsplan op basis van je gegevens te maken.'};
+ if(!snapshot||!profile)return {text:'Selecteer eerst een speler om een trainingsplan op basis van je gegevens te maken.'};
  let goal=/\b(dubbel(?:s|en)?|double(?:s)?)\b/.test(t)?'doubles':/\b(finishing|finish(?:es|en)?|checkout(?:s)?|setup)\b/.test(t)?'finishing':/\b(scoring|scoren|triples?)\b/.test(t)?'scoring':/\b(consistentie|ritme|wedstrijdspanning)\b/.test(t)?'variation':'auto';
  const dna=playerDNA(snapshot,profile,{period:'month'},today),focus=dnaFocus(dna);
  if(goal==='auto'&&/\b(dna|spelerskaart)\b/.test(t)&&focus)goal=planGoalFor(focus.low.id);
