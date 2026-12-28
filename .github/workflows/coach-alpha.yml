@@ -8,13 +8,12 @@ on:
       - dev/15.0-simple-platform
       - dev/15.1-launch-ready
       - dev/15.2-professional
-      - dev/16.2-simple-coach-stats
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/dev/14.0-coach-alpha-1' || github.ref == 'refs/heads/dev/14.2-player-dna' || github.ref == 'refs/heads/dev/14.3-coach-dialogue' || github.ref == 'refs/heads/dev/15.0-simple-platform' || github.ref == 'refs/heads/dev/15.1-launch-ready' || github.ref == 'refs/heads/dev/15.2-professional' || github.ref == 'refs/heads/dev/16.2-simple-coach-stats'
+    if: github.ref == 'refs/heads/dev/14.0-coach-alpha-1' || github.ref == 'refs/heads/dev/14.2-player-dna' || github.ref == 'refs/heads/dev/14.3-coach-dialogue' || github.ref == 'refs/heads/dev/15.0-simple-platform' || github.ref == 'refs/heads/dev/15.1-launch-ready' || github.ref == 'refs/heads/dev/15.2-professional'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -32,28 +31,28 @@ jobs:
           node-version: '24'
       - run: node --test tests/*.test.mjs *.mjs
       - name: Strict conversation audit
-        if: github.ref == 'refs/heads/dev/14.3-coach-dialogue' || github.ref == 'refs/heads/dev/15.0-simple-platform' || github.ref == 'refs/heads/dev/15.1-launch-ready' || github.ref == 'refs/heads/dev/15.2-professional' || github.ref == 'refs/heads/dev/16.2-simple-coach-stats'
+        if: github.ref == 'refs/heads/dev/14.3-coach-dialogue' || github.ref == 'refs/heads/dev/15.0-simple-platform' || github.ref == 'refs/heads/dev/15.1-launch-ready' || github.ref == 'refs/heads/dev/15.2-professional'
         run: node tests/coach-conversation-audit.mjs --strict
       - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node tests/platform15.browser.mjs
-        if: github.ref == 'refs/heads/dev/15.0-simple-platform' || github.ref == 'refs/heads/dev/15.1-launch-ready' || github.ref == 'refs/heads/dev/15.2-professional' || github.ref == 'refs/heads/dev/16.2-simple-coach-stats'
+        if: github.ref == 'refs/heads/dev/15.0-simple-platform' || github.ref == 'refs/heads/dev/15.1-launch-ready' || github.ref == 'refs/heads/dev/15.2-professional'
       - uses: actions/checkout@v4
-        if: github.ref == 'refs/heads/dev/15.2-professional' || github.ref == 'refs/heads/dev/16.2-simple-coach-stats' && matrix.browser == 'chromium'
+        if: github.ref == 'refs/heads/dev/15.2-professional' && matrix.browser == 'chromium'
         with:
           ref: e18080886c4d1d09de6f3382a7d623fe64cc85a8
           path: .release-baseline
           persist-credentials: false
       - run: node tests/stability151.browser.mjs
-        if: github.ref == 'refs/heads/dev/15.2-professional' || github.ref == 'refs/heads/dev/16.2-simple-coach-stats' && matrix.browser == 'chromium'
+        if: github.ref == 'refs/heads/dev/15.2-professional' && matrix.browser == 'chromium'
         env:
           DARTVIBES_BASELINE: .release-baseline
       - run: node tests/performance152.browser.mjs
-        if: github.ref == 'refs/heads/dev/15.2-professional' || github.ref == 'refs/heads/dev/16.2-simple-coach-stats' && matrix.browser == 'chromium'
+        if: github.ref == 'refs/heads/dev/15.2-professional' && matrix.browser == 'chromium'
         env:
           DARTVIBES_BASELINE: .release-baseline
       - run: node tests/online-native152.browser.mjs
-        if: github.ref == 'refs/heads/dev/15.2-professional' || github.ref == 'refs/heads/dev/16.2-simple-coach-stats' && matrix.browser == 'chromium'
+        if: github.ref == 'refs/heads/dev/15.2-professional' && matrix.browser == 'chromium'
       - run: node tests/coach-http.browser.mjs
       - run: node tests/online-invite.browser.mjs
       - run: node tests/foundation.browser.mjs
