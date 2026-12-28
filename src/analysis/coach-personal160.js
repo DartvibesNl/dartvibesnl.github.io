@@ -241,7 +241,7 @@ export function capturePersonal(chat,raw,{reported,reflection,result,event,facts
   if(num(rate,100)!==null){p.rate=rate;p.hits=null;p.attempts=null;}
  }
  if(personal)return {personal:p,result};
- if(session){if(session.session?.phase==='ready')p={...p,phase:'ready',focus:session.session.focus,blockMinutes:session.session.minutes};return {personal:p,result};}
+ if(session)return {personal:p,result};
  if(event)return {personal:{...p,phase:null},result}; // tournament always wins
  if(/^(?:wat is |hoe hoog is )?(?:mijn gemiddelde|mijn avg)[?! .]*$/.test(t)&&p.average!==null)result={...result,text:result.text+' Je zelfgemelde gemiddelde is '+fmt(p.average)+', los van gemeten wedstrijdstatistieken.'};
  if(facts)return {personal:p,result};
