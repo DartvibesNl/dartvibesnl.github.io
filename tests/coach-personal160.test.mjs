@@ -31,7 +31,7 @@ test('unknowns are optional; explicit personal plan asks focus and time, no scor
  let r=turn(emptyChat(),'Maak mijn persoonlijke trainingsplan');assert.match(last(r),/Welk onderdeel/);
  r=turn(r.chat,'Scoring');assert.match(last(r),/Hoe lang dart je/);
  r=turn(r.chat,'Weet ik niet');assert.equal(r.chat.personal.usualMinutes,null);assert.equal(r.chat.personal.phase,'frequency');
- r=turn(r.chat,'Wisselt');assert.equal(r.chat.personal.weeklySessions,null);assert.equal(r.chat.personal.blockMinutes,15);assert.deepEqual(r.games,['road122','99']);
+ r=turn(r.chat,'Wisselt');assert.equal(r.chat.personal.weeklySessions,null);assert.equal(r.chat.personal.blockMinutes,15);assert.deepEqual(r.games,['road122','99','consistent60']);
  r=turn(emptyChat(),'Ik mis veel dubbels');r=turn(r.chat,'Alles');assert.match(last(r),/Hoe lang dart je/);
  r=turn(r.chat,'0');assert.equal(r.chat.personal.blockMinutes,0);assert.equal(r.games,undefined);assert.match(last(r),/rustdag/);
 });
