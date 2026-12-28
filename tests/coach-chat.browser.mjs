@@ -148,8 +148,8 @@ try{
  assert.equal(aiRequests,1);assert.equal(aiBody.question,'Ik gooi echt slecht');assert.equal(aiBody.profile,undefined);
  await ask('Hoe gooi ik 170 uit?');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/T20 → T20 → Bull/);assert.equal(aiRequests,1);
  failAI=true;await ask('Alles');await page.locator('#dv14ChatStatus').filter({hasText:'lokaal antwoord gebruikt'}).waitFor();assert.equal(aiRequests,2);
- await page.locator('#dv143AIToggle').click();assert.match(await page.locator('#dv143AIMode').innerText(),/Lokale coach actief/);
- await page.reload();await open();assert.match(await page.locator('#dv143AIMode').innerText(),/Lokale coach actief/);assert.equal(aiRequests,2);
+ await page.locator('#dv143AIToggle').click();assert.match(await page.locator('#dv143AIMode').innerText(),/Coach staat klaar/);
+ await page.reload();await open();assert.match(await page.locator('#dv143AIMode').innerText(),/Coach staat klaar/);assert.equal(aiRequests,2);
  assert.deepEqual(errors,[]);
  console.log('PASS: full live game catalog, search, opening Dartgolf, comparison and training recommendation.');
  console.log('PASS: tournament preparation, next-day follow-up, debrief and confirmed plan persistence.');
