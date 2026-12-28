@@ -52,7 +52,7 @@ export function progressAnswer(chat,raw,report){
 export function extendedAnswer(chat,raw,report){
  const t=clean(raw).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
  const response=(topic,text,game)=>({topic,stage:'followup',text,game});
- if(/^(?:yo+|he+|haai|hallo coach|goeie morgen|goeie middag|goeie avond|goeden dag)$/.test(t))return response(chat.topic,'Hallo! Hoe ging je laatste darttraining of wedstrijd? Wil je ergens specifiek naar kijken?');
+ if(/^(?:yo+|he+|haai|hallo coach|goeie morgen|goeie middag|goeie avond|goeden dag)$/.test(t))return response(chat.topic,'Hallo! Waar wil je het over hebben? Je kunt ook gewoon een dartsvraag stellen.');
  if(/\b(ik wil beter worden|hoe word ik beter|hoe kan ik beter worden|ik wil vooruitgang boeken)\b/.test(t)&&! /\b(dubbel|finish|scoring|gemiddeld|avg)\b/.test(t)){
   const m=checkedMemory(chat.memory),s=report?.lab?.stats;
   return response('general',(m.target!==null?'Je eerder gemelde doel is '+fmt(m.target)+' gemiddeld. ':'')+(s?.legs>0&&Number.isFinite(s.average)?'Je opgeslagen gemiddelde is '+fmt(s.average)+' over '+s.legs+' legs. ':'')+'Kies eerst één meetbaar aandachtspunt. Wil je minder lage beurten, vaker dubbels raken of betere finishroutes?');
