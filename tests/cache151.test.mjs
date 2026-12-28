@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const source=readFileSync(new URL('../sw60.js',import.meta.url),'utf8');
-const origin='https://dartvibes.test',current='dartvibes60-v160a1';
+const origin='https://dartvibes.test',current='dartvibes60-v161a1';
 function fixture(){
  const handlers={},entries=new Map(),fetches=[],writes=[],groups=new Map(),deleted=[],requests=[];
  let offline=false,failCache=false,failInstall=false,serverError=false;
@@ -27,7 +27,7 @@ function fixture(){
 test('exact assets cache-first; public HTML and unversioned scripts check network; query and unknown URLs do not grow the cache',async()=>{
  const f=fixture();await f.event('install');
  assert.ok(f.entries.has(origin+'/sponsors.html'));assert.ok(f.requests.every(req=>req.cache==='reload'));
- assert.equal(await (await f.event('fetch',f.request('/game.js?v=160a1'))).text(),'cached ./game.js?v=160a1');
+ assert.equal(await (await f.event('fetch',f.request('/game.js?v=161a1'))).text(),'cached ./game.js?v=160a1');
  assert.equal(f.fetches.length,0);
  assert.match(await (await f.event('fetch',f.request('/index.html','navigate'))).text(),/^fresh/);
  assert.match(await (await f.event('fetch',f.request('/src/integration/online-invite.js'))).text(),/^fresh/);
