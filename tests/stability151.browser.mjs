@@ -27,7 +27,7 @@ try{
  const score=async(n,rest)=>{await page.locator('#uTotal').fill(String(n));await page.locator('#uSubmitTotal').click();assert.match(await page.locator('#uScores').textContent(),new RegExp(String(rest)));};
  const back=async()=>{await page.locator('#uGame .back131').click();await page.locator('#homeNav').click();};
  const resume=async(rest)=>{await page.getByRole('button',{name:'Wedstrijd hervatten',exact:true}).first().click();assert.match(await page.locator('#uScores').textContent(),new RegExp(String(rest)));};
- await page.goto(url);await load();assert.match(await page.title(),/15\.1/);
+ await page.goto(url);await load();assert.match(await page.title(),/16\.1/);
  await page.evaluate(async()=>{
   const {createCareer}=await import('/career-engine.js');
   localStorage.setItem('dartvibesnl-language',JSON.stringify('nl'));
@@ -52,15 +52,15 @@ try{
  root=current;
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
  await page.locator('#update101').waitFor({state:'attached',timeout:45000});
- assert.match(await page.title(),/15\.1/);assert.match(await page.locator('#uScores').textContent(),/441/);
+ assert.match(await page.title(),/16\.1/);assert.match(await page.locator('#uScores').textContent(),/441/);
  const upgradedCaches=await page.evaluate(()=>caches.keys());
- assert.ok(upgradedCaches.includes('dartvibes60-v160a1'));assert.ok(oldCaches.some(k=>upgradedCaches.includes(k)&&k.startsWith('dartvibes60-')));
- await back();await page.locator('#update101').click();await page.waitForFunction(()=>document.title.includes('15.2'));await load();
+ assert.ok(upgradedCaches.includes('dartvibes60-v161a1'));assert.ok(oldCaches.some(k=>upgradedCaches.includes(k)&&k.startsWith('dartvibes60-')));
+ await back();await page.locator('#update101').click();await page.waitForFunction(()=>document.title.includes('16.1'));await load();
  assert.deepEqual(await snapshot(),before);assert.equal((await save()).match.id,old.match.id);await resume(441);
- await back();await context.setOffline(true);await page.goto(url+'?utm_source=offline-test');await load();assert.match(await page.title(),/15\.2/);
+ await back();await context.setOffline(true);await page.goto(url+'?utm_source=offline-test');await load();assert.match(await page.title(),/16\.1/);
  await resume(441);await score(45,396);await back();await page.reload();await load();await resume(396);
  assert.equal((await save()).match.players[0].rest,396);
- assert.ok(!(await page.evaluate(async()=>(await (await caches.open('dartvibes60-v160a1')).keys()).map(r=>r.url))).some(u=>u.includes('offline-test')));
+ assert.ok(!(await page.evaluate(async()=>(await (await caches.open('dartvibes60-v161a1')).keys()).map(r=>r.url))).some(u=>u.includes('offline-test')));
  await context.setOffline(false);
  await page.evaluate(k=>{window.originalSet151=Storage.prototype.setItem;Storage.prototype.setItem=function(name,value){if(name===k)throw new DOMException('Test quota','QuotaExceededError');return window.originalSet151.call(this,name,value);};},key);
  await score(60,336);await page.locator('#saveWarning151').waitFor({state:'visible'});assert.equal((await save()).match.players[0].rest,396);
