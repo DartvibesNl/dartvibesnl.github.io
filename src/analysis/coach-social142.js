@@ -10,7 +10,8 @@ export function socialAnswer(chat,raw){
  }
  if(/^(hoe gaat het(?: met jou)?|alles goed|hoe is het|hoe gaat ie)$/.test(t))return {text:'Ik ben een digitale dartcoach en sta klaar voor dartvragen. Je hoeft niets te rapporteren; we kunnen gewoon praten over wat jij interessant vindt.',topic:chat.topic,stage:chat.stage};
  if(/^(wat kan je(?: allemaal)?|wat kun je(?: allemaal)?|wie ben je|wat doe je)$/.test(t))return {text:'Ik ben de DartVibesNL-coach. Vraag naar je scoring, dubbels, finishes, materiaal, spelregels of Player DNA. Ik kan lokale statistieken lezen en bestaande trainingen voorstellen. Waar wil je mee beginnen?',topic:chat.topic,stage:chat.stage};
- if(/^(?:ok|oke|okee|okey|okay|prima|top|duidelijk|is goed|aight|ai|thanks|bedankt|dankje|dank je(?: wel)?)$/.test(t))return {text:'Is goed. Neem rustig de tijd.',topic:chat.topic,stage:chat.stage};
+ if(/^(?:bedankt|thanks|dankje|dank je(?: wel)?)$/.test(t))return {text:'Graag gedaan.',topic:chat.topic,stage:chat.stage};
+ if(/^(?:ok|oke|okee|okey|okay|prima|top|duidelijk|is goed|aight|ai)$/.test(t))return {text:'Is goed. Neem rustig de tijd.',topic:chat.topic,stage:chat.stage};
  return null;
 }
 export function dnaAnswer(raw,options,today){
