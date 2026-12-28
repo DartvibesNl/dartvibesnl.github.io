@@ -1,4 +1,4 @@
-import {personalChoices,personalSummary} from '../analysis/coach-personal160.js';
+import {personalChoices,personalSummary} from '../analysis/coach-personal160.js?v=161a1';
 import {sessionChoices} from '../analysis/coach-session152.js';
 import {dialogueChoices} from '../analysis/coach-dialogue143.js';
 import {memorySummary} from '../analysis/coach-memory142.js';
@@ -39,7 +39,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
   const quick=el('div',null,'dv14-quick');const questions=el('details',null,'dv14-questions');questions.id='dv14Questions';questions.append(el('summary','Voorbeeldvragen'),quick);
   const action=el('div',null,'dv14-action');
   const answers=el('div',null,'dv143-answers');answers.id='dv143Answers';answers.hidden=true;answers.setAttribute('aria-label','Mogelijke antwoorden');
-  const form=el('form',null,'dv14-compose');const input=el('textarea');input.id='dv14Input';input.rows=2;input.maxLength=500;input.placeholder='Typ je dartsvraag…';input.setAttribute('aria-label','Typ je dartsvraag');
+  const form=el('form',null,'dv14-compose');const input=el('textarea');input.id='dv14Input';input.rows=2;input.maxLength=500;input.placeholder='Typ je dartsvraag, doel, gemiddelde of trainingsvraag…';input.setAttribute('aria-label','Typ je dartsvraag');
   const send=el('button','Verstuur');send.type='submit';send.id='dv14Send';form.append(input,send);
   const status=el('p',null,'dv14-note');status.id='dv14ChatStatus';status.setAttribute('role','status');
   const memory=el('details',null,'dv14-rulebook');memory.id='dv147Memory';const memoryList=el('p',null,'dv14-note');memory.append(el('summary','Mijn coachgeheugen'),memoryList,button('Wis coachvoorkeuren',()=>{input.value='Wis coachgeheugen';submit();}));
@@ -163,7 +163,7 @@ export function mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,ge
       for(const id of [...new Set([...(result.game?[result.game]:[]),...(result.games??[])])])action.append(button('Open '+(catalog().find(g=>g.id===id)?.title||gameName(id))+' →',()=>{if(allowed()&&getProfile()===profile)openGame(id);}));
     }catch(e){status.textContent='Bericht niet opgeslagen: '+e.message;}
   }
-  for(const s of [...suggestions,'Ik gooi 55 gemiddeld','Hoe ver ben ik van mijn doel?','Maak een trainingsplan voor dubbels','Maak een trainingsschema','Maak mijn persoonlijke trainingsplan','Wat is mijn Player DNA?','Alles gaat slecht met darten','Gisteren gooide ik beter'])quick.append(button(s,()=>{input.value=s;submit();}));
+  for(const s of [...suggestions,'Hoe ver ben ik van mijn doel?','Maak een trainingsplan voor dubbels','Maak een weekschema voor scoring','Maak een weekschema voor dubbels','Hoe verbeter ik mijn finishing?','Ik wil constanter worden','Wat kan ik doen aan wedstrijdspanning?','Vergelijk mijn huidige en normale gemiddelde','Wat is mijn Player DNA?','Alles gaat slecht met darten','Gisteren gooide ik beter'])quick.append(button(s,()=>{input.value=s;submit();}));
   form.addEventListener('submit',e=>{e.preventDefault();submit();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit();}});
   window.addEventListener('storage',e=>{if(active&&(e.key===null||e.key===chatKey(active))){cancelPending();refresh();}});
