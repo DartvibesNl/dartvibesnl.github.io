@@ -65,7 +65,7 @@ export function mountBeta({stats,coach,getProfile,openGame,allowed,openCoach,ope
     if(chat)return Promise.resolve(chat);
     if(chatLoading)return chatLoading;
     chatHost.replaceChildren(el('p','Coach wordt geladen…'));
-    chatLoading=import('./coach-chat-ui.js?v=160a1').then(({mountCoachChat})=>{
+    chatLoading=import('./coach-chat-ui.js?v=161a1').then(({mountCoachChat})=>{
       chat=mountCoachChat({getProfile,allowed,openGame,gameName,routeFor,getCatalog,openAdaptive,onPlanSaved:()=>{planFold.open=true;refresh();}});
       chatHost.replaceWith(chat.root);chat.refresh();return chat;
     }).catch(()=>{
