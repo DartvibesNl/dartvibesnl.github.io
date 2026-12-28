@@ -110,11 +110,11 @@ try{
  for(const width of [320,390,844,1366]){await page.setViewportSize({width,height:740});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'coach dialogue overflow '+width);}
  await ask('Nieuw onderwerp');assert.ok(await page.locator('#dv143Answers').isHidden());
  // Alpha 4: previous audit failures, checked on all three engines.
- await ask('Halloow');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Hallo!/);
+ await ask('Halloow');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Hallo!/);assert.doesNotMatch(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/Hoe ging je laatste/);
  await ask('Ik gooi -5 gemiddeld');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/tussen 0 en 180/);
  await ask('Ik gooi 55 gemiddeld en wil naar 60');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/55.*60/);
  await ask('Nee ik bedoel 54');assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/54/);
- await ask('Nieuw onderwerp');await ask('Alles');await ask('Thuis en op toernooien');
+ await ask('Nieuw onderwerp');await ask('Alles gaat slecht met darten');await ask('Thuis en op toernooien');
  assert.ok(await page.locator('#dv143Answers').getByRole('button',{name:'Vandaag',exact:true}).isVisible());
  await ask('Nieuw onderwerp');await ask('Thuis gooi ik 60 gemiddeld maar op wedstrijden maar 40');
  assert.match(await page.locator('#dv14Messages .dv14-coach').last().innerText(),/60 gemiddeld tijdens training en 40 in wedstrijden/);
