@@ -397,7 +397,7 @@ async function initialize(){
   loadLab();
   loadPreferences();
   loadExtra();
-  loadCoach22();loadMatchPrefs23();loadExtras29();load30();coachChatRestore160();
+  loadCoach22();loadMatchPrefs23();loadExtras29();load30();
   restoringGame=true;start();restoringGame=false;
   navigate('home');
   updateResume();setupLanguage23();invite83();
