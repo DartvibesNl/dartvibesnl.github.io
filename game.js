@@ -2788,7 +2788,7 @@ function renderCricketInput24(g){
       button.dataset.hit131=hit;button.disabled=disabled||!!pendingFlight91(g);
       button.append(el63('strong',hit),el63('small','('+value+')'));
       button.classList.toggle('aim86',hit===advice);
-      button.onclick=e=>{uManual(hit);if(e.detail===0){const next=numbers.querySelector('[data-hit131="'+hit+'"]');if(next&&!next.disabled&&next.getClientRects().length)next.focus({preventScroll:true});}};cell.append(button);
+      button.onclick=e=>{uManual(hit);if(e.detail===0){const next=$('cricketNumbers24').querySelector('[data-hit131="'+hit+'"]');if(next&&!next.disabled&&next.getClientRects().length)next.focus({preventScroll:true});}};cell.append(button);
     }
     if(n==='Bull')row.insertCell();
     marks(g.players[1]);
