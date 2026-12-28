@@ -6028,7 +6028,7 @@ gear87.onclick=()=>{
 };
 
 // 13.0 Beta 1: shared profile dashboard added to the existing five-tab app.
-import {mountBeta} from './src/integration/beta-ui.js?v=160a1';
+import {mountBeta} from './src/integration/beta-ui.js?v=161a1';
 import {buildCoachCatalog} from './src/analysis/coach-games.js';
 const beta13=mountBeta({
  stats:$('stats'),coach:$('coachPanel'),getProfile:()=>ready&&!user?profileId63:null,
