@@ -397,7 +397,7 @@ async function initialize(){
   loadLab();
   loadPreferences();
   loadExtra();
-  loadCoach22();loadMatchPrefs23();loadExtras29();load30();
+  loadCoach22();loadMatchPrefs23();loadExtras29();load30();coachChatRestore160();
   restoringGame=true;start();restoringGame=false;
   navigate('home');
   updateResume();setupLanguage23();invite83();
@@ -2221,7 +2221,7 @@ function renderCoach22(){
 
 function coachChatSave160(){coach22.conversation160=Array.isArray(coach22.conversation160)?coach22.conversation160.slice(-80):[];saveCoach22();}
 function coachChatAdd160(role,content){const box=$('coachChatMessages160'),item=document.createElement('article');item.className='coachChatBubble160 '+(role==='user'?'user':'assistant');const who=document.createElement('small');who.textContent=role==='user'?'JIJ':'DARTVIBES COACH';const p=document.createElement('p');p.textContent=content;item.append(who,p);box.append(item);box.scrollTop=box.scrollHeight;coach22.conversation160.push({role,content,at:Date.now()});}
-function coachChatRestore160(){const rows=coach22.conversation160||[];if(!rows.length){coachChatAdd160('assistant','Hey! Ik ben je DartVibes Coach. Je kunt gewoon typen wat je merkt: bijvoorbeeld “ik gooi ongeveer 55 gemiddeld” of “ik ben slecht op dubbels”. Je hoeft niet eerst een 501-wedstrijd te spelen.');coachChatSave160();return;}for(const row of rows){const item=document.createElement('article');item.className='coachChatBubble160 '+(row.role==='user'?'user':'assistant');const who=document.createElement('small');who.textContent=row.role==='user'?'JIJ':'DARTVIBES COACH';const p=document.createElement('p');p.textContent=row.content;item.append(who,p);$('coachChatMessages160').append(item);}}
+function coachChatRestore160(){coach22.conversation160=Array.isArray(coach22.conversation160)?coach22.conversation160:[];const rows=coach22.conversation160;if(!rows.length){coachChatAdd160('assistant','Hey! Ik ben je DartVibes Coach. Je kunt gewoon typen wat je merkt: bijvoorbeeld “ik gooi ongeveer 55 gemiddeld” of “ik ben slecht op dubbels”. Je hoeft niet eerst een 501-wedstrijd te spelen.');coachChatSave160();return;}for(const row of rows){const item=document.createElement('article');item.className='coachChatBubble160 '+(row.role==='user'?'user':'assistant');const who=document.createElement('small');who.textContent=row.role==='user'?'JIJ':'DARTVIBES COACH';const p=document.createElement('p');p.textContent=row.content;item.append(who,p);$('coachChatMessages160').append(item);}}
 function coachChatReply160(raw){
  const msg=String(raw||'').trim(),low=msg.toLowerCase(),state=coach22.chatProfile160||(coach22.chatProfile160={});
  const avgMatch=low.match(/(?:gemiddeld|average|avg|gooi|zit op|rond de|ongeveer)\D{0,18}(\d{2,3}(?:[.,]\d+)?)/)||low.match(/\b(\d{2,3}(?:[.,]\d+)?)\s*(?:avg|average|gemiddeld)\b/);
