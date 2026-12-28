@@ -54,13 +54,13 @@ try{
  await page.locator('#update101').waitFor({state:'attached',timeout:45000});
  assert.match(await page.title(),/15\.1/);assert.match(await page.locator('#uScores').textContent(),/441/);
  const upgradedCaches=await page.evaluate(()=>caches.keys());
- assert.ok(upgradedCaches.includes('dartvibes60-v152a3'));assert.ok(oldCaches.some(k=>upgradedCaches.includes(k)&&k.startsWith('dartvibes60-')));
- await back();await page.locator('#update101').click();await page.waitForFunction(()=>document.title.includes('15.2'));await load();
+ assert.ok(upgradedCaches.includes('dartvibes60-v161a1'));assert.ok(oldCaches.some(k=>upgradedCaches.includes(k)&&k.startsWith('dartvibes60-')));
+ await back();await page.locator('#update101').click();await page.waitForFunction(()=>document.title.includes('16.1'));await load();
  assert.deepEqual(await snapshot(),before);assert.equal((await save()).match.id,old.match.id);await resume(441);
- await back();await context.setOffline(true);await page.goto(url+'?utm_source=offline-test');await load();assert.match(await page.title(),/15\.2/);
+ await back();await context.setOffline(true);await page.goto(url+'?utm_source=offline-test');await load();assert.match(await page.title(),/16\.1/);
  await resume(441);await score(45,396);await back();await page.reload();await load();await resume(396);
  assert.equal((await save()).match.players[0].rest,396);
- assert.ok(!(await page.evaluate(async()=>(await (await caches.open('dartvibes60-v152a3')).keys()).map(r=>r.url))).some(u=>u.includes('offline-test')));
+ assert.ok(!(await page.evaluate(async()=>(await (await caches.open('dartvibes60-v161a1')).keys()).map(r=>r.url))).some(u=>u.includes('offline-test')));
  await context.setOffline(false);
  await page.evaluate(k=>{window.originalSet151=Storage.prototype.setItem;Storage.prototype.setItem=function(name,value){if(name===k)throw new DOMException('Test quota','QuotaExceededError');return window.originalSet151.call(this,name,value);};},key);
  await score(60,336);await page.locator('#saveWarning151').waitFor({state:'visible'});assert.equal((await save()).match.players[0].rest,396);

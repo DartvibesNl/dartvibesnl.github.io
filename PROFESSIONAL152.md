@@ -28,3 +28,11 @@ Development branch only. Baseline: published 15.1 commit e18080886c4d1d09de6f338
 - Arm, wrist, shoulder and other pain/fatigue reports have priority over tournament and training requests, including immediate follow-up requests. No injury diagnosis or medical treatment; no drill action in those responses.
 - Expanded practical advice on blocked targets, board maintenance, bot difficulty, pressure and repeatable observations, while retaining the existing rule knowledge and checkout calculator.
 - New optional session context is backward-compatible with existing version-1 coach chats. No GPT activation, no new data upload, no changes to saves or scoring games. Cache revision 152a3 includes the new local module.
+
+## 16.0 Alpha 1 — Personal Coach: player interview
+
+- Optional, profile-local self-reported level, normal average, double percentage and counts, specific troublesome doubles, usual dart time and qualitative review. Existing 501 and training records stay authoritative; no fabricated data or requirement to finish a match before getting advice.
+- Straightforward coaching flow: report a difficulty → identify targets (or say “everything” / “don't know”) → usual duration → an optional, bounded practice block using the existing training planner and game catalog. The normal reported duration is not a prescriptive training quota. No automatic changes to the saved statistics-based training plan.
+- Follow-up on the next visit: adjust the block, discuss improvement, resume after a factual question, recall the plan, or clear the self-reported context. Pain and fatigue override practice suggestions; tournament reflection retains priority.
+- Chat capacity increased from 24 to 80 messages with unchanged profile isolation and bounded online payload. Older conversations load with an empty optional personal context; model activation is not part of this release.
+- Cache 160a1 includes the module; new regression and browser scenarios cover self-reported and measured information separately, unknown inputs, profile persistence, and time/target adjustment.

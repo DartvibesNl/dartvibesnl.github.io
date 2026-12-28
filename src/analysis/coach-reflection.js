@@ -37,7 +37,7 @@ function finishResult(v,darts){
  return 'Je zegt dat je '+v+' hebt uitgegooid in '+darts+' '+(darts===1?'pijl':'pijlen')+'. '+(darts<=3?'Welke vakken raakte je? Zo kunnen we de route bespreken.':'Op welke dubbel gooide je uiteindelijk uit?');
 }
 export function reportedReflectionTurn(chat,raw){
- const t=clean(raw),last=chat.messages.at(-1)?.text??'',old=checkedReflection(chat.reflection);
+ const t=clean(raw).replace(/(\d)\s+procent\b/g,'$1%'),last=chat.messages.at(-1)?.text??'',old=checkedReflection(chat.reflection);
  // Explicit factual questions, math, tournament scheduling and average statements have their own routes.
  if(/\b(toernooi|tournooi|tournament|kampioenschap|als ik|stel dat|bereken(?:en)?|hoeveel|welke regels|wat betekent|wat is|hoe gooi ik|hoe speel|gemiddeld(?:e)?|avg|average|first ?9)\b/.test(t))return null;
  // A literal score is kept as stated; 3-2 lost may be written with either player's score first.

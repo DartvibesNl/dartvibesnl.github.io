@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const source=readFileSync(new URL('../sw60.js',import.meta.url),'utf8');
-const origin='https://dartvibes.test',current='dartvibes60-v152a3';
+const origin='https://dartvibes.test',current='dartvibes60-v161a1';
 function fixture(){
  const handlers={},entries=new Map(),fetches=[],writes=[],groups=new Map(),deleted=[],requests=[];
  let offline=false,failCache=false,failInstall=false,serverError=false;
@@ -27,7 +27,7 @@ function fixture(){
 test('exact assets cache-first; public HTML and unversioned scripts check network; query and unknown URLs do not grow the cache',async()=>{
  const f=fixture();await f.event('install');
  assert.ok(f.entries.has(origin+'/sponsors.html'));assert.ok(f.requests.every(req=>req.cache==='reload'));
- assert.equal(await (await f.event('fetch',f.request('/game.js?v=152a3'))).text(),'cached ./game.js?v=152a3');
+ assert.equal(await (await f.event('fetch',f.request('/game.js?v=161a1'))).text(),'cached ./game.js?v=161a1');
  assert.equal(f.fetches.length,0);
  assert.match(await (await f.event('fetch',f.request('/index.html','navigate'))).text(),/^fresh/);
  assert.match(await (await f.event('fetch',f.request('/src/integration/online-invite.js'))).text(),/^fresh/);
@@ -44,8 +44,8 @@ test('exact assets cache-first; public HTML and unversioned scripts check networ
 test('API, cross-origin and write requests bypass worker; cache denial still permits network',async()=>{
  const f=fixture();await f.event('install');
  for(const req of [f.request('/api/coach'),f.request('https://other.invalid/app.js'),f.request('/index.html','same-origin','POST')])assert.equal(await f.event('fetch',req),undefined);
- assert.equal(f.fetches.length,0);f.failCache();assert.match(await (await f.event('fetch',f.request('/game.js?v=152a3'))).text(),/^fresh/);
- f.offline();assert.equal((await f.event('fetch',f.request('/game.js?v=152a3'))).status,503);
+ assert.equal(f.fetches.length,0);f.failCache();assert.match(await (await f.event('fetch',f.request('/game.js?v=160a1'))).text(),/^fresh/);
+ f.offline();assert.equal((await f.event('fetch',f.request('/game.js?v=160a1'))).status,503);
 });
 test('upgrade keeps only one previous app cache and unrelated caches; only previous exact public versions can be read',async()=>{
  const f=fixture();await f.event('install');await f.event('activate');
