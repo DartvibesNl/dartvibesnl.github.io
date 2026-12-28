@@ -117,7 +117,7 @@ function plan(chat,p,minutes,selectedBlock=null){
  const warm=Math.max(2,Math.round(block*.15)),pause=block>=15?2:1,note=1;
  const work=Math.max(1,block-warm-pause-note),main=block<10?work:Math.max(1,Math.round(work*.6)),second=Math.max(0,work-main);
  const focusLabel=labels[focus]??'afwisseling';
- const info=personalSummary({...p,usualMinutes:null,weeklySessions:null,experienceMonths:null,level:null}).filter(x=>!x.startsWith('Aandachtspunt'));
+ const info=personalSummary({...p,usualMinutes:null,weeklySessions:null,experienceMonths:null,level:null,goalAverage:null}).filter(x=>!x.startsWith('Aandachtspunt'));
  const evidence=info.length?'Wat jij zelf hebt verteld: '+info.join(' · ')+'. ':'';
  const avgText=p.average!==null?' Huidig zelfgemeld gemiddelde: '+fmt(p.average)+'.':'';
  const goalText=p.goalAverage!==null?' Doelgemiddelde dat je zelf noemde: '+fmt(p.goalAverage)+'. Dit is een richtpunt, geen voorspelling van wanneer je het haalt.':'';
@@ -174,13 +174,15 @@ export function personalTurn(chat,raw){
  }
  if(p.phase==='focus'&&/welk onderdeel/i.test(last)){
   const k=all(t)||isUnknown(t)?'balanced':/^(?:vooral )?(?:dubbels?|dubels)[.!]?$/.test(t)?'doubles':/^(?:vooral )?(?:scoring|scoren)[.!]?$/.test(t)?'scoring':/^(?:vooral )?(?:finishing|finishes)[.!]?$/.test(t)?'finishing':/^(?:dubbels en finishing)[.!]?$/.test(t)?'doublefinish':/^(?:consistentie|ritme)[.!]?$/.test(t)?'consistency':null;
-  if(k){const next={...p,focus:k,phase:k==='doubles'?'targets':'time'};if(k!=='doubles'&&p.usualMinutes!==null)return plan(chat,next,p.usualMinutes);return output(next,k==='doubles'?'Welke dubbels zijn het lastigst, bijvoorbeeld D16, D20 of allemaal?':askTime(next));}
+  if(k){const next={...p,focus:k,phase:k==='doubles'?'targets':'time'};if(k!=='doubles'&&p.usualMinutes!==null)return p.weeklySessions!==null?planAfterFrequency(chat,next):plan(chat,next,p.usualMinutes);return output(next,k==='doubles'?'Welke dubbels zijn het lastigst, bijvoorbeeld D16, D20 of allemaal?':askTime(next));}
  }
  if(p.phase==='targets'&&/welke dubbels/i.test(last)){
   const targets=targetList(t);
   if(targets.length||all(t)||isUnknown(t)){
    const next={...p,targets,phase:'time'};
-   return output(next,(targets.length?'Dan nemen we '+targets.map(n=>'D'+n).join(' en ')+' als aandachtspunt. ':all(t)?'Dan is er geen enkele specifieke dubbel die je als probleem aanwijst. ':'Je hoeft de exacte dubbels niet te weten. ')+askTime(next),{games:['bob','map83']});
+   const lead=targets.length?'Dan nemen we '+targets.map(n=>'D'+n).join(' en ')+' als aandachtspunt. ':all(t)?'Dan is er geen enkele specifieke dubbel die je als probleem aanwijst. ':'Je hoeft de exacte dubbels niet te weten. ';
+   if(next.usualMinutes!==null)return next.weeklySessions!==null?planAfterFrequency(chat,next):output({...next,phase:'frequency'},lead+askFrequency(next),{games:['bob','map83']});
+   return output(next,lead+askTime(next),{games:['bob','map83']});
   }
  }
  if((p.phase==='time'&&/hoe lang dart je/i.test(last))||daily){
@@ -188,6 +190,7 @@ export function personalTurn(chat,raw){
   if(minutes!==null||isUnknown(t)){
    if(!p.focus&&minutes!==0)return output({...p,phase:'focus',usualMinutes:minutes},'Je hebt je gebruikelijke darttijd verteld. Welk onderdeel wil je verbeteren: scoring, dubbels, finishing of alles?');
    const next={...p,focus:p.focus??'balanced',usualMinutes:minutes===null?p.usualMinutes:minutes,phase:'frequency'};
+   if(minutes===0)return plan(chat,{...next,phase:'ready'},0);
    if(next.weeklySessions!==null)return planAfterFrequency(chat,next);
    return output(next,askFrequency(next));
   }
