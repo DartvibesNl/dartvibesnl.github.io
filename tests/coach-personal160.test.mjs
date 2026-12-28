@@ -60,7 +60,7 @@ test('extended self-reported player profile captures goal, schedule, experience 
  assert.equal(r.chat.personal.average,55);assert.equal(r.chat.personal.goalAverage,60);
  r=turn(r.chat,'Ik dart al 3 jaar, train 3 keer per week bij een club');
  assert.equal(r.chat.personal.experienceMonths,36);assert.equal(r.chat.personal.weeklySessions,3);assert.equal(r.chat.personal.level,'club');
- const summary=(awaitless=>awaitless)(r.chat.personal);
+ const summary=r.chat.personal;
  assert.equal(summary.experienceMonths,36);
  assert.match(last(r),/legs|Wat gooi|Hoeveel/);
 });
@@ -71,13 +71,14 @@ test('weekly frequency parser supports daily, every other day and spelled-out nu
  r=turn(emptyChat(),'Ik speel dagelijks bij een club');assert.equal(r.chat.personal.weeklySessions,7);assert.equal(r.chat.personal.level,'club');
 });
 test('detailed weekly plan uses real exercise routes and caps structured sessions',()=>{
- let r=turn(emptyChat(),'Maak mijn persoonlijke trainingsplan voor dubbels');
- r=turn(r.chat,'Scoring en dubbels'); // focus is clarified as a balanced priority
+ let r=turn(emptyChat(),'Maak mijn persoonlijke trainingsplan');
+ r=turn(r.chat,'Dubbels');
+ r=turn(r.chat,'D16 en D20');
  r=turn(r.chat,'30 minuten');
  assert.equal(r.chat.personal.phase,'frequency');
  r=turn(r.chat,'5 keer per week');
  assert.equal(r.chat.personal.weeklySessions,5);
  assert.match(last(r),/maximaal vier gerichte sessies/);
  assert.match(last(r),/Sessie 4/);
- assert.deepEqual(r.games,['road122','bob','121','consistent60']);
+ assert.deepEqual(r.games,['bob','map83','121']);
 });
