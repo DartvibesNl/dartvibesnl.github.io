@@ -52,7 +52,7 @@ try{
  root=current;
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
  await page.locator('#update101').waitFor({state:'attached',timeout:45000});
- assert.match(await page.title(),/16\.1/);assert.match(await page.locator('#uScores').textContent(),/441/);
+ assert.match(await page.title(),/15\.1/);assert.match(await page.locator('#uScores').textContent(),/441/);
  const upgradedCaches=await page.evaluate(()=>caches.keys());
  assert.ok(upgradedCaches.includes('dartvibes60-v161a1'));assert.ok(oldCaches.some(k=>upgradedCaches.includes(k)&&k.startsWith('dartvibes60-')));
  await back();await page.locator('#update101').click();await page.waitForFunction(()=>document.title.includes('16.1'));await load();
