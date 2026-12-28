@@ -6,11 +6,11 @@ export function socialAnswer(chat,raw){
  const t=norm(raw),g=new RegExp('^'+greet+'(?: coach)?(?: hoe gaat het| alles goed)?$');
  if(g.test(t)){
   const topic=({scoring:'scoring',doubles:'dubbels',finishing:'finishing',consistency:'consistentie',gear:'materiaal',low:'waar je pijlen landen',angle:'de invalshoek',stats:'je statistieken'})[chat.topic];
-  return {text:'Hallo! '+(topic?'Wil je verder met '+topic+', of heb je een nieuwe dartsvraag?':'Hoe ging je laatste darttraining of wedstrijd? Je kunt ook meteen een vraag stellen over je worp, scoring, dubbels of spelregels.'),topic:chat.topic,stage:chat.stage};
+  return {text:'Hallo! '+(topic?'We kunnen verder met '+topic+', maar een nieuw onderwerp is ook prima.':'Waar je ook over wilt praten, ik luister. Je kunt ook gewoon een dartsvraag stellen.'),topic:chat.topic,stage:chat.stage};
  }
- if(/^(hoe gaat het(?: met jou)?|alles goed|hoe is het|hoe gaat ie)$/.test(t))return {text:'Ik ben een digitale dartcoach. Vertel eens: hoe ging je laatste wedstrijd of training?',topic:chat.topic,stage:chat.stage};
+ if(/^(hoe gaat het(?: met jou)?|alles goed|hoe is het|hoe gaat ie)$/.test(t))return {text:'Ik ben een digitale dartcoach en sta klaar voor dartvragen. Je hoeft niets te rapporteren; we kunnen gewoon praten over wat jij interessant vindt.',topic:chat.topic,stage:chat.stage};
  if(/^(wat kan je(?: allemaal)?|wat kun je(?: allemaal)?|wie ben je|wat doe je)$/.test(t))return {text:'Ik ben de DartVibesNL-coach. Vraag naar je scoring, dubbels, finishes, materiaal, spelregels of Player DNA. Ik kan lokale statistieken lezen en bestaande trainingen voorstellen. Waar wil je mee beginnen?',topic:chat.topic,stage:chat.stage};
- if(/^(?:ok|oke|okee|okey|okay|prima|top|duidelijk|is goed|aight|ai|thanks|bedankt|dankje|dank je(?: wel)?)$/.test(t))return {text:'Duidelijk. Wil je dit onderwerp verder uitwerken, of iets anders over darten bespreken?',topic:chat.topic,stage:chat.stage};
+ if(/^(?:ok|oke|okee|okey|okay|prima|top|duidelijk|is goed|aight|ai|thanks|bedankt|dankje|dank je(?: wel)?)$/.test(t))return {text:'Is goed. Neem rustig de tijd.',topic:chat.topic,stage:chat.stage};
  return null;
 }
 export function dnaAnswer(raw,options,today){

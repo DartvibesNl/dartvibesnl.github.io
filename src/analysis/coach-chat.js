@@ -16,7 +16,7 @@ import {checkedTournament,tournamentTurn} from './coach-tournament.js';
 const VERSION=1, LIMIT=80, MAX=500;
 const topics=['general','low','angle','gear','scoring','doubles','finishing','consistency','stats'];
 const stages=['none','clarify','frequency','setup','test','followup'];
-export const welcome='Waar wil je beter in worden, of wat valt je op tijdens het gooien? Vertel wat er gebeurt, dan zoeken we gericht naar de volgende stap.';
+export const welcome='Hoi! Ik ben de DartVibesNL-coach. Je kunt iets vertellen over je dartspel, een vraag stellen of gewoon even over darten praten. Geen haast.';
 export const suggestions=['Mijn pijlen gaan te laag','Ik mis veel dubbels','Welke training past bij mij?','Mijn materiaal vergelijken','Ik heb een toernooi','Wat is de afstand van bull tot oche?','Ik gooi 55 gemiddeld en wil naar 60','Ik mis D16 en D20','Ik train drie keer per week','Maak mijn persoonlijke trainingsplan','Bereid me voor op een toernooi','Wat weet je al over mijn dartspel?'];
 export function chatKey(profile){
   if(typeof profile!=='string'||!/^[A-Za-z0-9_-]+$/.test(profile))throw Error('Ongeldig profiel.');

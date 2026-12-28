@@ -27,7 +27,7 @@ try{
  const score=async(n,rest)=>{await page.locator('#uTotal').fill(String(n));await page.locator('#uSubmitTotal').click();assert.match(await page.locator('#uScores').textContent(),new RegExp(String(rest)));};
  const back=async()=>{await page.locator('#uGame .back131').click();await page.locator('#homeNav').click();};
  const resume=async(rest)=>{await page.getByRole('button',{name:'Wedstrijd hervatten',exact:true}).first().click();assert.match(await page.locator('#uScores').textContent(),new RegExp(String(rest)));};
- await page.goto(url);await load();assert.match(await page.title(),/16\.1/);
+ await page.goto(url);await load();assert.match(await page.title(),/15\.1/);
  await page.evaluate(async()=>{
   const {createCareer}=await import('/career-engine.js');
   localStorage.setItem('dartvibesnl-language',JSON.stringify('nl'));
