@@ -263,16 +263,18 @@ export function renderPDC60(root,b){
     for(const [p,opponent,won,score,opponentScore] of [[m.winner,m.loser,true,m.winner.score,m.loser.score],[m.loser,m.winner,false,m.loser.score,m.winner.score]]){
      const key=p.player_id||p.name;
      const item=playerMap.get(key)||{name:p.name,id:p.player_id,matches:[]};
-     item.matches.push({date:m.played_on,round:m.round,opponent:opponent.name,won,score,opponentScore,resultStatus:m.result_status});
+     item.matches.push({date:m.played_on,finishedAt:m.finished_at,round:m.round,opponent:opponent.name,won,score,opponentScore,resultStatus:m.result_status});
      playerMap.set(key,item);
     }
    }
    const players=[...playerMap.values()].map(p=>{
     p.matches.sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+    p.matches.sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))||String(x.finishedAt||'').localeCompare(String(y.finishedAt||'')));
     p.last=p.matches[p.matches.length-1];
     p.wins=p.matches.filter(x=>x.won).length;p.losses=p.matches.length-p.wins;
+    p.groupStage=/group/i.test(String(p.last?.round||''));
     p.champion=p.last?.won&&String(p.last.round).toLowerCase()==='final';
-    p.eliminated=!p.last?.won;
+    p.eliminated=!p.last?.won&&!p.groupStage;
     p.prize=prizeInfo(event.name,p.last?.round,!!p.last?.won);
     return p;
    }).filter(p=>!tournamentSearch||p.name.toLowerCase().includes(tournamentSearch.toLowerCase())||event.name.toLowerCase().includes(tournamentSearch.toLowerCase()));
@@ -290,12 +292,12 @@ export function renderPDC60(root,b){
    const list=el('div',undefined,'pdc17-tournament-players');
    for(const p of event.players.sort((a,b)=>String(a.name).localeCompare(String(b.name)))){
     const row=el('article',undefined,'pdc17-tournament-player');
-    const statusText=p.champion?'KAMPIOEN':p.eliminated?'UITGESCHAKELD':'DOOR NAAR VOLGENDE RONDE';
+    const statusText=p.champion?'KAMPIOEN':p.groupStage?'GROEPSFASE':p.eliminated?'UITGESCHAKELD':'DOOR NAAR VOLGENDE RONDE';
     const statusClass=p.champion?'is-champion':p.eliminated?'is-out':'is-through';
     const top=el('div',undefined,'pdc17-tournament-player-top');top.append(el('strong',p.name),el('span',statusText,'pdc17-tournament-status '+statusClass));row.append(top);
     row.append(el('small','Laatste ronde: '+roundLabel(p.last?.round)+' · '+p.wins+' gewonnen / '+p.losses+' verloren'));
     row.append(el('p',(p.last?.won?'Winst tegen ':'Verlies tegen ')+p.last?.opponent+' · '+text(p.last?.score,'?')+'–'+text(p.last?.opponentScore,'?')+' · '+resultDate(p.last?.date),'pdc17-tournament-lastmatch'));
-    if(p.prize)row.append(el('p',p.prize.label+': '+money(p.prize.amount)+(p.prize.next?' · volgende ronde: '+p.prize.next:''),'pdc17-tournament-prize'));
+    if(p.prize)row.append(el('p',(p.prize.label==='Minimaal gegarandeerd'?'Als hij/zij de volgende ronde verliest: ':p.prize.label+': ')+money(p.prize.amount)+(p.prize.next?' · volgende ronde: '+p.prize.next:''),'pdc17-tournament-prize'));
     else row.append(el('p','Prijzengeld voor deze ronde niet bevestigd.','pdc17-tournament-prize muted'));
     const history=el('details',undefined,'pdc17-tournament-history');history.append(el('summary','Alle bekende wedstrijden ('+p.matches.length+')'));
     const matchList=el('ul');for(const m of [...p.matches].reverse())matchList.append(el('li',resultDate(m.date)+' · '+roundLabel(m.round)+' · '+(m.won?'WON':'VERLOREN')+' vs '+m.opponent+' · '+text(m.score,'?')+'–'+text(m.opponentScore,'?')));
@@ -303,7 +305,7 @@ export function renderPDC60(root,b){
    }
    card.append(list);content.append(card);
   }
-  content.append(el('p','Let op: “door naar volgende ronde” betekent dat de laatst bekende uitslag een overwinning was. Een latere wedstrijd kan nog ontbreken totdat de volgende dagelijkse update binnenkomt. Prijzengeld wordt alleen getoond voor toernooien met een bekende officiële 2026-prijzentabel.','muted'));
+  content.append(el('p','Let op: “door naar volgende ronde” betekent dat de laatst bekende uitslag een overwinning was. Een latere wedstrijd kan nog ontbreken totdat de volgende dagelijkse update binnenkomt. Prijzengeld wordt alleen getoond voor toernooien met een bekende officiële 2026-prijzentabel.','muted'),sourceCard('Officiële PDC-prijzentabel','Bedragen voor 2026 en het WK 2026/27.','https://www.ui.pdc.tv/rankings/pdc-rankings-rules','Bekijk PDC-prijzengeld'));
  }
 
  function renderRankings(){
