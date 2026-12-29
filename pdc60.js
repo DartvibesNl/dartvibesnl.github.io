@@ -55,7 +55,7 @@ function photoSearch(name){
 function playerView(el,player,compact=false){
  const wrap=el('div',undefined,compact?'pdc17-player pdc17-player-compact':'pdc17-player');
  const portrait=el('div',undefined,'pdc17-portrait');
- const img=el('img');img.alt=player.name+' portret';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+ const img=el('img');img.alt=player.name+' portret';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.hidden=true;fallback.hidden=false;};
  const fallback=el('span',initials(player.name),'pdc17-initials');
  portrait.append(img,fallback);
  const details=el('div',undefined,'pdc17-player-copy');
@@ -179,7 +179,7 @@ export function renderPDC60(root,b){
   content.append(el('h3','PDC Order of Merit'),el('p','Officiële wereldranglijst met rankingpositie en prijzengeld.','muted'));
   const search=el('input');search.type='search';search.placeholder='Zoek een speler…';search.value=rankingSearch;search.setAttribute('aria-label','Zoek speler');search.oninput=()=>{rankingSearch=search.value;renderContent();};
   content.append(search);
-  const rows=feed.rankings.filter(p=>!rankingSearch||p.name.toLowerCase().includes(rankingSearch.toLowerCase()));
+  const rows=feed.rankings.filter(p=>!rankingSearch||String(p.name||'').toLowerCase().includes(rankingSearch.toLowerCase()));
   if(!rows.length)content.append(noData('Ranking nog niet beschikbaar','De PDC-ranking wordt getoond zodra de rankingfeed is gekoppeld.'));
   else{
    const table=el('div',undefined,'pdc17-ranking-list');
@@ -194,7 +194,7 @@ export function renderPDC60(root,b){
   const map=new Map();
   for(const p of feed.rankings)map.set(p.id||p.name,p);
   for(const m of [...feed.matches,...calendar.matches])for(const p of [m.home,m.away])if(p?.name&&!map.has(p.id||p.name))map.set(p.id||p.name,p);
-  const players=[...map.values()].filter(p=>!playerSearch||p.name.toLowerCase().includes(playerSearch.toLowerCase())).sort((a,b)=>number(a.rank,9999)-number(b.rank,9999));
+  const players=[...map.values()].filter(p=>!playerSearch||String(p.name||'').toLowerCase().includes(playerSearch.toLowerCase())).sort((a,b)=>number(a.rank,9999)-number(b.rank,9999));
   if(!players.length)content.append(noData('Geen spelers gevonden','Spelers verschijnen hier zodra de feed gekoppeld is.'));
   else{const grid=el('div',undefined,'pdc17-player-grid');for(const p of players.slice(0,60)){const card=el('article',undefined,'pdc17-player-card');card.append(playerView(el,p));const st=statsOf(p);const stats=el('div',undefined,'pdc17-player-stats');stats.append(el('span','3-dart avg '+fmtAvg(st.average3)),el('span','Hoogste finish '+text(st.highestFinish)));card.append(stats);grid.append(card);}content.append(grid);}
  }
