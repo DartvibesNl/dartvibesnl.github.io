@@ -76,11 +76,11 @@ function playerView(el,player,compact=false){
 function statsOf(p){const s=p?.stats||p?.statistics||{};return {
  average3:s.average_3_darts??s.average3??s.three_dart_average,
  average9:s.average_9_darts??s.average9??s.nine_dart_average,
- highestFinish:s.highest_checkout??s.highest_finish??s.highestCheckout,
- maximums:s.scores_180s??s.maximums??s.one_eighties,
- scores140:s.scores_140s_plus??s.scores140??s.one_forties,
- scores100:s.scores_100s_plus??s.scores100??s.one_hundreds,
- checkout:s.checkout_percentage??s.checkoutPercentage,
+ highestFinish:s.highest_checkout??s.highest_finish??s.highestCheckout??s.highestFinish,
+ maximums:s.scores_180s??s.maximums??s.one_eighties??s.scores180,
+ scores140:s.scores_140s_plus??s.scores140??s.one_forties??s.scores140,
+ scores100:s.scores_100s_plus??s.scores100??s.one_hundreds??s.scores100,
+ checkout:s.checkout_percentage??s.checkoutPercentage??s.checkout,
  minDarts:s.minimum_darts_per_leg??s.min_darts_per_leg??s.minDarts
 };}
 function matchStatus(m){const s=String(m.status||'').toLowerCase();if(['live','inprogress','in_progress','started'].includes(s))return 'live';if(['ended','closed','complete','completed','finished'].includes(s))return 'finished';return 'upcoming';}
