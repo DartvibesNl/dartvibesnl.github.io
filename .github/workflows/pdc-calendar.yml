@@ -18,8 +18,8 @@ jobs:
           node-version: 22
       - name: Fetch upcoming PDC calendar
         env:
-          SPORTRADAR_API_KEY: \${{ secrets.SPORTRADAR_API_KEY }}
-          SPORTRADAR_ACCESS_LEVEL: \${{ vars.SPORTRADAR_ACCESS_LEVEL || 'production' }}
+          SPORTRADAR_API_KEY: ${{ secrets.SPORTRADAR_API_KEY }}
+          SPORTRADAR_ACCESS_LEVEL: ${{ vars.SPORTRADAR_ACCESS_LEVEL || 'production' }}
           PDC_FEED_MODE: calendar
           PDC_CALENDAR_DAYS: 30
         run: node scripts/update-pdc-feed.mjs
