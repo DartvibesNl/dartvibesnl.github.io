@@ -113,3 +113,11 @@
 .pdc17-tabs button[aria-pressed="true"]{box-shadow:inset 0 -2px #e3c66e}
 
 /* Release verification: PDC Live Centre styles are included in PR #7. */
+
+
+/* Free PDC source panels */
+.pdc17-source-card{display:flex;flex-direction:column;gap:10px;padding:18px;margin:14px 0;border:1px solid rgba(198,168,77,.28);border-radius:16px;background:linear-gradient(145deg,rgba(198,168,77,.09),rgba(20,22,25,.92));}
+.pdc17-source-card h4{margin:0;color:var(--gold,#c6a84d);font-size:1.05rem}
+.pdc17-source-card p{margin:0;line-height:1.55}
+.pdc17-source-link{display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border:1px solid rgba(198,168,77,.55);border-radius:10px;color:var(--gold,#c6a84d);font-weight:700;text-decoration:none}
+.pdc17-source-link:hover{background:rgba(198,168,77,.12)}

@@ -171,13 +171,19 @@ export function renderPDC60(root,b){
  function statusRender(){
   status.replaceChildren();
   status.append(el('span','●','pdc17-dot'),el('strong','Gratis modus · officiële PDC-bronnen'));
-  status.append(el('p','Geen externe databron of automatische scorefeed gekoppeld. Open de officiële PDC-pagina’s hieronder voor actuele scores, programma’s en rankings.','muted'));
+  status.append(el('p','DartVibesNL gebruikt hier geen betaalde API. Er is op dit moment ook geen gratis, herbruikbare PDC-feed bevestigd. De knoppen in de tabbladen openen daarom de officiële gegevens bij de bron; de app verzint geen standen of statistieken.','muted'));
   if(error)status.append(el('p',error,'pdc17-error'));
   const link=el('a','Officiële PDC livescores ↗');link.href=PDC_LIVE_URL;link.target='_blank';link.rel='noopener noreferrer';status.append(link);
   const rankLink=el('a','Officiële PDC rankings ↗');rankLink.href=PDC_RANK_URL;rankLink.target='_blank';rankLink.rel='noopener noreferrer';status.append(rankLink);
   const calendarLink=el('a','Officiële PDC-kalender ↗');calendarLink.href=PDC_CALENDAR_URL;calendarLink.target='_blank';calendarLink.rel='noopener noreferrer';status.append(calendarLink);
  }
  function noData(titleText,bodyText){const box=el('div',undefined,'pdc17-empty');box.append(el('strong',titleText),el('p',bodyText,'muted'));return box;}
+ function sourceCard(titleText,bodyText,url,label){
+  const card=el('article',undefined,'pdc17-source-card');
+  card.append(el('small','GRATIS · OFFICIËLE BRON','kicker'),el('h4',titleText),el('p',bodyText,'muted'));
+  const link=el('a',label+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.className='pdc17-source-link';
+  card.append(link);return card;
+ }
  function eventType(m){if(m.eventType==='euro'||m.eventType==='major')return m.eventType;const s=(m.eventName||m.competition||'').toLowerCase();if(s.includes('european tour'))return 'euro';if(/world championship|premier league|world matchplay|uk open|world grand prix|grand slam|european championship|players championship finals|world masters|world cup|world series finals|masters/.test(s))return 'major';return 'other';}
  function renderLive(){
   const live=feed.matches.filter(m=>matchStatus(m)==='live');
@@ -193,13 +199,13 @@ export function renderPDC60(root,b){
   const date=el('input');date.type='date';date.value=dateFilter;date.setAttribute('aria-label','Filter op datum');date.onchange=()=>{dateFilter=date.value;renderContent();};
   controls.append(kind,date);content.append(controls);
   const rows=[...calendar.matches,...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>eventType(m)!=='other').filter(m=>matchStatus(m)!=='finished').filter(m=>scheduleFilter==='all'||eventType(m)===scheduleFilter).filter(m=>!dateFilter||String(m.startTime||'').startsWith(dateFilter)).sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
-  if(!rows.length)content.append(noData('Programma nog niet beschikbaar','Een complete, automatisch bijgewerkte wedstrijdkalender is niet beschikbaar via een gratis openbare PDC-feed. Gebruik de officiële PDC-pagina hierboven.'));
+  if(!rows.length)content.append(noData('Programma nog niet ingeladen','Er is geen betrouwbare gratis kalenderfeed die we zonder toestemming mogen kopiëren. Check het programma rechtstreeks bij de PDC.'),sourceCard('PDC-kalender','Bekijk de officiële toernooikalender en sessie-informatie.','https://livescores.pdc.tv/calendar','Open PDC-kalender'));
   else for(const m of rows)content.append(matchCard(el,btn,m,'compact'));
  }
  function renderResults(){
   const rows=[...calendar.matches,...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>matchStatus(m)==='finished').sort((a,b)=>String(b.startTime).localeCompare(String(a.startTime)));
   content.append(el('h3','Recente uitslagen'),el('p','Afgeronde wedstrijden met eindstand en beschikbare statistieken.','muted'));
-  if(!rows.length)content.append(noData('Nog geen uitslagen ingeladen','Automatisch ingeladen uitslagen zijn niet beschikbaar in de gratis modus. Bekijk de officiële PDC-livescores voor uitslagen.'));
+  if(!rows.length)content.append(noData('Nog geen uitslagen in DartVibesNL','Zonder een vrije, toegestane uitslagenfeed kunnen we uitslagen niet automatisch overnemen. Bekijk de officiële bron.'),sourceCard('Officiële PDC-uitslagen','De PDC Live Centre bevat de officiële uitslagen zodra wedstrijden zijn afgerond.','https://livescores.pdc.tv/','Bekijk uitslagen'));
   else for(const m of rows)content.append(matchCard(el,btn,m));
  }
  function renderRankings(){
@@ -207,7 +213,7 @@ export function renderPDC60(root,b){
   const search=el('input');search.type='search';search.placeholder='Zoek een speler…';search.value=rankingSearch;search.setAttribute('aria-label','Zoek speler');search.oninput=()=>{rankingSearch=search.value;renderContent();};
   content.append(search);
   const rows=feed.rankings.filter(p=>!rankingSearch||String(p.name||'').toLowerCase().includes(rankingSearch.toLowerCase()));
-  if(!rows.length)content.append(noData('Ranking nog niet beschikbaar','De officiële Order of Merit staat op de PDC-rankingspagina hierboven. Er wordt geen ranking gekopieerd of gegokt.'));
+  if(!rows.length)content.append(noData('Ranking niet ingeladen in DartVibesNL','We tonen geen verouderde of gegokte ranking. De actuele Order of Merit staat bij de officiële PDC-bron.'),sourceCard('Officiële PDC Order of Merit','Bekijk de actuele wereldranglijst en prijzengelden rechtstreeks bij de PDC.','https://www.pdc.tv/rankings','Open PDC-rankings'));
   else{
    const table=el('div',undefined,'pdc17-ranking-list');
    for(const p of rows){const row=el('div',undefined,'pdc17-ranking-row');row.append(el('strong','#'+text(p.rank)),playerView(el,p,true),el('strong',money(p.prizeMoney)));table.append(row);}
@@ -222,7 +228,7 @@ export function renderPDC60(root,b){
   for(const p of feed.rankings)map.set(p.id||p.name,p);
   for(const m of [...feed.matches,...calendar.matches])for(const p of [m.home,m.away])if(p?.name&&!map.has(p.id||p.name))map.set(p.id||p.name,p);
   const players=[...map.values()].filter(p=>!playerSearch||String(p.name||'').toLowerCase().includes(playerSearch.toLowerCase())).sort((a,b)=>number(a.rank,9999)-number(b.rank,9999));
-  if(!players.length)content.append(noData('Geen spelers gevonden','Spelers verschijnen zodra er betrouwbare openbare wedstrijd- of rankinggegevens beschikbaar zijn.'));
+  if(!players.length)content.append(noData('Spelerslijst nog niet ingeladen','Spelers worden pas getoond wanneer een betrouwbare, toegestane databron beschikbaar is. Portretfoto’s uit Wikimedia Commons worden alleen gebruikt als de licentie vermeld kan worden.'),sourceCard('PDC-spelers en profielen','De PDC-site bevat spelersinformatie en officiële profielen.','https://www.pdc.tv/players','Bekijk PDC-spelers'));
   else{const grid=el('div',undefined,'pdc17-player-grid');for(const p of players.slice(0,60)){const card=el('article',undefined,'pdc17-player-card');card.append(playerView(el,p));const st=statsOf(p);const stats=el('div',undefined,'pdc17-player-stats');stats.append(el('span','3-dart avg '+fmtAvg(st.average3)),el('span','Hoogste finish '+text(st.highestFinish)));card.append(stats);grid.append(card);}content.append(grid);}
  }
  function renderContent(){
