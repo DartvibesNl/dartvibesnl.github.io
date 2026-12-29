@@ -177,7 +177,7 @@ export function renderPDC60(root,b){
   const rankLink=el('a','Officiële PDC rankings ↗');rankLink.href=PDC_RANK_URL;rankLink.target='_blank';rankLink.rel='noopener noreferrer';status.append(rankLink);
  }
  function noData(titleText,bodyText){const box=el('div',undefined,'pdc17-empty');box.append(el('strong',titleText),el('p',bodyText,'muted'));return box;}
- function eventType(m){const s=(m.eventName||m.competition||'').toLowerCase();if(s.includes('european tour'))return 'euro';if(/world championship|premier league|world matchplay|uk open|world grand prix|grand slam|european championship|players championship finals|world masters|world cup|world series finals|masters/.test(s))return 'major';return 'other';}
+ function eventType(m){if(m.eventType==='euro'||m.eventType==='major')return m.eventType;const s=(m.eventName||m.competition||'').toLowerCase();if(s.includes('european tour'))return 'euro';if(/world championship|premier league|world matchplay|uk open|world grand prix|grand slam|european championship|players championship finals|world masters|world cup|world series finals|masters/.test(s))return 'major';return 'other';}
  function renderLive(){
   const live=feed.matches.filter(m=>matchStatus(m)==='live');
   const upcoming=feed.matches.filter(m=>matchStatus(m)==='upcoming').sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
@@ -191,12 +191,12 @@ export function renderPDC60(root,b){
   const controls=el('div',undefined,'pdc17-filters'),kind=el('select');kind.add(new Option('Alle toernooien','all'));kind.add(new Option('Majors','major'));kind.add(new Option('European Tour','euro'));kind.value=scheduleFilter;kind.onchange=()=>{scheduleFilter=kind.value;renderContent();};
   const date=el('input');date.type='date';date.value=dateFilter;date.setAttribute('aria-label','Filter op datum');date.onchange=()=>{dateFilter=date.value;renderContent();};
   controls.append(kind,date);content.append(controls);
-  const rows=[...calendar.matches,...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>eventType(m)!=='other').filter(m=>scheduleFilter==='all'||eventType(m)===scheduleFilter).filter(m=>!dateFilter||String(m.startTime||'').startsWith(dateFilter)).sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
+  const rows=[...calendar.matches,...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>eventType(m)!=='other').filter(m=>matchStatus(m)!=='finished').filter(m=>scheduleFilter==='all'||eventType(m)===scheduleFilter).filter(m=>!dateFilter||String(m.startTime||'').startsWith(dateFilter)).sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
   if(!rows.length)content.append(noData('Programma nog niet beschikbaar','Zodra de kalenderfeed is aangesloten, verschijnen hier alle beschikbare Majors en Euro Tours met datum, tijd, ronde en spelers.'));
   else for(const m of rows)content.append(matchCard(el,btn,m,'compact'));
  }
  function renderResults(){
-  const rows=feed.matches.filter(m=>matchStatus(m)==='finished').sort((a,b)=>String(b.startTime).localeCompare(String(a.startTime)));
+  const rows=[...calendar.matches,...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>matchStatus(m)==='finished').sort((a,b)=>String(b.startTime).localeCompare(String(a.startTime)));
   content.append(el('h3','Recente uitslagen'),el('p','Afgeronde wedstrijden met eindstand en beschikbare statistieken.','muted'));
   if(!rows.length)content.append(noData('Nog geen uitslagen ingeladen','Afgeronde wedstrijden verschijnen zodra de resultatenfeed is gekoppeld.'));
   else for(const m of rows)content.append(matchCard(el,btn,m));
