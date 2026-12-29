@@ -108,7 +108,7 @@ function detailBlock(el,m){
   const legs=[];let current=null,legNumber=0;
   const startLeg=()=>{current={number:++legNumber,events:[]};legs.push(current);};
   for(const item of m.timeline){
-   if(item.type==='period_start'&&!current)startLeg();
+   if(item.type==='period_start'){if(current&&current.events.length)current=null;startLeg();}
    if(item.type==='dart'){if(!current)startLeg();current.events.push(item);}
    if(item.type==='period_score'){if(!current)startLeg();current.score=item;current=null;}
   }
