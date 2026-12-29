@@ -1,6 +1,43 @@
-export const drawPDC60=[["Luke Littler","Christian Kist"],["Maik Kuivenhoven","Adam Sevada"],["Joe Cullen","Tommy Morris"],["Scott Williams","Jeffrey de Zwaan"],["Chris Dobey","Cor Dekker"],["Ian White","Kam Weng Cheng"],["Kevin Doets","Dawid Herberg"],["Connor Scutt","Carl Wilson"],["James Wade","Beau Greaves"],["Gabriel Clemens","Mal Cuming"],["Cameron Menzies","Jack Drayton"],["Jeffrey de Graaf","David Fidler"],["Nathan Aspinall","Jimmy van Schie"],["Callan Rydz","Kaya Baysal"],["Rob Cross","Derek Coulson"],["Ricardo Pietreczko","Daniel Klose"],["Luke Humphries","Owen Bates"],["Bradley Brooks","Paul Krohne"],["William O’Connor","Lihao Wen"],["Ritchie Edhouse","Darius Labanauskas"],["Josh Rock","Adam Gawlas"],["James Hurrell","Charlie Manby"],["Jermaine Wattimena","Jesus Salate"],["Ricky Evans","Darryl Pilgrim"],["Jonny Clayton","Joe Hunt"],["Cristo Reyes","Archie Self"],["Andrew Gilding","Lok Yin Lee"],["Kim Huybrechts","Haruki Muramatsu"],["Martin Schindler","Mario Vandenbogaerde"],["Karel Sedlacek","David Munyua"],["Krzysztof Ratajski","Jim Long"],["Sebastian Bialecki","Christian Perez"],["Gian van Veen","Fred Krueger"],["Peter Wright","Henry Coates"],["Daryl Gurney","Andras Borbely"],["Mensur Suljovic","Stef Kosters"],["Danny Noppert","Brayden Hall"],["Justin Hood","Daniel Larsson"],["Gary Anderson","Jurjen van der Velde"],["Michael Smith","Brody Klinge"],["Ross Smith","Rusty-Jake Rodriguez"],["Rob Owen","David Cameron"],["Niels Zonneveld","Gary Mawson"],["Madars Razma","Paolo Nebrida"],["Stephen Bunting","Motomu Sakai"],["Lukas Wenig","Vicky Pruim"],["Dirk van Duijvenbode","Rudie van Staden"],["Raymond van Barneveld","Gemma Hayter"],["Gerwyn Price","Raymond Smith"],["Alan Soutar","Alexander Merkx"],["Niko Springer","Tom Bissell"],["Brendan Dolan","Ryuta Arihara"],["Ryan Searle","Tom Sykes"],["Mickey Mansell","Cam Crabtree"],["Luke Woodhouse","Ben Robb"],["Richard Veenstra","Man Lok Leung"],["Michael van Gerwen","Jose Marques"],["Keane Barry","Fallon Sherrock"],["Ryan Joyce","Leon Weber"],["Mike De Decker","Nitin Kumar"],["Wessel Nijman","Jamai van den Herik"],["Max Hopp","Greg Ritchie"],["Damon Heta","Anton Ostlund"],["Dave Chisnall","Lisa Ashton"]];
-const seeds=[1,32,16,17,8,25,9,24,4,29,13,20,5,28,12,21,2,31,15,18,7,26,10,23,3,30,14,19,6,27,11,22];
-export function renderPDC60(root,b){const {el,btn,read,write}=b;root.append(el('h2','PDC Centre · WK 2026/27'),el('p','Officiële loting 30 november 2026 · 11 december t/m 3 januari. Maak een sportvoorspelling zonder inzet, prijzen of accounts. Dit zijn geen echte uitslagen.'));const link=el('a','Bron: officiële PDC-loting');link.href='https://livescores.pdc.tv/news/2026/november/30/littler-to-play-kist-at-paddy-power-world-darts-championship/';link.target='_blank';link.rel='noopener noreferrer';root.append(link);
- const ranks=new Map();seeds.forEach((v,i)=>ranks.set(drawPDC60[2*i][0],v));let picks=read('pdc-picks',{});const host=el('div',undefined,'pdcBoard60');
- function render(){host.replaceChildren();let field=drawPDC60.flat();for(let round=0;round<7;round++){const next=[],col=el('section',undefined,'pdcCol60');col.append(el('h3',['Ronde 1','Ronde 2','Ronde 3','Laatste 16','Kwartfinale','Halve finale','Finale'][round]));for(let i=0;i<field.length;i+=2){const a=field[i],c=field[i+1],key=round+'-'+i/2,v=picks[key],winner=a&&c&&(v===a||v===c)?v:null,m=el('div',undefined,'pdcMatch60');for(const x of [a,c]){const button=btn(x||'Nog onbekend',()=>{picks[key]=x;for(let r=round+1,j=Math.floor(i/4);r<7;r++,j=Math.floor(j/2))delete picks[r+'-'+j];write('pdc-picks',picks);render();},x&&x===winner?'primary':'');button.disabled=!a||!c;m.append(button);}next.push(winner);col.append(m);}field=next;host.append(col);}const champ=el('h3',field[0]?'Jouw voorspelde kampioen: '+field[0]:'Kies winnaars tot de finale.');root.querySelector('#pdcChampion60')?.remove();champ.id='pdcChampion60';root.append(champ);}
- root.append(btn('Voorbeeldvoorspelling op basis van plaatsing',()=>{picks={};let f=drawPDC60.flat();for(let r=0;r<7;r++){const n=[];for(let i=0;i<f.length;i+=2){const a=f[i],c=f[i+1],w=(ranks.get(a)||100)<=(ranks.get(c)||100)?a:c;picks[r+'-'+i/2]=w;n.push(w);}f=n;}write('pdc-picks',picks);render();}),btn('Reset voorspelling',()=>{picks={};write('pdc-picks',picks);render();}),el('p','Voorbeeld kiest de hoogst geplaatste speler; bij twee ongeplaatste spelers de eerste. Geen vormmodel.','muted'),host);render();}
+const PDC_LIVE_URL='https://livescores.pdc.tv/';
+const TABS=[['live','Live'],['schedule','Programma'],['results','Uitslagen'],['rankings','Rankings']];
+const STAT_LABELS=['3-dart average','9-dart average','Hoogste finish','180s','140+','100+','Checkoutpercentage','Minste pijlen leg'];
+export function renderPDC60(root,b){
+ const {el,btn}=b;
+ const page=el('section',undefined,'pdc17');
+ const header=el('div',undefined,'pdc17-head');
+ header.append(el('small','DARTVIBESNL / PDC CENTRE','kicker'),el('h2','PDC Live Centre'),el('p','Majors, European Tour, spelers en wedstrijdstatistieken op één plek.','muted'));
+ const status=el('div',undefined,'pdc17-status');
+ status.append(el('span','●','pdc17-dot'),el('strong','Live databron niet gekoppeld'),el('p','De site heeft nog geen geautoriseerde live-dataverbinding. Daarom worden hier geen verzonnen scores, rankings of statistieken getoond.','muted'));
+ const source=el('a','Open officiële PDC livescores ↗');
+ source.href=PDC_LIVE_URL;source.target='_blank';source.rel='noopener noreferrer';status.append(source);
+ const tabs=el('div',undefined,'pdc17-tabs'),content=el('div',undefined,'pdc17-content');
+ let active='live';
+ const statCard=(label,value='—')=>{const c=el('div',undefined,'pdc17-stat');c.append(el('small',label),el('strong',value));return c;};
+ const sectionHeading=(t,d)=>content.append(el('h3',t),el('p',d,'muted'));
+ function render(){
+  tabs.replaceChildren();content.replaceChildren();
+  for(const [key,label] of TABS){const control=btn(label,()=>{active=key;render();},active===key?'primary':'');control.setAttribute('aria-pressed',String(active===key));tabs.append(control);}
+  if(active==='live'){
+   sectionHeading('Live wedstrijden','Automatische score- en statistiekupdates verschijnen zodra een databron is aangesloten.');
+   const empty=el('div',undefined,'pdc17-empty');empty.append(el('strong','Er zijn nog geen geverifieerde livewedstrijden beschikbaar.'),el('p','Geen demo-uitslagen: alleen officiële wedstrijddata wordt getoond.','muted'));content.append(empty);
+   const grid=el('div',undefined,'pdc17-grid');grid.append(statCard('Live wedstrijden'),statCard('Volgende wedstrijd'),statCard('Laatste update'));content.append(grid);
+  }else if(active==='schedule'){
+   sectionHeading('Toernooiprogramma','Majors en European Tour. Het schema wordt pas gevuld wanneer de wedstrijdfeed beschikbaar is.');
+   const filters=el('div',undefined,'pdc17-filters'),kind=el('select');kind.add(new Option('Alle toernooien','all'));kind.add(new Option('Majors','major'));kind.add(new Option('European Tour','euro'));filters.append(kind);
+   const date=el('input');date.type='date';date.setAttribute('aria-label','Filter op datum');filters.append(date);content.append(filters,el('div','Het officiële programma is momenteel niet ingeladen.','pdc17-empty'));
+  }else if(active==='results'){
+   sectionHeading('Uitslagen','Afgeronde wedstrijden met eindstand, winnaar en wedstrijdstatistieken.');
+   content.append(el('div','Er zijn nog geen geverifieerde uitslagen ingeladen.','pdc17-empty'));
+  }else{
+   sectionHeading('PDC rankings','Actuele positie, speler, land en prijzengeld. Rankinggegevens worden niet lokaal geschat.');
+   const search=el('input');search.type='search';search.placeholder='Zoek een speler…';search.setAttribute('aria-label','Zoek speler');
+   content.append(search,el('div','De actuele ranking is nog niet beschikbaar via een gekoppelde databron.','pdc17-empty'));
+  }
+ }
+ page.append(header,status,tabs,content);
+ const info=el('div',undefined,'pdc17-info');info.append(el('h3','Wedstrijdstatistieken die klaarstaan voor de feed'));
+ const grid=el('div',undefined,'pdc17-grid');for(const label of STAT_LABELS)grid.append(statCard(label));info.append(grid);
+ info.append(el('p','Per speler: portretfoto van het gezicht, naam, landvlag en actuele rankingpositie. Per leg: scoreverloop, pijlen per beurt, minste pijlen en hoogste finish.','muted'));
+ page.append(info,el('p','Technische vereiste: een officiële of gelicentieerde PDC-dataleverancier met live wedstrijdfeeds, rankingdata en voldoende detail voor pijl-voor-pijl statistieken. Dit overzicht toont geen niet-geverifieerde data.','muted'));
+ root.append(page);render();
+}
