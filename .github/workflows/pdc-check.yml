@@ -1,0 +1,33 @@
+name: Check PDC Live Centre
+on:
+  push:
+    branches:
+      - dev/17.0-pdc-live-centre
+    paths:
+      - "pdc60.js"
+      - "pdc17.css"
+      - "scripts/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "pdc60.js"
+      - "pdc17.css"
+      - "scripts/**"
+      - ".github/workflows/**"
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check feed updater syntax
+        run: node --check scripts/update-pdc-feed.mjs
+      - name: Check browser module syntax
+        run: node --input-type=module --check < pdc60.js
+      - name: Check PDC integration wiring
+        run: |
+          grep -q "renderPDC60(root" hub60.js
+          grep -q "pdc17.css" index.html
+          grep -q "data/pdc-live.json" pdc60.js
