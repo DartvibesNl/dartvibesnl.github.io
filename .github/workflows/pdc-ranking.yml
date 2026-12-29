@@ -1,4 +1,4 @@
-name: Update PDC Order of Merit
+name: Update PDC rankings and tournament results
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  update-ranking:
+  update-pdc-data:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${DARTSAPI_KEY:-}" ]; then
-            echo "::notice::Add the repository secret DARTSAPI_KEY to enable the free PDC ranking update."
+            echo "::notice::Add the repository secret DARTSAPI_KEY to enable PDC data updates."
             exit 0
           fi
           mkdir -p data
@@ -45,12 +45,63 @@ jobs:
               prizeMoney: .prize_money_gbp
             }]
           }' /tmp/pdc-order-of-merit.json > data/pdc-rankings.json
-          if git diff --quiet -- data/pdc-rankings.json; then
-            echo "Ranking is unchanged."
+
+      - name: Fetch and store confirmed PDC results from yesterday
+        env:
+          DARTSAPI_KEY: ${{ secrets.DARTSAPI_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DARTSAPI_KEY:-}" ]; then
+            echo "::notice::Skipping results because DARTSAPI_KEY is not configured."
+            exit 0
+          fi
+          if [ ! -f data/pdc-results.json ]; then
+            printf '{"source":"Darts API","updatedAt":null,"results":[]}\n' > data/pdc-results.json
+          fi
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${DARTSAPI_KEY}" \
+            -H "Accept: application/json" \
+            "https://api.dartsapi.com/v1/results/yesterday?organiser=pdc&limit=200" \
+            -o /tmp/pdc-yesterday-results.json
+          jq -e '.data | type == "array"' /tmp/pdc-yesterday-results.json >/dev/null
+          jq -n --slurpfile previous data/pdc-results.json --slurpfile fresh /tmp/pdc-yesterday-results.json '
+            {
+              source: "Darts API",
+              updatedAt: ($fresh[0].meta.data_as_of // $fresh[0].meta.freshness.captured_at // null),
+              results: (
+                (($previous[0].results // []) + [
+                  $fresh[0].data[] | {
+                    match_id: .match_id,
+                    played_on: .played_on,
+                    round: .round,
+                    result_status: .result_status,
+                    result_confirmed: .result_confirmed,
+                    event: {
+                      event_id: .event.event_id,
+                      competition_id: .event.competition_id,
+                      name: .event.name,
+                      organiser: .event.organiser,
+                      tier: .event.tier
+                    },
+                    winner: {player_id: .winner.player_id, name: .winner.name, score: .winner.score},
+                    loser: {player_id: .loser.player_id, name: .loser.name, score: .loser.score}
+                  }
+                ])
+                | unique_by(.match_id)
+                | sort_by(.played_on)
+                | .[-3000:]
+              )
+            }' > data/pdc-results.json
+
+      - name: Commit changed PDC data
+        run: |
+          set -euo pipefail
+          git add data/pdc-rankings.json data/pdc-results.json
+          if git diff --cached --quiet; then
+            echo "PDC data is unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/pdc-rankings.json
-          git commit -m "Update PDC Order of Merit data"
+          git commit -m "Update PDC rankings and tournament results"
           git push
