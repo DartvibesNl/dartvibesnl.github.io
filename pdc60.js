@@ -96,14 +96,18 @@ function statCell(el,label,value){const c=el('div',undefined,'pdc17-stat');c.app
 function detailBlock(el,m){
  const d=el('details',undefined,'pdc17-detail');
  d.append(el('summary','Bekijk wedstrijdstatistieken en scoreverloop'));
- const grid=el('div',undefined,'pdc17-grid');
- for(const [side,p] of [['A',m.home],['B',m.away]]){
-  const st=statsOf(p);const card=el('section',undefined,'pdc17-detail-player');card.append(el('h4',text(p?.name,'Speler '+side)));
-  const stats=el('div',undefined,'pdc17-grid');
-  stats.append(statCell(el,'3-dart average',fmtAvg(st.average3)),statCell(el,'9-dart average',fmtAvg(st.average9)),statCell(el,'Hoogste finish',text(st.highestFinish)),statCell(el,'180s',text(st.maximums)),statCell(el,'140+',text(st.scores140)),statCell(el,'100+',text(st.scores100)),statCell(el,'Checkout %',st.checkout==null?'—':number(st.checkout).toFixed(1)+'%'),statCell(el,'Minste pijlen/leg',text(st.minDarts)));
-  card.append(stats);grid.append(card);
+ if(m.statsAvailable===false){
+  d.append(el('p','Volledige wedstrijdstatistieken zijn niet inbegrepen in de gratis databron.','muted'));
+ }else{
+  const grid=el('div',undefined,'pdc17-grid');
+  for(const [side,p] of [['A',m.home],['B',m.away]]){
+   const st=statsOf(p);const card=el('section',undefined,'pdc17-detail-player');card.append(el('h4',text(p?.name,'Speler '+side)));
+   const stats=el('div',undefined,'pdc17-grid');
+   stats.append(statCell(el,'3-dart average',fmtAvg(st.average3)),statCell(el,'9-dart average',fmtAvg(st.average9)),statCell(el,'Hoogste finish',text(st.highestFinish)),statCell(el,'180s',text(st.maximums)),statCell(el,'140+',text(st.scores140)),statCell(el,'100+',text(st.scores100)),statCell(el,'Checkout %',st.checkout==null?'—':number(st.checkout).toFixed(1)+'%'),statCell(el,'Minste pijlen/leg',text(st.minDarts)));
+   card.append(stats);grid.append(card);
+  }
+  d.append(grid);
  }
- d.append(grid);
  if(Array.isArray(m.timeline)&&m.timeline.length){
   const legs=[];let current=null,legNumber=0;
   const startLeg=()=>{current={number:++legNumber,events:[]};legs.push(current);};
@@ -170,7 +174,7 @@ export function renderPDC60(root,b){
  function statusRender(){
   status.replaceChildren();
   const ok=!!feed.updatedAt&&(feed.matches.length+feed.rankings.length>0);
-  status.append(el('span',ok?'●':'○',ok?'pdc17-dot pdc17-dot-ok':'pdc17-dot'),el('strong',ok?'Databron: '+text(feed.source,'Sportradar'):'Gratis modus · officiële PDC-bronnen'));
+  status.append(el('span',ok?'●':'○',ok?'pdc17-dot pdc17-dot-ok':'pdc17-dot'),el('strong',ok?'Databron: '+text(feed.source,'Darts API · gratis'):'Gratis modus · officiële PDC-bronnen'));
   status.append(el('p',ok?ageLabel(feed.updatedAt)+' · Uitslagen: '+text(feed.resultDate,'—')+' · Ranking: '+text(feed.rankingDate,'—'):'Geen gratis feedgegevens ingeladen. Open de officiële PDC-pagina’s hieronder.','muted'));
   if(error)status.append(el('p',error,'pdc17-error'));
   const link=el('a','Officiële PDC livescores ↗');link.href=PDC_LIVE_URL;link.target='_blank';link.rel='noopener noreferrer';status.append(link);
@@ -192,7 +196,7 @@ export function renderPDC60(root,b){
   top.append(el('span',event.eventType==='euro'?'EUROPEAN TOUR':'MAJOR','pdc17-match-status'),el('small',safeDate(event.date)));
   card.append(top);
   card.append(el('h4',text(event.name,'PDC-toernooi')));
-  const meta=[event.tier?roundLabel(event.tier):'',event.matches!=null?event.matches+' wedstrijden':'' ,event.status==='scheduled'?'Gepland':''].filter(Boolean).join(' · ');
+  const meta=[event.tier?String(event.tier).replace(/_/g,' '):'',event.matches!=null?event.matches+' wedstrijden':'' ,event.status==='scheduled'?'Gepland':''].filter(Boolean).join(' · ');
   if(meta)card.append(el('p',meta,'muted'));
   return card;
  }
@@ -208,7 +212,7 @@ export function renderPDC60(root,b){
  function renderResults(){
   const rows=[...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>matchStatus(m)==='finished').sort((a,b)=>String(b.startTime).localeCompare(String(a.startTime)));
   content.append(el('h3','Uitslagen van gisteren'),el('p','De gratis feed levert PDC-einduitslagen van gisteren (UTC). Volledige wedstrijdstatistieken zijn niet inbegrepen.','muted'));
-  if(!rows.length)content.append(noData('Nog geen uitslagen ingeladen','Automatisch ingeladen uitslagen zijn niet beschikbaar in de gratis modus. Bekijk de officiële PDC-livescores voor uitslagen.'));
+  if(!rows.length)content.append(noData('Nog geen uitslagen ingeladen','De gratis resultatenfeed wordt dagelijks bijgewerkt. Als er gisteren geen PDC-wedstrijden waren, blijft deze lijst leeg.'));
   else for(const m of rows)content.append(matchCard(el,btn,m));
  }
  function renderRankings(){
@@ -229,7 +233,7 @@ export function renderPDC60(root,b){
   content.append(search);
   const map=new Map();
   for(const p of feed.rankings)map.set(p.id||p.name,p);
-  for(const m of [...feed.matches,...calendar.matches])for(const p of [m.home,m.away])if(p?.name&&!map.has(p.id||p.name))map.set(p.id||p.name,p);
+  for(const m of [...feed.matches])for(const p of [m.home,m.away])if(p?.name&&!map.has(p.id||p.name))map.set(p.id||p.name,p);
   const players=[...map.values()].filter(p=>!playerSearch||String(p.name||'').toLowerCase().includes(playerSearch.toLowerCase())).sort((a,b)=>number(a.rank,9999)-number(b.rank,9999));
   if(!players.length)content.append(noData('Geen spelers gevonden','Spelers verschijnen zodra er betrouwbare openbare wedstrijd- of rankinggegevens beschikbaar zijn.'));
   else{const grid=el('div',undefined,'pdc17-player-grid');for(const p of players.slice(0,60)){const card=el('article',undefined,'pdc17-player-card');card.append(playerView(el,p));const st=statsOf(p);const stats=el('div',undefined,'pdc17-player-stats');stats.append(el('span','3-dart avg '+fmtAvg(st.average3)),el('span','Hoogste finish '+text(st.highestFinish)));card.append(stats);grid.append(card);}content.append(grid);}
@@ -250,7 +254,7 @@ export function renderPDC60(root,b){
    const [live,cal]=await Promise.allSettled([fetchJson(FEED_URL),fetchJson(CALENDAR_URL)]);
    if(live.status==='fulfilled'&&validateFeed(live.value)){feed=live.value;error='';}
    else if(live.status==='rejected'){error=live.reason?.message||'Live feed niet bereikbaar';}
-   if(cal.status==='fulfilled'&&Array.isArray(cal.value.matches))calendar=cal.value;
+   if(cal.status==='fulfilled'&&Array.isArray(cal.value.events))calendar=cal.value;
    statusRender();renderContent();
   }finally{loading=false;refresh.textContent='↻ Ververs';}
  }
