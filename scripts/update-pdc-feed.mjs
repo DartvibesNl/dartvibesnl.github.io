@@ -142,8 +142,21 @@ function enrich(m,summary,timeline){
  if(status.status)m.status=status.status;
  return m;
 }
-async function attachLiveDetails(matches){
- const candidates=matches.filter(m=>['live','inprogress','in_progress','started','finished','ended','closed','complete','completed'].includes(String(m.status).toLowerCase())).slice(0,12);
+async function attachLiveDetails(matches,previousMatches=[]){
+ const previous=new Map(previousMatches.map(m=>[m.id,m]));
+ for(const m of matches){
+  const old=previous.get(m.id);
+  if(old?.timeline?.length){m.timeline=old.timeline;m.timelineCheckedAt=old.timelineCheckedAt||old.updatedAt||null;}
+  else if(old?.timelineCheckedAt)m.timelineCheckedAt=old.timelineCheckedAt;
+  if(old?.home?.stats)m.home.stats={...(m.home?.stats||{}),...old.home.stats};
+  if(old?.away?.stats)m.away.stats={...(m.away?.stats||{}),...old.away.stats};
+ }
+ const candidates=matches.filter(m=>{
+  const state=String(m.status).toLowerCase();
+  if(['live','inprogress','in_progress','started'].includes(state))return true;
+  if(!['ended','closed','complete','completed','finished'].includes(state)||m.timeline?.length)return false;
+  return !m.timelineCheckedAt||now-new Date(m.timelineCheckedAt)>60*60*1000;
+ }).slice(0,12);
  for(let i=0;i<candidates.length;i+=3){
   await Promise.all(candidates.slice(i,i+3).map(async m=>{
    try{
@@ -153,6 +166,7 @@ async function attachLiveDetails(matches){
     ]);
     enrich(m,summary,timeline);
    }catch(e){console.warn('Could not enrich event',m.id,e.message);}
+   m.timelineCheckedAt=now.toISOString();
   }));
  }
 }
@@ -170,8 +184,12 @@ if(MODE==='calendar'){
  await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),windowDays:days,matches:unique});
  console.log('Wrote',unique.length,'calendar matches.');
 }else{
- const matches=(await daily(isoDay(now))).map(mapDaily).filter(m=>m.id);
- await attachLiveDetails(matches);
+ const yesterday=new Date(now);yesterday.setUTCDate(yesterday.getUTCDate()-1);
+ const [previousRows,todayRows]=await Promise.all([daily(isoDay(yesterday)),daily(isoDay(now))]);
+ const matches=[...previousRows,...todayRows].map(mapDaily).filter(m=>m.id);
+ matches.sort((a,b)=>{const rank=m=>String(m.status).toLowerCase()==='live'?0:['ended','closed','complete','completed','finished'].includes(String(m.status).toLowerCase())?1:2;return rank(a)-rank(b)||(rank(a)===1?String(b.startTime).localeCompare(String(a.startTime)):String(a.startTime).localeCompare(String(b.startTime)));});
+ let previousMatches=[];try{previousMatches=JSON.parse(await fs.readFile('data/pdc-live.json','utf8')).matches||[];}catch{}
+ await attachLiveDetails(matches,previousMatches);
  let rankings=[];
  try{
   const existing=JSON.parse(await fs.readFile('data/pdc-live.json','utf8'));
