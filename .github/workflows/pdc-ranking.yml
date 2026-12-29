@@ -1,0 +1,64 @@
+name: Update PDC Order of Merit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 8 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-ranking:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check API key configuration
+        if: ${{ secrets.DARTSAPI_KEY == '' }}
+        run: |
+          echo "::notice::Add the repository secret DARTSAPI_KEY to enable the free PDC ranking update."
+          exit 0
+
+      - name: Fetch latest available PDC Order of Merit
+        if: ${{ secrets.DARTSAPI_KEY != '' }}
+        env:
+          DARTSAPI_KEY: ${{ secrets.DARTSAPI_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${DARTSAPI_KEY}" \
+            -H "Accept: application/json" \
+            "https://api.dartsapi.com/v1/order-of-merit" \
+            -o /tmp/pdc-order-of-merit.json
+          jq -e '.data.table | type == "array" and length > 0' /tmp/pdc-order-of-merit.json >/dev/null
+          jq '{
+            source: "Darts API",
+            dataAsOf: (.meta.data_as_of // .data.date),
+            updatedAt: (.meta.data_as_of // .data.date),
+            rankingDate: .data.date,
+            rankings: [.data.table[] | {
+              id: .player_id,
+              rank: .position,
+              change: .change,
+              name: .name,
+              country: .country_code,
+              prizeMoney: .prize_money_gbp
+            }]
+          }' /tmp/pdc-order-of-merit.json > data/pdc-rankings.json
+
+      - name: Commit refreshed ranking
+        if: ${{ secrets.DARTSAPI_KEY != '' }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/pdc-rankings.json; then
+            echo "Ranking is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pdc-rankings.json
+          git commit -m "Update PDC Order of Merit data"
+          git push
