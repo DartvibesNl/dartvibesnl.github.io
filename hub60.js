@@ -1,7 +1,7 @@
 import {customRules,customResult} from './src/analysis/upgrade15.js';
 import {academyLessons,academyProgress} from './src/analysis/launch15.js';
 import {games60,gameState60,gameStep60,wrapped60,lab60,coreTests60,trainingReport61} from './core60.js';
-import {drawPDC60,renderPDC60} from './pdc60.js';
+import {drawPDC60,renderPDC60} from './pdc60.js?v=170a4';
 import {botLab63} from './experience63.js';
 import {plannedLeg62} from './bot62.js';
 export function install60(b){
