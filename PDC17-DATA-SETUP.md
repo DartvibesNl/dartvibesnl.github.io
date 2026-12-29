@@ -5,6 +5,7 @@ DartVibesNL gebruikt voor deze versie geen betaald Sportradar-abonnement en vraa
 
 De site linkt rechtstreeks naar de openbare officiële PDC-pagina's:
 - Live scores en uitslagen: https://livescores.pdc.tv/
+- Toernooikalender en Tournament Hubs: https://livescores.pdc.tv/calendar
 - Rankings / Order of Merit: https://www.pdc.tv/rankings
 - PDC-toernooien en nieuws: https://www.pdc.tv/
 
