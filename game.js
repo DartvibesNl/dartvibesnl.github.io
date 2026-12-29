@@ -4020,7 +4020,7 @@ for(const child of [...profileRoot63.children])if(!profilePages63.includes(child
 function renderProfile63(){renderProfiles63();introToggle63.checked=settings30.intro63!==false;checkoutToggle63.checked=settings30.checkout63!==false;applyBoard63();profileShow63(profileTab63);}
 const oldLoad63=load30;load30=function(){oldLoad63();applyBoard63();renderProfile63();coach22.favorites=coach22.favorites.filter(x=>x!=='perfect60');coach22.playlist=coach22.playlist.filter(x=>x!=='perfect60');if(prefs.favorite==='perfect60')prefs.favorite='121';};
 $('quickFavorite').onclick=()=>navigate('play52');
-for(const id of ['hubNav60','wrappedNav60','pdcNav60','labNav'])$(id).classList.add('hiddenNav63');
+for(const id of ['hubNav60','wrappedNav60','labNav'])$(id).classList.add('hiddenNav63');
 window.addEventListener('appinstalled',()=>{$('installStatus30').textContent='DartVibesNL is geïnstalleerd.';});
 
 /* 6.4 mobile scoreboard and install entry. */
