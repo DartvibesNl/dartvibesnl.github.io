@@ -88,7 +88,8 @@ jobs:
                     loser: {player_id: .loser.player_id, name: .loser.name, score: .loser.score}
                   }
                 ])
-                | unique_by(.match_id)
+                | group_by(.match_id)
+                | map(last)
                 | sort_by(.played_on)
                 | .[-3000:]
               )
