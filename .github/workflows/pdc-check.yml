@@ -4,6 +4,7 @@ on:
     branches:
       - dev/17.0-pdc-live-centre
       - dev/17.0-pdc-live-centre-clean
+      - feat/pdc-real-order-of-merit
     paths:
       - "pdc60.js"
       - "pdc17.css"
@@ -30,4 +31,6 @@ jobs:
           grep -q "https://livescores.pdc.tv/" pdc60.js
           grep -q "https://livescores.pdc.tv/calendar" pdc60.js
           grep -q "https://www.pdc.tv/rankings" pdc60.js
+          grep -q "DARTSAPI_KEY" .github/workflows/pdc-ranking.yml
+          grep -q "data/pdc-rankings.json" pdc60.js
           ! grep -q "Sportradar\|data/pdc-live.json\|data/pdc-calendar.json" pdc60.js
