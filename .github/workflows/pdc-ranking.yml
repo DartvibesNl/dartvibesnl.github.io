@@ -76,6 +76,7 @@ jobs:
                     round: .round,
                     result_status: .result_status,
                     result_confirmed: .result_confirmed,
+                    finished_at: .finished_at,
                     event: {
                       event_id: .event.event_id,
                       competition_id: .event.competition_id,
