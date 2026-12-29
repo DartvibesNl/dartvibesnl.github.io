@@ -1,154 +1,236 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const API='https://api.dartsapi.com/v1';
-const KEY=process.env.DARTS_API_KEY;
+const KEY=process.env.SPORTRADAR_API_KEY;
+const ACCESS=process.env.SPORTRADAR_ACCESS_LEVEL||'production';
+const MODE=process.env.PDC_FEED_MODE||'live';
+const ROOT=`https://api.sportradar.com/darts/${ACCESS}/v2/en`;
+const OUT=MODE==='calendar'?'data/pdc-calendar.json':'data/pdc-live.json';
+if(!KEY){console.log('SPORTRADAR_API_KEY is not configured; leaving the existing feed untouched.');process.exit(0);}
 const now=new Date();
-const day=d=>d.toISOString().slice(0,10);
-const addDays=(d,n)=>{const x=new Date(d);x.setUTCDate(x.getUTCDate()+n);return x;};
-const roundLabel=value=>String(value||'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-const eventType=name=>{
+const isoDay=d=>d.toISOString().slice(0,10);
+async function get(url){
+ const r=await fetch(url,{headers:{accept:'application/json','x-api-key':KEY},signal:AbortSignal.timeout(20000)});
+ if(!r.ok)throw new Error('Sportradar '+r.status+' for '+url);
+ return r.json();
+}
+async function daily(date){
+ const url=ROOT+'/schedules/'+date+'/summaries.json?start=0&limit=200';
+ const raw=await get(url);
+ return Array.isArray(raw.summaries)?raw.summaries:Array.isArray(raw.sport_events)?raw.sport_events:[];
+}
+function inferType(name){
  const n=String(name||'').toLowerCase();
  if(n.includes('european tour'))return 'euro';
- if(/world championship|premier league|world matchplay|world grand prix|uk open|grand slam|european championship|players championship finals|world masters|world series finals|the masters/.test(n))return 'major';
+ if(/world championship|premier league|world matchplay|uk open|world grand prix|grand slam|european championship|players championship finals|world masters|world cup|world series finals|masters/.test(n))return 'major';
  return 'other';
-};
-async function get(endpoint){
- const response=await fetch(API+endpoint,{headers:{accept:'application/json',authorization:'Bearer '+KEY},signal:AbortSignal.timeout(20000)});
- if(!response.ok){
-  const detail=(await response.text()).slice(0,300);
-  throw new Error('Darts API '+response.status+' for '+endpoint+': '+detail);
+}
+function statsOf(c){
+ const s=c?.statistics||{};
+ return {
+  average3:s.average_3_darts??s.average3??null,
+  highestFinish:s.highest_checkout??null,
+  scores180:s.scores_180s??null,
+  scores140:s.scores_140s_plus??null,
+  scores100:s.scores_100s_plus??null,
+  checkoutPercentage:s.checkout_percentage??null,
+  checkouts:s.checkouts??null
+ };
+}
+function playerOf(c){
+ if(!c)return null;
+ return {id:c.id||'',name:String(c.name||'').replace(/,\s*/g,' '),country:c.country||c.country_name||c.nationality||c.country_code||'',rank:null,prizeMoney:null,stats:statsOf(c)};
+}
+function mapDaily(row){
+ const event=row.sport_event||row;
+ const ctx=row.sport_event_context||{};
+ const status=row.sport_event_status||{};
+ const competitors=event.competitors||row.competitors||[];
+ const home=competitors.find(c=>c.qualifier==='home')||competitors[0];
+ const away=competitors.find(c=>c.qualifier==='away')||competitors[1];
+ const competition=ctx.competition?.name||ctx.season?.name||event.name||'PDC';
+ const eventName=ctx.season?.name||competition;
+ const round=ctx.round?.name||ctx.stage?.phase||'';
+ return {
+  id:event.id||'',
+  competition,
+  eventName,
+  eventType:inferType(eventName+' '+competition),
+  round,
+  startTime:event.start_time||event.scheduled||null,
+  status:status.status||status.match_status||'upcoming',
+  matchStatus:status.match_status||null,
+  score:{home:status.home_score??null,away:status.away_score??null},
+  winnerId:status.winner_id||null,
+  bestOf:event.mode?.best_of||ctx.mode?.best_of||null,
+  home:playerOf(home),
+  away:playerOf(away),
+  statsAvailable:!!(home?.statistics||away?.statistics),
+  timeline:[]
+ };
+}
+function rankingArrays(root){
+ const found=[];
+ const walk=(v,depth=0)=>{
+  if(!v||typeof v!=='object'||depth>7)return;
+  if(Array.isArray(v)){
+   if(v.length&&v.some(x=>x&&typeof x==='object'&&x.competitor&&(x.rank!==undefined||x.prize_money!==undefined)))found.push(v);
+   for(const x of v)walk(x,depth+1);
+  }else for(const x of Object.values(v))walk(x,depth+1);
+ };
+ walk(root);return found;
+}
+function mapRankings(raw){
+ const rows=rankingArrays(raw).sort((a,b)=>b.length-a.length)[0]||[];
+ return rows.map(row=>{
+  const c=row.competitor||{};
+  return {id:c.id||'',name:String(c.name||'').replace(/,\s*/g,' '),country:c.country||c.country_name||c.country_code||'',rank:Number(row.rank)||null,prizeMoney:Number(row.prize_money??row.points)||null,stats:{}};
+ }).filter(x=>x.name).sort((a,b)=>(a.rank||99999)-(b.rank||99999));
+}
+function timelineArray(raw){return Array.isArray(raw.timeline)?raw.timeline:Array.isArray(raw.timeline?.events)?raw.timeline.events:Array.isArray(raw.events)?raw.events:[];}
+function deriveFromTimeline(events,side){
+ let period=0;
+ const periods=new Map();
+ for(const event of events){
+  if(event.type==='period_start'){period++;continue;}
+  if(event.type!=='dart'||event.competitor!==side||!Number.isFinite(Number(event.dart_score_total)))continue;
+  const key=event.period!==undefined&&event.period!==null?String(event.period):String(period);
+  if(key==='0')continue;
+  if(!periods.has(key))periods.set(key,[]);
+  periods.get(key).push(event);
  }
- return response.json();
-}
-function player(value={}){
+ const nine=[],completedLegs=[];
+ for(const arr of periods.values()){
+  arr.sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+  const end=arr.findIndex(e=>e.is_gameshot===true);
+  if(end>=0){
+   const count=end+1;
+   completedLegs.push(count);
+   if(count>=9)nine.push(arr.slice(0,9).reduce((sum,e)=>sum+Number(e.dart_score_total),0)/3);
+  }
+ }
  return {
-  id:value.player_id||value.id||'',
-  name:String(value.name||'').trim(),
-  country:value.country||value.country_code||value.nationality||'',
-  rank:null,prizeMoney:null,stats:{}
+  average9:nine.length?Number((nine.reduce((a,b)=>a+b,0)/nine.length).toFixed(2)):null,
+  minDarts:completedLegs.length?Math.min(...completedLegs):null
  };
 }
-function mapResult(row){
- const winner=player(row.winner),loser=player(row.loser);
- const eventName=row.event?.name||'PDC';
- return {
-  id:row.match_id||'',
-  competition:eventName,eventName,
-  eventType:eventType(eventName),
-  round:roundLabel(row.round),
-  startTime:row.starts_at||row.finished_at||row.played_on||null,
-  status:'finished',
-  resultStatus:row.result_status||'final',
-  resultConfirmed:row.result_confirmed??null,
-  score:{home:row.winner?.score??null,away:row.loser?.score??null},
-  winnerId:winner.id,
-  home:winner,away:loser,
-  statsAvailable:false,
-  timeline:[],
-  sourceRecord:row.record||'result_only'
- };
+function enrich(m,summary,timeline){
+ const competitors=summary.competitors||summary.sport_event?.competitors||summary.sport_event_status?.competitors||[];
+ for(const c of competitors){
+  const side=c.qualifier==='home'?'home':c.qualifier==='away'?'away':null;
+  if(!side)continue;
+  const stats=statsOf(c);
+  m[side]={...(m[side]||{}),stats:{...(m[side]?.stats||{}),...stats}};
+ }
+ const events=timelineArray(timeline).slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+ if(events.length){
+  m.timeline=events.map(e=>({
+   type:e.type,competitor:e.competitor,period:e.period,
+   dart_score:e.dart_score,dart_score_multiplier:e.dart_score_multiplier,
+   dart_score_total:e.dart_score_total,is_bust:!!e.is_bust,
+   is_checkout_attempt:!!e.is_checkout_attempt,is_gameshot:!!e.is_gameshot,
+   home_score:e.home_score,away_score:e.away_score,time:e.time
+  }));
+  for(const side of ['home','away']){
+   const derived=deriveFromTimeline(events,side);
+   m[side].stats={...(m[side].stats||{}),average9:derived.average9,minDarts:derived.minDarts};
+  }
+ }
+ const status=summary.sport_event_status||{};
+ if(status.home_score!==undefined)m.score.home=status.home_score;
+ if(status.away_score!==undefined)m.score.away=status.away_score;
+ if(status.status)m.status=status.status;
+ return m;
 }
-function mapRanking(row,index){
- const p=row.player||row.competitor||row;
- const position=Number(row.position??row.rank??row.place??index+1);
- return {
-  id:p.player_id||p.id||'',
-  name:String(p.name||row.name||'').trim(),
-  country:p.country||p.country_code||p.nationality||'',
-  rank:Number.isFinite(position)?position:index+1,
-  prizeMoney:Number(row.prize_money??row.ranking_prize_money??p.prize_money)||null,
-  stats:{}
- };
-}
-function mapEvent(row){
- const name=String(row.name||'');
- return {
-  id:row.event_id||'',
-  competitionId:row.competition_id||null,
-  eventName:name,
-  name,
-  eventType:eventType(name),
-  date:row.date||null,
-  startTime:row.date||null,
-  organiser:row.organiser||'pdc',
-  tier:row.tier||null,
-  matches:row.matches??null,
-  status:row.status||'scheduled'
- };
+async function attachLiveDetails(matches,previousMatches=[]){
+ const previous=new Map(previousMatches.map(m=>[m.id,m]));
+ for(const m of matches){
+  const old=previous.get(m.id);
+  if(old?.timeline?.length){m.timeline=old.timeline;m.timelineCheckedAt=old.timelineCheckedAt||old.updatedAt||null;}
+  else if(old?.timelineCheckedAt)m.timelineCheckedAt=old.timelineCheckedAt;
+  if(m.home&&old?.home?.stats){const merged={...old.home.stats};for(const [k,v] of Object.entries(m.home.stats||{}))if(v!==null&&v!==undefined)merged[k]=v;m.home.stats=merged;}
+  if(m.away&&old?.away?.stats){const merged={...old.away.stats};for(const [k,v] of Object.entries(m.away.stats||{}))if(v!==null&&v!==undefined)merged[k]=v;m.away.stats=merged;}
+ }
+ const candidates=matches.filter(m=>{
+  const state=String(m.status).toLowerCase();
+  if(['live','inprogress','in_progress','started'].includes(state))return true;
+  if(!['ended','closed','complete','completed','finished'].includes(state)||m.timeline?.length)return false;
+  return !m.timelineCheckedAt||now-new Date(m.timelineCheckedAt)>60*60*1000;
+ }).slice(0,12);
+ for(let i=0;i<candidates.length;i+=3){
+  await Promise.all(candidates.slice(i,i+3).map(async m=>{
+   try{
+    const [summary,timeline]=await Promise.all([
+     get(ROOT+'/sport_events/'+encodeURIComponent(m.id)+'/summary.json'),
+     get(ROOT+'/sport_events/'+encodeURIComponent(m.id)+'/timeline.json')
+    ]);
+    enrich(m,summary,timeline);
+   }catch(e){console.warn('Could not enrich event',m.id,e.message);}
+   m.timelineCheckedAt=now.toISOString();
+  }));
+ }
 }
 async function writeJson(file,data){
  await fs.mkdir(path.dirname(file),{recursive:true});
  await fs.writeFile(file,JSON.stringify(data,null,2)+'\n','utf8');
 }
-async function previous(file){
- try{return JSON.parse(await fs.readFile(file,'utf8'));}catch{return null;}
+if(MODE==='calendar'){
+ const raw=await get(ROOT+'/seasons.json');
+ const seasons=Array.isArray(raw.seasons)?raw.seasons:[];
+ const cutoff=new Date(now);cutoff.setUTCDate(cutoff.getUTCDate()-365);
+ const relevant=seasons.filter(season=>{
+  const name=season.name||season.competition?.name||'';
+  const end=season.end_date?new Date(season.end_date):null;
+  return !season.disabled&&inferType(name)!=='other'&&(!end||Number.isNaN(end.getTime())||end>=cutoff);
+ });
+ const collected=[];
+ for(const season of relevant){
+  let start=0;
+  while(true){
+   const url=ROOT+'/seasons/'+encodeURIComponent(season.id)+'/summaries.json?start='+start+'&limit=100';
+   try{
+    const response=await get(url);
+    const rows=Array.isArray(response.summaries)?response.summaries:Array.isArray(response.sport_events)?response.sport_events:[];
+    collected.push(...rows);
+    if(rows.length<100)break;
+    start+=rows.length;
+    if(start>=1000)break;
+   }catch(e){console.warn('Season schedule skipped',season.name||season.id,e.message);break;}
+  }
+ }
+ let matches=collected.map(mapDaily).filter(m=>m.id&&m.eventType!=='other');
+ if(!matches.length){
+  console.warn('Season summaries returned no matching PDC events; using a 30-day daily-summary fallback.');
+  const days=Number(process.env.PDC_CALENDAR_DAYS||30);
+  const dates=Array.from({length:days},(_,i)=>{const d=new Date(now);d.setUTCDate(d.getUTCDate()+i);return isoDay(d);});
+  const chunks=[];
+  for(const d of dates){try{chunks.push(await daily(d));}catch(e){console.warn('Calendar date skipped',d,e.message);chunks.push([]);}}
+  matches=chunks.flat().map(mapDaily).filter(m=>m.id&&m.eventType!=='other');
+ }
+ const unique=[...new Map(matches.map(m=>[m.id,m])).values()].sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
+ await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),seasonCount:relevant.length,matches:unique});
+ console.log('Wrote',unique.length,'matches from',relevant.length,'PDC competition seasons.');
+}else{
+ const yesterday=new Date(now);yesterday.setUTCDate(yesterday.getUTCDate()-1);
+ const [previousRows,todayRows]=await Promise.all([daily(isoDay(yesterday)),daily(isoDay(now))]);
+ const matches=[...previousRows,...todayRows].map(mapDaily).filter(m=>m.id);
+ matches.sort((a,b)=>{const rank=m=>String(m.status).toLowerCase()==='live'?0:['ended','closed','complete','completed','finished'].includes(String(m.status).toLowerCase())?1:2;return rank(a)-rank(b)||(rank(a)===1?String(b.startTime).localeCompare(String(a.startTime)):String(a.startTime).localeCompare(String(b.startTime)));});
+ let previousMatches=[];try{previousMatches=JSON.parse(await fs.readFile('data/pdc-live.json','utf8')).matches||[];}catch{}
+ await attachLiveDetails(matches,previousMatches);
+ let rankings=[];
+ try{
+  const existing=JSON.parse(await fs.readFile('data/pdc-live.json','utf8'));
+  const age=existing.rankingsUpdatedAt?now-new Date(existing.rankingsUpdatedAt):Infinity;
+  if(Array.isArray(existing.rankings)&&age<6*60*60*1000)rankings=existing.rankings;
+ }catch{}
+ let rankingsUpdatedAt=null;
+ if(!rankings.length){
+  try{const raw=await get(ROOT+'/rankings.json');rankings=mapRankings(raw);rankingsUpdatedAt=now.toISOString();}
+  catch(e){console.warn('Rankings unavailable:',e.message);}
+ }
+ if(!rankingsUpdatedAt){
+  try{const existing=JSON.parse(await fs.readFile('data/pdc-live.json','utf8'));rankingsUpdatedAt=existing.rankingsUpdatedAt||existing.updatedAt||null;}catch{}
+ }
+ await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),rankingsUpdatedAt,matches,rankings});
+ console.log('Wrote',matches.length,'daily matches and',rankings.length,'ranking rows.');
 }
-if(!KEY){
- console.log('DARTS_API_KEY is not configured. Free feed was not requested; existing data is left untouched.');
- process.exit(0);
-}
-
-const livePath='data/pdc-live.json';
-const calendarPath='data/pdc-calendar.json';
-const oldLive=await previous(livePath);
-const oldCalendar=await previous(calendarPath);
-const errors=[];
-
-let results=oldLive?.matches||[];
-let rankings=oldLive?.rankings||[];
-let resultDate=null,rankingDate=oldLive?.rankingDate||null;
-try{
- const raw=await get('/results/yesterday?organiser=pdc&limit=200');
- results=(Array.isArray(raw.data)?raw.data:[]).map(mapResult).filter(m=>m.id&&m.eventType!=='other');
- resultDate=raw.meta?.window?.date||raw.meta?.date||day(addDays(now,-1));
- console.log('Loaded',results.length,'PDC results for',resultDate);
-}catch(error){errors.push(error.message);console.warn(error.message);}
-
-try{
- const raw=await get('/order-of-merit');
- const rows=Array.isArray(raw.data?.table)?raw.data.table:Array.isArray(raw.table)?raw.table:[];
- rankings=rows.map(mapRanking).filter(p=>p.name).sort((a,b)=>a.rank-b.rank);
- rankingDate=raw.data?.date||raw.date||day(addDays(now,-1));
- console.log('Loaded',rankings.length,'Order of Merit entries for',rankingDate);
-}catch(error){errors.push(error.message);console.warn(error.message);}
-
-if(!results.length&&!rankings.length&&!oldLive){
- throw new Error('The free API returned no usable data. No empty feed was written. '+errors.join(' | '));
-}
-await writeJson(livePath,{
- schemaVersion:2,
- source:'Darts API · free key',
- updatedAt:now.toISOString(),
- resultDate,
- rankingDate,
- limitations:{
-  liveScores:false,
-  upcomingFixtures:false,
-  matchStatistics:false,
-  note:'The free plan supplies yesterday’s results and the PDC Order of Merit. It does not include live scores, upcoming match fixtures or full match statistics.'
- },
- matches:results,
- rankings
-});
-
-let events=oldCalendar?.events||[];
-let calendarDate=oldCalendar?.calendarDate||null;
-try{
- const from=day(now),to=day(addDays(now,365));
- const raw=await get('/calendar?'+new URLSearchParams({from,to,organiser:'pdc',status:'scheduled',limit:'200'}).toString());
- events=(Array.isArray(raw.data)?raw.data:[]).map(mapEvent).filter(e=>e.id&&e.eventType!=='other');
- calendarDate=raw.meta?.data_as_of||now.toISOString();
- console.log('Loaded',events.length,'upcoming PDC major / European Tour events.');
-}catch(error){errors.push(error.message);console.warn(error.message);}
-
-await writeJson(calendarPath,{
- schemaVersion:2,
- source:'Darts API · free key',
- updatedAt:now.toISOString(),
- calendarDate,
- limitations:{matchFixtures:false,note:'This free calendar lists tournament dates, not individual player-vs-player fixtures.'},
- events
-});
-
-if(errors.length)console.warn('Feed completed with warnings:',errors.join(' | '));
