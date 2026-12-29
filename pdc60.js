@@ -1,3 +1,4 @@
+export const drawPDC60=[]; // compatibility with the existing hub import
 const PDC_LIVE_URL='https://livescores.pdc.tv/';
 const TABS=[['live','Live'],['schedule','Programma'],['results','Uitslagen'],['rankings','Rankings']];
 const STAT_LABELS=['3-dart average','9-dart average','Hoogste finish','180s','140+','100+','Checkoutpercentage','Minste pijlen leg'];
