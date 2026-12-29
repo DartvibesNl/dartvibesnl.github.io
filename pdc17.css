@@ -111,3 +111,5 @@
 .pdc17-leg-score{font-weight:750;border:1px solid rgba(220,190,103,.25)}
 .pdc17-status a{min-height:32px;display:inline-flex;align-items:center}
 .pdc17-tabs button[aria-pressed="true"]{box-shadow:inset 0 -2px #e3c66e}
+
+/* Release verification: PDC Live Centre styles are included in PR #7. */
