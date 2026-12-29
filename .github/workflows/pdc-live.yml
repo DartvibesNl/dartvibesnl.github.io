@@ -18,8 +18,8 @@ jobs:
           node-version: 22
       - name: Fetch verified PDC data
         env:
-          SPORTRADAR_API_KEY: \${{ secrets.SPORTRADAR_API_KEY }}
-          SPORTRADAR_ACCESS_LEVEL: \${{ vars.SPORTRADAR_ACCESS_LEVEL || 'production' }}
+          SPORTRADAR_API_KEY: ${{ secrets.SPORTRADAR_API_KEY }}
+          SPORTRADAR_ACCESS_LEVEL: ${{ vars.SPORTRADAR_ACCESS_LEVEL || 'production' }}
           PDC_FEED_MODE: live
         run: node scripts/update-pdc-feed.mjs
       - name: Commit changed feed
