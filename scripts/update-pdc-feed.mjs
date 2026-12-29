@@ -1,0 +1,178 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const KEY=process.env.SPORTRADAR_API_KEY;
+const ACCESS=process.env.SPORTRADAR_ACCESS_LEVEL||'production';
+const MODE=process.env.PDC_FEED_MODE||'live';
+const ROOT=`https://api.sportradar.com/darts/${ACCESS}/v2/en`;
+const OUT=MODE==='calendar'?'data/pdc-calendar.json':'data/pdc-live.json';
+if(!KEY){console.log('SPORTRADAR_API_KEY is not configured; leaving the existing feed untouched.');process.exit(0);}
+const now=new Date();
+const isoDay=d=>d.toISOString().slice(0,10);
+async function get(url){
+ const r=await fetch(url,{headers:{accept:'application/json','x-api-key':KEY},signal:AbortSignal.timeout(20000)});
+ if(!r.ok)throw new Error('Sportradar '+r.status+' for '+url);
+ return r.json();
+}
+async function daily(date){
+ const url=ROOT+'/schedules/'+date+'/summaries.json?start=0&limit=200';
+ const raw=await get(url);
+ return Array.isArray(raw.summaries)?raw.summaries:Array.isArray(raw.sport_events)?raw.sport_events:[];
+}
+function inferType(name){
+ const n=String(name||'').toLowerCase();
+ if(n.includes('european tour'))return 'euro';
+ if(/world championship|premier league|world matchplay|uk open|world grand prix|grand slam|european championship|players championship finals|world masters|world cup|world series finals|masters/.test(n))return 'major';
+ return 'other';
+}
+function statsOf(c){
+ const s=c?.statistics||{};
+ return {
+  average3:s.average_3_darts??s.average3??null,
+  highestFinish:s.highest_checkout??null,
+  scores180:s.scores_180s??null,
+  scores140:s.scores_140s_plus??null,
+  scores100:s.scores_100s_plus??null,
+  checkoutPercentage:s.checkout_percentage??null,
+  checkouts:s.checkouts??null
+ };
+}
+function playerOf(c){
+ if(!c)return null;
+ return {id:c.id||'',name:String(c.name||'').replace(/,\s*/g,' '),country:c.country||c.country_name||c.nationality||c.country_code||'',rank:null,prizeMoney:null,stats:statsOf(c)};
+}
+function mapDaily(row){
+ const event=row.sport_event||row;
+ const ctx=row.sport_event_context||{};
+ const status=row.sport_event_status||{};
+ const competitors=event.competitors||row.competitors||[];
+ const home=competitors.find(c=>c.qualifier==='home')||competitors[0];
+ const away=competitors.find(c=>c.qualifier==='away')||competitors[1];
+ const competition=ctx.competition?.name||ctx.season?.name||event.name||'PDC';
+ const eventName=ctx.season?.name||competition;
+ const round=ctx.round?.name||ctx.stage?.phase||'';
+ return {
+  id:event.id||'',
+  competition,
+  eventName,
+  eventType:inferType(eventName+' '+competition),
+  round,
+  startTime:event.start_time||event.scheduled||null,
+  status:status.status||status.match_status||'upcoming',
+  matchStatus:status.match_status||null,
+  score:{home:status.home_score??null,away:status.away_score??null},
+  winnerId:status.winner_id||null,
+  bestOf:event.mode?.best_of||ctx.mode?.best_of||null,
+  home:playerOf(home),
+  away:playerOf(away),
+  statsAvailable:!!(home?.statistics||away?.statistics),
+  timeline:[]
+ };
+}
+function rankingArrays(root){
+ const found=[];
+ const walk=(v,depth=0)=>{
+  if(!v||typeof v!=='object'||depth>7)return;
+  if(Array.isArray(v)){
+   if(v.length&&v.some(x=>x&&typeof x==='object'&&x.competitor&&(x.rank!==undefined||x.prize_money!==undefined)))found.push(v);
+   for(const x of v)walk(x,depth+1);
+  }else for(const x of Object.values(v))walk(x,depth+1);
+ };
+ walk(root);return found;
+}
+function mapRankings(raw){
+ const rows=rankingArrays(raw).sort((a,b)=>b.length-a.length)[0]||[];
+ return rows.map(row=>{
+  const c=row.competitor||{};
+  return {id:c.id||'',name:String(c.name||'').replace(/,\s*/g,' '),country:c.country||c.country_name||c.country_code||'',rank:Number(row.rank)||null,prizeMoney:Number(row.prize_money??row.points)||null,stats:{}};
+ }).filter(x=>x.name).sort((a,b)=>(a.rank||99999)-(b.rank||99999));
+}
+function timelineArray(raw){return Array.isArray(raw.timeline)?raw.timeline:Array.isArray(raw.events)?raw.events:[];}
+function deriveFromTimeline(events,side){
+ const darts=events.filter(e=>e.type==='dart'&&e.competitor===side&&Number.isFinite(Number(e.dart_score_total)));
+ const periods=new Map();
+ for(const e of darts){if(e.period===undefined||e.period===null)continue;const k=String(e.period);if(!periods.has(k))periods.set(k,[]);periods.get(k).push(e);}
+ const nine=[];
+ const completedLegs=[];
+ for(const arr of periods.values()){
+  arr.sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
+  const end=arr.findIndex(e=>e.is_gameshot===true);
+  if(end>=0){const count=end+1;completedLegs.push(count);if(count>=9)nine.push(arr.slice(0,9).reduce((sum,e)=>sum+Number(e.dart_score_total),0)/3);}
+ }
+ return {
+  average9:nine.length?Number((nine.reduce((a,b)=>a+b,0)/nine.length).toFixed(2)):null,
+  minDarts:completedLegs.length?Math.min(...completedLegs):null
+ };
+}
+function enrich(m,summary,timeline){
+ const competitors=summary.competitors||summary.sport_event?.competitors||[];
+ for(const c of competitors){
+  const side=c.qualifier==='home'?'home':c.qualifier==='away'?'away':null;
+  if(!side)continue;
+  const stats=statsOf(c);
+  m[side]={...(m[side]||{}),stats:{...(m[side]?.stats||{}),...stats}};
+ }
+ const events=timelineArray(timeline);
+ if(events.length){
+  m.timeline=events.map(e=>({
+   type:e.type,competitor:e.competitor,period:e.period,
+   dart_score:e.dart_score,dart_score_multiplier:e.dart_score_multiplier,
+   dart_score_total:e.dart_score_total,is_bust:!!e.is_bust,
+   is_checkout_attempt:!!e.is_checkout_attempt,is_gameshot:!!e.is_gameshot,
+   home_score:e.home_score,away_score:e.away_score,time:e.time
+  }));
+  for(const side of ['home','away']){
+   const derived=deriveFromTimeline(events,side);
+   m[side].stats={...(m[side].stats||{}),average9:derived.average9,minDarts:derived.minDarts};
+  }
+ }
+ const status=summary.sport_event_status||{};
+ if(status.home_score!==undefined)m.score.home=status.home_score;
+ if(status.away_score!==undefined)m.score.away=status.away_score;
+ if(status.status)m.status=status.status;
+ return m;
+}
+async function attachLiveDetails(matches){
+ const candidates=matches.filter(m=>['live','inprogress','in_progress','started','finished','ended','closed','complete','completed'].includes(String(m.status).toLowerCase())).slice(0,12);
+ await Promise.all(candidates.map(async m=>{
+  try{
+   const [summary,timeline]=await Promise.all([
+    get(ROOT+'/sport_events/'+encodeURIComponent(m.id)+'/summary.json'),
+    get(ROOT+'/sport_events/'+encodeURIComponent(m.id)+'/timeline.json')
+   ]);
+   enrich(m,summary,timeline);
+  }catch(e){console.warn('Could not enrich event',m.id,e.message);}
+ }));
+}
+async function writeJson(file,data){
+ await fs.mkdir(path.dirname(file),{recursive:true});
+ await fs.writeFile(file,JSON.stringify(data,null,2)+'\n','utf8');
+}
+if(MODE==='calendar'){
+ const days=Number(process.env.PDC_CALENDAR_DAYS||30);
+ const dates=Array.from({length:days},(_,i)=>{const d=new Date(now);d.setUTCDate(d.getUTCDate()+i);return isoDay(d);});
+ const chunks=await Promise.all(dates.map(async d=>{try{return await daily(d);}catch(e){console.warn('Calendar date skipped',d,e.message);return [];}}));
+ const matches=chunks.flat().map(mapDaily).filter(m=>m.id&&m.eventType!=='other');
+ const unique=[...new Map(matches.map(m=>[m.id,m])).values()].sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
+ await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),windowDays:days,matches:unique});
+ console.log('Wrote',unique.length,'calendar matches.');
+}else{
+ const matches=(await daily(isoDay(now))).map(mapDaily).filter(m=>m.id);
+ await attachLiveDetails(matches);
+ let rankings=[];
+ try{
+  const existing=JSON.parse(await fs.readFile('data/pdc-live.json','utf8'));
+  const age=existing.rankingsUpdatedAt?now-new Date(existing.rankingsUpdatedAt):Infinity;
+  if(Array.isArray(existing.rankings)&&age<6*60*60*1000)rankings=existing.rankings;
+ }catch{}
+ let rankingsUpdatedAt=null;
+ if(!rankings.length){
+  try{const raw=await get(ROOT+'/rankings.json');rankings=mapRankings(raw);rankingsUpdatedAt=now.toISOString();}
+  catch(e){console.warn('Rankings unavailable:',e.message);}
+ }
+ if(!rankingsUpdatedAt){
+  try{const existing=JSON.parse(await fs.readFile('data/pdc-live.json','utf8'));rankingsUpdatedAt=existing.rankingsUpdatedAt||existing.updatedAt||null;}catch{}
+ }
+ await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),rankingsUpdatedAt,matches,rankings});
+ console.log('Wrote',matches.length,'daily matches and',rankings.length,'ranking rows.');
+}
