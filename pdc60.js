@@ -8,9 +8,9 @@ const STAT_LABELS=['3-dart average','9-dart average','Hoogste finish','180s','14
 const photoCache=new Map(),photoPending=new Map();
 let refreshTimer=null;
 const text=(v,fallback='—')=>v===null||v===undefined||v===''?fallback:String(v);
-const number=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
-const fmtAvg=v=>Number.isFinite(Number(v))?Number(v).toFixed(2):'—';
-const money=v=>Number.isFinite(Number(v))?new Intl.NumberFormat('nl-NL',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(Number(v)):'—';
+const number=(v,d=0)=>v===null||v===undefined||v===''?d:Number.isFinite(Number(v))?Number(v):d;
+const fmtAvg=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(2):'—';
+const money=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?new Intl.NumberFormat('nl-NL',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(Number(v)):'—';
 const safeDate=v=>{if(!v)return 'Tijd nog niet bekend';const d=new Date(v);return Number.isNaN(d.getTime())?'Tijd nog niet bekend':new Intl.DateTimeFormat('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(d);};
 const normName=v=>String(v||'').trim().replace(/,\s*/g,' ').replace(/\s+/g,' ');
 const initials=v=>normName(v).split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'DV';
