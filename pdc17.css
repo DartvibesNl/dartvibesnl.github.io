@@ -121,3 +121,22 @@
 .pdc17-source-card p{margin:0;line-height:1.55}
 .pdc17-source-link{display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border:1px solid rgba(198,168,77,.55);border-radius:10px;color:var(--gold,#c6a84d);font-weight:700;text-decoration:none}
 .pdc17-source-link:hover{background:rgba(198,168,77,.12)}
+
+/* PDC tournament tracker */
+.pdc17-tournament-card{background:linear-gradient(145deg,rgba(26,26,24,.96),rgba(14,15,15,.98));border:1px solid rgba(198,168,77,.22);border-radius:16px;padding:16px;margin:14px 0}
+.pdc17-tournament-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pdc17-tournament-title h4{margin:0 0 4px;color:var(--gold,#c6a84d)}
+.pdc17-tournament-title small{color:var(--muted,#aaa)}
+.pdc17-tournament-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}
+.pdc17-tournament-player{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px;min-width:0}
+.pdc17-tournament-player-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.pdc17-tournament-status{font-size:.68rem;font-weight:800;letter-spacing:.04em;border-radius:20px;padding:4px 7px;background:rgba(255,255,255,.08)}
+.pdc17-tournament-status.is-champion{color:#f2d47b;background:rgba(198,168,77,.16)}
+.pdc17-tournament-status.is-out{color:#f09a91;background:rgba(180,65,55,.14)}
+.pdc17-tournament-status.is-through{color:#9ed6a9;background:rgba(60,150,90,.14)}
+.pdc17-tournament-player>small,.pdc17-tournament-lastmatch,.pdc17-tournament-prize{display:block;margin:7px 0;color:var(--muted,#aaa);font-size:.82rem}
+.pdc17-tournament-prize{color:var(--gold,#d8bb65);font-weight:700}
+.pdc17-tournament-history{margin-top:8px;font-size:.82rem}
+.pdc17-tournament-history ul{padding-left:18px;margin:8px 0 0}
+.pdc17-tournament-history li{margin:4px 0;color:var(--muted,#aaa)}
+@media(max-width:600px){.pdc17-tournament-card{padding:12px}.pdc17-tournament-player-top{display:block}.pdc17-tournament-status{display:inline-block;margin-top:6px}}
