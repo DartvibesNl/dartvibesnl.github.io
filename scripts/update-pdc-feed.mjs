@@ -89,15 +89,25 @@ function mapRankings(raw){
 }
 function timelineArray(raw){return Array.isArray(raw.timeline)?raw.timeline:Array.isArray(raw.events)?raw.events:[];}
 function deriveFromTimeline(events,side){
- const darts=events.filter(e=>e.type==='dart'&&e.competitor===side&&Number.isFinite(Number(e.dart_score_total)));
+ let period=0;
  const periods=new Map();
- for(const e of darts){if(e.period===undefined||e.period===null)continue;const k=String(e.period);if(!periods.has(k))periods.set(k,[]);periods.get(k).push(e);}
- const nine=[];
- const completedLegs=[];
+ for(const event of events){
+  if(event.type==='period_start'){period++;continue;}
+  if(event.type!=='dart'||event.competitor!==side||!Number.isFinite(Number(event.dart_score_total)))continue;
+  const key=event.period!==undefined&&event.period!==null?String(event.period):String(period);
+  if(key==='0')continue;
+  if(!periods.has(key))periods.set(key,[]);
+  periods.get(key).push(event);
+ }
+ const nine=[],completedLegs=[];
  for(const arr of periods.values()){
   arr.sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
   const end=arr.findIndex(e=>e.is_gameshot===true);
-  if(end>=0){const count=end+1;completedLegs.push(count);if(count>=9)nine.push(arr.slice(0,9).reduce((sum,e)=>sum+Number(e.dart_score_total),0)/3);}
+  if(end>=0){
+   const count=end+1;
+   completedLegs.push(count);
+   if(count>=9)nine.push(arr.slice(0,9).reduce((sum,e)=>sum+Number(e.dart_score_total),0)/3);
+  }
  }
  return {
   average9:nine.length?Number((nine.reduce((a,b)=>a+b,0)/nine.length).toFixed(2)):null,
@@ -112,7 +122,7 @@ function enrich(m,summary,timeline){
   const stats=statsOf(c);
   m[side]={...(m[side]||{}),stats:{...(m[side]?.stats||{}),...stats}};
  }
- const events=timelineArray(timeline);
+ const events=timelineArray(timeline).slice().sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')));
  if(events.length){
   m.timeline=events.map(e=>({
    type:e.type,competitor:e.competitor,period:e.period,
