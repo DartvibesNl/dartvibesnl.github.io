@@ -164,7 +164,7 @@ export function renderPDC60(root,b){
  const page=el('section',undefined,'pdc17');
  let active='live',feed={matches:[],rankings:[],updatedAt:null,source:null},calendar={matches:[]},loading=false,error='',rankingSearch='',playerSearch='',scheduleFilter='all',dateFilter='';
  const header=el('div',undefined,'pdc17-head');
- const title=el('div');title.append(el('small','DARTVIBESNL / THE NEXT GENERATION','kicker'),el('h2','PDC Live Centre'),el('p','Volg de PDC Majors en European Tour: wedstrijden, spelers, rankings en uitgebreide cijfers.','muted'));
+ const title=el('div');title.append(el('small','DARTVIBESNL / THE NEXT GENERATION','kicker'),el('h2','PDC Live Centre'),el('p','Wedstrijdkaarten, spelers en statistiekweergave, met actuele PDC-informatie via de officiële live scores en kalender.','muted'));
  header.append(title);
  const status=el('div',undefined,'pdc17-status');
  const tabs=el('div',undefined,'pdc17-tabs'),content=el('div',undefined,'pdc17-content');
