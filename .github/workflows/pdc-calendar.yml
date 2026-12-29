@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check updater syntax
+        run: node --check scripts/update-pdc-feed.mjs
       - name: Fetch upcoming PDC calendar
         env:
           SPORTRADAR_API_KEY: ${{ secrets.SPORTRADAR_API_KEY }}
