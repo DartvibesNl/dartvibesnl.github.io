@@ -104,3 +104,10 @@
 @media(prefers-reduced-motion:reduce){
  .pdc17 *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+.pdc17-leg-list{display:grid;gap:12px}
+.pdc17-leg-timeline{min-width:0;border:1px solid #383326;border-radius:12px;padding:10px;background:#151613}
+.pdc17-leg-timeline h4{margin:0;color:#e3c66e;font-size:.9rem}
+.pdc17-leg-score{font-weight:750;border:1px solid rgba(220,190,103,.25)}
+.pdc17-status a{min-height:32px;display:inline-flex;align-items:center}
+.pdc17-tabs button[aria-pressed="true"]{box-shadow:inset 0 -2px #e3c66e}
