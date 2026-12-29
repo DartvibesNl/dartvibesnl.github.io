@@ -175,14 +175,42 @@ async function writeJson(file,data){
  await fs.writeFile(file,JSON.stringify(data,null,2)+'\n','utf8');
 }
 if(MODE==='calendar'){
- const days=Number(process.env.PDC_CALENDAR_DAYS||30);
- const dates=Array.from({length:days},(_,i)=>{const d=new Date(now);d.setUTCDate(d.getUTCDate()+i);return isoDay(d);});
- const chunks=[];
- for(const d of dates){try{chunks.push(await daily(d));}catch(e){console.warn('Calendar date skipped',d,e.message);chunks.push([]);}}
- const matches=chunks.flat().map(mapDaily).filter(m=>m.id&&m.eventType!=='other');
+ const raw=await get(ROOT+'/seasons.json');
+ const seasons=Array.isArray(raw.seasons)?raw.seasons:[];
+ const cutoff=new Date(now);cutoff.setUTCDate(cutoff.getUTCDate()-365);
+ const relevant=seasons.filter(season=>{
+  const name=season.name||season.competition?.name||'';
+  const end=season.end_date?new Date(season.end_date):null;
+  return !season.disabled&&inferType(name)!=='other'&&(!end||Number.isNaN(end.getTime())||end>=cutoff);
+ });
+ const collected=[];
+ for(const season of relevant){
+  let start=0;
+  while(true){
+   const url=ROOT+'/seasons/'+encodeURIComponent(season.id)+'/summaries.json?start='+start+'&limit=100';
+   try{
+    const response=await get(url);
+    const rows=Array.isArray(response.summaries)?response.summaries:Array.isArray(response.sport_events)?response.sport_events:[];
+    collected.push(...rows);
+    if(rows.length<100)break;
+    start+=rows.length;
+    if(start>=1000)break;
+   }catch(e){console.warn('Season schedule skipped',season.name||season.id,e.message);break;}
+  }
+ }
+ let matches=collected.map(mapDaily).filter(m=>m.id&&m.eventType!=='other');
+ if(!matches.length){
+  console.warn('Season summaries returned no matching PDC events; using a 30-day daily-summary fallback.');
+  const days=Number(process.env.PDC_CALENDAR_DAYS||30);
+  const dates=Array.from({length:days},(_,i)=>{const d=new Date(now);d.setUTCDate(d.getUTCDate()+i);return isoDay(d);});
+  const chunks=[];
+  for(const d of dates){try{chunks.push(await daily(d));}catch(e){console.warn('Calendar date skipped',d,e.message);chunks.push([]);}}
+  matches=chunks.flat().map(mapDaily).filter(m=>m.id&&m.eventType!=='other');
+ }
  const unique=[...new Map(matches.map(m=>[m.id,m])).values()].sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
- await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),windowDays:days,matches:unique});
- console.log('Wrote',unique.length,'calendar matches.');
+ await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),seasonCount:relevant.length,matches:unique});
+ console.log('Wrote',unique.length,'matches from',relevant.length,'PDC competition seasons.');
+}
 }else{
  const yesterday=new Date(now);yesterday.setUTCDate(yesterday.getUTCDate()-1);
  const [previousRows,todayRows]=await Promise.all([daily(isoDay(yesterday)),daily(isoDay(now))]);
