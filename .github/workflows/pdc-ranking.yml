@@ -15,18 +15,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check API key configuration
-        if: ${{ secrets.DARTSAPI_KEY == '' }}
-        run: |
-          echo "::notice::Add the repository secret DARTSAPI_KEY to enable the free PDC ranking update."
-          exit 0
-
-      - name: Fetch latest available PDC Order of Merit
-        if: ${{ secrets.DARTSAPI_KEY != '' }}
+      - name: Fetch and publish latest available ranking
         env:
           DARTSAPI_KEY: ${{ secrets.DARTSAPI_KEY }}
         run: |
           set -euo pipefail
+          if [ -z "${DARTSAPI_KEY:-}" ]; then
+            echo "::notice::Add the repository secret DARTSAPI_KEY to enable the free PDC ranking update."
+            exit 0
+          fi
           mkdir -p data
           curl --fail --silent --show-error \
             -H "Authorization: Bearer ${DARTSAPI_KEY}" \
@@ -48,11 +45,6 @@ jobs:
               prizeMoney: .prize_money_gbp
             }]
           }' /tmp/pdc-order-of-merit.json > data/pdc-rankings.json
-
-      - name: Commit refreshed ranking
-        if: ${{ secrets.DARTSAPI_KEY != '' }}
-        run: |
-          set -euo pipefail
           if git diff --quiet -- data/pdc-rankings.json; then
             echo "Ranking is unchanged."
             exit 0
