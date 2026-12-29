@@ -170,8 +170,8 @@ export function renderPDC60(root,b){
  function statusRender(){
   status.replaceChildren();
   const ok=feed.updatedAt&&feed.matches.length+feed.rankings.length>0;
-  status.append(el('span',ok?'●':'○',ok?'pdc17-dot pdc17-dot-ok':'pdc17-dot'),el('strong',ok?'Databron: '+text(feed.source,'Sportradar'):'Live databron nog niet gekoppeld'));
-  status.append(el('p',ok?ageLabel(feed.updatedAt):'Er is nog geen geverifieerde feed beschikbaar. Scores en rankings worden niet verzonnen.','muted'));
+  status.append(el('span',ok?'●':'○',ok?'pdc17-dot pdc17-dot-ok':'pdc17-dot'),el('strong',ok?'Databron: '+text(feed.source,'Sportradar'):'Gratis modus · officiële PDC-bronnen'));
+  status.append(el('p',ok?ageLabel(feed.updatedAt):'Geen betaalde databron actief. Open de officiële PDC-pagina’s hieronder voor actuele scores en rankings.','muted'));
   if(error)status.append(el('p',error,'pdc17-error'));
   const link=el('a','Officiële PDC livescores ↗');link.href=PDC_LIVE_URL;link.target='_blank';link.rel='noopener noreferrer';status.append(link);
   const rankLink=el('a','Officiële PDC rankings ↗');rankLink.href=PDC_RANK_URL;rankLink.target='_blank';rankLink.rel='noopener noreferrer';status.append(rankLink);
@@ -181,24 +181,24 @@ export function renderPDC60(root,b){
  function renderLive(){
   const live=feed.matches.filter(m=>matchStatus(m)==='live');
   const upcoming=feed.matches.filter(m=>matchStatus(m)==='upcoming').sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
-  content.append(el('h3','Live wedstrijden'),el('p','Scores en statistieken worden bijgewerkt zodra de gekoppelde feed nieuwe gegevens levert.','muted'));
+  content.append(el('h3','Live wedstrijden'),el('p','De ingebouwde scorefeed is niet gekoppeld in de gratis versie. Gebruik de officiële PDC-livescores voor actuele wedstrijden.','muted'));
   if(live.length){for(const m of live)content.append(matchCard(el,btn,m));}
-  else content.append(noData('Geen geverifieerde livewedstrijd gevonden','Er staat momenteel geen livewedstrijd in de gekoppelde feed. Bekijk het programma hieronder.'));
+  else content.append(noData('Geen geverifieerde livewedstrijd gevonden','Er zijn geen livegegevens ingeladen. Open de officiële PDC-livescores via de link hierboven.'));
   if(upcoming.length){content.append(el('h3','Binnenkort'),...upcoming.slice(0,5).map(m=>matchCard(el,btn,m,'compact')));}
  }
  function renderSchedule(){
-  content.append(el('h3','Toernooiprogramma'),el('p','Alle beschikbare PDC Majors en European Tour-wedstrijden uit de feed.','muted'));
+  content.append(el('h3','Toernooiprogramma'),el('p','Programma van PDC Majors en European Tours. De officiële PDC-pagina is de gratis bron voor actuele informatie.','muted'));
   const controls=el('div',undefined,'pdc17-filters'),kind=el('select');kind.add(new Option('Alle toernooien','all'));kind.add(new Option('Majors','major'));kind.add(new Option('European Tour','euro'));kind.value=scheduleFilter;kind.onchange=()=>{scheduleFilter=kind.value;renderContent();};
   const date=el('input');date.type='date';date.value=dateFilter;date.setAttribute('aria-label','Filter op datum');date.onchange=()=>{dateFilter=date.value;renderContent();};
   controls.append(kind,date);content.append(controls);
   const rows=[...calendar.matches,...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>eventType(m)!=='other').filter(m=>matchStatus(m)!=='finished').filter(m=>scheduleFilter==='all'||eventType(m)===scheduleFilter).filter(m=>!dateFilter||String(m.startTime||'').startsWith(dateFilter)).sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
-  if(!rows.length)content.append(noData('Programma nog niet beschikbaar','Zodra de kalenderfeed is aangesloten, verschijnen hier alle beschikbare Majors en Euro Tours met datum, tijd, ronde en spelers.'));
+  if(!rows.length)content.append(noData('Programma nog niet beschikbaar','Een complete, automatisch bijgewerkte wedstrijdkalender is niet beschikbaar via een gratis openbare PDC-feed. Gebruik de officiële PDC-pagina hierboven.'));
   else for(const m of rows)content.append(matchCard(el,btn,m,'compact'));
  }
  function renderResults(){
   const rows=[...calendar.matches,...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>matchStatus(m)==='finished').sort((a,b)=>String(b.startTime).localeCompare(String(a.startTime)));
   content.append(el('h3','Recente uitslagen'),el('p','Afgeronde wedstrijden met eindstand en beschikbare statistieken.','muted'));
-  if(!rows.length)content.append(noData('Nog geen uitslagen ingeladen','Afgeronde wedstrijden verschijnen zodra de resultatenfeed is gekoppeld.'));
+  if(!rows.length)content.append(noData('Nog geen uitslagen ingeladen','Automatisch ingeladen uitslagen zijn niet beschikbaar in de gratis modus. Bekijk de officiële PDC-livescores voor uitslagen.'));
   else for(const m of rows)content.append(matchCard(el,btn,m));
  }
  function renderRankings(){
@@ -206,7 +206,7 @@ export function renderPDC60(root,b){
   const search=el('input');search.type='search';search.placeholder='Zoek een speler…';search.value=rankingSearch;search.setAttribute('aria-label','Zoek speler');search.oninput=()=>{rankingSearch=search.value;renderContent();};
   content.append(search);
   const rows=feed.rankings.filter(p=>!rankingSearch||String(p.name||'').toLowerCase().includes(rankingSearch.toLowerCase()));
-  if(!rows.length)content.append(noData('Ranking nog niet beschikbaar','De PDC-ranking wordt getoond zodra de rankingfeed is gekoppeld.'));
+  if(!rows.length)content.append(noData('Ranking nog niet beschikbaar','De officiële Order of Merit staat op de PDC-rankingspagina hierboven. Er wordt geen ranking gekopieerd of gegokt.'));
   else{
    const table=el('div',undefined,'pdc17-ranking-list');
    for(const p of rows){const row=el('div',undefined,'pdc17-ranking-row');row.append(el('strong','#'+text(p.rank)),playerView(el,p,true),el('strong',money(p.prizeMoney)));table.append(row);}
@@ -221,7 +221,7 @@ export function renderPDC60(root,b){
   for(const p of feed.rankings)map.set(p.id||p.name,p);
   for(const m of [...feed.matches,...calendar.matches])for(const p of [m.home,m.away])if(p?.name&&!map.has(p.id||p.name))map.set(p.id||p.name,p);
   const players=[...map.values()].filter(p=>!playerSearch||String(p.name||'').toLowerCase().includes(playerSearch.toLowerCase())).sort((a,b)=>number(a.rank,9999)-number(b.rank,9999));
-  if(!players.length)content.append(noData('Geen spelers gevonden','Spelers verschijnen hier zodra de feed gekoppeld is.'));
+  if(!players.length)content.append(noData('Geen spelers gevonden','Spelers verschijnen zodra er betrouwbare openbare wedstrijd- of rankinggegevens beschikbaar zijn.'));
   else{const grid=el('div',undefined,'pdc17-player-grid');for(const p of players.slice(0,60)){const card=el('article',undefined,'pdc17-player-card');card.append(playerView(el,p));const st=statsOf(p);const stats=el('div',undefined,'pdc17-player-stats');stats.append(el('span','3-dart avg '+fmtAvg(st.average3)),el('span','Hoogste finish '+text(st.highestFinish)));card.append(stats);grid.append(card);}content.append(grid);}
  }
  function renderContent(){
