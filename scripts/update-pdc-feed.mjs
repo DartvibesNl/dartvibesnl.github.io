@@ -148,8 +148,8 @@ async function attachLiveDetails(matches,previousMatches=[]){
   const old=previous.get(m.id);
   if(old?.timeline?.length){m.timeline=old.timeline;m.timelineCheckedAt=old.timelineCheckedAt||old.updatedAt||null;}
   else if(old?.timelineCheckedAt)m.timelineCheckedAt=old.timelineCheckedAt;
-  if(old?.home?.stats)m.home.stats={...(m.home?.stats||{}),...old.home.stats};
-  if(old?.away?.stats)m.away.stats={...(m.away?.stats||{}),...old.away.stats};
+  if(m.home&&old?.home?.stats){const merged={...old.home.stats};for(const [k,v] of Object.entries(m.home.stats||{}))if(v!==null&&v!==undefined)merged[k]=v;m.home.stats=merged;}
+  if(m.away&&old?.away?.stats){const merged={...old.away.stats};for(const [k,v] of Object.entries(m.away.stats||{}))if(v!==null&&v!==undefined)merged[k]=v;m.away.stats=merged;}
  }
  const candidates=matches.filter(m=>{
   const state=String(m.status).toLowerCase();
@@ -210,7 +210,6 @@ if(MODE==='calendar'){
  const unique=[...new Map(matches.map(m=>[m.id,m])).values()].sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
  await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),seasonCount:relevant.length,matches:unique});
  console.log('Wrote',unique.length,'matches from',relevant.length,'PDC competition seasons.');
-}
 }else{
  const yesterday=new Date(now);yesterday.setUTCDate(yesterday.getUTCDate()-1);
  const [previousRows,todayRows]=await Promise.all([daily(isoDay(yesterday)),daily(isoDay(now))]);
