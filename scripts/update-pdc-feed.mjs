@@ -134,15 +134,17 @@ function enrich(m,summary,timeline){
 }
 async function attachLiveDetails(matches){
  const candidates=matches.filter(m=>['live','inprogress','in_progress','started','finished','ended','closed','complete','completed'].includes(String(m.status).toLowerCase())).slice(0,12);
- await Promise.all(candidates.map(async m=>{
-  try{
-   const [summary,timeline]=await Promise.all([
-    get(ROOT+'/sport_events/'+encodeURIComponent(m.id)+'/summary.json'),
-    get(ROOT+'/sport_events/'+encodeURIComponent(m.id)+'/timeline.json')
-   ]);
-   enrich(m,summary,timeline);
-  }catch(e){console.warn('Could not enrich event',m.id,e.message);}
- }));
+ for(let i=0;i<candidates.length;i+=3){
+  await Promise.all(candidates.slice(i,i+3).map(async m=>{
+   try{
+    const [summary,timeline]=await Promise.all([
+     get(ROOT+'/sport_events/'+encodeURIComponent(m.id)+'/summary.json'),
+     get(ROOT+'/sport_events/'+encodeURIComponent(m.id)+'/timeline.json')
+    ]);
+    enrich(m,summary,timeline);
+   }catch(e){console.warn('Could not enrich event',m.id,e.message);}
+  }));
+ }
 }
 async function writeJson(file,data){
  await fs.mkdir(path.dirname(file),{recursive:true});
@@ -151,7 +153,8 @@ async function writeJson(file,data){
 if(MODE==='calendar'){
  const days=Number(process.env.PDC_CALENDAR_DAYS||30);
  const dates=Array.from({length:days},(_,i)=>{const d=new Date(now);d.setUTCDate(d.getUTCDate()+i);return isoDay(d);});
- const chunks=await Promise.all(dates.map(async d=>{try{return await daily(d);}catch(e){console.warn('Calendar date skipped',d,e.message);return [];}}));
+ const chunks=[];
+ for(const d of dates){try{chunks.push(await daily(d));}catch(e){console.warn('Calendar date skipped',d,e.message);chunks.push([]);}}
  const matches=chunks.flat().map(mapDaily).filter(m=>m.id&&m.eventType!=='other');
  const unique=[...new Map(matches.map(m=>[m.id,m])).values()].sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime)));
  await writeJson(OUT,{schemaVersion:1,source:'Sportradar Darts API',updatedAt:now.toISOString(),windowDays:days,matches:unique});
