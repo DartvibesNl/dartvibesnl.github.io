@@ -14,7 +14,7 @@ const normName=v=>String(v||'').trim().replace(/,\s*/g,' ').replace(/\s+/g,' ');
 const initials=v=>normName(v).split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'DV';
 const stripHtml=v=>String(v||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 const flag=v=>({England:'🏴',Scotland:'🏴',Wales:'🏴','Northern Ireland':'🇬🇧',Netherlands:'🇳🇱',Belgium:'🇧🇪',Germany:'🇩🇪',Ireland:'🇮🇪',Poland:'🇵🇱',Australia:'🇦🇺',Austria:'🇦🇹',France:'🇫🇷',Spain:'🇪🇸',Sweden:'🇸🇪',Latvia:'🇱🇻',Canada:'🇨🇦',Croatia:'🇭🇷',Czechia:'🇨🇿','Czech Republic':'🇨🇿',Norway:'🇳🇴',Lithuania:'🇱🇹',Slovenia:'🇸🇮',Switzerland:'🇨🇭'})[v]||'🌍';
-function cleanPlayer(p={}){return {id:p.id||p.competitor_id||'',name:normName(p.name||p.full_name||p.competitor?.name),country:p.country||p.country_name||p.nationality||p.competitor?.country||'',rank:number(p.rank??p.position,0)||null,prizeMoney:number(p.prizeMoney??p.prize_money,NaN),photoUrl:null,stats:p.stats||p.statistics||{}};}
+function cleanPlayer(p={}){return {id:p.id||p.player_id||p.competitor_id||'',name:normName(p.name||p.full_name||p.competitor?.name),country:p.country||p.country_name||p.nationality||p.country_code||p.competitor?.country||'',rank:number(p.rank??p.position,0)||null,change:number(p.change,0),prizeMoney:number(p.prizeMoney??p.prize_money??p.prize_money_gbp,NaN),photoUrl:null,stats:p.stats||p.statistics||{}};}
 function photoSearch(name){
  const key=normName(name).toLowerCase();
  if(!key)return Promise.resolve(null);
@@ -158,7 +158,7 @@ function matchCard(el,btn,m,variant='normal'){
  return card;
 }
 function ageLabel(iso){if(!iso)return 'Geen update bekend';const mins=Math.max(0,Math.floor((Date.now()-new Date(iso).getTime())/60000));return mins<1?'Zojuist bijgewerkt':mins===1?'1 minuut geleden bijgewerkt':mins+' minuten geleden bijgewerkt';}
-function validateFeed(data){return !!data&&typeof data==='object'&&Array.isArray(data.matches)&&Array.isArray(data.rankings);}
+function validateFeed(data){return !!data&&typeof data==='object'&&Array.isArray(data.rankings);}
 export function renderPDC60(root,b){
  const {el,btn}=b;
  const page=el('section',undefined,'pdc17');
@@ -171,7 +171,7 @@ export function renderPDC60(root,b){
  function statusRender(){
   status.replaceChildren();
   status.append(el('span','●','pdc17-dot'),el('strong','Gratis modus · officiële PDC-bronnen'));
-  status.append(el('p','DartVibesNL gebruikt hier geen betaalde API. Er is op dit moment ook geen gratis, herbruikbare PDC-feed bevestigd. De knoppen in de tabbladen openen daarom de officiële gegevens bij de bron; de app verzint geen standen of statistieken.','muted'));
+  status.append(el('p',feed.updatedAt?'De PDC-ranking wordt gratis ingeladen via een periodieke databron. Laatste gegevensupdate: '+safeDate(feed.updatedAt)+'.':'De PDC-ranking wordt ingeladen zodra de gratis gegevenskoppeling is ingesteld. Er worden geen standen verzonnen.','muted'));
   if(error)status.append(el('p',error,'pdc17-error'));
   const link=el('a','Officiële PDC livescores ↗');link.href=PDC_LIVE_URL;link.target='_blank';link.rel='noopener noreferrer';status.append(link);
   const rankLink=el('a','Officiële PDC rankings ↗');rankLink.href=PDC_RANK_URL;rankLink.target='_blank';rankLink.rel='noopener noreferrer';status.append(rankLink);
@@ -213,7 +213,7 @@ export function renderPDC60(root,b){
   const search=el('input');search.type='search';search.placeholder='Zoek een speler…';search.value=rankingSearch;search.setAttribute('aria-label','Zoek speler');search.oninput=()=>{rankingSearch=search.value;renderContent();};
   content.append(search);
   const rows=feed.rankings.filter(p=>!rankingSearch||String(p.name||'').toLowerCase().includes(rankingSearch.toLowerCase()));
-  if(!rows.length)content.append(noData('Ranking niet ingeladen in DartVibesNL','We tonen geen verouderde of gegokte ranking. De actuele Order of Merit staat bij de officiële PDC-bron.'),sourceCard('Officiële PDC Order of Merit','Bekijk de actuele wereldranglijst en prijzengelden rechtstreeks bij de PDC.','https://www.pdc.tv/rankings','Open PDC-rankings'));
+  if(!rows.length)content.append(noData('Ranking nog niet beschikbaar','De gratis rankingfeed is nog niet geconfigureerd. Laat de eigenaar van DartVibesNL de API-sleutel veilig als GitHub Actions-secret DARTSAPI_KEY instellen. Daarna wordt de ranking automatisch ingeladen.'),sourceCard('Officiële PDC Order of Merit','Bekijk de actuele wereldranglijst en prijzengelden rechtstreeks bij de PDC.','https://www.pdc.tv/rankings','Open PDC-rankings'));
   else{
    const table=el('div',undefined,'pdc17-ranking-list');
    for(const p of rows){const row=el('div',undefined,'pdc17-ranking-row');row.append(el('strong','#'+text(p.rank)),playerView(el,p,true),el('strong',money(p.prizeMoney)));table.append(row);}
@@ -238,4 +238,5 @@ export function renderPDC60(root,b){
  }
  page.append(header,status,tabs,content);root.append(page);
  statusRender();renderContent();
+ fetch('./data/pdc-rankings.json?updated='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Rankingbestand nog niet beschikbaar');return r.json();}).then(data=>{if(!Array.isArray(data.rankings))throw new Error('Ongeldige rankinggegevens');feed.rankings=data.rankings.map(cleanPlayer);feed.updatedAt=data.updatedAt||data.dataAsOf||null;feed.source=data.source||'Darts API';statusRender();renderContent();}).catch(()=>{});
 }
