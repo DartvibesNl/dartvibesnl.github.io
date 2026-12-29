@@ -87,7 +87,7 @@ function mapRankings(raw){
   return {id:c.id||'',name:String(c.name||'').replace(/,\s*/g,' '),country:c.country||c.country_name||c.country_code||'',rank:Number(row.rank)||null,prizeMoney:Number(row.prize_money??row.points)||null,stats:{}};
  }).filter(x=>x.name).sort((a,b)=>(a.rank||99999)-(b.rank||99999));
 }
-function timelineArray(raw){return Array.isArray(raw.timeline)?raw.timeline:Array.isArray(raw.events)?raw.events:[];}
+function timelineArray(raw){return Array.isArray(raw.timeline)?raw.timeline:Array.isArray(raw.timeline?.events)?raw.timeline.events:Array.isArray(raw.events)?raw.events:[];}
 function deriveFromTimeline(events,side){
  let period=0;
  const periods=new Map();
@@ -115,7 +115,7 @@ function deriveFromTimeline(events,side){
  };
 }
 function enrich(m,summary,timeline){
- const competitors=summary.competitors||summary.sport_event?.competitors||[];
+ const competitors=summary.competitors||summary.sport_event?.competitors||summary.sport_event_status?.competitors||[];
  for(const c of competitors){
   const side=c.qualifier==='home'?'home':c.qualifier==='away'?'away':null;
   if(!side)continue;
