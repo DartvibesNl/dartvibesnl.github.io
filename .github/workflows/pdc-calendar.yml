@@ -1,0 +1,34 @@
+name: Refresh PDC calendar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 4 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: pdc-calendar-feed
+  cancel-in-progress: true
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch upcoming PDC calendar
+        env:
+          SPORTRADAR_API_KEY: \${{ secrets.SPORTRADAR_API_KEY }}
+          SPORTRADAR_ACCESS_LEVEL: \${{ vars.SPORTRADAR_ACCESS_LEVEL || 'production' }}
+          PDC_FEED_MODE: calendar
+          PDC_CALENDAR_DAYS: 30
+        run: node scripts/update-pdc-feed.mjs
+      - name: Commit changed calendar
+        run: |
+          if [ -f data/pdc-calendar.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/pdc-calendar.json
+            git diff --cached --quiet || git commit -m "Refresh PDC calendar"
+            git push
+          fi
