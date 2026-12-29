@@ -105,14 +105,40 @@ function detailBlock(el,m){
  }
  d.append(grid);
  if(Array.isArray(m.timeline)&&m.timeline.length){
-  const list=el('ol',undefined,'pdc17-timeline');
+  const legs=[];let current=null,legNumber=0;
+  const startLeg=()=>{current={number:++legNumber,events:[]};legs.push(current);};
   for(const item of m.timeline){
-   if(item.type!=='dart'&&item.type!=='leg_score_change'&&item.type!=='period_start'&&item.type!=='period_score')continue;
-   const player=item.competitor==='home'?m.home?.name:item.competitor==='away'?m.away?.name:'Wedstrijd';
-   const value=item.type==='dart'?(item.is_bust?'BUST':item.dart_score_total??'Pijl'):item.type==='period_start'?'Nieuwe leg':item.type==='period_score'?'Legscore':'Scorewijziging';
-   list.append(el('li',text(player)+': '+text(value)+(item.is_gameshot?' · GAME SHOT':'')));
+   if(item.type==='period_start'&&!current)startLeg();
+   if(item.type==='dart'){if(!current)startLeg();current.events.push(item);}
+   if(item.type==='period_score'){if(!current)startLeg();current.score=item;current=null;}
   }
-  d.append(el('h4','Scoreverloop per pijl'),list);
+  const timeline=el('div',undefined,'pdc17-leg-list');
+  for(const leg of legs){
+   const section=el('section',undefined,'pdc17-leg-timeline');
+   section.append(el('h4','Leg '+leg.number));
+   const visits=[];
+   for(const dart of leg.events){
+    const side=dart.competitor,previous=visits[visits.length-1];
+    if(!previous||previous.side!==side||previous.darts.length>=3)visits.push({side,darts:[]});
+    visits[visits.length-1].darts.push(dart);
+   }
+   const list=el('ol',undefined,'pdc17-timeline');
+   for(const visit of visits){
+    const player=visit.side==='home'?m.home?.name:visit.side==='away'?m.away?.name:'Speler';
+    const values=visit.darts.map(x=>x.is_bust?'BUST':text(x.dart_score_total,'?'));
+    const total=visit.darts.reduce((sum,x)=>sum+(Number(x.dart_score_total)||0),0);
+    const tags=[visit.darts.some(x=>x.is_bust)?'BUST':'',visit.darts.some(x=>x.is_gameshot)?'GAME SHOT':''].filter(Boolean).join(' · ');
+    list.append(el('li',text(player)+': '+values.join(' · ')+' ('+total+')'+(tags?' · '+tags:'')));
+   }
+   if(leg.score)list.append(el('li','Legscore: '+text(leg.score.home_score)+' – '+text(leg.score.away_score),'pdc17-leg-score'));
+   section.append(list);timeline.append(section);
+  }
+  if(!legs.length){
+   const list=el('ol',undefined,'pdc17-timeline');
+   for(const item of m.timeline.filter(x=>x.type==='dart'))list.append(el('li',text(item.competitor==='home'?m.home?.name:m.away?.name)+': '+(item.is_bust?'BUST':text(item.dart_score_total))+(item.is_gameshot?' · GAME SHOT':'')));
+   timeline.append(list);
+  }
+  d.append(el('h4','Scoreverloop per leg en beurt'),timeline);
  }else d.append(el('p','Pijl-voor-pijl scoreverloop is niet geleverd voor deze wedstrijd.','muted'));
  return d;
 }
