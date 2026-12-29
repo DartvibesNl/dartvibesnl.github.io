@@ -25,11 +25,11 @@ function photoSearch(name){
  const promise=(async()=>{
   try{
    const stored=localStorage.getItem('dv-pdc-photo-'+encodeURIComponent(key));
-   if(stored){const v=JSON.parse(stored);if(v&&v.url&&Date.now()-v.savedAt<14*86400000){photoCache.set(key,v);return v;}}
+   if(stored){const v=JSON.parse(stored);if(v&&Date.now()-v.savedAt<14*86400000){const hit=v.notFound?null:v;photoCache.set(key,hit);return hit;}}
   }catch{}
   try{
    const url=new URL('https://commons.wikimedia.org/w/api.php');
-   url.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap "'+name+'" darts',gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'320',format:'json',origin:'*'}).toString();
+   url.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap "'+name+'" darts portrait headshot',gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'320',format:'json',origin:'*'}).toString();
    const response=await fetch(url.toString(),{headers:{Accept:'application/json'}});
    if(!response.ok)throw new Error('Photo search unavailable');
    const data=await response.json();
