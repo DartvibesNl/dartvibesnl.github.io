@@ -85,7 +85,11 @@ function matchStatus(m){const s=String(m.status||'').toLowerCase();if(['live','i
 function statusLabel(m){const s=matchStatus(m);return s==='live'?'● LIVE':s==='finished'?'AFGELOPEN':'BINNENKORT';}
 function scoreLine(el,m){
  const box=el('div',undefined,'pdc17-scoreline');
- const score=el('strong',text(m.score?.home,'0')+'  –  '+text(m.score?.away,'0'),'pdc17-score');
+ const state=matchStatus(m);
+ const hasScore=m.score?.home!==undefined&&m.score?.home!==null&&m.score?.away!==undefined&&m.score?.away!==null;
+ const label=state==='upcoming'?'VS':hasScore?String(m.score.home)+'  –  '+String(m.score.away):'Score onbekend';
+ const score=el('strong',label,'pdc17-score');
+ score.setAttribute('aria-label',state==='upcoming'?'Wedstrijd nog niet begonnen':hasScore?'Wedstrijdstand '+m.score.home+' tegen '+m.score.away:'Wedstrijdstand onbekend');
  box.append(score);
  if(m.bestOf)box.append(el('small','Best of '+m.bestOf));
  return box;
