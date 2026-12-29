@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - dev/17.0-pdc-live-centre
+      - dev/17.0-pdc-live-centre-clean
     paths:
       - "pdc60.js"
       - "pdc17.css"
