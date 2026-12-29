@@ -2,12 +2,9 @@ export const drawPDC60=[];
 const PDC_LIVE_URL='https://livescores.pdc.tv/';
 const PDC_RANK_URL='https://www.pdc.tv/rankings';
 const PDC_CALENDAR_URL='https://livescores.pdc.tv/calendar';
-const FEED_URL='./data/pdc-live.json';
-const CALENDAR_URL='./data/pdc-calendar.json';
 const TABS=[['live','Live'],['schedule','Programma'],['results','Uitslagen'],['rankings','Rankings'],['players','Spelers']];
 const STAT_LABELS=['3-dart average','9-dart average','Hoogste finish','180s','140+','100+','Checkoutpercentage','Minste pijlen per leg'];
 const photoCache=new Map(),photoPending=new Map();
-let refreshTimer=null;
 const text=(v,fallback='—')=>v===null||v===undefined||v===''?fallback:String(v);
 const number=(v,d=0)=>v===null||v===undefined||v===''?d:Number.isFinite(Number(v))?Number(v):d;
 const fmtAvg=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(2):'—';
@@ -164,15 +161,13 @@ export function renderPDC60(root,b){
  let active='live',feed={matches:[],rankings:[],updatedAt:null,source:null},calendar={matches:[]},loading=false,error='',rankingSearch='',playerSearch='',scheduleFilter='all',dateFilter='';
  const header=el('div',undefined,'pdc17-head');
  const title=el('div');title.append(el('small','DARTVIBESNL / THE NEXT GENERATION','kicker'),el('h2','PDC Live Centre'),el('p','Volg de PDC Majors en European Tour: wedstrijden, spelers, rankings en uitgebreide cijfers.','muted'));
- const refresh=btn('↻ Ververs',()=>loadFeeds(true),'secondary');
- header.append(title,refresh);
+ header.append(title);
  const status=el('div',undefined,'pdc17-status');
  const tabs=el('div',undefined,'pdc17-tabs'),content=el('div',undefined,'pdc17-content');
  function statusRender(){
   status.replaceChildren();
-  const ok=feed.updatedAt&&feed.matches.length+feed.rankings.length>0;
-  status.append(el('span',ok?'●':'○',ok?'pdc17-dot pdc17-dot-ok':'pdc17-dot'),el('strong',ok?'Databron: '+text(feed.source,'Sportradar'):'Gratis modus · officiële PDC-bronnen'));
-  status.append(el('p',ok?ageLabel(feed.updatedAt):'Geen betaalde databron actief. Open de officiële PDC-pagina’s hieronder voor actuele scores en rankings.','muted'));
+  status.append(el('span','●','pdc17-dot'),el('strong','Gratis modus · officiële PDC-bronnen'));
+  status.append(el('p','Geen externe databron of automatische scorefeed gekoppeld. Open de officiële PDC-pagina’s hieronder voor actuele scores, programma’s en rankings.','muted'));
   if(error)status.append(el('p',error,'pdc17-error'));
   const link=el('a','Officiële PDC livescores ↗');link.href=PDC_LIVE_URL;link.target='_blank';link.rel='noopener noreferrer';status.append(link);
   const rankLink=el('a','Officiële PDC rankings ↗');rankLink.href=PDC_RANK_URL;rankLink.target='_blank';rankLink.rel='noopener noreferrer';status.append(rankLink);
@@ -231,23 +226,6 @@ export function renderPDC60(root,b){
   for(const [key,label] of TABS){const control=btn(label,()=>{active=key;renderContent();},active===key?'primary':'');control.setAttribute('aria-pressed',String(active===key));tabs.append(control);}
   if(active==='live')renderLive();else if(active==='schedule')renderSchedule();else if(active==='results')renderResults();else if(active==='rankings')renderRankings();else renderPlayers();
  }
- async function fetchJson(url){
-  const r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});
-  if(!r.ok)throw new Error(r.status===404?'Feedbestand nog niet aangemaakt':'Feed niet bereikbaar ('+r.status+')');
-  return r.json();
- }
- async function loadFeeds(manual=false){
-  if(loading)return;loading=true;if(manual)refresh.textContent='Bezig…';
-  try{
-   const [live,cal]=await Promise.allSettled([fetchJson(FEED_URL),fetchJson(CALENDAR_URL)]);
-   if(live.status==='fulfilled'&&validateFeed(live.value)){feed=live.value;error='';}
-   else if(live.status==='rejected'){error=live.reason?.message||'Live feed niet bereikbaar';}
-   if(cal.status==='fulfilled'&&Array.isArray(cal.value.matches))calendar=cal.value;
-   statusRender();renderContent();
-  }finally{loading=false;refresh.textContent='↻ Ververs';}
- }
  page.append(header,status,tabs,content);root.append(page);
- statusRender();renderContent();loadFeeds(false);
- if(refreshTimer)clearInterval(refreshTimer);
- refreshTimer=setInterval(()=>{if(page.isConnected&&!root.hidden&&document.visibilityState==='visible')loadFeeds(false);},30000);
+ statusRender();renderContent();
 }
