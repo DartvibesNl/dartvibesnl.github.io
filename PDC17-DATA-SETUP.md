@@ -1,33 +1,34 @@
-# PDC Live Centre — data setup
+# PDC Live Centre — gratis modus
 
-## Front-end
-The PDC Centre reads two same-origin JSON files:
-- \`data/pdc-live.json\`: today's matches, live score, rankings and match statistics.
-- \`data/pdc-calendar.json\`: covered matches from the current/recent PDC competition seasons, including full season schedules where Sportradar has published them.
+## Kosten en databronnen
+DartVibesNL gebruikt voor deze versie geen betaald Sportradar-abonnement en vraagt geen API-sleutel. Er worden dus geen betaalde API-aanroepen gedaan.
 
-The browser never receives an API key. Player portraits are searched at Wikimedia Commons and only accepted when the returned file has a recognizable open licence (CC BY / CC BY-SA / CC0 / Public Domain). The UI shows the author, licence and source link beside the image. If no suitable portrait is found, it uses initials instead of an unlicensed image.
+De site linkt rechtstreeks naar de openbare officiële PDC-pagina's:
+- Live scores en uitslagen: https://livescores.pdc.tv/
+- Rankings / Order of Merit: https://www.pdc.tv/rankings
+- PDC-toernooien en nieuws: https://www.pdc.tv/
 
-## Provider
-The included workflow uses the Sportradar Darts API. The provider documents:
-- Seasons and Season Summaries for full competition-season schedules and match lists.\n- Daily Summaries for daily schedules, status, scores and match statistics.
-- Sport Event Summary for live match details.
-- Sport Event Timeline for individual dart events.
-- Rankings for current PDC Order of Merit data.
+De openbare PDC-pagina's zijn de bron voor actuele gegevens. De site doet niet alsof die informatie automatisch in DartVibesNL staat wanneer er geen betrouwbare gratis feed beschikbaar is.
 
-Coverage varies by event/package. The UI leaves unavailable values blank rather than inventing them. 9-dart average and minimum darts per leg are derived only when the timeline includes enough dart events and leg/game-shot markers.
+## Wat werkt in de gratis versie
+- PDC Live Centre met tabs voor Live, Programma, Uitslagen, Rankings en Spelers.
+- Rechtstreekse links naar de officiële PDC-livescores en rankings.
+- Spelersportretten worden gezocht via Wikimedia Commons. Alleen afbeeldingen met een herkende open licentie (CC BY / CC BY-SA / CC0 / Public Domain) worden getoond, met bron- en licentievermelding.
+- Als er geen betrouwbare gegevens zijn, toont de site een duidelijke melding in plaats van verzonnen scores of statistieken.
 
-## Required repository configuration
-A repository owner must add the secret \`SPORTRADAR_API_KEY\` in GitHub repository Settings → Secrets and variables → Actions. Optionally set the repository variable \`SPORTRADAR_ACCESS_LEVEL\` to \`trial\` or \`production\`. Do not put keys in HTML, JavaScript, or public files.
+## Grenzen van gratis openbare gegevens
+De PDC biedt openbare webpagina's met live scores en rankings, maar geen algemeen toegankelijke, gratis officiële API voor het volledig automatisch inladen van alle wedstrijddata. Daarom zijn deze onderdelen in de gratis versie niet gegarandeerd ingebouwd:
+- Automatische live scores in de DartVibesNL-interface.
+- Een complete automatische kalender van alle Majors en European Tours.
+- Automatische wedstrijdstatistieken zoals 3-dart average, 9-dart average, hoogste finish, 180s en checkoutpercentage.
+- Pijl-voor-pijl scoreverloop en minimumaantal darts per leg.
 
-The API is a B2B service and its documentation says requests should be made from a server, not directly from a browser. The live workflow runs every five minutes, which is a near-live static-site sync, not second-by-second push. True low-latency updates require a separately hosted backend and an enabled push-feed package.
+Die gegevens worden alleen in de app getoond wanneer een betrouwbare, toegestane openbare bron beschikbaar is. Er worden geen betaalde diensten aangezet zonder expliciete toestemming.
 
-## Workflow behavior
-- \`Refresh PDC live data\`: every five minutes, fetches yesterday's and today's match summaries and enriches live/recent matches with timelines. Completed timelines are cached to avoid repeated API calls.
-- \`Refresh PDC calendar\`: daily, discovers current/recent PDC seasons and downloads their season summaries. If no suitable season schedules are returned, it falls back to a 30-day daily-summary window.
-- Scheduled GitHub Actions workflows only run from the repository's default branch. These workflows are staged on the development branch and will start on a schedule only after they are reviewed and merged into the default branch. They can be manually dispatched from the development branch for testing.
+## Workflows
+De optionele feed-workflows zijn handmatig gestart en niet ingepland. Zonder een geldige provider-sleutel doen ze geen API-aanroepen. In de gratis modus hoeven ze niet gestart te worden.
 
-## Important limits
-- The calendar includes only seasons and events available through the selected Sportradar coverage. Newly announced or disabled seasons may not appear until the provider publishes them.
-- The PDC/Sportradar coverage matrix determines which events and statistics are actually available.
-- The API key and a suitable product entitlement are required; this code does not create an account or subscription.
-- PDC photos are not scraped or copied. Commons portraits include visible author/licence/source attribution.
+## Privacy en veiligheid
+- Geen API-sleutels in HTML, JavaScript of openbare bestanden.
+- Geen geheime gegevens in de browser.
+- Geen gekopieerde PDC-portretten zonder geldige licentie.
