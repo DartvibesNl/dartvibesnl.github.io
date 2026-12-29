@@ -1,6 +1,7 @@
 export const drawPDC60=[];
 const PDC_LIVE_URL='https://livescores.pdc.tv/';
 const PDC_RANK_URL='https://www.pdc.tv/rankings';
+const PDC_CALENDAR_URL='https://livescores.pdc.tv/calendar';
 const FEED_URL='./data/pdc-live.json';
 const CALENDAR_URL='./data/pdc-calendar.json';
 const TABS=[['live','Live'],['schedule','Programma'],['results','Uitslagen'],['rankings','Rankings'],['players','Spelers']];
@@ -175,6 +176,7 @@ export function renderPDC60(root,b){
   if(error)status.append(el('p',error,'pdc17-error'));
   const link=el('a','Officiële PDC livescores ↗');link.href=PDC_LIVE_URL;link.target='_blank';link.rel='noopener noreferrer';status.append(link);
   const rankLink=el('a','Officiële PDC rankings ↗');rankLink.href=PDC_RANK_URL;rankLink.target='_blank';rankLink.rel='noopener noreferrer';status.append(rankLink);
+  const calendarLink=el('a','Officiële PDC-kalender ↗');calendarLink.href=PDC_CALENDAR_URL;calendarLink.target='_blank';calendarLink.rel='noopener noreferrer';status.append(calendarLink);
  }
  function noData(titleText,bodyText){const box=el('div',undefined,'pdc17-empty');box.append(el('strong',titleText),el('p',bodyText,'muted'));return box;}
  function eventType(m){if(m.eventType==='euro'||m.eventType==='major')return m.eventType;const s=(m.eventName||m.competition||'').toLowerCase();if(s.includes('european tour'))return 'euro';if(/world championship|premier league|world matchplay|uk open|world grand prix|grand slam|european championship|players championship finals|world masters|world cup|world series finals|masters/.test(s))return 'major';return 'other';}
