@@ -76,16 +76,21 @@ jobs:
                     round: .round,
                     result_status: .result_status,
                     result_confirmed: .result_confirmed,
+                    record: (.record // null),
+                    provenance: (.provenance // null),
+                    updated_at: (.updated_at // null),
                     finished_at: .finished_at,
                     event: {
                       event_id: .event.event_id,
                       competition_id: .event.competition_id,
                       name: .event.name,
+                      date: (.event.date // null),
+                      venue: (.event.venue // null),
                       organiser: .event.organiser,
                       tier: .event.tier
                     },
-                    winner: {player_id: .winner.player_id, name: .winner.name, score: .winner.score},
-                    loser: {player_id: .loser.player_id, name: .loser.name, score: .loser.score}
+                    winner: {player_id: .winner.player_id, name: .winner.name, score: .winner.score, stats: (.winner.stats // .winner.statistics // null)},
+                    loser: {player_id: .loser.player_id, name: .loser.name, score: .loser.score, stats: (.loser.stats // .loser.statistics // null)}
                   }
                 ])
                 | group_by(.match_id)
