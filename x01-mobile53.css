@@ -1,0 +1,633 @@
+/* DartVibesNL 17.1 — one-screen mobile X01 match and three input tabs. */
+#app .uInputTabs53[hidden],
+#app .uMethodPane53[hidden] {
+  display: none !important;
+}
+
+#app .uInputTabs53 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  min-width: 0;
+  margin: 0 0 7px;
+}
+
+#app .uInputTab53 {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 5px !important;
+  border: 1px solid var(--line, #34483a) !important;
+  border-radius: 9px !important;
+  background: var(--panel, #17271e) !important;
+  color: var(--text, #f4f5f7) !important;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+#app .uInputTab53.active,
+#app .uInputTab53[aria-selected="true"] {
+  border-color: var(--lime63, #a9ef39) !important;
+  background: var(--lime63, #a9ef39) !important;
+  color: #10200c !important;
+}
+
+#app .uMethodPanels53 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+#app .uMethodPane53 {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+#app #uQuickPane53 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+#app #uQuickPane53[hidden] { display: none !important; }
+#app .uQuickHint53 {
+  margin: 0;
+  color: var(--muted, #a9b0bd);
+  font-size: 12px;
+  text-align: center;
+}
+
+#app #uQuickPane53 #quick29 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+
+#app #uQuickPane53 #quick29 button {
+  min-width: 0;
+  min-height: clamp(44px, 8dvh, 64px);
+  border-radius: 10px;
+  font-size: clamp(17px, 4vw, 22px);
+  font-weight: 850;
+  touch-action: manipulation;
+}
+
+#app #uNumberPane53 #uNumeric {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+#app #uNumberPane53 #uNumeric > label[for="uTotal"] { display: none; }
+#app #uNumberPane53 #uNumeric .voiceEntry29 {
+  min-height: 40px;
+  max-height: 44px;
+}
+#app #uNumberPane53 #uNumeric #uTotal {
+  min-width: 0;
+  min-height: 36px;
+  height: 36px;
+  font-size: 25px !important;
+}
+#app #uNumberPane53 #uNumeric #uKeys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+#app #uNumberPane53 #uNumeric #uKeys button {
+  min-width: 0;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 3px !important;
+  font-size: clamp(19px, 5vw, 25px) !important;
+}
+#app #uNumberPane53 #uNumeric > .actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 6px;
+  margin: 0;
+}
+#app #uNumberPane53 #uNumeric > .actions button {
+  min-width: 0;
+  min-height: 38px;
+  height: 38px;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+#app #uNumberPane53 #uNumeric.quickOnly53 {
+  display: none !important;
+}
+
+#app #uBoardPane53 #uBoard {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+#app #uBoardPane53 #uBoard svg {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: min(100%, 370px) !important;
+  max-height: min(100%, 42dvh) !important;
+  margin: auto;
+  touch-action: manipulation;
+}
+
+#app #uCommonControls53 {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+}
+#app #uCommonControls53 > .actions {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+}
+#app #uCommonControls53 > .actions button {
+  min-width: 0;
+  min-height: 31px;
+  padding: 4px 7px;
+  font-size: 11px;
+}
+#app #uCommonControls53 #uMessage {
+  min-height: 0;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+#app #uCommonControls53 #uVisitChips {
+  margin: 0;
+  gap: 3px;
+  min-height: 0;
+}
+#app #uCommonControls53 #uDoubleOpenLabel,
+#app #uCommonControls53 #uAttemptsLabel {
+  min-height: 0;
+  margin: 0;
+  font-size: 11px;
+}
+#app #uCommonControls53 #uButtons,
+#app #uCommonControls53 #uHitGrid,
+#app #uCommonControls53 #cricketInput24,
+#app #uCommonControls53 #cricketToggle27 {
+  max-width: 100%;
+}
+
+/* The checkout route is part of the score display, not a small footnote. */
+#app #uGame[data-mode="x01"] > .matchSurface25 #uHint {
+  display: block !important;
+  margin: 5px 0 0 !important;
+  font-size: clamp(17px, 4.5vw, 23px) !important;
+  font-weight: 850 !important;
+  line-height: 1.15 !important;
+  text-align: center;
+  color: var(--lime63, #a9ef39) !important;
+  overflow-wrap: anywhere;
+}
+#app #uGame[data-mode="x01"] > .matchSurface25 #uTurn {
+  margin: 3px 0 !important;
+  font-size: 13px !important;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Small portrait and landscape screens: lock the active match to the viewport. */
+@media (max-width: 800px) {
+  body.x01Full53 {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  body.x01Full53 #app {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #app > .top,
+  body.x01Full53 #app > #legacyNavigation53 {
+    display: none !important;
+  }
+
+  body.x01Full53 #app > main {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #app > main > #lab:not([hidden]) {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #lab .labPageHeader,
+  body.x01Full53 #lab > p.muted {
+    display: none !important;
+  }
+
+  body.x01Full53 #lab .labGrid {
+    display: block !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #lab #unifiedPanel.playing22:not([hidden]) {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body.x01Full53 #unifiedPanel > #studioBack,
+  body.x01Full53 #unifiedPanel > .kicker,
+  body.x01Full53 #unifiedPanel > #unifiedTitle,
+  body.x01Full53 #unifiedPanel > .studioRules,
+  body.x01Full53 #unifiedPanel > #unifiedSettings,
+  body.x01Full53 #unifiedPanel > #uFormatHint,
+  body.x01Full53 #unifiedPanel > #matchSummary23,
+  body.x01Full53 #unifiedPanel > .studioStart {
+    display: none !important;
+  }
+
+  body.x01Full53 #uGame:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+    align-content: stretch !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 4px !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: max(4px, env(safe-area-inset-top)) 7px max(5px, env(safe-area-inset-bottom)) !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body.x01Full53 #uGame > .matchBar26 {
+    display: flex !important;
+    grid-column: 1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 5px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #uGame > .matchBar26 button {
+    min-width: 0 !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 3px 7px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+
+  body.x01Full53 #uGame > .matchBar26 #matchTitle26 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px !important;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    grid-column: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 2px 3px !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 #uScores {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 #uScores > div {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    min-height: 76px !important;
+    padding: 5px 7px !important;
+    gap: 2px !important;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 #uScores strong {
+    font-size: clamp(43px, 11.5vw, 72px) !important;
+    line-height: .96 !important;
+    font-weight: 900 !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 #uScores small {
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 #uScores span {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 #uTurn,
+  body.x01Full53 #uGame > .matchSurface25 #uHint {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 #uTurn {
+    margin: 3px 0 0 !important;
+    font-size: 12px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.x01Full53 #uGame > .matchSurface25 #uHint {
+    margin: 2px 0 0 !important;
+    font-size: clamp(16px, 4.5vw, 22px) !important;
+    line-height: 1.12 !important;
+  }
+
+  body.x01Full53 #uGame > .entrySurface25 {
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    grid-column: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 2px 2px 0 !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body.x01Full53 #uInputTabs53 {
+    grid-row: 1 !important;
+    height: 37px !important;
+    min-height: 37px !important;
+    margin: 0 !important;
+  }
+
+  body.x01Full53 #uInputTabs53 .uInputTab53 {
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  body.x01Full53 #uMethodPanels53 {
+    grid-row: 2 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #uNumberPane53,
+  body.x01Full53 #uQuickPane53,
+  body.x01Full53 #uBoardPane53 {
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #uNumberPane53 #uNumeric {
+    grid-template-rows: 40px minmax(0, 1fr) auto !important;
+    gap: 5px !important;
+  }
+
+  body.x01Full53 #uNumberPane53 #uNumeric .voiceEntry29 {
+    min-height: 38px !important;
+    max-height: 40px !important;
+  }
+
+  body.x01Full53 #uNumberPane53 #uNumeric #uKeys {
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+    min-height: 0 !important;
+    height: 100% !important;
+  }
+
+  body.x01Full53 #uNumberPane53 #uNumeric #uKeys button {
+    height: auto !important;
+    min-height: 0 !important;
+    font-size: clamp(18px, 5vw, 24px) !important;
+  }
+
+  body.x01Full53 #uNumberPane53 #uNumeric > .actions {
+    grid-template-columns: 1fr 2fr !important;
+    gap: 5px !important;
+  }
+
+  body.x01Full53 #uNumberPane53 #uNumeric > .actions button {
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  body.x01Full53 #uQuickPane53 {
+    justify-content: flex-start !important;
+    gap: 7px !important;
+  }
+
+  body.x01Full53 #uQuickPane53 #quick29 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(50px, 1fr) !important;
+    gap: 8px !important;
+    flex: 0 1 auto !important;
+  }
+
+  body.x01Full53 #uQuickPane53 #quick29 button {
+    min-height: 50px !important;
+    height: 100% !important;
+    font-size: clamp(18px, 5vw, 24px) !important;
+  }
+
+  body.x01Full53 #uBoardPane53 #uBoard {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #uBoardPane53 #uBoard svg {
+    width: auto !important;
+    height: auto !important;
+    max-width: min(100%, 370px) !important;
+    max-height: min(100%, 43dvh) !important;
+  }
+
+  body.x01Full53 #uCommonControls53 {
+    grid-row: 3 !important;
+    min-height: 0 !important;
+    gap: 3px !important;
+    overflow: hidden !important;
+  }
+
+  body.x01Full53 #uCommonControls53 > .actions {
+    gap: 4px !important;
+  }
+
+  body.x01Full53 #uCommonControls53 > .actions button {
+    min-height: 30px !important;
+    height: 30px !important;
+    font-size: 10px !important;
+  }
+
+  body.x01Full53 #uCommonControls53 #uMessage {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.x01Full53 #uGame #unifiedExtras25:not(.detailsOpen26) {
+    display: none !important;
+  }
+
+  body.x01Full53 #uGame #unifiedExtras25.detailsOpen26 {
+    display: block !important;
+    position: fixed !important;
+    z-index: 9990 !important;
+    inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: auto !important;
+    overscroll-behavior: contain !important;
+    padding: 18px !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+    background: var(--panel, #17271e) !important;
+  }
+
+  body.x01Full53 #uGame #unifiedExtras25 .closeInfo26 {
+    position: sticky !important;
+    top: 0 !important;
+    float: right !important;
+  }
+}
+
+/* Very short screens: shrink the keypad and tabs without enabling page scroll. */
+@media (max-width: 800px) and (max-height: 620px) {
+  body.x01Full53 #uGame > .matchSurface25 #uScores > div {
+    min-height: 58px !important;
+    padding: 3px 5px !important;
+  }
+  body.x01Full53 #uGame > .matchSurface25 #uScores strong {
+    font-size: clamp(37px, 10vw, 58px) !important;
+  }
+  body.x01Full53 #uInputTabs53,
+  body.x01Full53 #uInputTabs53 .uInputTab53 {
+    min-height: 32px !important;
+    height: 32px !important;
+  }
+  body.x01Full53 #uNumberPane53 #uNumeric > .actions button {
+    min-height: 31px !important;
+    height: 31px !important;
+  }
+  body.x01Full53 #uQuickPane53 #quick29 button {
+    min-height: 41px !important;
+  }
+}
+
+/* Wider screens retain the current match layout; only the input tabs are added. */
+@media (min-width: 801px) {
+  #app #uGame[data-mode="x01"] > .entrySurface25 {
+    min-height: 0;
+  }
+  #app #uQuickPane53 #quick29 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 520px;
+  }
+}
