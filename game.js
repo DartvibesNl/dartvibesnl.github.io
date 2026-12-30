@@ -6512,3 +6512,42 @@ function feedback152(initial=''){
 }
 $('bugText').closest('label').hidden=true;
 $('bugCopy').textContent='Feedbackcentrum openen';
+
+
+
+// X01 mobile input-tab bridge. This exposes only the active match's input state;
+// the score engine, match records and storage remain owned by this module.
+const renderBeforeInputTabs53 = renderU;
+renderU = function() {
+  renderBeforeInputTabs53();
+  const g = coach22.match;
+  window.applyX01InputTabs53?.(g ? {
+    id: g.id,
+    kind: g.kind,
+    input: g.input,
+    done: !!g.done,
+    legDone: !!g.legDone,
+    paused: !!g.paused
+  } : null);
+};
+window.getX01InputState53 = () => {
+  const g = coach22.match;
+  return g ? {
+    id: g.id,
+    kind: g.kind,
+    input: g.input,
+    done: !!g.done,
+    legDone: !!g.legDone,
+    paused: !!g.paused
+  } : null;
+};
+window.setX01InputMode53 = (mode) => {
+  const g = coach22.match;
+  if (!g || g.kind !== 'x01' || !['number', 'board'].includes(mode)) return false;
+  g.input = mode;
+  $('uInput').value = mode;
+  saveCoach22();
+  renderU();
+  return true;
+};
+
