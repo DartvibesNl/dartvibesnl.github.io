@@ -67,7 +67,7 @@
 }
 
 #app #uQuickPane53 #quick29 {
-  display: grid;
+  display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
