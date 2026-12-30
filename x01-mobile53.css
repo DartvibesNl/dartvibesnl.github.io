@@ -224,7 +224,7 @@
 }
 
 /* Small portrait and landscape screens: lock the active match to the viewport. */
-@media (max-width: 800px) {
+@media (max-width: 1000px) {
   body.x01Full53 {
     position: fixed !important;
     inset: 0 !important;
@@ -599,7 +599,7 @@
 }
 
 /* Very short screens: shrink the keypad and tabs without enabling page scroll. */
-@media (max-width: 800px) and (max-height: 620px) {
+@media (max-width: 1000px) and (max-height: 620px) {
   body.x01Full53 #uGame > .matchSurface25 #uScores > div {
     min-height: 58px !important;
     padding: 3px 5px !important;
@@ -634,7 +634,7 @@
 
 
 /* Compact landscape layout: scoreboard and input sit side by side. */
-@media (max-width: 800px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
   body.x01Full53 #uGame:not([hidden]) {
     grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr) !important;
     grid-template-rows: 34px minmax(0, 1fr) !important;
