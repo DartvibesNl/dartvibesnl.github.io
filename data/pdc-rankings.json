@@ -1,8 +1,8 @@
 {
   "source": "Darts API",
-  "dataAsOf": "2026-12-29T23:41:02Z",
-  "updatedAt": "2026-12-29T23:41:02Z",
-  "rankingDate": "2026-12-29",
+  "dataAsOf": "2026-12-30T08:56:02Z",
+  "updatedAt": "2026-12-30T08:56:02Z",
+  "rankingDate": "2026-12-30",
   "rankings": [
     {
       "id": "pl_VEB8HM",
@@ -10,7 +10,7 @@
       "change": 0,
       "name": "Luke Littler",
       "country": "gb-eng",
-      "prizeMoney": 2507500
+      "prizeMoney": 2547500
     },
     {
       "id": "pl_EWH24M",
@@ -109,20 +109,20 @@
       "prizeMoney": 584250
     },
     {
-      "id": "pl_QPB4PX",
+      "id": "pl_A2CHQ3",
       "rank": 14,
-      "change": 4,
+      "change": -4,
+      "name": "Stephen Bunting",
+      "country": "gb-eng",
+      "prizeMoney": 582750
+    },
+    {
+      "id": "pl_QPB4PX",
+      "rank": 15,
+      "change": 3,
       "name": "Gary Anderson",
       "country": "gb-sct",
       "prizeMoney": 564500
-    },
-    {
-      "id": "pl_A2CHQ3",
-      "rank": 15,
-      "change": -5,
-      "name": "Stephen Bunting",
-      "country": "gb-eng",
-      "prizeMoney": 557750
     },
     {
       "id": "pl_69EA1K",
@@ -178,7 +178,7 @@
       "change": 2,
       "name": "Rob Cross",
       "country": "gb-eng",
-      "prizeMoney": 439250
+      "prizeMoney": 479250
     },
     {
       "id": "pl_S1HM8G",
@@ -213,20 +213,20 @@
       "prizeMoney": 393750
     },
     {
-      "id": "pl_59VT25",
+      "id": "pl_KZWF7B",
       "rank": 27,
-      "change": -2,
+      "change": 0,
+      "name": "Ryan Joyce",
+      "country": "gb-eng",
+      "prizeMoney": 390250
+    },
+    {
+      "id": "pl_59VT25",
+      "rank": 28,
+      "change": -3,
       "name": "Cameron Menzies",
       "country": "gb-sct",
       "prizeMoney": 390000
-    },
-    {
-      "id": "pl_KZWF7B",
-      "rank": 28,
-      "change": -1,
-      "name": "Ryan Joyce",
-      "country": "gb-eng",
-      "prizeMoney": 365250
     },
     {
       "id": "pl_ME3P3C",
@@ -237,28 +237,28 @@
       "prizeMoney": 325750
     },
     {
-      "id": "pl_PRJ5BF",
+      "id": "pl_44Z69E",
       "rank": 30,
-      "change": 1,
+      "change": 3,
+      "name": "Dave Chisnall",
+      "country": "gb-eng",
+      "prizeMoney": 325250
+    },
+    {
+      "id": "pl_PRJ5BF",
+      "rank": 31,
+      "change": 0,
       "name": "Daryl Gurney",
       "country": "gb-nir",
       "prizeMoney": 319500
     },
     {
       "id": "pl_JE4CH1",
-      "rank": 31,
-      "change": -2,
+      "rank": 32,
+      "change": -3,
       "name": "William O'Connor",
       "country": "ie",
       "prizeMoney": 309000
-    },
-    {
-      "id": "pl_44Z69E",
-      "rank": 32,
-      "change": 1,
-      "name": "Dave Chisnall",
-      "country": "gb-eng",
-      "prizeMoney": 300250
     },
     {
       "id": "pl_40BYHA",
@@ -397,100 +397,100 @@
       "prizeMoney": 177000
     },
     {
-      "id": "pl_NSAAAP",
+      "id": "pl_7XE3X2",
       "rank": 50,
-      "change": 1,
+      "change": 17,
+      "name": "Cam Crabtree",
+      "country": "gb-eng",
+      "prizeMoney": 172750
+    },
+    {
+      "id": "pl_NSAAAP",
+      "rank": 51,
+      "change": 0,
       "name": "Scott Williams",
       "country": "gb-eng",
       "prizeMoney": 171750
     },
     {
       "id": "pl_PJBMK0",
-      "rank": 51,
-      "change": -3,
+      "rank": 52,
+      "change": -4,
       "name": "Mickey Mansell",
       "country": "gb-nir",
       "prizeMoney": 171250
     },
     {
       "id": "pl_MMDS0C",
-      "rank": 52,
-      "change": 1,
+      "rank": 53,
+      "change": 0,
       "name": "Mensur Suljovic",
       "country": "at",
       "prizeMoney": 169250
     },
     {
       "id": "pl_VBZMKD",
-      "rank": 53,
-      "change": -6,
+      "rank": 54,
+      "change": -7,
       "name": "Brendan Dolan",
       "country": "gb-nir",
       "prizeMoney": 163250
     },
     {
       "id": "pl_CEB45Z",
-      "rank": 54,
-      "change": 19,
+      "rank": 55,
+      "change": 18,
       "name": "Beau Greaves",
       "country": "gb-eng",
       "prizeMoney": 161750
     },
     {
       "id": "pl_81NXGT",
-      "rank": 55,
-      "change": -6,
+      "rank": 56,
+      "change": -7,
       "name": "Madars Razma",
       "country": "lv",
       "prizeMoney": 158750
     },
     {
       "id": "pl_CKM19M",
-      "rank": 56,
-      "change": 2,
+      "rank": 57,
+      "change": 1,
       "name": "Ritchie Edhouse",
       "country": "gb-eng",
       "prizeMoney": 158000
     },
     {
       "id": "pl_15JJZ0",
-      "rank": 57,
-      "change": -3,
+      "rank": 58,
+      "change": -4,
       "name": "Keane Barry",
       "country": "ie",
       "prizeMoney": 157000
     },
     {
       "id": "pl_BZ79MP",
-      "rank": 58,
-      "change": -3,
+      "rank": 59,
+      "change": -4,
       "name": "Connor Scutt",
       "country": "gb-eng",
       "prizeMoney": 155750
     },
     {
       "id": "pl_BVVB4F",
-      "rank": 59,
-      "change": 4,
+      "rank": 60,
+      "change": 3,
       "name": "Max Hopp",
       "country": "de",
       "prizeMoney": 155250
     },
     {
       "id": "pl_HQ849Z",
-      "rank": 60,
-      "change": -3,
+      "rank": 61,
+      "change": -4,
       "name": "Richard Veenstra",
       "country": "nl",
       "prizeMoney": 148750
-    },
-    {
-      "id": "pl_7XE3X2",
-      "rank": 61,
-      "change": 6,
-      "name": "Cam Crabtree",
-      "country": "gb-eng",
-      "prizeMoney": 147750
     },
     {
       "id": "pl_C8VA26",

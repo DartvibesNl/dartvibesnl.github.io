@@ -1,1 +1,156 @@
-{"source":"Darts API","updatedAt":null,"results":[]}
+{
+  "source": "Darts API",
+  "updatedAt": "2026-12-30T08:56:02Z",
+  "results": [
+    {
+      "match_id": "mt_0AG6ENG39EYTDYFZ9T2F",
+      "played_on": "2026-12-29",
+      "round": "last_16",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2026-12-29T21:47:04Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_EJ66PX",
+        "name": "Rob Cross",
+        "score": 4
+      },
+      "loser": {
+        "player_id": "pl_CEB45Z",
+        "name": "Beau Greaves",
+        "score": 2
+      }
+    },
+    {
+      "match_id": "mt_0AH3AX34J0Q3JV600GVX",
+      "played_on": "2026-12-29",
+      "round": "last_32",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2026-12-29T15:32:33Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_44Z69E",
+        "name": "Dave Chisnall",
+        "score": 4
+      },
+      "loser": {
+        "player_id": "pl_BVVB4F",
+        "name": "Max Hopp",
+        "score": 2
+      }
+    },
+    {
+      "match_id": "mt_0FR6GZ2YT2R1PF8PADEW",
+      "played_on": "2026-12-29",
+      "round": "last_32",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2026-12-29T16:43:32Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_A2CHQ3",
+        "name": "Stephen Bunting",
+        "score": 4
+      },
+      "loser": {
+        "player_id": "pl_X29RN1",
+        "name": "Raymond van Barneveld",
+        "score": 1
+      }
+    },
+    {
+      "match_id": "mt_1KQD6JMZ91VH5X2YC0J8",
+      "played_on": "2026-12-29",
+      "round": "last_16",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2026-12-29T22:57:04Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_VEB8HM",
+        "name": "Luke Littler",
+        "score": 4
+      },
+      "loser": {
+        "player_id": "pl_Q4P6RN",
+        "name": "Cor Dekker",
+        "score": 1
+      }
+    },
+    {
+      "match_id": "mt_1TDGDSQYRB6MVTN57523",
+      "played_on": "2026-12-29",
+      "round": "last_32",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2026-12-29T20:25:50Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_KZWF7B",
+        "name": "Ryan Joyce",
+        "score": 4
+      },
+      "loser": {
+        "player_id": "pl_8HN4TH",
+        "name": "Michael van Gerwen",
+        "score": 2
+      }
+    },
+    {
+      "match_id": "mt_1TZB9GH2DK7NS1YX5SXH",
+      "played_on": "2026-12-29",
+      "round": "last_32",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2026-12-29T13:53:06Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_7XE3X2",
+        "name": "Cam Crabtree",
+        "score": 4
+      },
+      "loser": {
+        "player_id": "pl_MQGE6X",
+        "name": "Man Lok Leung",
+        "score": 2
+      }
+    }
+  ]
+}
