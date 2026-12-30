@@ -173,7 +173,8 @@ export function renderPDC60(root,b){
  function statusRender(){
   status.replaceChildren();
   status.append(el('span','●','pdc17-dot'),el('strong','Gratis modus · officiële PDC-bronnen'));
-  status.append(el('p',feed.updatedAt?'De PDC-ranking wordt gratis ingeladen via een periodieke databron. Laatste gegevensupdate: '+safeDate(feed.updatedAt)+'.':'De PDC-ranking wordt ingeladen zodra de gratis gegevenskoppeling is ingesteld. Er worden geen standen verzonnen.','muted'));
+  status.append(el('p',feed.updatedAt?'PDC-ranking bijgewerkt: '+safeDate(feed.updatedAt)+'.':'PDC-ranking nog niet beschikbaar.','muted'));
+  if(feed.resultsUpdatedAt)status.append(el('p','Bevestigde uitslagen bijgewerkt: '+safeDate(feed.resultsUpdatedAt)+'.','muted'));
   if(error)status.append(el('p',error,'pdc17-error'));
   const link=el('a','Officiële PDC livescores ↗');link.href=PDC_LIVE_URL;link.target='_blank';link.rel='noopener noreferrer';status.append(link);
   const rankLink=el('a','Officiële PDC rankings ↗');rankLink.href=PDC_RANK_URL;rankLink.target='_blank';rankLink.rel='noopener noreferrer';status.append(rankLink);
@@ -204,11 +205,31 @@ export function renderPDC60(root,b){
   if(!rows.length)content.append(noData('Programma nog niet ingeladen','Er is geen betrouwbare gratis kalenderfeed die we zonder toestemming mogen kopiëren. Check het programma rechtstreeks bij de PDC.'),sourceCard('PDC-kalender','Bekijk de officiële toernooikalender en sessie-informatie.','https://livescores.pdc.tv/calendar','Open PDC-kalender'));
   else for(const m of rows)content.append(matchCard(el,btn,m,'compact'));
  }
+ function resultToMatch(result){
+  const winner=result?.winner||{},loser=result?.loser||{};
+  return {
+   id:result.match_id||[result.played_on,winner.name,loser.name].join('-'),
+   status:'finished',
+   startTime:result.finished_at||result.played_on||null,
+   eventName:result.event?.name||'PDC wedstrijd',
+   round:roundLabel(result.round),
+   home:{id:winner.player_id,name:winner.name,stats:winner.stats||winner.statistics||{}},
+   away:{id:loser.player_id,name:loser.name,stats:loser.stats||loser.statistics||{}},
+   score:{home:winner.score,away:loser.score},
+   resultStatus:result.result_status
+  };
+ }
  function renderResults(){
-  const rows=[...calendar.matches,...feed.matches].filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i).filter(m=>matchStatus(m)==='finished').sort((a,b)=>String(b.startTime).localeCompare(String(a.startTime)));
-  content.append(el('h3','Recente uitslagen'),el('p','Afgeronde wedstrijden met eindstand en beschikbare statistieken.','muted'));
-  if(!rows.length)content.append(noData('Nog geen uitslagen in DartVibesNL','Zonder een vrije, toegestane uitslagenfeed kunnen we uitslagen niet automatisch overnemen. Bekijk de officiële bron.'),sourceCard('Officiële PDC-uitslagen','De PDC Live Centre bevat de officiële uitslagen zodra wedstrijden zijn afgerond.','https://livescores.pdc.tv/','Bekijk uitslagen'));
-  else for(const m of rows)content.append(matchCard(el,btn,m));
+  const fromResults=(feed.tournamentResults||[])
+   .filter(m=>m.winner?.name&&m.loser?.name&&['final','walkover'].includes(String(m.result_status||'').toLowerCase())&&m.result_confirmed!==false)
+   .map(resultToMatch);
+  const rows=[...fromResults,...feed.matches.filter(m=>matchStatus(m)==='finished')]
+   .filter((m,i,a)=>a.findIndex(x=>x.id===m.id)===i)
+   .sort((a,b)=>String(b.startTime||'').localeCompare(String(a.startTime||'')));
+  content.append(el('h3','Recente uitslagen'),el('p','Bevestigde uitslagen uit de gratis databron. De gratis koppeling levert de uitslagen van gisteren; live standen en het volledige speelschema zijn niet inbegrepen.','muted'));
+  if(feed.resultsUpdatedAt)content.append(el('small','Laatste uitslagenupdate: '+safeDate(feed.resultsUpdatedAt),'muted'));
+  if(!rows.length)content.append(noData('Nog geen bevestigde uitslagen','De automatische update heeft nog geen uitslagen gevonden voor gisteren. Dit kan ook betekenen dat er gisteren geen PDC-wedstrijden waren.'),sourceCard('Officiële PDC-uitslagen','Bekijk de officiële PDC-uitslagen en live informatie.','https://livescores.pdc.tv/','Bekijk uitslagen'));
+  else for(const m of rows.slice(0,100))content.append(matchCard(el,btn,m));
  }
 
  function roundLabel(code){
@@ -294,7 +315,9 @@ export function renderPDC60(root,b){
     const row=el('article',undefined,'pdc17-tournament-player');
     const statusText=p.champion?'KAMPIOEN':p.groupStage?'GROEPSFASE':p.eliminated?'UITGESCHAKELD':'DOOR NAAR VOLGENDE RONDE';
     const statusClass=p.champion?'is-champion':p.eliminated?'is-out':'is-through';
-    const top=el('div',undefined,'pdc17-tournament-player-top');top.append(el('strong',p.name),el('span',statusText,'pdc17-tournament-status '+statusClass));row.append(top);
+    const top=el('div',undefined,'pdc17-tournament-player-top');
+    const ranked=feed.rankings.find(x=>(p.id&&x.id===p.id)||String(x.name||'').toLowerCase()===String(p.name||'').toLowerCase());
+    top.append(playerView(el,ranked||{id:p.id,name:p.name},true),el('span',statusText,'pdc17-tournament-status '+statusClass));row.append(top);
     row.append(el('small','Laatste ronde: '+roundLabel(p.last?.round)+' · '+p.wins+' gewonnen / '+p.losses+' verloren'));
     row.append(el('p',(p.last?.won?'Winst tegen ':'Verlies tegen ')+p.last?.opponent+' · '+text(p.last?.score,'?')+'–'+text(p.last?.opponentScore,'?')+' · '+resultDate(p.last?.date),'pdc17-tournament-lastmatch'));
     if(p.prize)row.append(el('p',(p.prize.label==='Minimaal gegarandeerd'?'Als hij/zij de volgende ronde verliest: ':p.prize.label+': ')+money(p.prize.amount)+(p.prize.next?' · volgende ronde: '+p.prize.next:''),'pdc17-tournament-prize'));
