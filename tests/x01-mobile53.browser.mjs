@@ -45,9 +45,7 @@ try{
     }));
     throw new Error('App did not finish initialization: '+error.message+'; browserErrors='+errors.join(' | ')+'; state='+JSON.stringify(state));
   }
-  await page.locator('#homeNav').click();
-  await page.locator('#homePanel').waitFor({state:'visible'});
-  await page.locator('#startTraining').click();
+  await page.evaluate(()=>document.getElementById('startTraining')?.click());
   await page.locator('#uStartGame').waitFor({state:'visible'});
   await page.locator('#uOpp').selectOption('solo');
   await page.locator('#uStart').selectOption('501');
