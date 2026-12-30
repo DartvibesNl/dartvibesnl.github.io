@@ -1882,7 +1882,7 @@ function openUnified22(id){
   const legacy=['501','301','solo','pvp','doublein','masterout','handicap'];
   if(!['x01','clock22','cricket22','target22','clock','clockbot','cricket','tactics',...legacy].includes(id))return false;
   $('uKind').value=['clock22','clock','clockbot'].includes(id)?'clock':['cricket22','cricket','tactics'].includes(id)?'cricket':id==='target22'?'target':'x01';
-  if(id==='301'||id==='masterout')$('uStart').value='301';else if(id==='doublein')$('uStart').value='custom';else if(id==='501'||id==='solo'||id==='pvp')$('uStart').value='501';
+  if(id==='301'||id==='masterout')$('uStart').value='301';else if(id==='doublein')$('uStart').value='custom';$('uUseCustomStart53').checked=$('uStart').value==='custom';else if(id==='501'||id==='solo'||id==='pvp')$('uStart').value='501';
   if(id==='solo'||id==='clock'||id==='target22')$('uOpp').value='solo';else if(id==='pvp')$('uOpp').value='friend';else if(id==='501'||id==='301'||id==='clockbot')$('uOpp').value='bot';
   if(id==='tactics')$('uCricket').value='tactics';else if(id==='cricket')$('uCricket').value='cricket';
   if(uVal('uKind')==='cricket')$('uInput').value='buttons';
