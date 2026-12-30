@@ -45,7 +45,10 @@ try{
     }));
     throw new Error('App did not finish initialization: '+error.message+'; browserErrors='+errors.join(' | ')+'; state='+JSON.stringify(state));
   }
-  await page.evaluate(()=>document.getElementById('startTraining')?.click());
+  const setupState = await page.evaluate(()=>window.openX01Setup53?.());
+  assert.equal(setupState?.opened,true,'X01 setup must open through openUnified22: '+JSON.stringify(setupState));
+  assert.equal(setupState?.labHidden,false,'lab must be visible after X01 setup: '+JSON.stringify(setupState));
+  assert.equal(setupState?.panelHidden,false,'unified X01 panel must be visible: '+JSON.stringify(setupState));
   await page.locator('#uStartGame').waitFor({state:'visible'});
   await page.locator('#uOpp').selectOption('solo');
   await page.locator('#uStart').selectOption('501');
