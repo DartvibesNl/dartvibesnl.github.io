@@ -100,6 +100,12 @@ function statCell(el,label,value){const c=el('div',undefined,'pdc17-stat');c.app
 function detailBlock(el,m){
  const d=el('details',undefined,'pdc17-detail');
  d.append(el('summary','Bekijk wedstrijdstatistieken en scoreverloop'));
+ const playerStats=[statsOf(m.home),statsOf(m.away)];
+ const hasStats=playerStats.some(st=>Object.values(st).some(v=>v!==undefined&&v!==null&&v!==''));
+ if(!hasStats){
+  d.append(el('p','Wedstrijdstatistieken zijn niet beschikbaar in de gratis uitslagenfeed. De eindstand en bevestigde uitslag worden wel getoond.','muted'));
+  return d;
+ }
  const grid=el('div',undefined,'pdc17-grid');
  for(const [side,p] of [['A',m.home],['B',m.away]]){
   const st=statsOf(p);const card=el('section',undefined,'pdc17-detail-player');card.append(el('h4',text(p?.name,'Speler '+side)));
@@ -166,7 +172,7 @@ export function renderPDC60(root,b){
  const page=el('section',undefined,'pdc17');
  let active='live',feed={matches:[],rankings:[],tournamentResults:[],updatedAt:null,resultsUpdatedAt:null,source:null},calendar={matches:[]},loading=false,error='',rankingSearch='',playerSearch='',scheduleFilter='all',dateFilter='',tournamentSearch='';
  const header=el('div',undefined,'pdc17-head');
- const title=el('div');title.append(el('small','DARTVIBESNL / THE NEXT GENERATION','kicker'),el('h2','PDC Live Centre'),el('p','Wedstrijdkaarten, spelers en statistiekweergave, met actuele PDC-informatie via de officiële live scores en kalender.','muted'));
+ const title=el('div');title.append(el('small','DARTVIBESNL / THE NEXT GENERATION','kicker'),el('h2','PDC Live Centre'),el('p','Gratis bevestigde uitslagen, PDC-rankings en directe links naar de officiële live scores en kalender.','muted'));
  header.append(title);
  const status=el('div',undefined,'pdc17-status');
  const tabs=el('div',undefined,'pdc17-tabs'),content=el('div',undefined,'pdc17-content');
