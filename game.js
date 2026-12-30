@@ -6551,3 +6551,16 @@ window.setX01InputMode53 = (mode) => {
   return true;
 };
 
+
+window.openX01Setup53 = () => {
+  const opened = openUnified22('x01');
+  return {
+    opened: !!opened,
+    ready: !!ready,
+    labHidden: $('lab').hidden,
+    panelHidden: $('unifiedPanel').hidden,
+    gameHidden: $('uGame').hidden,
+    playing: $('unifiedPanel').classList.contains('playing22'),
+    locked: tools51.locked()
+  };
+};
