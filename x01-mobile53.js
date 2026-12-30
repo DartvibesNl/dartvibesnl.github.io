@@ -119,6 +119,9 @@
     quickPane.hidden = activeTab !== 'quick';
     boardPane.hidden = activeTab !== 'board';
     numeric.hidden = activeTab !== 'number';
+    quickScores.hidden = activeTab !== 'quick';
+    if (activeTab === 'quick') quickScores.style.setProperty('display', 'grid', 'important');
+    else quickScores.style.removeProperty('display');
     numeric.classList.remove('quickOnly53');
     $('uDoubleOpenLabel')?.toggleAttribute('data-shared53', activeTab === 'quick');
     $('uAttemptsLabel')?.toggleAttribute('data-shared53', activeTab === 'quick');
