@@ -50,9 +50,14 @@ try{
   assert.equal(setupState?.labHidden,false,'lab must be visible after X01 setup: '+JSON.stringify(setupState));
   assert.equal(setupState?.panelHidden,false,'unified X01 panel must be visible: '+JSON.stringify(setupState));
   await page.locator('#uStartGame').waitFor({state:'visible'});
-  await page.locator('#uOpp').selectOption('solo');
-  await page.locator('#uStart').selectOption('501');
+  const defaults = await page.evaluate(()=>({
+    opponent:document.getElementById('uOpp').value,
+    start:document.getElementById('uStart').value
+  }));
+  assert.equal(defaults.opponent,'bot','default X01 opponent should be Dartbot');
+  assert.equal(defaults.start,'501','default X01 start score should be 501');
   // Numeric input is the default; uInput remains in collapsed Advanced settings.
+  // The opponent/start selectors are intentionally hidden behind their visual chip controls.
   await page.locator('#uStartGame').click();
 
   const intro=page.locator('dialog[open]');
