@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DartVibesNL | 17.0 Alpha 2 · PDC Live Centre</title>
     <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./redesign52.css"><link rel="stylesheet" href="./career53.css"><link rel="stylesheet" href="./theme60.css"><link rel="stylesheet" href="./theme63.css"><link rel="stylesheet" href="./mobile64.css"><link rel="stylesheet" href="./mobile70.css"><link rel="stylesheet" href="./arena90.css"><link rel="stylesheet" href="./score95.css?v=121"><link rel="manifest" href="./manifest60.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="./mark10.svg"><link rel="apple-touch-icon" href="./icon192.png"><meta name="theme-color" content="#100f0d"><link rel="stylesheet" href="./gold11.css?v=122"><link rel="stylesheet" href="./beta13.css?v=160a1"><link rel="stylesheet" href="./gameplay131.css"><link rel="stylesheet" href="./gameplay132.css"><link rel="stylesheet" href="./gameplay133.css"><link rel="stylesheet" href="./menu133.css?v=160a1"><link rel="stylesheet" href="./gameplay141.css?v=160a1"><link rel="stylesheet" href="./player142.css?v=160a1"><link rel="stylesheet" href="./platform15.css?v=160a1"><link rel="stylesheet" href="./pdc17.css?v=170a4"><link rel="stylesheet" href="./navigation53.css?v=5301"><link rel="stylesheet" href="./x01-setup53.css?v=5301"></head>
+  <link rel="icon" type="image/svg+xml" href="./mark10.svg"><link rel="apple-touch-icon" href="./icon192.png"><meta name="theme-color" content="#100f0d"><link rel="stylesheet" href="./gold11.css?v=122"><link rel="stylesheet" href="./beta13.css?v=160a1"><link rel="stylesheet" href="./gameplay131.css"><link rel="stylesheet" href="./gameplay132.css"><link rel="stylesheet" href="./gameplay133.css"><link rel="stylesheet" href="./menu133.css?v=160a1"><link rel="stylesheet" href="./gameplay141.css?v=160a1"><link rel="stylesheet" href="./player142.css?v=160a1"><link rel="stylesheet" href="./platform15.css?v=160a1"><link rel="stylesheet" href="./pdc17.css?v=170a4"><link rel="stylesheet" href="./navigation53.css?v=5301"><link rel="stylesheet" href="./x01-setup53.css?v=5301"><link rel="stylesheet" href="./x01-setup53.js?v=5301"></head>
   <body>
 
     <dialog id="highlights29" class="qualityDialog highlights29"><h2>Match Highlights</h2><p id="highlightSummary29"></p><div id="highlightRows29"></div><button id="highlightClose29" type="button" class="primary">Sluiten</button></dialog><dialog id="welcome23" class="qualityDialog"><span class="kicker">DARTVIBESNL</span><h2>Welkom / Welcome</h2><p>Kies je taal / Choose your language</p><button id="langNL" class="primary">Nederlands</button><button id="langEN">English</button><p class="muted">Je kunt dit later wijzigen in je profiel. / Change this later in your profile.</p></dialog>
@@ -226,7 +226,7 @@
     <!-- The four everyday X01 choices stay visible. All other settings keep their original IDs inside Advanced. -->
     <label id="uOppLabel">Tegenstander <select id="uOpp"><option value="solo">Solo</option><option value="bot" selected>Dartbot</option><option value="friend">Vriend · lokaal</option></select></label>
     <label id="uBotLabel">Botniveau <select id="uBotLevel"></select></label>
-    <label id="uStartLabel">Startscore <select id="uStart"><option value="custom">170 · Eigen X01</option><option>301</option><option selected>501</option><option>701</option></select></label>
+    <label id="uStartLabel">Startscore <select id="uStart"><option>301</option><option selected>501</option><option>701</option><option value="custom" hidden>Eigen startscore</option></select></label>
     <label id="uLegLabel">Aantal legs <input id="uLegs" type="number" min="1" max="21" value="3"></label>
 
     <details id="uAdvancedSettings53" class="uAdvancedSettings53">
@@ -239,6 +239,7 @@
         <label id="uOtherPartnerLabel">Andere teamgenoot (optioneel) <input id="uOtherPartner" maxlength="24" placeholder="Bijnaam"></label>
         <label id="uCustomAvgLabel" hidden>Gewenst gemiddelde <input id="uCustomAvg" type="number" min="20" max="110" value="60"></label>
         <label id="uAutoLabel"><input type="checkbox" id="uAutoBot"> Pas bot aan mijn recente gemiddelde aan (X01)</label>
+        <label id="uCustomStartToggleLabel53"><input id="uUseCustomStart53" type="checkbox"> Gebruik eigen startscore</label>
         <label id="uCustomStartLabel" hidden>Eigen startscore (2–1001) <input id="uCustomStart" type="number" inputmode="numeric" min="2" max="1001" step="1" value="170"><small id="uCustomStartError" role="status"></small></label>
         <label id="uHandLabel"><input type="checkbox" id="uHandicap"> Handicap</label>
         <label id="uOwnScoreLabel">Jouw startscore <input id="uOwnScore" type="number" min="2" max="1001" value="501"></label>
@@ -302,6 +303,7 @@
     </div>
     <script type="module" src="./game.js?v=161a2"></script>
     <script type="module" src="./navigation53.js?v=5301"></script>
+    <script type="module" src="./x01-setup53.js?v=5301"></script>
 </body>
 </html>
 
