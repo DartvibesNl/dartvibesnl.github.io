@@ -81,7 +81,7 @@ try{
         viewport:{width:innerWidth,height:innerHeight},
         body:{height:document.body.scrollHeight,width:document.body.scrollWidth},
         document:{height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth},
-        game:r('#uGame'),entry:r('.entrySurface25'),tabs:r('#uInputTabs53'),score:r('.matchSurface25'),
+        game:r('#uGame'),entry:r('#uGame > .entrySurface25'),tabs:r('#uInputTabs53'),score:r('#uGame > .matchSurface25'),
         panels:r('#uMethodPanels53')
       };
     });
