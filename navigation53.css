@@ -1,0 +1,136 @@
+/* DartVibesNL 17.1 — five main tabs and grouped secondary navigation. */
+#legacyNavigation53[hidden] { display: none !important; }
+
+#app > .top nav#mainNav53[aria-label="Hoofdnavigatie"] {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(4px, .75vw, 12px) !important;
+  min-width: 0 !important;
+}
+
+#app > .top nav#mainNav53[aria-label="Hoofdnavigatie"] > button.nav {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  max-width: 180px !important;
+  white-space: nowrap !important;
+}
+
+#app > .top nav#mainNav53[aria-label="Hoofdnavigatie"] > #profileNav {
+  display: flex !important;
+}
+
+#app .navigationShortcuts53,
+#app .moreLinksGrid53 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+#app .navigationShortcuts53[hidden] { display: none !important; }
+
+#app .navShortcut53 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 66px;
+  padding: 12px 14px !important;
+  text-align: left;
+  white-space: normal;
+  border: 1px solid var(--line, #3a3b36) !important;
+  border-radius: 12px !important;
+  background: var(--panel, #171915) !important;
+}
+
+#app .navShortcut53 strong { font-size: 14px; }
+#app .navShortcut53 small { color: var(--muted, #a5a79e); font-size: 12px; line-height: 1.35; }
+#app .navShortcut53:hover { border-color: var(--lime63, #c8a951) !important; }
+
+#app #moreHub53 {
+  margin: 12px 0 18px;
+  padding: 14px;
+  border: 1px solid var(--line, #3a3b36);
+  border-radius: 15px;
+  background: var(--panel, #171915);
+}
+
+#app #moreHub53 h2 { margin: 0 0 4px; font-size: 19px; }
+#app #moreHub53 > p { margin: 0; }
+#app #moreHub53 .moreLinksGrid53 { margin-bottom: 4px; }
+#app #moreHub53 .moreOptionsShortcut53 {
+  display: inline-flex;
+  width: auto;
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 8px 13px !important;
+  border: 1px solid var(--line, #3a3b36) !important;
+  border-radius: 10px !important;
+}
+
+#app #stats > .wrappedShortcut53 { margin: 10px 0 16px; }
+
+@media (max-width: 800px) {
+  #app > .top nav#mainNav53[aria-label="Hoofdnavigatie"] {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    z-index: 500 !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    background: #101b23 !important;
+    border-top: 1px solid #36434a !important;
+  }
+
+  #app > .top nav#mainNav53[aria-label="Hoofdnavigatie"] > button.nav,
+  #app > .top nav#mainNav53[aria-label="Hoofdnavigatie"] > #profileNav {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 52px !important;
+    min-height: 48px !important;
+    gap: 3px !important;
+    padding: 3px 0 !important;
+    font-size: clamp(10px, 2.9vw, 13px) !important;
+  }
+
+  #app > .top nav#mainNav53[aria-label="Hoofdnavigatie"] > button.nav span {
+    display: block !important;
+    font-size: 19px !important;
+    line-height: 1 !important;
+  }
+
+  #app #moreHub53 { padding: 11px; }
+  #app .navigationShortcuts53,
+  #app .moreLinksGrid53 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  #app .navShortcut53 { min-height: 62px; padding: 10px !important; }
+}
+
+@media (max-width: 360px) {
+  #app .navigationShortcuts53,
+  #app .moreLinksGrid53 { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 801px) {
+  #app > .top nav#mainNav53[aria-label="Hoofdnavigatie"] {
+    position: static !important;
+    flex-direction: row !important;
+    margin: 0 auto !important;
+  }
+}
