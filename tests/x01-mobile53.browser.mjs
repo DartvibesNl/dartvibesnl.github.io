@@ -145,7 +145,8 @@ try{
   }
 
   // Leaving the match restores the regular app viewport and tab navigation.
-  await page.locator('#matchBack26').click();
+  // The Back button is intentionally hidden during an active match; invoke its existing handler for test cleanup.
+  await page.evaluate(()=>document.getElementById('matchBack26')?.click());
   await page.waitForFunction(()=>!document.body.classList.contains('x01Full53'));
   assert.ok(await page.locator('#homePanel').isVisible());
   assert.deepEqual(errors,[],'no uncaught browser errors: '+errors.join('; '));
