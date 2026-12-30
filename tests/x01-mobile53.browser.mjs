@@ -32,6 +32,8 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   const url='http://127.0.0.1:'+server.address().port+'/index.html';
   await page.goto(url);
+  await page.locator('#dv13Performance').waitFor({state:'attached'});
+  await page.locator('#homeNav').click();
   await page.locator('#homePanel').waitFor({state:'visible'});
   await page.locator('#startTraining').click();
   await page.locator('#uStartGame').waitFor({state:'visible'});
