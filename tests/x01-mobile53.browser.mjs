@@ -49,7 +49,7 @@ try{
   await page.locator('#uStartGame').waitFor({state:'visible'});
   await page.locator('#uOpp').selectOption('solo');
   await page.locator('#uStart').selectOption('501');
-  await page.locator('#uInput').selectOption('number');
+  // Numeric input is the default; uInput remains in collapsed Advanced settings.
   await page.locator('#uStartGame').click();
 
   const intro=page.locator('dialog[open]');
