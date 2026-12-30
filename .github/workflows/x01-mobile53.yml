@@ -5,6 +5,7 @@ on:
     paths:
       - 'index.html'
       - 'game.js'
+      - 'sw60.js'
       - 'x01-mobile53.js'
       - 'x01-mobile53.css'
       - 'x01-setup53.js'
