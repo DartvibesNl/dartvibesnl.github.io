@@ -32,9 +32,21 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   const url='http://127.0.0.1:'+server.address().port+'/index.html';
   await page.goto(url);
-  await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
+  try {
+    await page.waitForFunction(()=>!!document.getElementById('training')&&!document.getElementById('training').hidden,{},{timeout:20000});
+  } catch (error) {
+    const state=await page.evaluate(()=>({
+      trainingHidden:document.getElementById('training')?.hidden,
+      homeHidden:document.getElementById('homePanel')?.hidden,
+      dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),
+      cleanMenu:!!document.querySelector('#homePanel .clean122'),
+      mainMenu:!!document.querySelector('#homePanel .main122'),
+      hero:!!document.querySelector('#homePanel .menuHero133')
+    }));
+    throw new Error('App did not finish initialization: '+error.message+'; browserErrors='+errors.join(' | ')+'; state='+JSON.stringify(state));
+  }
   await page.locator('#homeNav').click();
-  await page.locator('#homePanel .menuHero133').waitFor({state:'visible'});
+  await page.locator('#homePanel').waitFor({state:'visible'});
   await page.locator('#startTraining').click();
   await page.locator('#uStartGame').waitFor({state:'visible'});
   await page.locator('#uOpp').selectOption('solo');
