@@ -1882,7 +1882,10 @@ function openUnified22(id){
   const legacy=['501','301','solo','pvp','doublein','masterout','handicap'];
   if(!['x01','clock22','cricket22','target22','clock','clockbot','cricket','tactics',...legacy].includes(id))return false;
   $('uKind').value=['clock22','clock','clockbot'].includes(id)?'clock':['cricket22','cricket','tactics'].includes(id)?'cricket':id==='target22'?'target':'x01';
-  if(id==='301'||id==='masterout')$('uStart').value='301';else if(id==='doublein')$('uStart').value='custom';else if(id==='501'||id==='solo'||id==='pvp')$('uStart').value='501';
+  if(id==='301'||id==='masterout')$('uStart').value='301';
+  else if(id==='doublein')$('uStart').value='custom';
+  else if(id==='501'||id==='solo'||id==='pvp')$('uStart').value='501';
+  $('uUseCustomStart53').checked=$('uStart').value==='custom';
   if(id==='solo'||id==='clock'||id==='target22')$('uOpp').value='solo';else if(id==='pvp')$('uOpp').value='friend';else if(id==='501'||id==='301'||id==='clockbot')$('uOpp').value='bot';
   if(id==='tactics')$('uCricket').value='tactics';else if(id==='cricket')$('uCricket').value='cricket';
   if(uVal('uKind')==='cricket')$('uInput').value='buttons';
@@ -6512,3 +6515,55 @@ function feedback152(initial=''){
 }
 $('bugText').closest('label').hidden=true;
 $('bugCopy').textContent='Feedbackcentrum openen';
+
+
+
+// X01 mobile input-tab bridge. This exposes only the active match's input state;
+// the score engine, match records and storage remain owned by this module.
+const renderBeforeInputTabs53 = renderU;
+renderU = function() {
+  renderBeforeInputTabs53();
+  const g = coach22.match;
+  window.applyX01InputTabs53?.(g ? {
+    id: g.id,
+    kind: g.kind,
+    input: g.input,
+    done: !!g.done,
+    legDone: !!g.legDone,
+    paused: !!g.paused
+  } : null);
+};
+window.getX01InputState53 = () => {
+  const g = coach22.match;
+  return g ? {
+    id: g.id,
+    kind: g.kind,
+    input: g.input,
+    done: !!g.done,
+    legDone: !!g.legDone,
+    paused: !!g.paused
+  } : null;
+};
+window.setX01InputMode53 = (mode) => {
+  const g = coach22.match;
+  if (!g || g.kind !== 'x01' || !['number', 'board'].includes(mode)) return false;
+  g.input = mode;
+  $('uInput').value = mode;
+  saveCoach22();
+  renderU();
+  return true;
+};
+
+
+window.openX01Setup53 = () => {
+  const opened = openUnified22('x01');
+  return {
+    opened: !!opened,
+    trainingReady: !$('training').hidden,
+    labHidden: $('lab').hidden,
+    panelHidden: $('unifiedPanel').hidden,
+    gameHidden: $('uGame').hidden,
+    playing: $('unifiedPanel').classList.contains('playing22'),
+    locked: tools51.locked()
+  };
+};

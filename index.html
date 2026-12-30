@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DartVibesNL | 17.0 Alpha 2 · PDC Live Centre</title>
     <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./redesign52.css"><link rel="stylesheet" href="./career53.css"><link rel="stylesheet" href="./theme60.css"><link rel="stylesheet" href="./theme63.css"><link rel="stylesheet" href="./mobile64.css"><link rel="stylesheet" href="./mobile70.css"><link rel="stylesheet" href="./arena90.css"><link rel="stylesheet" href="./score95.css?v=121"><link rel="manifest" href="./manifest60.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="./mark10.svg"><link rel="apple-touch-icon" href="./icon192.png"><meta name="theme-color" content="#100f0d"><link rel="stylesheet" href="./gold11.css?v=122"><link rel="stylesheet" href="./beta13.css?v=160a1"><link rel="stylesheet" href="./gameplay131.css"><link rel="stylesheet" href="./gameplay132.css"><link rel="stylesheet" href="./gameplay133.css"><link rel="stylesheet" href="./menu133.css?v=160a1"><link rel="stylesheet" href="./gameplay141.css?v=160a1"><link rel="stylesheet" href="./player142.css?v=160a1"><link rel="stylesheet" href="./platform15.css?v=160a1"><link rel="stylesheet" href="./pdc17.css?v=170a4"></head>
+  <link rel="icon" type="image/svg+xml" href="./mark10.svg"><link rel="apple-touch-icon" href="./icon192.png"><meta name="theme-color" content="#100f0d"><link rel="stylesheet" href="./gold11.css?v=122"><link rel="stylesheet" href="./beta13.css?v=160a1"><link rel="stylesheet" href="./gameplay131.css"><link rel="stylesheet" href="./gameplay132.css"><link rel="stylesheet" href="./gameplay133.css"><link rel="stylesheet" href="./menu133.css?v=160a1"><link rel="stylesheet" href="./gameplay141.css?v=160a1"><link rel="stylesheet" href="./player142.css?v=160a1"><link rel="stylesheet" href="./platform15.css?v=160a1"><link rel="stylesheet" href="./pdc17.css?v=170a4"><link rel="stylesheet" href="./navigation53.css?v=5301"><link rel="stylesheet" href="./x01-setup53.css?v=5301"><link rel="stylesheet" href="./x01-mobile53.css?v=5301"></head>
   <body>
 
     <dialog id="highlights29" class="qualityDialog highlights29"><h2>Match Highlights</h2><p id="highlightSummary29"></p><div id="highlightRows29"></div><button id="highlightClose29" type="button" class="primary">Sluiten</button></dialog><dialog id="welcome23" class="qualityDialog"><span class="kicker">DARTVIBESNL</span><h2>Welkom / Welcome</h2><p>Kies je taal / Choose your language</p><button id="langNL" class="primary">Nederlands</button><button id="langEN">English</button><p class="muted">Je kunt dit later wijzigen in je profiel. / Change this later in your profile.</p></dialog>
@@ -16,13 +16,21 @@
           <img class="brand10" src="./mark10.svg" width="30" height="30" alt=""> DARTVIBES<span>NL</span
           ><small>ARENA</small>
         </div>
-        <nav aria-label="Hoofdnavigatie"><button id="homeNav" class="nav active"><span aria-hidden="true">⌂</span>Home</button><button id="trainNav" class="nav"><span aria-hidden="true">◎</span>Spelen</button><button id="practiceNav52" class="nav"><span aria-hidden="true">◉</span>Trainen</button><button id="careerNav52" class="nav"><span aria-hidden="true">♜</span>Carrière</button><button id="statsNav" class="nav"><span aria-hidden="true">▥</span>Statistieken</button><button id="hubNav60" class="nav"><span>◇</span>Ontdekken</button><button id="wrappedNav60" class="nav"><span>▤</span>Wrapped</button><button id="pdcNav60" class="nav"><span>◎</span>PDC Live</button><button id="labNav" class="nav"><span aria-hidden="true">▦</span>Tools</button><button id="profileNav" class="nav"><span aria-hidden="true">⚙</span>Instellingen</button><details id="moreMenu53" class="moreMenu53" hidden><summary>Meer</summary></details></nav>
+        <nav id="mainNav53" aria-label="Hoofdnavigatie"><button id="homeNav" class="nav active" type="button"><span aria-hidden="true">⌂</span>Home</button><button id="trainNav" class="nav" type="button"><span aria-hidden="true">◎</span>Spelen</button><button id="practiceNav52" class="nav" type="button"><span aria-hidden="true">◉</span>Trainen</button><button id="statsNav" class="nav" type="button"><span aria-hidden="true">▥</span>Stats</button><button id="profileNav" class="nav" type="button"><span aria-hidden="true">⋯</span>Meer</button></nav>
         <div class="accountControls"><span id="connection23" class="connection23"></span>
           <button id="loginBtn" disabled>Account maken / Inloggen</button>
           <button id="logoutBtn" hidden>Uitloggen</button>
           <button id="syncBtn" hidden>Synchroniseren</button>
         </div>
       </header>
+      <div id="legacyNavigation53" hidden aria-hidden="true">
+        <button id="careerNav52" class="nav" type="button"><span aria-hidden="true">♜</span>Carrière</button>
+        <button id="hubNav60" class="nav" type="button"><span aria-hidden="true">◇</span>Ontdekken</button>
+        <button id="wrappedNav60" class="nav" type="button"><span aria-hidden="true">▤</span>Wrapped</button>
+        <button id="pdcNav60" class="nav" type="button"><span aria-hidden="true">◎</span>PDC Live</button>
+        <button id="labNav" class="nav" type="button"><span aria-hidden="true">▦</span>Tools</button>
+        <details id="moreMenu53" class="moreMenu53" hidden><summary>Meer</summary></details>
+      </div>
       <main>
         <section id="training">
           <div id="homePanel"><header class="homeHeader60"><div id="homeAvatar60" class="homeAvatar60">DV</div><div class="homeIdentity60"><small>DARTVIBESNL</small><h1 id="homeName60">Gastspeler</h1><p id="homeCountry60">Jouw dartwereld</p></div><button id="homeFullscreen60" title="Groter scherm" aria-label="Groter scherm">⛶</button></header>
@@ -213,26 +221,56 @@
           <div class="sectionhead labPageHeader"><div><span class="kicker">DARTVIBESNL</span><h1 id="labPageTitle">Tools</h1></div><button id="labBack" class="studioBack">‹ Alle games</button></div><div id="toolLibrary" class="toolLibrary" hidden></div>
           <div class="labGrid" id="labGrid">
 <section id="unifiedPanel" class="progressPanel featuredLab" hidden>
-  <button id="studioBack" class="studioBack" hidden>‹ Alle games</button><span class="kicker">NIEUWE WEDSTRIJD</span><h2 id="unifiedTitle">X01</h2><details class="studioRules"><summary>Spelregels & uitleg</summary><p id="unifiedRules" class="muted"></p></details>
+  <button id="studioBack" class="studioBack" hidden>‹ Alle games</button><span class="kicker">NIEUWE WEDSTRIJD</span><h2 id="unifiedTitle">X01</h2>
   <div id="studioChoices" class="studioChoices"></div><div id="unifiedSettings" class="unifiedSettings">
-    <label>Spel <select id="uKind"><option value="x01">X01</option><option value="cricket">Cricket / Tactics</option><option value="clock">Around the Clock</option><option value="target">Target Practice</option></select></label>
+    <!-- The four everyday X01 choices stay visible. All other settings keep their original IDs inside Advanced. -->
     <label id="uOppLabel">Tegenstander <select id="uOpp"><option value="solo">Solo</option><option value="bot" selected>Dartbot</option><option value="friend">Vriend · lokaal</option></select></label>
-    <label id="uNameLabel">Jouw naam <input id="uName" maxlength="24" placeholder="Jij"></label><label id="uOtherLabel">Tegenstander <input id="uOther" maxlength="24" placeholder="Dartbot"></label>
-    <label id="uPartnerLabel">Teamgenoot (optioneel) <input id="uPartner" maxlength="24" placeholder="Bijnaam"></label><label id="uOtherPartnerLabel">Andere teamgenoot (optioneel) <input id="uOtherPartner" maxlength="24" placeholder="Bijnaam"></label>
-    <label id="uBotLabel">Botniveau <select id="uBotLevel"></select></label><label id="uCustomAvgLabel" hidden>Gewenst gemiddelde <input id="uCustomAvg" type="number" min="20" max="110" value="60"></label><label id="uAutoLabel"><input type="checkbox" id="uAutoBot"> Pas bot aan mijn recente gemiddelde aan (X01)</label>
-    <label id="uStartLabel">Startscore <select id="uStart"><option value="custom">170 · Eigen X01</option><option>301</option><option selected>501</option><option>701</option></select></label><label id="uCustomStartLabel" hidden>Eigen startscore (2–1001) <input id="uCustomStart" type="number" inputmode="numeric" min="2" max="1001" step="1" value="170"><small id="uCustomStartError" role="status"></small></label>
-    <label id="uHandLabel"><input type="checkbox" id="uHandicap"> Handicap</label><label id="uOwnScoreLabel">Jouw startscore <input id="uOwnScore" type="number" min="2" max="1001" value="501"></label><label id="uOtherScoreLabel">Andere startscore <input id="uOtherScore" type="number" min="2" max="1001" value="301"></label>
-    <label id="uInLabel">Beginregel <select id="uIn"><option value="straight">Straight In · iedere score telt</option><option value="double">Double In · eerst dubbel of bull</option></select></label>
-    <label id="uOutLabel">Finishregel <select id="uOut"><option value="double">Double Out · dubbel of bull</option><option value="master">Master Out · dubbel, triple of bull</option><option value="straight">Straight Out · ieder geldig vak</option></select></label>
-    <label id="uCricketLabel">Variant <select id="uCricket"><option value="cricket">Cricket · 15–20 en bull</option><option value="tactics">Tactics · 10–20 en bull</option><option value="custom">Eigen bereik</option></select></label><label id="uCricketStartLabel63" hidden>Laagste nummer <input id="uCricketStart63" type="number" min="1" max="20" value="15"></label><label id="uCricketEndLabel63" hidden>Hoogste nummer <input id="uCricketEnd63" type="number" min="1" max="20" value="20"></label>
-    <label id="uClockLabel"><span><input type="checkbox" id="shuffle95"> Willekeurige volgorde</span><span id="turboWrap86"><input type="checkbox" id="turbo86"> Turbo · S +1, D +2, T +3 (alle vakken)</span>Doelvakken <select id="uClock"><option value="all">Alle vakken</option><option value="S">Singles</option><option value="D">Dubbels</option><option value="T">Triples</option></select></label><label id="uClockStartLabel63" hidden>Van nummer <input id="uClockStart63" type="number" min="1" max="20" value="1"></label><label id="uClockEndLabel63" hidden>Tot nummer <input id="uClockEnd63" type="number" min="1" max="20" value="20"></label><label id="uBullLabel"><input type="checkbox" id="uBull"> Eindig met bull</label>
-    <label id="uTargetLabel">Doelvak <select id="uTarget"></select></label><label id="uCountLabel">Aantal pijlen <input id="uCount" type="number" min="3" max="100" value="30"></label>
-    <label id="uFormatLabel">Wedstrijdvorm <select id="uFormat"><option value="first">First to · win dit aantal legs</option><option value="best">Best of · maximaal dit aantal legs</option></select></label>
-    <label id="uLegLabel">Aantal legs <input id="uLegs" type="number" min="1" max="21" value="3"></label><label id="uSetFormatLabel63">Setformaat <select id="uSetFormat63"><option value="first">First to</option><option value="best">Best of</option></select></label><label id="uSetLabel">Aantal sets <input id="uSets" type="number" min="1" max="9" value="1"></label><label id="uArenaLabel63">Arena <select id="uArena63"><option value="arena">Arena</option><option value="world">World Championship</option><option value="matchplay">Matchplay</option><option value="club">Club Night</option></select></label>
-    <label id="uStarterLabel">Wie begint? <select id="uStarter"><option value="0">Jij</option><option value="1">Tegenstander</option><option value="random">Willekeurig</option><option value="bull">Bull-off · gooi voor de bull</option></select></label><label id="uBullWinnerLabel">Bull-off winnaar <select id="uBullWinner"><option value="0">Jij</option><option value="1">Tegenstander</option></select></label>
-    <label>Invoer <select id="uInput"><option value="number" selected>Numeriek scorebord</option><option value="board">Digitaal dartbord</option><option value="buttons">Vakken / knoppen</option></select></label><label>Dartset <input id="uGear" maxlength="60" placeholder="Bijv. 24g" list="gearOptions"><datalist id="gearOptions"></datalist></label><label id="uBotStyleLabel">Botpersoonlijkheid <select id="uBotStyle"><option value="balanced">Gebalanceerd</option><option value="scorer">Scoring</option><option value="finisher">Finisher</option><option value="consistent">Constant</option></select></label>
+    <label id="uBotLabel">Botniveau <select id="uBotLevel"></select></label>
+    <label id="uStartLabel">Startscore <select id="uStart"><option>301</option><option selected>501</option><option>701</option><option value="custom" hidden>Eigen startscore</option></select></label>
+    <label id="uLegLabel">Aantal legs <input id="uLegs" type="number" min="1" max="21" value="3"></label>
+
+    <details id="uAdvancedSettings53" class="uAdvancedSettings53">
+      <summary>⚙ Geavanceerde instellingen</summary>
+      <div class="uAdvancedGrid53">
+        <label>Spel <select id="uKind"><option value="x01">X01</option><option value="cricket">Cricket / Tactics</option><option value="clock">Around the Clock</option><option value="target">Target Practice</option></select></label>
+        <label id="uNameLabel">Jouw naam <input id="uName" maxlength="24" placeholder="Jij"></label>
+        <label id="uOtherLabel">Tegenstander <input id="uOther" maxlength="24" placeholder="Dartbot"></label>
+        <label id="uPartnerLabel">Teamgenoot (optioneel) <input id="uPartner" maxlength="24" placeholder="Bijnaam"></label>
+        <label id="uOtherPartnerLabel">Andere teamgenoot (optioneel) <input id="uOtherPartner" maxlength="24" placeholder="Bijnaam"></label>
+        <label id="uCustomAvgLabel" hidden>Gewenst gemiddelde <input id="uCustomAvg" type="number" min="20" max="110" value="60"></label>
+        <label id="uAutoLabel"><input type="checkbox" id="uAutoBot"> Pas bot aan mijn recente gemiddelde aan (X01)</label>
+        <label id="uCustomStartToggleLabel53"><input id="uUseCustomStart53" type="checkbox"> Gebruik eigen startscore</label>
+        <label id="uCustomStartLabel" hidden>Eigen startscore (2–1001) <input id="uCustomStart" type="number" inputmode="numeric" min="2" max="1001" step="1" value="170"><small id="uCustomStartError" role="status"></small></label>
+        <label id="uHandLabel"><input type="checkbox" id="uHandicap"> Handicap</label>
+        <label id="uOwnScoreLabel">Jouw startscore <input id="uOwnScore" type="number" min="2" max="1001" value="501"></label>
+        <label id="uOtherScoreLabel">Andere startscore <input id="uOtherScore" type="number" min="2" max="1001" value="301"></label>
+        <label id="uInLabel">Beginregel <select id="uIn"><option value="straight">Straight In · iedere score telt</option><option value="double">Double In · eerst dubbel of bull</option></select></label>
+        <label id="uOutLabel">Finishregel <select id="uOut"><option value="double">Double Out · dubbel of bull</option><option value="master">Master Out · dubbel, triple of bull</option><option value="straight">Straight Out · ieder geldig vak</option></select></label>
+        <label id="uCricketLabel">Variant <select id="uCricket"><option value="cricket">Cricket · 15–20 en bull</option><option value="tactics">Tactics · 10–20 en bull</option><option value="custom">Eigen bereik</option></select></label>
+        <label id="uCricketStartLabel63" hidden>Laagste nummer <input id="uCricketStart63" type="number" min="1" max="20" value="15"></label>
+        <label id="uCricketEndLabel63" hidden>Hoogste nummer <input id="uCricketEnd63" type="number" min="1" max="20" value="20"></label>
+        <label id="uClockLabel"><span><input type="checkbox" id="shuffle95"> Willekeurige volgorde</span><span id="turboWrap86"><input type="checkbox" id="turbo86"> Turbo · S +1, D +2, T +3 (alle vakken)</span>Doelvakken <select id="uClock"><option value="all">Alle vakken</option><option value="S">Singles</option><option value="D">Dubbels</option><option value="T">Triples</option></select></label>
+        <label id="uClockStartLabel63" hidden>Van nummer <input id="uClockStart63" type="number" min="1" max="20" value="1"></label>
+        <label id="uClockEndLabel63" hidden>Tot nummer <input id="uClockEnd63" type="number" min="1" max="20" value="20"></label>
+        <label id="uBullLabel"><input type="checkbox" id="uBull"> Eindig met bull</label>
+        <label id="uTargetLabel">Doelvak <select id="uTarget"></select></label>
+        <label id="uCountLabel">Aantal pijlen <input id="uCount" type="number" min="3" max="100" value="30"></label>
+        <label id="uFormatLabel">Wedstrijdvorm <select id="uFormat"><option value="first">First to · win dit aantal legs</option><option value="best">Best of · maximaal dit aantal legs</option></select></label>
+        <label id="uSetFormatLabel63">Setformaat <select id="uSetFormat63"><option value="first">First to</option><option value="best">Best of</option></select></label>
+        <label id="uSetLabel">Aantal sets <input id="uSets" type="number" min="1" max="9" value="1"></label>
+        <label id="uArenaLabel63">Arena <select id="uArena63"><option value="arena">Arena</option><option value="world">World Championship</option><option value="matchplay">Matchplay</option><option value="club">Club Night</option></select></label>
+        <label id="uStarterLabel">Wie begint? <select id="uStarter"><option value="0">Jij</option><option value="1">Tegenstander</option><option value="random">Willekeurig</option><option value="bull">Bull-off · gooi voor de bull</option></select></label>
+        <label id="uBullWinnerLabel">Bull-off winnaar <select id="uBullWinner"><option value="0">Jij</option><option value="1">Tegenstander</option></select></label>
+        <label>Invoer <select id="uInput"><option value="number" selected>Numeriek scorebord</option><option value="board">Digitaal dartbord</option><option value="buttons">Vakken / knoppen</option></select></label>
+        <label>Dartset <input id="uGear" maxlength="60" placeholder="Bijv. 24g" list="gearOptions"><datalist id="gearOptions"></datalist></label>
+        <label id="uBotStyleLabel">Botpersoonlijkheid <select id="uBotStyle"><option value="balanced">Gebalanceerd</option><option value="scorer">Scoring</option><option value="finisher">Finisher</option><option value="consistent">Constant</option></select></label>
+        <p id="uFormatHint" class="muted"></p>
+        <div id="matchSummary23" class="matchSummary23"></div>
+        <details class="studioRules advancedRules53"><summary>Spelregels & uitleg</summary><p id="unifiedRules" class="muted"></p></details>
+      </div>
+    </details>
   </div>
-  <p id="uFormatHint" class="muted"></p><div id="matchSummary23" class="matchSummary23"></div><div class="actions studioStart"><button id="uStartGame" class="primary">Start wedstrijd</button><button id="uResume" hidden>Hervat opgeslagen wedstrijd</button></div>
+  <div class="actions studioStart"><button id="uStartGame" class="primary">Start wedstrijd</button><button id="uResume" hidden>Hervat opgeslagen wedstrijd</button></div>
   <div id="uGame" class="scoreStudio25" hidden><div class="actions"><button id="uPause">Pauze</button><button id="uFocus">Focusmodus</button><button id="uStyle">Scorebordstijl</button><span id="uTime" class="muted"></span></div><div class="raceScores" id="uScores"></div><h3 id="uTurn"></h3><div id="uMarks"></div><div id="uVisitChips" class="visitChips"></div><p id="uHint"></p><details id="altRoutes23" hidden><summary>Alternatieve checkouts</summary><div id="altRouteText23"></div></details><details id="momentumPanel"><summary>Match Momentum</summary><div id="momentum22"></div></details>
     <label id="uAimLabel">Waar mik je op? (optioneel) <select id="uAim"></select></label><div id="uBoard" class="interactiveBoard"></div><section id="uNumeric" class="numeric23" hidden><label for="uTotal">Beurtscore</label><div class="voiceEntry29"><input id="uTotal" inputmode="numeric" type="text" maxlength="3" placeholder="0–180" autocomplete="off"><button id="voiceScore29" type="button" aria-label="Score inspreken" title="Score inspreken">🎙</button></div><p id="voiceStatus29" class="muted" role="status" hidden></p><div id="quick29" class="quick29" aria-label="Quick scores"></div><div id="uKeys" class="keypad23"></div><div class="actions"><button id="uBust">Bust</button><button id="uSubmitTotal" class="primary">Score bevestigen</button></div><label id="uDoubleOpenLabel" hidden><input id="uDoubleOpen" type="checkbox"> Openingsdubbel geraakt</label><label id="uAttemptsLabel" hidden>Pogingen op dubbel (optioneel) <select id="uAttempts"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option></select></label><div id="uRecentVisits" class="muted"></div><details id="uLiveDetail"><summary>Wedstrijdstatistieken</summary><div id="uLiveStats23"></div></details></section><div id="uHitGrid" class="hitGrid23" hidden></div><div id="cricketToggle27" class="cricketToggle27" hidden><button type="button" id="cricketKeys27">S / D / T</button><button type="button" id="cricketBoard27">Dartbord</button></div><div id="cricketInput24" hidden><div id="cricketRings24" class="studioChips"></div><div id="cricketNumbers24" class="cricketNumbers24"></div><p id="cricketInputHint24" class="muted"></p></div><div id="uButtons"><label>Vak <select id="uHit"></select></label><button id="uEnterHit">Pijl invoeren</button></div>
     <div class="actions"><button id="uMiss">Mis</button><button id="uBounce">Bounce-out</button><button id="uUndo">Vorige pijl</button><button id="uNext" hidden>Volgende leg</button><button id="uRematch" hidden>Rematch</button><button id="highlightsButton29" hidden>Highlights</button><button id="uCorrect" hidden>Vorige score corrigeren</button></div><p id="uMessage" role="status"></p><div id="uBotPanel" hidden><div class="boardHeading"><b>BOT · LAATSTE BEURT</b></div><div id="uBotBoards" class="miniBoards"></div><p id="uBotDetail" class="botDetail"></p></div>
@@ -264,6 +302,9 @@
       </footer>
     </div>
     <script type="module" src="./game.js?v=161a2"></script>
+    <script type="module" src="./navigation53.js?v=5301"></script>
+    <script type="module" src="./x01-setup53.js?v=5301"></script>
+    <script type="module" src="./x01-mobile53.js?v=5301"></script>
 </body>
 </html>
 

@@ -1,0 +1,45 @@
+name: X01 mobile viewport and input tabs
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'game.js'
+      - 'sw60.js'
+      - 'x01-mobile53.js'
+      - 'x01-mobile53.css'
+      - 'x01-setup53.js'
+      - 'x01-setup53.css'
+      - 'tests/x01-mobile53.browser.mjs'
+      - '.github/workflows/x01-mobile53.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  x01-mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: JavaScript syntax checks
+        run: |
+          node --input-type=module --check < game.js
+          node --input-type=module --check < navigation53.js
+          node --input-type=module --check < x01-setup53.js
+          node --input-type=module --check < x01-mobile53.js
+          node --input-type=module --check < tests/x01-mobile53.browser.mjs
+      - name: Existing unit and regression tests
+        run: node --test tests/*.test.mjs *.mjs
+      - name: Install Chromium
+        run: |
+          npm install --no-save --ignore-scripts --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: X01 mobile end-to-end checks
+        run: node tests/x01-mobile53.browser.mjs

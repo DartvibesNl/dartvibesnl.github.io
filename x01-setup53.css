@@ -1,0 +1,74 @@
+/* X01 compact setup — keep the legacy control IDs inside the collapsed panel. */
+#app #unifiedSettings #uAdvancedSettings53 {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 3px;
+  padding: 11px 13px;
+  border: 1px solid var(--line, #343c48);
+  border-radius: 12px;
+  background: var(--panel, #1b2028);
+}
+
+#app #uAdvancedSettings53 > summary {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--text, #f4f5f7);
+  list-style-position: inside;
+}
+
+#app #uAdvancedSettings53[open] > summary {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line, #343c48);
+  margin-bottom: 10px;
+}
+
+#app #uAdvancedSettings53 .uAdvancedGrid53 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+#app #uAdvancedSettings53 .uAdvancedGrid53 > label {
+  min-width: 0;
+}
+
+#app #uAdvancedSettings53 .uAdvancedGrid53 > p,
+#app #uAdvancedSettings53 .uAdvancedGrid53 > .matchSummary23,
+#app #uAdvancedSettings53 .uAdvancedGrid53 > details {
+  grid-column: 1 / -1;
+}
+
+#app #uAdvancedSettings53 .uAdvancedGrid53 > p:empty,
+#app #uAdvancedSettings53 .uAdvancedGrid53 > .matchSummary23:empty {
+  display: none;
+}
+
+#app #unifiedSettings #uOppLabel,
+#app #unifiedSettings #uBotLabel,
+#app #unifiedSettings #uStartLabel,
+#app #unifiedSettings #uLegLabel {
+  width: 100%;
+}
+
+#app #unifiedPanel > .studioStart {
+  margin-top: 10px;
+}
+
+#app #unifiedPanel .advancedRules53 {
+  margin-top: 2px;
+}
+
+@media (max-width: 720px) {
+  #app #uAdvancedSettings53 .uAdvancedGrid53 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app #uAdvancedSettings53 {
+    padding: 10px 11px;
+  }
+}
