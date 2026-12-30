@@ -28,6 +28,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: JavaScript syntax checks
+        run: |
+          node --input-type=module --check < game.js
+          node --input-type=module --check < navigation53.js
+          node --input-type=module --check < x01-setup53.js
+          node --input-type=module --check < x01-mobile53.js
+          node --input-type=module --check < tests/x01-mobile53.browser.mjs
       - name: Existing unit and regression tests
         run: node --test tests/*.test.mjs *.mjs
       - name: Install Chromium
