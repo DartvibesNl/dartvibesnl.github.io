@@ -1,14 +1,14 @@
 {
   "source": "Darts API",
-  "updatedAt": "2026-12-30T08:56:02Z",
+  "updatedAt": "2026-12-31T08:51:02Z",
   "results": [
     {
-      "match_id": "mt_0AG6ENG39EYTDYFZ9T2F",
-      "played_on": "2026-12-29",
+      "match_id": "mt_00YKN83NP39GWCA224N5",
+      "played_on": "2026-12-30",
       "round": "last_16",
       "result_status": "final",
       "result_confirmed": true,
-      "finished_at": "2026-12-29T21:47:04Z",
+      "finished_at": "2026-12-30T20:34:11Z",
       "event": {
         "event_id": "ev_N0V4RZ",
         "competition_id": "cp_P0X9NS",
@@ -17,73 +17,23 @@
         "tier": "majors"
       },
       "winner": {
-        "player_id": "pl_EJ66PX",
-        "name": "Rob Cross",
+        "player_id": "pl_60EH4D",
+        "name": "Ross Smith",
         "score": 4
       },
       "loser": {
-        "player_id": "pl_CEB45Z",
-        "name": "Beau Greaves",
-        "score": 2
-      }
-    },
-    {
-      "match_id": "mt_0AH3AX34J0Q3JV600GVX",
-      "played_on": "2026-12-29",
-      "round": "last_32",
-      "result_status": "final",
-      "result_confirmed": true,
-      "finished_at": "2026-12-29T15:32:33Z",
-      "event": {
-        "event_id": "ev_N0V4RZ",
-        "competition_id": "cp_P0X9NS",
-        "name": "World Championship",
-        "organiser": "pdc",
-        "tier": "majors"
-      },
-      "winner": {
-        "player_id": "pl_44Z69E",
-        "name": "Dave Chisnall",
-        "score": 4
-      },
-      "loser": {
-        "player_id": "pl_BVVB4F",
-        "name": "Max Hopp",
-        "score": 2
-      }
-    },
-    {
-      "match_id": "mt_0FR6GZ2YT2R1PF8PADEW",
-      "played_on": "2026-12-29",
-      "round": "last_32",
-      "result_status": "final",
-      "result_confirmed": true,
-      "finished_at": "2026-12-29T16:43:32Z",
-      "event": {
-        "event_id": "ev_N0V4RZ",
-        "competition_id": "cp_P0X9NS",
-        "name": "World Championship",
-        "organiser": "pdc",
-        "tier": "majors"
-      },
-      "winner": {
         "player_id": "pl_A2CHQ3",
         "name": "Stephen Bunting",
-        "score": 4
-      },
-      "loser": {
-        "player_id": "pl_X29RN1",
-        "name": "Raymond van Barneveld",
-        "score": 1
+        "score": 2
       }
     },
     {
-      "match_id": "mt_1KQD6JMZ91VH5X2YC0J8",
-      "played_on": "2026-12-29",
+      "match_id": "mt_0MY5RB40M8B12Y1ZNK8N",
+      "played_on": "2026-12-30",
       "round": "last_16",
       "result_status": "final",
       "result_confirmed": true,
-      "finished_at": "2026-12-29T22:57:04Z",
+      "finished_at": "2026-12-30T21:38:45Z",
       "event": {
         "event_id": "ev_N0V4RZ",
         "competition_id": "cp_P0X9NS",
@@ -92,23 +42,23 @@
         "tier": "majors"
       },
       "winner": {
-        "player_id": "pl_VEB8HM",
-        "name": "Luke Littler",
+        "player_id": "pl_PMAW5J",
+        "name": "Luke Humphries",
         "score": 4
       },
       "loser": {
-        "player_id": "pl_Q4P6RN",
-        "name": "Cor Dekker",
+        "player_id": "pl_69EA1K",
+        "name": "Jermaine Wattimena",
         "score": 1
       }
     },
     {
-      "match_id": "mt_1TDGDSQYRB6MVTN57523",
-      "played_on": "2026-12-29",
-      "round": "last_32",
+      "match_id": "mt_13RP38FT347MXFV6YEB2",
+      "played_on": "2026-12-30",
+      "round": "last_16",
       "result_status": "final",
       "result_confirmed": true,
-      "finished_at": "2026-12-29T20:25:50Z",
+      "finished_at": "2026-12-30T23:35:33Z",
       "event": {
         "event_id": "ev_N0V4RZ",
         "competition_id": "cp_P0X9NS",
@@ -122,18 +72,18 @@
         "score": 4
       },
       "loser": {
-        "player_id": "pl_8HN4TH",
-        "name": "Michael van Gerwen",
-        "score": 2
+        "player_id": "pl_44Z69E",
+        "name": "Dave Chisnall",
+        "score": 3
       }
     },
     {
-      "match_id": "mt_1TZB9GH2DK7NS1YX5SXH",
-      "played_on": "2026-12-29",
-      "round": "last_32",
+      "match_id": "mt_16HMSRVZT9B5SRYTT291",
+      "played_on": "2026-12-30",
+      "round": "last_16",
       "result_status": "final",
       "result_confirmed": true,
-      "finished_at": "2026-12-29T13:53:06Z",
+      "finished_at": "2026-12-30T15:41:33Z",
       "event": {
         "event_id": "ev_N0V4RZ",
         "competition_id": "cp_P0X9NS",
@@ -142,14 +92,64 @@
         "tier": "majors"
       },
       "winner": {
-        "player_id": "pl_7XE3X2",
-        "name": "Cam Crabtree",
+        "player_id": "pl_N3SAWC",
+        "name": "Andrew Gilding",
         "score": 4
       },
       "loser": {
-        "player_id": "pl_MQGE6X",
-        "name": "Man Lok Leung",
-        "score": 2
+        "player_id": "pl_TWP5S1",
+        "name": "Martin Schindler",
+        "score": 3
+      }
+    },
+    {
+      "match_id": "mt_1H3XJPEHWFJ25YVRQ6E1",
+      "played_on": "2026-12-30",
+      "round": "last_16",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2026-12-30T16:31:46Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_QPB4PX",
+        "name": "Gary Anderson",
+        "score": 4
+      },
+      "loser": {
+        "player_id": "pl_PRJ5BF",
+        "name": "Daryl Gurney",
+        "score": 0
+      }
+    },
+    {
+      "match_id": "mt_1KGZYB9EPQK0882EVSFX",
+      "played_on": "2026-12-30",
+      "round": "last_16",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2026-12-30T14:05:51Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_3GSNAC",
+        "name": "Alan Soutar",
+        "score": 4
+      },
+      "loser": {
+        "player_id": "pl_7XE3X2",
+        "name": "Cam Crabtree",
+        "score": 3
       }
     }
   ]
