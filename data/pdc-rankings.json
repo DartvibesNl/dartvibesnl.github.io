@@ -1,8 +1,8 @@
 {
   "source": "Darts API",
-  "dataAsOf": "2027-01-01T08:51:02Z",
-  "updatedAt": "2027-01-01T08:51:02Z",
-  "rankingDate": "2027-01-01",
+  "dataAsOf": "2027-01-02T08:46:02Z",
+  "updatedAt": "2027-01-02T08:46:02Z",
+  "rankingDate": "2027-01-02",
   "rankings": [
     {
       "id": "pl_VEB8HM",
@@ -10,7 +10,7 @@
       "change": 0,
       "name": "Luke Littler",
       "country": "gb-eng",
-      "prizeMoney": 2547500
+      "prizeMoney": 2647500
     },
     {
       "id": "pl_EWH24M",
@@ -26,7 +26,7 @@
       "change": 1,
       "name": "Luke Humphries",
       "country": "gb-eng",
-      "prizeMoney": 1034500
+      "prizeMoney": 1134500
     },
     {
       "id": "pl_47SWAC",
@@ -42,7 +42,7 @@
       "change": 2,
       "name": "Ross Smith",
       "country": "gb-eng",
-      "prizeMoney": 767000
+      "prizeMoney": 867000
     },
     {
       "id": "pl_NWEKMD",
@@ -133,68 +133,68 @@
       "prizeMoney": 546000
     },
     {
-      "id": "pl_EX5QMY",
+      "id": "pl_KZWF7B",
       "rank": 17,
-      "change": 0,
+      "change": 10,
+      "name": "Ryan Joyce",
+      "country": "gb-eng",
+      "prizeMoney": 530250
+    },
+    {
+      "id": "pl_EX5QMY",
+      "rank": 18,
+      "change": -1,
       "name": "Kevin Doets",
       "country": "nl",
       "prizeMoney": 526750
     },
     {
       "id": "pl_8HN4TH",
-      "rank": 18,
-      "change": -12,
+      "rank": 19,
+      "change": -13,
       "name": "Michael van Gerwen",
       "country": "nl",
       "prizeMoney": 519500
     },
     {
       "id": "pl_P183H6",
-      "rank": 19,
-      "change": 2,
+      "rank": 20,
+      "change": 1,
       "name": "Krzysztof Ratajski",
       "country": "pl",
       "prizeMoney": 512750
     },
     {
       "id": "pl_QW9ZK8",
-      "rank": 20,
-      "change": -1,
+      "rank": 21,
+      "change": -2,
       "name": "Luke Woodhouse",
       "country": "gb-eng",
       "prizeMoney": 508000
     },
     {
       "id": "pl_DBSP39",
-      "rank": 21,
-      "change": -5,
+      "rank": 22,
+      "change": -6,
       "name": "Chris Dobey",
       "country": "gb-eng",
       "prizeMoney": 490000
     },
     {
       "id": "pl_EJ66PX",
-      "rank": 22,
-      "change": 2,
+      "rank": 23,
+      "change": 1,
       "name": "Rob Cross",
       "country": "gb-eng",
       "prizeMoney": 479250
     },
     {
       "id": "pl_N3SAWC",
-      "rank": 23,
-      "change": 5,
+      "rank": 24,
+      "change": 4,
       "name": "Andrew Gilding",
       "country": "gb-eng",
       "prizeMoney": 434500
-    },
-    {
-      "id": "pl_KZWF7B",
-      "rank": 24,
-      "change": 3,
-      "name": "Ryan Joyce",
-      "country": "gb-eng",
-      "prizeMoney": 430250
     },
     {
       "id": "pl_S1HM8G",

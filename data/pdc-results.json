@@ -1,5 +1,106 @@
 {
   "source": "Darts API",
-  "updatedAt": "2027-01-01T08:51:02Z",
-  "results": []
+  "updatedAt": "2027-01-02T08:46:02Z",
+  "results": [
+    {
+      "match_id": "mt_0JWDB60A608KRPZSMXH8",
+      "played_on": "2027-01-01",
+      "round": "quarter_final",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2027-01-01T22:24:31Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_VEB8HM",
+        "name": "Luke Littler",
+        "score": 5
+      },
+      "loser": {
+        "player_id": "pl_EJ66PX",
+        "name": "Rob Cross",
+        "score": 3
+      }
+    },
+    {
+      "match_id": "mt_1CXYAEEZFKBMGECTJYNK",
+      "played_on": "2027-01-01",
+      "round": "quarter_final",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2027-01-01T14:10:21Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_KZWF7B",
+        "name": "Ryan Joyce",
+        "score": 5
+      },
+      "loser": {
+        "player_id": "pl_3GSNAC",
+        "name": "Alan Soutar",
+        "score": 1
+      }
+    },
+    {
+      "match_id": "mt_1H82K10HHGTV1KB61MPH",
+      "played_on": "2027-01-01",
+      "round": "quarter_final",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2027-01-01T15:41:06Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_60EH4D",
+        "name": "Ross Smith",
+        "score": 5
+      },
+      "loser": {
+        "player_id": "pl_QPB4PX",
+        "name": "Gary Anderson",
+        "score": 2
+      }
+    },
+    {
+      "match_id": "mt_1PZ5KBEAFQNYYCWTZ85K",
+      "played_on": "2027-01-01",
+      "round": "quarter_final",
+      "result_status": "final",
+      "result_confirmed": true,
+      "finished_at": "2027-01-01T20:31:18Z",
+      "event": {
+        "event_id": "ev_N0V4RZ",
+        "competition_id": "cp_P0X9NS",
+        "name": "World Championship",
+        "organiser": "pdc",
+        "tier": "majors"
+      },
+      "winner": {
+        "player_id": "pl_PMAW5J",
+        "name": "Luke Humphries",
+        "score": 5
+      },
+      "loser": {
+        "player_id": "pl_N3SAWC",
+        "name": "Andrew Gilding",
+        "score": 1
+      }
+    }
+  ]
 }
